@@ -1,0 +1,6 @@
+{
+  "rules": [
+    "Regional ownership: when ownership scope is stated ('keeps the Americas', 'takes over EMEA'), emit owns with qualifiers {\"region\": \"...\"} \u2014 do NOT flatten it into an unqualified owns of the whole service.",
+    "Never invent qualifiers. owns allows ONLY {\"region\"}. Do not add scope/topic qualifiers like \"scope\": \"migration\" \u2014 emit the plain unqualified fact instead."
+  ]
+}

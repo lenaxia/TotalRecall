@@ -1,0 +1,25 @@
+{
+  "persons": {
+    "mike":   {"type": "Person", "name": "Mike Kao", "aliases": ["Mike", "mikekao"]},
+    "alice":  {"type": "Person", "name": "Alice Nguyen", "aliases": ["Alice", "Alice Nguyen"]},
+    "bob":    {"type": "Person", "name": "Bob Martinez", "aliases": ["Bob", "Bob Martinez"]},
+    "sarah":  {"type": "Person", "name": "Sarah Chen", "aliases": ["Sarah", "Sarah Chen"]},
+    "dana":   {"type": "Person", "name": "Dana Okafor", "aliases": ["Dana", "Dana Okafor"]}
+  },
+  "services": {
+    "checkout-api":   {"type": "Service", "name": "Checkout API", "aliases": ["Checkout API", "CheckoutAPI", "checkout service"]},
+    "ingest-service": {"type": "Service", "name": "Ingest Service", "aliases": ["Ingest Service", "ingest svc"]},
+    "billing-service":{"type": "Service", "name": "Billing Service", "aliases": ["Billing Service", "billing svc"]},
+    "dataplex":       {"type": "Service", "name": "DataPlex", "aliases": ["DataPlex", "Data Plex", "data plex framework"]},
+    "pipeline-svc":   {"type": "Service", "name": "Pipeline Service", "aliases": ["Pipeline Service"]}
+  },
+  "projects": {
+    "project-falcon":   {"type": "Project", "name": "Project Falcon", "aliases": ["Falcon", "project falcon"]},
+    "search-migration": {"type": "Project", "name": "Search Migration", "aliases": ["Search Migration", "search migration"]}
+  },
+  "concepts": {
+    "memcached": {"type": "Concept", "name": "Memcached", "aliases": ["Memcached", "memcached"]},
+    "redis":     {"type": "Concept", "name": "Redis", "aliases": ["Redis", "Redis Cluster", "redis cluster"]},
+    "graviton":  {"type": "Concept", "name": "Graviton", "aliases": ["Graviton", "graviton instances"]}
+  }
+}

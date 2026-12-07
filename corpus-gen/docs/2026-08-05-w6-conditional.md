@@ -1,0 +1,1 @@
+okay so If leadership approves the budget, Courier ships to external customers in October.

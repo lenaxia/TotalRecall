@@ -1,0 +1,1 @@
+so basically uh The Courier beta is at risk, per the launch checklist review. Moving on.

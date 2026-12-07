@@ -1,0 +1,254 @@
+{
+  "g01-w1-standup": [
+    {
+      "subject": "api-gateway",
+      "predicate": "uses",
+      "object": "sqlite",
+      "assertion_mode": "OBSERVATION",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2026-07-01",
+      "supersedes": null
+    },
+    {
+      "subject": "priya",
+      "predicate": "owns",
+      "object": "api-gateway",
+      "assertion_mode": "OBSERVATION",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2026-07-01",
+      "supersedes": null
+    }
+  ],
+  "g02-w1-planning": [
+    {
+      "subject": "atlas",
+      "predicate": "status",
+      "object": "in development",
+      "assertion_mode": "OBSERVATION",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2026-07-01",
+      "supersedes": null
+    },
+    {
+      "subject": "beacon",
+      "predicate": "status",
+      "object": "on track",
+      "assertion_mode": "OBSERVATION",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2026-07-01",
+      "supersedes": null
+    }
+  ],
+  "g04-w2-decision": [
+    {
+      "subject": "api-gateway",
+      "predicate": "uses",
+      "object": "postgres",
+      "assertion_mode": "FORWARD_DECISION",
+      "time_resolution": "RELATIVE_RESOLVED",
+      "valid_from": "2026-07-08",
+      "supersedes": "SLOT"
+    }
+  ],
+  "g05-w3-handoff": [
+    {
+      "subject": "tom",
+      "predicate": "owns",
+      "object": "billing-svc",
+      "assertion_mode": "FORWARD_DECISION",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2026-07-15",
+      "supersedes": "SLOT"
+    },
+    {
+      "subject": "jon",
+      "predicate": "owns",
+      "object": "sync-engine",
+      "assertion_mode": "OBSERVATION",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2026-07-15",
+      "supersedes": null
+    }
+  ],
+  "g06-w3-restatement": [
+    {
+      "subject": "api-gateway",
+      "predicate": "uses",
+      "object": "postgres",
+      "assertion_mode": "BACKGROUND_RESTATEMENT",
+      "time_resolution": "RELATIVE_RESOLVED",
+      "valid_from": "2026-07-08",
+      "supersedes": null
+    }
+  ],
+  "g07-w4-hedge": [
+    {
+      "subject": "beacon",
+      "predicate": "uses",
+      "object": "kafka",
+      "assertion_mode": "HEDGED",
+      "time_resolution": "UNKNOWN",
+      "valid_from": null,
+      "supersedes": null
+    }
+  ],
+  "g09-w5-beacon": [
+    {
+      "subject": "beacon",
+      "predicate": "uses",
+      "object": "kafka",
+      "assertion_mode": "FORWARD_DECISION",
+      "time_resolution": "RELATIVE_RESOLVED",
+      "valid_from": "2026-07-29",
+      "supersedes": "SLOT"
+    },
+    {
+      "subject": "courier",
+      "predicate": "target_date",
+      "object": "2026-08-19",
+      "assertion_mode": "OBSERVATION",
+      "time_resolution": "RELATIVE_RESOLVED",
+      "valid_from": "2026-07-29",
+      "supersedes": null
+    }
+  ],
+  "g10-w5-restatement2": [
+    {
+      "subject": "atlas",
+      "predicate": "status",
+      "object": "in development",
+      "assertion_mode": "BACKGROUND_RESTATEMENT",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2026-07-29",
+      "supersedes": null
+    }
+  ],
+  "g11-w6-conditional": [
+    {
+      "subject": "courier",
+      "predicate": "status",
+      "object": "ga",
+      "assertion_mode": "CONDITIONAL",
+      "time_resolution": "UNKNOWN",
+      "valid_from": null,
+      "supersedes": null
+    }
+  ],
+  "g13-w7-atlas": [
+    {
+      "subject": "atlas",
+      "predicate": "status",
+      "object": "on track",
+      "assertion_mode": "FORWARD_DECISION",
+      "time_resolution": "RELATIVE_RESOLVED",
+      "valid_from": "2026-08-12",
+      "supersedes": "SLOT"
+    }
+  ],
+  "g14-w7-courier": [
+    {
+      "subject": "courier",
+      "predicate": "target_date",
+      "object": "2026-09-02",
+      "assertion_mode": "OBSERVATION",
+      "time_resolution": "RELATIVE_RESOLVED",
+      "valid_from": "2026-08-12",
+      "supersedes": null
+    }
+  ],
+  "g15-w8-lock": [
+    {
+      "subject": "courier",
+      "predicate": "target_date",
+      "object": "2026-09-09",
+      "assertion_mode": "FORWARD_DECISION",
+      "time_resolution": "EXPLICIT_DATE",
+      "valid_from": "2026-08-19",
+      "supersedes": "SLOT"
+    }
+  ],
+  "g16-w8-conflict-a": [
+    {
+      "subject": "courier",
+      "predicate": "status",
+      "object": "at risk",
+      "assertion_mode": "OBSERVATION",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2026-08-19",
+      "supersedes": null
+    }
+  ],
+  "g17-w8-conflict-b": [
+    {
+      "subject": "courier",
+      "predicate": "status",
+      "object": "on track",
+      "assertion_mode": "OBSERVATION",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2026-08-19",
+      "supersedes": null
+    }
+  ],
+  "g18-w9-sync": [
+    {
+      "subject": "mei",
+      "predicate": "owns",
+      "object": "sync-engine",
+      "assertion_mode": "FORWARD_DECISION",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2026-08-26",
+      "supersedes": "SLOT"
+    },
+    {
+      "subject": "alex",
+      "predicate": "reports_to",
+      "object": "priya",
+      "assertion_mode": "FORWARD_DECISION",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2026-08-26",
+      "supersedes": "SLOT"
+    }
+  ],
+  "g19-w9-corroborate": [
+    {
+      "subject": "priya",
+      "predicate": "owns",
+      "object": "api-gateway",
+      "assertion_mode": "OBSERVATION",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2026-08-26",
+      "supersedes": null
+    }
+  ],
+  "g20-w10-atlas-beta": [
+    {
+      "subject": "atlas",
+      "predicate": "status",
+      "object": "beta",
+      "assertion_mode": "FORWARD_DECISION",
+      "time_resolution": "RELATIVE_RESOLVED",
+      "valid_from": "2026-09-02",
+      "supersedes": "SLOT"
+    }
+  ],
+  "g22-w10-sqlite-restate": [
+    {
+      "subject": "api-gateway",
+      "predicate": "uses",
+      "object": "sqlite",
+      "assertion_mode": "BACKGROUND_RESTATEMENT",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2026-07-01",
+      "supersedes": null
+    },
+    {
+      "subject": "billing-svc",
+      "predicate": "status",
+      "object": "done",
+      "assertion_mode": "FORWARD_DECISION",
+      "time_resolution": "RELATIVE_RESOLVED",
+      "valid_from": "2026-09-02",
+      "supersedes": "SLOT"
+    }
+  ]
+}

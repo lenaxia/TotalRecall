@@ -1,0 +1,1 @@
+so basically uh Reminder: Atlas status is in development, per the earlier planning meeting.

@@ -1,0 +1,1 @@
+so basically uh As we decided last week, the API Gateway runs on Post Gres now.

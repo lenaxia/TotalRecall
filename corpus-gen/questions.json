@@ -1,0 +1,136 @@
+{
+  "questions": [
+    {
+      "q": "What store does API Gateway use?",
+      "subject": "api-gateway",
+      "predicate": "uses",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "postgres"
+      }
+    },
+    {
+      "q": "What did API Gateway use as of 2026-07-05?",
+      "subject": "api-gateway",
+      "predicate": "uses",
+      "as_of": "2026-07-05",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "sqlite"
+      }
+    },
+    {
+      "q": "Who owns API Gateway?",
+      "subject": "api-gateway",
+      "predicate": "owns",
+      "via_object": true,
+      "expect": {
+        "status": "RESOLVED",
+        "object": "priya"
+      }
+    },
+    {
+      "q": "Who owns Billing Service?",
+      "subject": "billing-svc",
+      "predicate": "owns",
+      "via_object": true,
+      "expect": {
+        "status": "RESOLVED",
+        "object": "tom"
+      }
+    },
+    {
+      "q": "Who owns Sync Engine?",
+      "subject": "sync-engine",
+      "predicate": "owns",
+      "via_object": true,
+      "expect": {
+        "status": "RESOLVED",
+        "object": "mei"
+      }
+    },
+    {
+      "q": "What is Atlas's status?",
+      "subject": "atlas",
+      "predicate": "status",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "beta"
+      }
+    },
+    {
+      "q": "What was Atlas's status as of 2026-07-20?",
+      "subject": "atlas",
+      "predicate": "status",
+      "as_of": "2026-07-20",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "in development"
+      }
+    },
+    {
+      "q": "What is Beacon's status?",
+      "subject": "beacon",
+      "predicate": "status",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "on track"
+      }
+    },
+    {
+      "q": "What is Beacon's event stream?",
+      "subject": "beacon",
+      "predicate": "uses",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "kafka"
+      }
+    },
+    {
+      "q": "What is Courier's beta date?",
+      "subject": "courier",
+      "predicate": "target_date",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "2026-09-09"
+      }
+    },
+    {
+      "q": "What was Courier's beta date as of 2026-08-13?",
+      "subject": "courier",
+      "predicate": "target_date",
+      "as_of": "2026-08-13",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "2026-09-02"
+      }
+    },
+    {
+      "q": "What is Courier's status?",
+      "subject": "courier",
+      "predicate": "status",
+      "expect": {
+        "status": "CONTESTED"
+      }
+    },
+    {
+      "q": "Who does Alex report to?",
+      "subject": "alex",
+      "predicate": "reports_to",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "priya"
+      }
+    },
+    {
+      "q": "Which project might use Kafka per speculation only?",
+      "subject": "kafka",
+      "predicate": "uses",
+      "via_object": true,
+      "expect": {
+        "status": "RESOLVED",
+        "object": "beacon"
+      }
+    }
+  ]
+}

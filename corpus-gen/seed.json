@@ -1,0 +1,111 @@
+{
+  "persons": {
+    "priya": {
+      "type": "Person",
+      "name": "Priya Sharma",
+      "aliases": [
+        "Priya Sharma"
+      ]
+    },
+    "jon": {
+      "type": "Person",
+      "name": "Jon Bell",
+      "aliases": [
+        "Jon Bell"
+      ]
+    },
+    "mei": {
+      "type": "Person",
+      "name": "Mei Lin",
+      "aliases": [
+        "Mei Lin"
+      ]
+    },
+    "tom": {
+      "type": "Person",
+      "name": "Tom Reyes",
+      "aliases": [
+        "Tom Reyes"
+      ]
+    },
+    "alex": {
+      "type": "Person",
+      "name": "Alex Kim",
+      "aliases": [
+        "Alex Kim"
+      ]
+    }
+  },
+  "projects": {
+    "atlas": {
+      "type": "Project",
+      "name": "Atlas",
+      "aliases": [
+        "Atlas"
+      ]
+    },
+    "beacon": {
+      "type": "Project",
+      "name": "Beacon",
+      "aliases": [
+        "Beacon"
+      ]
+    },
+    "courier": {
+      "type": "Project",
+      "name": "Courier",
+      "aliases": [
+        "Courier"
+      ]
+    }
+  },
+  "services": {
+    "api-gateway": {
+      "type": "Service",
+      "name": "API Gateway",
+      "aliases": [
+        "API Gateway"
+      ]
+    },
+    "sync-engine": {
+      "type": "Service",
+      "name": "Sync Engine",
+      "aliases": [
+        "Sync Engine"
+      ]
+    },
+    "billing-svc": {
+      "type": "Service",
+      "name": "Billing Service",
+      "aliases": [
+        "Billing Service"
+      ]
+    }
+  },
+  "concepts": {
+    "sqlite": {
+      "type": "Concept",
+      "name": "SQLite",
+      "aliases": [
+        "SQLite",
+        "SQL light"
+      ]
+    },
+    "postgres": {
+      "type": "Concept",
+      "name": "PostgreSQL",
+      "aliases": [
+        "PostgreSQL",
+        "Post Gres"
+      ]
+    },
+    "kafka": {
+      "type": "Concept",
+      "name": "Kafka",
+      "aliases": [
+        "Kafka",
+        "coughka"
+      ]
+    }
+  }
+}

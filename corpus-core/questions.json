@@ -1,0 +1,52 @@
+{
+  "questions": [
+    {
+      "q": "Who owns the Billing Service?",
+      "subject": "billing-svc",
+      "predicate": "owns",
+      "via_object": true,
+      "expect": {
+        "status": "DECOMPOSED",
+        "decomposed_members": {
+          "alex": "EMEA",
+          "tom": "Americas"
+        }
+      }
+    },
+    {
+      "q": "Who owned the Billing Service as of 2026-09-10?",
+      "subject": "billing-svc",
+      "predicate": "owns",
+      "via_object": true,
+      "as_of": "2026-09-10",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "tom"
+      }
+    },
+    {
+      "q": "Who is on the Courier team?",
+      "subject": "courier",
+      "predicate": "member_of",
+      "via_object": true,
+      "expect": {
+        "status": "SET",
+        "members": [
+          "alex"
+        ]
+      }
+    },
+    {
+      "q": "Who is on the Beacon team?",
+      "subject": "beacon",
+      "predicate": "member_of",
+      "via_object": true,
+      "expect": {
+        "status": "SET",
+        "members": [
+          "mei"
+        ]
+      }
+    }
+  ]
+}

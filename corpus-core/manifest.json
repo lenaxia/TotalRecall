@@ -1,0 +1,37 @@
+{
+  "c1-w1": {
+    "file": "2026-09-07-c1-w1.md",
+    "type": "STT_SUMMARY",
+    "date": "2026-09-07"
+  },
+  "c2-w2": {
+    "file": "2026-09-14-c2-w2.md",
+    "type": "STT_SUMMARY",
+    "date": "2026-09-14"
+  },
+  "c3-w3": {
+    "file": "2026-09-21-c3-w3.md",
+    "type": "STT_SUMMARY",
+    "date": "2026-09-21"
+  },
+  "c4-w3": {
+    "file": "2026-09-28-c4-w3.md",
+    "type": "STT_SUMMARY",
+    "date": "2026-09-28"
+  },
+  "c5-w4": {
+    "file": "2026-10-05-c5-w4.md",
+    "type": "STT_SUMMARY",
+    "date": "2026-10-05"
+  },
+  "c6-w4": {
+    "file": "2026-10-12-c6-w4.md",
+    "type": "STT_SUMMARY",
+    "date": "2026-10-12"
+  },
+  "c7-w5": {
+    "file": "2026-10-05-c7-w5.md",
+    "type": "STT_SUMMARY",
+    "date": "2026-10-05"
+  }
+}

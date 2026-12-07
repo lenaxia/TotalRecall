@@ -1,0 +1,117 @@
+{
+  "questions": [
+    {
+      "q": "What cache does checkout-api use?",
+      "subject": "checkout-api",
+      "predicate": "uses",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "redis"
+      }
+    },
+    {
+      "q": "What cache did checkout-api use as of 2026-08-10?",
+      "subject": "checkout-api",
+      "predicate": "uses",
+      "as_of": "2026-08-10",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "memcached"
+      }
+    },
+    {
+      "q": "Who owns the ingest service?",
+      "subject": "ingest-service",
+      "predicate": "owns",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "bob"
+      },
+      "via_object": true
+    },
+    {
+      "q": "Who owned the ingest service as of 2026-09-30?",
+      "subject": "ingest-service",
+      "predicate": "owns",
+      "as_of": "2026-09-30",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "alice"
+      },
+      "via_object": true
+    },
+    {
+      "q": "Who owns the billing service?",
+      "subject": "billing-service",
+      "predicate": "owns",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "sarah"
+      },
+      "via_object": true
+    },
+    {
+      "q": "What framework does Project Falcon use?",
+      "subject": "project-falcon",
+      "predicate": "uses",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "dataplex"
+      }
+    },
+    {
+      "q": "When does Falcon beta ship?",
+      "subject": "project-falcon",
+      "predicate": "target_date",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "2026-10-24"
+      }
+    },
+    {
+      "q": "What is Falcon's status?",
+      "subject": "project-falcon",
+      "predicate": "status",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "beta"
+      }
+    },
+    {
+      "q": "What is the search migration's status?",
+      "subject": "search-migration",
+      "predicate": "status",
+      "expect": {
+        "status": "CONTESTED"
+      }
+    },
+    {
+      "q": "Which project uses Graviton?",
+      "subject": "graviton",
+      "predicate": "uses",
+      "expect": {
+        "status": "ONLY_EVIDENCE"
+      },
+      "via_object": true
+    },
+    {
+      "q": "Who does Dana report to?",
+      "subject": "dana",
+      "predicate": "reports_to",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "mike"
+      }
+    },
+    {
+      "q": "Who owns search-migration?",
+      "subject": "search-migration",
+      "predicate": "owns",
+      "expect": {
+        "status": "RESOLVED",
+        "object": "alice"
+      },
+      "via_object": true
+    }
+  ]
+}
