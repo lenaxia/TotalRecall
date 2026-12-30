@@ -1,0 +1,28 @@
+{
+ "e2e_fake": {
+  "corpus": "@@FIXTURES@@/corpus/corpus.json"
+ },
+ "e2e_variant": {
+  "name": "unknown_error_code",
+  "request": "list",
+  "what": "{\"type\": \"error\", \"code\": \"nope\"}"
+ },
+ "sources": [
+  {
+   "adapter": {
+    "argv": [
+     "python3",
+     "@@FIXTURES@@/adapter/fake_adapter.py",
+     "--variant",
+     "unknown_error_code"
+    ],
+    "fetch_timeout_seconds": 30,
+    "hello_timeout_seconds": 10,
+    "list_timeout_seconds": 60,
+    "type": "command"
+   },
+   "kind": "email",
+   "name": "mail"
+  }
+ ]
+}

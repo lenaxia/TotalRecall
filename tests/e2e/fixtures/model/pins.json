@@ -1,0 +1,4 @@
+{
+ "note": "chunk_sha256 -> entry key; empty until P6 freezes the real chunk texts (fake_model writes <state>/pins.jsonl; tools/freeze_pins.py turns it into this file)",
+ "pins": {}
+}

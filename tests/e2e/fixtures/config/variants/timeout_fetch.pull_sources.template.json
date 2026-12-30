@@ -1,0 +1,29 @@
+{
+ "e2e_fake": {
+  "corpus": "@@FIXTURES@@/corpus/corpus.json"
+ },
+ "e2e_variant": {
+  "name": "timeout_fetch",
+  "request": "fetch",
+  "what": "sleeps 12 s before answering (config timeout_seconds = 3)"
+ },
+ "sources": [
+  {
+   "adapter": {
+    "argv": [
+     "python3",
+     "@@FIXTURES@@/adapter/fake_adapter.py",
+     "--variant",
+     "timeout_fetch"
+    ],
+    "fetch_timeout_seconds": 30,
+    "hello_timeout_seconds": 2,
+    "list_timeout_seconds": 60,
+    "timeout_seconds": 3,
+    "type": "command"
+   },
+   "kind": "email",
+   "name": "mail"
+  }
+ ]
+}

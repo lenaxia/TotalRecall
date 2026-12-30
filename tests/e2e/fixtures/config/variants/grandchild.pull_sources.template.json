@@ -1,0 +1,29 @@
+{
+ "e2e_fake": {
+  "corpus": "@@FIXTURES@@/corpus/corpus.json"
+ },
+ "e2e_variant": {
+  "name": "grandchild",
+  "request": "list",
+  "what": "starts a child that keeps stdout open for 20 s, prints a valid listing, exits 0 (ADP-12)"
+ },
+ "sources": [
+  {
+   "adapter": {
+    "argv": [
+     "python3",
+     "@@FIXTURES@@/adapter/fake_adapter.py",
+     "--variant",
+     "grandchild"
+    ],
+    "fetch_timeout_seconds": 30,
+    "hello_timeout_seconds": 10,
+    "list_timeout_seconds": 60,
+    "timeout_seconds": 10,
+    "type": "command"
+   },
+   "kind": "email",
+   "name": "mail"
+  }
+ ]
+}

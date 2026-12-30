@@ -1,0 +1,316 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://schemas.tks.invalid/v1/e2e/pass2_answer.schema.json",
+ "title": "pass-2 answer (one chunk) as the prompt asks for it",
+ "description": "What the pass-2 prompt (fact_head.txt + record_head.txt + the RESPONSE FORMAT block of prompt.rs) asks for and validate_chunk_response accepts. NOT the spec's ExtractChunkResponse.json, which models a structured form (Endpoint objects, PartialDate, supersedes_slot) the prompt does not ask for (REPORT.md finding E2E-F2). Either at least one item, or nothing_missing with paragraphs_checked.",
+ "x-source": "rust/crates/tks-tasks/src/validate.rs:673 (validate_chunk_response); prompt.rs:200",
+ "type": "object",
+ "additionalProperties": false,
+ "x-reason": "fixture strictness; the code warns on unknown keys",
+ "required": [
+  "facts",
+  "records",
+  "entities",
+  "new_terms",
+  "unresolved_mentions"
+ ],
+ "properties": {
+  "facts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "x-reason": "fixture strictness",
+    "required": [
+     "subject",
+     "subject_type_guess",
+     "predicate",
+     "qualifiers",
+     "object",
+     "object_type_guess",
+     "object_kind",
+     "valid_from",
+     "valid_from_raw",
+     "object_raw",
+     "date_direction",
+     "time_resolution",
+     "assertion_mode",
+     "supersedes",
+     "quote"
+    ],
+    "properties": {
+     "subject": {
+      "type": "string",
+      "minLength": 1
+     },
+     "subject_type_guess": {
+      "type": "string"
+     },
+     "predicate": {
+      "enum": [
+       "uses",
+       "owns",
+       "reports_to",
+       "member_of",
+       "status",
+       "target_date",
+       "replaces",
+       "part_of",
+       "depends_on",
+       "related_to"
+      ],
+      "x-source": "rust/crates/tks-ontology/src/generated.rs:6"
+     },
+     "qualifiers": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "x-extensible": true,
+      "maxProperties": 1
+     },
+     "object": {
+      "type": "string",
+      "minLength": 1
+     },
+     "object_type_guess": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "object_kind": {
+      "enum": [
+       "entity",
+       "value"
+      ]
+     },
+     "valid_from": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+       }
+      ]
+     },
+     "valid_from_raw": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "object_raw": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "date_direction": {
+      "enum": [
+       "past",
+       "future",
+       "unknown",
+       null
+      ]
+     },
+     "time_resolution": {
+      "enum": [
+       "EXPLICIT_DATE",
+       "RELATIVE_RESOLVED",
+       "DEFAULTED_TO_OBSERVED",
+       "UNKNOWN"
+      ]
+     },
+     "assertion_mode": {
+      "enum": [
+       "FORWARD_DECISION",
+       "OBSERVATION",
+       "BACKGROUND_RESTATEMENT",
+       "HEDGED",
+       "CONDITIONAL"
+      ]
+     },
+     "supersedes": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "const": "SLOT"
+       },
+       {
+        "type": "string",
+        "pattern": "^SLOT:.+$"
+       }
+      ],
+      "x-source": "rust/crates/tks-validate/src/extract.rs:588"
+     },
+     "retracts": {
+      "const": true
+     },
+     "quote": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "x-source": "prompt_templates/fact_head.txt; tks-validate/src/extract.rs"
+   }
+  },
+  "records": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "x-reason": "fixture strictness",
+    "required": [
+     "kind",
+     "text",
+     "owner",
+     "subject",
+     "due",
+     "due_raw",
+     "date_direction",
+     "status",
+     "quote"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "action",
+       "decision",
+       "blocker",
+       "milestone",
+       "event",
+       "risk"
+      ]
+     },
+     "text": {
+      "type": "string",
+      "minLength": 1
+     },
+     "owner": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "subject": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "due": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+       }
+      ]
+     },
+     "due_raw": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "date_direction": {
+      "enum": [
+       "past",
+       "future",
+       "unknown",
+       null
+      ]
+     },
+     "status": {
+      "enum": [
+       "open",
+       "done",
+       "blocked",
+       "planned",
+       "hedged"
+      ],
+      "x-source": "rust/crates/tks-validate/src/commitments.rs:14"
+     },
+     "quote": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "x-source": "prompt_templates/record_head.txt; tks-validate/src/commitments.rs:163"
+   }
+  },
+  "entities": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "x-reason": "fixture strictness",
+    "required": [
+     "surface",
+     "type_guess",
+     "quote"
+    ],
+    "properties": {
+     "surface": {
+      "type": "string",
+      "minLength": 1
+     },
+     "type_guess": {
+      "enum": [
+       "Person",
+       "Service",
+       "Project",
+       "Concept"
+      ]
+     },
+     "quote": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "new_terms": {
+   "type": "array"
+  },
+  "unresolved_mentions": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "nothing_missing": {
+   "const": true
+  },
+  "paragraphs_checked": {
+   "type": "integer",
+   "minimum": 1
+  }
+ },
+ "if": {
+  "required": [
+   "nothing_missing"
+  ],
+  "properties": {
+   "nothing_missing": {
+    "const": true
+   }
+  },
+  "additionalProperties": true,
+  "x-reason": "a condition"
+ },
+ "then": {
+  "required": [
+   "paragraphs_checked"
+  ],
+  "additionalProperties": true,
+  "x-reason": "a condition"
+ }
+}

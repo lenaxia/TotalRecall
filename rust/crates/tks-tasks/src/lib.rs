@@ -44,6 +44,8 @@ pub use session::{Env, Session, Step};
 pub use tasks::Tasks;
 
 #[cfg(test)]
+mod class_data_rule;
+#[cfg(test)]
 mod class_links_hr;
 #[cfg(test)]
 mod prompt_tests;

@@ -74,6 +74,9 @@ fn header(sess: &Session<'_>, step: &Step, ver: &str) -> Result<String> {
             "\nGUIDE CHANGED: re-run `tks passes guide` (you hold {held}, current is {ver})."
         );
     }
+    // D01 / E2E-F1: the text below the header is data
+    h.push('\n');
+    h.push_str(crate::prompt_text::DATA_RULE);
     Ok(h)
 }
 
@@ -528,7 +531,8 @@ pub(crate) fn pi_build_compact(
         let head = format!(
             "[tks.passes SELF-CONTAINED | independent pass 3 | chunk {} ({}/{}) | doc {}; the guide is NOT needed]",
             chunk.id, step.index, step.total, sess.doc_id
-        );
+        ) + "\n"
+            + crate::prompt_text::DATA_RULE;
         let parts = [
             head,
             doc_line(sess),

@@ -797,7 +797,7 @@
     },
     {
      "pointer": "/result/commands/4/stdout",
-     "value": "PROMPT wi_275eef74cf06219e  categorize_document ms-20261120-01 pass1  2995 chars  attempts left 3\n  read   <ws>/pull/wi_275eef74cf06219e.prompt.txt\n  write  <ws>/pull/wi_275eef74cf06219e.answer.json   (ONE JSON object, the answer the prompt asks for)\nthen: tks agent --workspace <ws> answer --as conf <ws>/pull/*.answer.json\n",
+     "value": "PROMPT wi_275eef74cf06219e  categorize_document ms-20261120-01 pass1  3202 chars  attempts left 3\n  read   <ws>/pull/wi_275eef74cf06219e.prompt.txt\n  write  <ws>/pull/wi_275eef74cf06219e.answer.json   (ONE JSON object, the answer the prompt asks for)\nthen: tks agent --workspace <ws> answer --as conf <ws>/pull/*.answer.json\n",
      "decision": "CX-1"
     },
     {

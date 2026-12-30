@@ -1,0 +1,764 @@
+{
+ "owner": "person:rowan-vale",
+ "runs": [
+  {
+   "TKS_FIXED_NOW": "2030-03-04T23:30:00Z",
+   "day": "2030-03-04",
+   "design_new": [
+    {
+     "key": "quarry-cutover.md",
+     "outcome": "written",
+     "rev": 1
+    }
+   ],
+   "drop_folder": {
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-04/quarry-cutover.md"
+   },
+   "manual_add": [],
+   "now": "2030-03-04T23:30:00Z",
+   "run": "R01",
+   "sources": {
+    "chat": [
+     {
+      "key": "quarry/t1",
+      "last": "2030-03-04T19:05:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "mail": [
+     {
+      "key": "m-001",
+      "last": "2030-03-04T17:10:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "meetings": [
+     {
+      "key": "mtg-0304",
+      "last": "2030-03-04T21:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "tickets": [
+     {
+      "key": "lt-101",
+      "last": "2030-03-04T18:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ]
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  },
+  {
+   "TKS_FIXED_NOW": "2030-03-05T23:30:00Z",
+   "day": "2030-03-05",
+   "design_new": [],
+   "drop_folder": {
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-04/quarry-cutover.md"
+   },
+   "manual_add": [],
+   "now": "2030-03-05T23:30:00Z",
+   "run": "R02",
+   "sources": {
+    "chat": [
+     {
+      "key": "dm-ada-rowan/t1",
+      "last": "2030-03-05T18:40:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "mail": [
+     {
+      "key": "m-011",
+      "last": "2030-03-05T15:00:00Z",
+      "outcome": "not_addressed",
+      "rev": 1
+     },
+     {
+      "key": "m-002",
+      "last": "2030-03-05T16:30:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "meetings": [],
+    "tickets": [
+     {
+      "key": "lt-102",
+      "last": "2030-03-05T19:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ]
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  },
+  {
+   "TKS_FIXED_NOW": "2030-03-06T23:30:00Z",
+   "day": "2030-03-06",
+   "design_new": [],
+   "drop_folder": {
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-04/quarry-cutover.md"
+   },
+   "manual_add": [],
+   "now": "2030-03-06T23:30:00Z",
+   "run": "R03",
+   "sources": {
+    "chat": [
+     {
+      "key": "quarry/t1",
+      "last": "2030-03-06T17:20:00Z",
+      "outcome": "written",
+      "rev": 2
+     },
+     {
+      "key": "builds/t1",
+      "last": "2030-03-06T20:10:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "mail": [
+     {
+      "key": "m-003",
+      "last": "2030-03-06T18:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "meetings": [],
+    "tickets": [
+     {
+      "key": "lt-108",
+      "last": "2030-03-06T08:00:00Z",
+      "outcome": "dropped",
+      "rev": 1
+     }
+    ]
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  },
+  {
+   "TKS_FIXED_NOW": "2030-03-07T23:30:00Z",
+   "day": "2030-03-07",
+   "design_new": [],
+   "drop_folder": {
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-04/quarry-cutover.md"
+   },
+   "manual_add": [],
+   "now": "2030-03-07T23:30:00Z",
+   "run": "R04",
+   "sources": {
+    "chat": [],
+    "mail": [
+     {
+      "key": "m-001",
+      "last": "2030-03-07T17:45:00Z",
+      "outcome": "written",
+      "rev": 2
+     },
+     {
+      "key": "m-004",
+      "last": "2030-03-07T20:05:00Z",
+      "outcome": "excluded",
+      "rev": 1
+     },
+     {
+      "key": "m-012",
+      "last": "2030-03-07T21:00:00Z",
+      "outcome": "excluded",
+      "rev": 1
+     }
+    ],
+    "meetings": [],
+    "tickets": [
+     {
+      "key": "lt-103",
+      "last": "2030-03-07T19:30:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ]
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  },
+  {
+   "TKS_FIXED_NOW": "2030-03-08T23:30:00Z",
+   "day": "2030-03-08",
+   "design_new": [],
+   "drop_folder": {
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-04/quarry-cutover.md"
+   },
+   "manual_add": [],
+   "now": "2030-03-08T23:30:00Z",
+   "run": "R05",
+   "sources": {
+    "chat": [],
+    "mail": [
+     {
+      "key": "m-002",
+      "last": "2030-03-08T22:15:00Z",
+      "outcome": "written",
+      "rev": 2
+     }
+    ],
+    "meetings": [
+     {
+      "key": "mtg-0308",
+      "last": "2030-03-08T21:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "tickets": [
+     {
+      "key": "lt-101",
+      "last": "2030-03-08T17:00:00Z",
+      "outcome": "written",
+      "rev": 2
+     }
+    ]
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  },
+  {
+   "TKS_FIXED_NOW": "2030-03-11T23:30:00Z",
+   "day": "2030-03-11",
+   "design_new": [
+    {
+     "key": "quarry-cutover.md",
+     "outcome": "written",
+     "rev": 2
+    }
+   ],
+   "drop_folder": {
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-11/quarry-cutover.md"
+   },
+   "manual_add": [],
+   "now": "2030-03-11T23:30:00Z",
+   "run": "R06",
+   "sources": {
+    "chat": [
+     {
+      "key": "quarry/t2",
+      "last": "2030-03-11T17:30:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "mail": [
+     {
+      "key": "m-005",
+      "last": "2030-03-11T16:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "meetings": [],
+    "tickets": []
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  },
+  {
+   "TKS_FIXED_NOW": "2030-03-12T23:30:00Z",
+   "day": "2030-03-12",
+   "design_new": [],
+   "drop_folder": {
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-11/quarry-cutover.md"
+   },
+   "manual_add": [],
+   "now": "2030-03-12T23:30:00Z",
+   "run": "R07",
+   "sources": {
+    "chat": [],
+    "mail": [
+     {
+      "key": "m-006",
+      "last": "2030-03-12T18:20:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "meetings": [
+     {
+      "key": "mtg-0312",
+      "last": "2030-03-12T21:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "tickets": []
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  },
+  {
+   "TKS_FIXED_NOW": "2030-03-13T23:30:00Z",
+   "day": "2030-03-13",
+   "design_new": [],
+   "drop_folder": {
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-11/quarry-cutover.md"
+   },
+   "manual_add": [],
+   "now": "2030-03-13T23:30:00Z",
+   "run": "R08",
+   "sources": {
+    "chat": [
+     {
+      "key": "dm-ada-rowan/t2",
+      "last": "2030-03-13T22:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "mail": [
+     {
+      "key": "m-001",
+      "last": "2030-03-13T16:40:00Z",
+      "outcome": "written",
+      "rev": 3
+     }
+    ],
+    "meetings": [],
+    "tickets": [
+     {
+      "key": "lt-105",
+      "last": "2030-03-13T19:10:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ]
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  },
+  {
+   "TKS_FIXED_NOW": "2030-03-14T23:30:00Z",
+   "day": "2030-03-14",
+   "design_new": [
+    {
+     "key": "beacon-retention.md",
+     "outcome": "written",
+     "rev": 1
+    }
+   ],
+   "drop_folder": {
+    "beacon-retention.md": "corpus/dropfolder/2030-03-14/beacon-retention.md",
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-11/quarry-cutover.md"
+   },
+   "manual_add": [],
+   "now": "2030-03-14T23:30:00Z",
+   "run": "R09",
+   "sources": {
+    "chat": [],
+    "mail": [
+     {
+      "key": "m-007",
+      "last": "2030-03-14T17:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "meetings": [],
+    "tickets": []
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  },
+  {
+   "TKS_FIXED_NOW": "2030-03-15T23:30:00Z",
+   "day": "2030-03-15",
+   "design_new": [],
+   "drop_folder": {
+    "beacon-retention.md": "corpus/dropfolder/2030-03-14/beacon-retention.md",
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-11/quarry-cutover.md"
+   },
+   "manual_add": [],
+   "now": "2030-03-15T23:30:00Z",
+   "run": "R10",
+   "sources": {
+    "chat": [
+     {
+      "key": "quarry/t3",
+      "last": "2030-03-15T18:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "mail": [],
+    "meetings": [
+     {
+      "key": "mtg-0315",
+      "last": "2030-03-15T21:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "tickets": []
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  },
+  {
+   "TKS_FIXED_NOW": "2030-03-18T23:30:00Z",
+   "day": "2030-03-18",
+   "design_new": [],
+   "drop_folder": {
+    "beacon-retention.md": "corpus/dropfolder/2030-03-14/beacon-retention.md",
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-11/quarry-cutover.md"
+   },
+   "manual_add": [],
+   "now": "2030-03-18T23:30:00Z",
+   "run": "R11",
+   "sources": {
+    "chat": [
+     {
+      "key": "quarry/t3",
+      "last": "2030-03-18T16:05:00Z",
+      "outcome": "written",
+      "rev": 2
+     }
+    ],
+    "mail": [
+     {
+      "key": "m-008",
+      "last": "2030-03-18T17:30:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "meetings": [],
+    "tickets": [
+     {
+      "key": "lt-106",
+      "last": "2030-03-18T18:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ]
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  },
+  {
+   "TKS_FIXED_NOW": "2030-03-19T23:30:00Z",
+   "day": "2030-03-19",
+   "design_new": [],
+   "drop_folder": {
+    "beacon-retention.md": "corpus/dropfolder/2030-03-14/beacon-retention.md",
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-11/quarry-cutover.md"
+   },
+   "manual_add": [
+    {
+     "date_arg": "2030-03-18",
+     "file": "corpus/manual/offsite-notes.md",
+     "kind": "note"
+    },
+    {
+     "date_arg": "2030-03-19",
+     "file": "corpus/manual/vendor-notes.md",
+     "kind": "note"
+    }
+   ],
+   "now": "2030-03-19T23:30:00Z",
+   "run": "R12",
+   "sources": {
+    "chat": [],
+    "mail": [
+     {
+      "key": "m-009",
+      "last": "2030-03-19T16:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "meetings": [],
+    "tickets": []
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks add <manual file> --date <date_arg>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  },
+  {
+   "TKS_FIXED_NOW": "2030-03-20T23:30:00Z",
+   "day": "2030-03-20",
+   "design_new": [
+    {
+     "key": "old-queue-retire.md",
+     "outcome": "written",
+     "rev": 1
+    }
+   ],
+   "drop_folder": {
+    "beacon-retention.md": "corpus/dropfolder/2030-03-14/beacon-retention.md",
+    "old-queue-retire.md": "corpus/dropfolder/2030-03-20/old-queue-retire.md",
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-11/quarry-cutover.md"
+   },
+   "manual_add": [],
+   "now": "2030-03-20T23:30:00Z",
+   "run": "R13",
+   "sources": {
+    "chat": [],
+    "mail": [],
+    "meetings": [
+     {
+      "key": "mtg-0320",
+      "last": "2030-03-20T21:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "tickets": []
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  },
+  {
+   "TKS_FIXED_NOW": "2030-03-21T23:30:00Z",
+   "day": "2030-03-21",
+   "design_new": [],
+   "drop_folder": {
+    "beacon-retention.md": "corpus/dropfolder/2030-03-14/beacon-retention.md",
+    "old-queue-retire.md": "corpus/dropfolder/2030-03-20/old-queue-retire.md",
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-11/quarry-cutover.md"
+   },
+   "manual_add": [],
+   "now": "2030-03-21T23:30:00Z",
+   "run": "R14",
+   "sources": {
+    "chat": [],
+    "mail": [
+     {
+      "key": "m-009",
+      "last": "2030-03-21T23:00:00Z",
+      "outcome": "written",
+      "rev": 2
+     }
+    ],
+    "meetings": [],
+    "tickets": [
+     {
+      "key": "lt-107",
+      "last": "2030-03-21T18:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ]
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  },
+  {
+   "TKS_FIXED_NOW": "2030-03-22T23:30:00Z",
+   "day": "2030-03-22",
+   "design_new": [],
+   "drop_folder": {
+    "beacon-retention.md": "corpus/dropfolder/2030-03-14/beacon-retention.md",
+    "old-queue-retire.md": "corpus/dropfolder/2030-03-20/old-queue-retire.md",
+    "quarry-cutover.md": "corpus/dropfolder/2030-03-11/quarry-cutover.md"
+   },
+   "manual_add": [],
+   "now": "2030-03-22T23:30:00Z",
+   "run": "R15",
+   "sources": {
+    "chat": [
+     {
+      "key": "random/t1",
+      "last": "2030-03-22T19:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "mail": [
+     {
+      "key": "m-010",
+      "last": "2030-03-22T16:00:00Z",
+      "outcome": "written",
+      "rev": 1
+     }
+    ],
+    "meetings": [],
+    "tickets": []
+   },
+   "steps": [
+    "tks daily begin",
+    "tks daily candidates --source mail",
+    "tks daily candidates --source tickets",
+    "tks daily candidates --source chat",
+    "tks daily candidates --source meetings",
+    "tks daily candidates --source design",
+    "tks daily take --source <s> --key <every listed key>",
+    "tks agent drain (fake model)",
+    "tks daily source --source <s> --status ok (each)",
+    "tks daily finish",
+    "check expected/expected.json assertions with after == this run, and every invariant"
+   ]
+  }
+ ],
+ "tz_note": "Pacific: PST until 2030-03-10, PDT after; every run is at 23:30Z, the same calendar day in Pacific."
+}

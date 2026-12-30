@@ -77,4 +77,6 @@ pub fn after_ingest(store: &dyn Store, ws: &Workspace, doc_ids: Option<&[String]
 }
 
 #[cfg(test)]
+mod class_as_of_props;
+#[cfg(test)]
 mod tests;

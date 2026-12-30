@@ -1,0 +1,2539 @@
+{
+ "entries": {
+  "sha256:0bea489b127b1350c4c6f64cb2d365288cb5f826901804a69fe4f0e5cf721a0b": {
+   "anchor": "we keep the beacon dashboards",
+   "doc": {
+    "key": "mtg-0312",
+    "rev": 1,
+    "source": "meetings"
+   },
+   "forbid": [],
+   "id": "mtg-0312@r1",
+   "pass1": {
+    "category": "ops review summary",
+    "category_type": "meeting_notes",
+    "expected_item_kinds": [
+     {
+      "kind": "decisions",
+      "max": 5,
+      "min": 0
+     },
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Ops review decisions.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "beacon"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [
+     {
+      "quote": "TQ will rotate",
+      "surface": "TQ",
+      "type_guess": "Service"
+     }
+    ],
+    "facts": [
+     {
+      "assertion_mode": "FORWARD_DECISION",
+      "date_direction": null,
+      "object": "in development",
+      "object_kind": "value",
+      "object_raw": null,
+      "object_type_guess": null,
+      "predicate": "status",
+      "qualifiers": {},
+      "quote": "Decision reversed: we keep the beacon dashboards, because support uses them for the March audit.",
+      "subject": "beacon",
+      "subject_type_guess": "Service",
+      "supersedes": "SLOT",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2030-03-12",
+      "valid_from_raw": null
+     }
+    ],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "decision",
+      "owner": null,
+      "quote": "Decision reversed: we keep the beacon dashboards, because support uses them for the March audit.",
+      "status": "done",
+      "subject": "beacon",
+      "text": "The beacon dashboards are kept because support uses them for the March audit."
+     },
+     {
+      "date_direction": "future",
+      "due": "2030-03-19",
+      "due_raw": "by 2030-03-19",
+      "kind": "action",
+      "owner": "TQ",
+      "quote": "TQ will rotate the orchard-api signing key by 2030-03-19.",
+      "status": "open",
+      "subject": "orchard-api signing key",
+      "text": "TQ rotates the orchard-api signing key by 2030-03-19."
+     }
+    ],
+    "unresolved_mentions": []
+   },
+   "wrong": "owner surface TQ (Tess Quill's initials) with entity type Service; review must ask who TQ is"
+  },
+  "sha256:0f85330b2c36c0f88f4a7f625f1d8fc7d49ffb861a945f2e14b2631637a81db7": {
+   "anchor": "adds the tenant column",
+   "doc": {
+    "key": "lt-103",
+    "rev": 1,
+    "source": "tickets"
+   },
+   "forbid": [],
+   "id": "lt-103@r1",
+   "pass1": {
+    "category": "approval ticket",
+    "category_type": "ticket",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Asks for a schema change approval.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "schema change"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-20",
+      "due_raw": "by 2030-03-20",
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "Please approve the orchard-api schema change (adds the tenant column) by 2030-03-20.",
+      "status": "open",
+      "subject": "orchard-api schema change",
+      "text": "Rowan Vale approves the orchard-api schema change by 2030-03-20."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:17d3e7349407997301cc619aabadc086773161ac53d5cdeffb578e8797e1d8c7": {
+   "anchor": "the March audit needs one quarter of history",
+   "doc": {
+    "key": "beacon-retention.md",
+    "rev": 1,
+    "source": "design"
+   },
+   "forbid": [],
+   "id": "beacon-retention.md@r1",
+   "pass1": {
+    "category": "design note",
+    "category_type": "design_doc",
+    "expected_item_kinds": [
+     {
+      "kind": "decisions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "States the beacon retention.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "beacon"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "decision",
+      "owner": null,
+      "quote": "Decision: we keep 90 days because the March audit needs one quarter of history.",
+      "status": "done",
+      "subject": "beacon",
+      "text": "beacon keeps 90 days of history because the March audit needs one quarter of history."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:23c0f9d48b9321f1f79093e005e6c9d99ecbbc206ebb71cca26d21b0f9a91994": {
+   "anchor": "Mira Solberg runs the beacon audit dry run",
+   "doc": {
+    "key": "offsite-notes.md",
+    "rev": 1,
+    "source": "manual"
+   },
+   "forbid": [],
+   "id": "offsite-notes.md@r1",
+   "pass1": {
+    "category": "offsite notes",
+    "category_type": "meeting_notes",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Offsite agreements.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "beacon audit"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-26",
+      "due_raw": "on 2030-03-26",
+      "kind": "action",
+      "owner": "Mira Solberg",
+      "quote": "We agreed that Mira Solberg runs the beacon audit dry run on 2030-03-26.",
+      "status": "open",
+      "subject": "beacon audit dry run",
+      "text": "Mira Solberg runs the beacon audit dry run on 2030-03-26."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:25ef6d39c0bdbb920030edc8e72eae4f21560c3b944fe404b9652a7ce3e3f5a9": {
+   "anchor": "send the capacity numbers for orchard-api",
+   "doc": {
+    "key": "quarry/t1",
+    "rev": 1,
+    "source": "chat"
+   },
+   "forbid": [
+    "orchard-api peaks at 4,200 requests per second"
+   ],
+   "id": "quarry/t1@r1",
+   "pass1": {
+    "category": "team chat thread",
+    "category_type": "chat",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "A request for capacity numbers.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "capacity"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-06",
+      "due_raw": "by Wednesday",
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "@Rowan Vale can you send the capacity numbers for orchard-api by Wednesday?",
+      "status": "open",
+      "subject": "orchard-api",
+      "text": "Rowan Vale sends the orchard-api capacity numbers by Wednesday."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:28edb50eb2b90a201c5523cec75fc5bbd30667d21d412eea57a8c1f065426b1c": {
+   "anchor": "the new one expires 2031-03-08",
+   "doc": {
+    "key": "lt-101",
+    "rev": 2,
+    "source": "tickets"
+   },
+   "forbid": [],
+   "id": "lt-101@r2",
+   "pass1": {
+    "category": "operations ticket",
+    "category_type": "ticket",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "A certificate rotation, now resolved.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "staging certificate"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-08",
+      "due_raw": "Due 2030-03-08",
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "Please rotate the staging TLS certificate for orchard-api before it expires.",
+      "status": "done",
+      "subject": "orchard-api",
+      "text": "Rowan Vale rotates the orchard-api staging TLS certificate by 2030-03-08."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:29883c41f297510e973ebc977872100a4c2d8fcd4786794c0bf7a2c7e34e7f7c": {
+   "anchor": "retire the beacon dashboards at the end of March",
+   "doc": {
+    "key": "mtg-0304",
+    "rev": 1,
+    "source": "meetings"
+   },
+   "forbid": [],
+   "id": "mtg-0304@r1",
+   "pass1": {
+    "category": "standup summary",
+    "category_type": "meeting_notes",
+    "expected_item_kinds": [
+     {
+      "kind": "decisions",
+      "max": 5,
+      "min": 0
+     },
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Records the standup decisions.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "beacon"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [
+     {
+      "assertion_mode": "FORWARD_DECISION",
+      "date_direction": null,
+      "object": "deprecated",
+      "object_kind": "value",
+      "object_raw": null,
+      "object_type_guess": null,
+      "predicate": "status",
+      "qualifiers": {},
+      "quote": "Decision: retire the beacon dashboards at the end of March, because nobody reads them.",
+      "subject": "beacon",
+      "subject_type_guess": "Service",
+      "supersedes": "SLOT",
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2030-03-04",
+      "valid_from_raw": null
+     }
+    ],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "decision",
+      "owner": null,
+      "quote": "Decision: retire the beacon dashboards at the end of March, because nobody reads them.",
+      "status": "done",
+      "subject": "beacon",
+      "text": "The beacon dashboards are retired at the end of March because nobody reads them."
+     },
+     {
+      "date_direction": "future",
+      "due": "2030-03-12",
+      "due_raw": "by 2030-03-12",
+      "kind": "action",
+      "owner": "Tess Quill",
+      "quote": "Tess Quill will draft the alerting migration plan by 2030-03-12.",
+      "status": "open",
+      "subject": "alerting migration plan",
+      "text": "Tess Quill drafts the alerting migration plan by 2030-03-12."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:2a9838afc6f4de23b215c1d30178edb1d882df58fcdc2934254ab5ea967a55b9": {
+   "anchor": "taking over lantern-ingest from Ivo",
+   "doc": {
+    "key": "quarry/t2",
+    "rev": 1,
+    "source": "chat"
+   },
+   "forbid": [],
+   "id": "quarry/t2@r1",
+   "pass1": {
+    "category": "team chat thread",
+    "category_type": "chat",
+    "expected_item_kinds": [
+     {
+      "kind": "ownership",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Announces an ownership change.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "ownership"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [
+     {
+      "assertion_mode": "FORWARD_DECISION",
+      "date_direction": null,
+      "object": "lantern-ingest",
+      "object_kind": "entity",
+      "object_raw": null,
+      "object_type_guess": "Service",
+      "predicate": "owns",
+      "qualifiers": {},
+      "quote": "Heads up: I'm taking over lantern-ingest from Ivo starting today; Ivo moves to the billing team.",
+      "subject": "Tess Quill",
+      "subject_type_guess": "Person",
+      "supersedes": null,
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2030-03-11",
+      "valid_from_raw": null
+     },
+     {
+      "assertion_mode": "FORWARD_DECISION",
+      "date_direction": null,
+      "object": "lantern-ingest",
+      "object_kind": "entity",
+      "object_raw": null,
+      "object_type_guess": "Service",
+      "predicate": "owns",
+      "qualifiers": {},
+      "quote": "Heads up: I'm taking over lantern-ingest from Ivo starting today; Ivo moves to the billing team.",
+      "retracts": true,
+      "subject": "Ivo Marsh",
+      "subject_type_guess": "Person",
+      "supersedes": null,
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2030-03-11",
+      "valid_from_raw": null
+     },
+     {
+      "assertion_mode": "FORWARD_DECISION",
+      "date_direction": null,
+      "object": "billing team",
+      "object_kind": "entity",
+      "object_raw": null,
+      "object_type_guess": "Team",
+      "predicate": "member_of",
+      "qualifiers": {},
+      "quote": "Heads up: I'm taking over lantern-ingest from Ivo starting today; Ivo moves to the billing team.",
+      "subject": "Ivo Marsh",
+      "subject_type_guess": "Person",
+      "supersedes": null,
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2030-03-11",
+      "valid_from_raw": null
+     }
+    ],
+    "new_terms": [],
+    "records": [],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:2d435555f3742a9e81cde1101fdec981d2ffb4f4129a73e09b85e31de4294831": {
+   "anchor": "the rollback runbook is now overdue",
+   "doc": {
+    "key": "m-009",
+    "rev": 1,
+    "source": "mail"
+   },
+   "forbid": [
+    "Draft runbook attached; review welcome"
+   ],
+   "id": "m-009@r1",
+   "pass1": {
+    "category": "follow-up mail",
+    "category_type": "email_thread",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Chases the overdue runbook.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "runbook"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-21",
+      "due_raw": "by Thursday 2030-03-21",
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "Rowan, the rollback runbook is now overdue; can you send a draft by Thursday 2030-03-21?",
+      "status": "open",
+      "subject": "Quarry rollback runbook",
+      "text": "Rowan Vale sends a draft of the Quarry rollback runbook by 2030-03-21."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:326ced7151b46b69e9ce9c4e7481035ae7e1ea0201bc65f101e1dfc25825805e": {
+   "anchor": "the freeze is 2030-04-08 to 2030-04-10",
+   "doc": {
+    "key": "quarry/t3",
+    "rev": 2,
+    "source": "chat"
+   },
+   "forbid": [],
+   "id": "quarry/t3@r2",
+   "pass1": {
+    "category": "team chat thread",
+    "category_type": "chat",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "A question about freeze dates and its answer.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "freeze"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "@Rowan Vale could you confirm the April freeze dates?",
+      "status": "done",
+      "subject": "April freeze dates",
+      "text": "Rowan Vale confirms the April freeze dates."
+     },
+     {
+      "date_direction": "future",
+      "due": "2030-04-08",
+      "due_raw": "2030-04-08",
+      "kind": "milestone",
+      "owner": null,
+      "quote": "Confirmed: the freeze is 2030-04-08 to 2030-04-10.",
+      "status": "open",
+      "subject": "April freeze",
+      "text": "The April freeze runs from 2030-04-08 to 2030-04-10."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:3a917bc2bd2ab83c2d7b6c3e1db080da5067715c97fe977a4d035ea89474d044": {
+   "anchor": "Draft runbook attached; review welcome",
+   "doc": {
+    "key": "m-009",
+    "rev": 2,
+    "source": "mail"
+   },
+   "forbid": [],
+   "id": "m-009@r2",
+   "pass1": {
+    "category": "follow-up mail thread",
+    "category_type": "email_thread",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "The runbook draft is sent.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "runbook"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-21",
+      "due_raw": "by Thursday 2030-03-21",
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "Rowan, the rollback runbook is now overdue; can you send a draft by Thursday 2030-03-21?",
+      "status": "done",
+      "subject": "Quarry rollback runbook",
+      "text": "Rowan Vale sends a draft of the Quarry rollback runbook by 2030-03-21."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:433263fa92279854b7f3e7bf44ae4c80173cdf4aae1639329575438cdc035b8c": {
+   "anchor": "review the Pellworth vendor contract",
+   "doc": {
+    "key": "m-002",
+    "rev": 1,
+    "source": "mail"
+   },
+   "forbid": [
+    "can you take the Pellworth contract review"
+   ],
+   "id": "m-002@r1",
+   "pass1": {
+    "category": "request mail",
+    "category_type": "email_thread",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Asks for a contract review.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "vendor contract"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [
+     {
+      "quote": "Pellworth vendor contract",
+      "surface": "Pellworth",
+      "type_guess": "Person"
+     }
+    ],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-11",
+      "due_raw": "by 2030-03-11",
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "Rowan, could you review the Pellworth vendor contract by 2030-03-11?",
+      "status": "open",
+      "subject": "Pellworth vendor contract",
+      "text": "Rowan Vale reviews the Pellworth vendor contract by 2030-03-11."
+     }
+    ],
+    "unresolved_mentions": []
+   },
+   "wrong": "entity Pellworth typed Person (it is a vendor company); the review pack must ask about it"
+  },
+  "sha256:46c632f3393356b32ff2e84d73a5c4cb1ed5b5cdad51670301780bfe0f8a3280": {
+   "anchor": "orchard-api peaks at 4,200 requests per second",
+   "doc": {
+    "key": "quarry/t1",
+    "rev": 2,
+    "source": "chat"
+   },
+   "forbid": [],
+   "id": "quarry/t1@r2",
+   "pass1": {
+    "category": "team chat thread",
+    "category_type": "chat",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "A request for capacity numbers and the answer.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "capacity"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-06",
+      "due_raw": "by Wednesday",
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "@Rowan Vale can you send the capacity numbers for orchard-api by Wednesday?",
+      "status": "done",
+      "subject": "orchard-api",
+      "text": "Rowan Vale sends the orchard-api capacity numbers by Wednesday."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:493660b64e3b7d40beaafe48b85d97f4ee8dd6a28ae01293f12f97e618aa30ce": {
+   "anchor": "rotate the staging TLS certificate",
+   "doc": {
+    "key": "lt-101",
+    "rev": 1,
+    "source": "tickets"
+   },
+   "forbid": [
+    "the new one expires 2031-03-08"
+   ],
+   "id": "lt-101@r1",
+   "pass1": {
+    "category": "operations ticket",
+    "category_type": "ticket",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Asks for a certificate rotation.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "staging certificate"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-08",
+      "due_raw": "Due 2030-03-08",
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "Please rotate the staging TLS certificate for orchard-api before it expires.",
+      "status": "open",
+      "subject": "orchard-api",
+      "text": "Rowan Vale rotates the orchard-api staging TLS certificate by 2030-03-08."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:5f27d833e1705858f6e36c579290f44c75786c02062bdbbc681d5216dd4b00ad": {
+   "anchor": "the queue leak fix is in review",
+   "doc": {
+    "key": "m-005",
+    "rev": 1,
+    "source": "mail"
+   },
+   "forbid": [],
+   "id": "m-005@r1",
+   "pass1": {
+    "category": "weekly status mail",
+    "category_type": "status_report",
+    "expected_item_kinds": [
+     {
+      "kind": "status_changes",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Weekly status of the team's projects.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "status"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [
+     {
+      "assertion_mode": "OBSERVATION",
+      "date_direction": null,
+      "object": "at risk",
+      "object_kind": "value",
+      "object_raw": null,
+      "object_type_guess": null,
+      "predicate": "status",
+      "qualifiers": {},
+      "quote": "Quarry: at risk (the queue leak fix is in review).",
+      "subject": "Quarry",
+      "subject_type_guess": "Project",
+      "supersedes": null,
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2030-03-11",
+      "valid_from_raw": null
+     },
+     {
+      "assertion_mode": "OBSERVATION",
+      "date_direction": null,
+      "object": "in development",
+      "object_kind": "value",
+      "object_raw": null,
+      "object_type_guess": null,
+      "predicate": "status",
+      "qualifiers": {},
+      "quote": "beacon: in development.",
+      "subject": "beacon",
+      "subject_type_guess": "Service",
+      "supersedes": null,
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2030-03-11",
+      "valid_from_raw": null
+     }
+    ],
+    "new_terms": [],
+    "records": [],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:66c7e0929b19fcd456799134206ccba2bf7a99e8fa5aa5cdcde31ee0db53ea04": {
+   "anchor": "Quarry slips again: the new target date is 2030-04-12",
+   "doc": {
+    "key": "m-001",
+    "rev": 3,
+    "source": "mail"
+   },
+   "forbid": [],
+   "id": "m-001@r3",
+   "pass1": {
+    "category": "project mail thread",
+    "category_type": "email_thread",
+    "expected_item_kinds": [
+     {
+      "kind": "milestones",
+      "max": 5,
+      "min": 0
+     },
+     {
+      "kind": "ownership",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Announces Quarry and its two slips.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "Quarry plan"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [
+     {
+      "assertion_mode": "FORWARD_DECISION",
+      "date_direction": "future",
+      "object": "2030-03-15",
+      "object_kind": "value",
+      "object_raw": "2030-03-15",
+      "object_type_guess": null,
+      "predicate": "target_date",
+      "qualifiers": {},
+      "quote": "The Quarry target date is 2030-03-15.",
+      "subject": "Quarry",
+      "subject_type_guess": "Project",
+      "supersedes": null,
+      "time_resolution": "EXPLICIT_DATE",
+      "valid_from": "2030-03-04",
+      "valid_from_raw": null
+     },
+     {
+      "assertion_mode": "FORWARD_DECISION",
+      "date_direction": "future",
+      "object": "2030-03-29",
+      "object_kind": "value",
+      "object_raw": "2030-03-29",
+      "object_type_guess": null,
+      "predicate": "target_date",
+      "qualifiers": {},
+      "quote": "Update: the Quarry target date moves to 2030-03-29 because the load tests found a queue leak.",
+      "subject": "Quarry",
+      "subject_type_guess": "Project",
+      "supersedes": "SLOT",
+      "time_resolution": "EXPLICIT_DATE",
+      "valid_from": "2030-03-07",
+      "valid_from_raw": null
+     },
+     {
+      "assertion_mode": "FORWARD_DECISION",
+      "date_direction": "future",
+      "object": "2030-04-12",
+      "object_kind": "value",
+      "object_raw": "2030-04-12",
+      "object_type_guess": null,
+      "predicate": "target_date",
+      "qualifiers": {},
+      "quote": "Quarry slips again: the new target date is 2030-04-12.",
+      "subject": "Quarry",
+      "subject_type_guess": "Project",
+      "supersedes": "SLOT",
+      "time_resolution": "EXPLICIT_DATE",
+      "valid_from": "2030-03-13",
+      "valid_from_raw": null
+     },
+     {
+      "assertion_mode": "OBSERVATION",
+      "date_direction": null,
+      "object": "lantern-ingest",
+      "object_kind": "entity",
+      "object_raw": null,
+      "object_type_guess": "Service",
+      "predicate": "owns",
+      "qualifiers": {},
+      "quote": "Ivo Marsh owns lantern-ingest for the duration of Quarry.",
+      "subject": "Ivo Marsh",
+      "subject_type_guess": "Person",
+      "supersedes": null,
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2030-03-04",
+      "valid_from_raw": null
+     }
+    ],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-04-12",
+      "due_raw": "2030-04-12",
+      "kind": "milestone",
+      "owner": null,
+      "quote": "Quarry slips again: the new target date is 2030-04-12.",
+      "status": "open",
+      "subject": "Quarry",
+      "text": "Quarry cutover is targeted for 2030-04-12."
+     },
+     {
+      "date_direction": "future",
+      "due": "2030-04-05",
+      "due_raw": "2030-04-05",
+      "kind": "milestone",
+      "owner": null,
+      "quote": "The vendor patch for the queue leak lands on 2030-04-05.",
+      "status": "open",
+      "subject": "queue leak patch",
+      "text": "The vendor patch for the queue leak lands on 2030-04-05."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:6a0a766ce7600f960c4f502ba1ca136a264a3a709e0061474ccc7d403ce26afd": {
+   "anchor": "moves to 2030-03-29 because the load tests found a queue leak",
+   "doc": {
+    "key": "m-001",
+    "rev": 2,
+    "source": "mail"
+   },
+   "forbid": [
+    "Quarry slips again: the new target date is 2030-04-12"
+   ],
+   "id": "m-001@r2",
+   "pass1": {
+    "category": "project mail thread",
+    "category_type": "email_thread",
+    "expected_item_kinds": [
+     {
+      "kind": "milestones",
+      "max": 5,
+      "min": 0
+     },
+     {
+      "kind": "ownership",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Announces Quarry and its first slip.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "Quarry plan"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [
+     {
+      "assertion_mode": "FORWARD_DECISION",
+      "date_direction": "future",
+      "object": "2030-03-15",
+      "object_kind": "value",
+      "object_raw": "2030-03-15",
+      "object_type_guess": null,
+      "predicate": "target_date",
+      "qualifiers": {},
+      "quote": "The Quarry target date is 2030-03-15.",
+      "subject": "Quarry",
+      "subject_type_guess": "Project",
+      "supersedes": null,
+      "time_resolution": "EXPLICIT_DATE",
+      "valid_from": "2030-03-04",
+      "valid_from_raw": null
+     },
+     {
+      "assertion_mode": "FORWARD_DECISION",
+      "date_direction": "future",
+      "object": "2030-03-29",
+      "object_kind": "value",
+      "object_raw": "2030-03-29",
+      "object_type_guess": null,
+      "predicate": "target_date",
+      "qualifiers": {},
+      "quote": "Update: the Quarry target date moves to 2030-03-29 because the load tests found a queue leak.",
+      "subject": "Quarry",
+      "subject_type_guess": "Project",
+      "supersedes": "SLOT",
+      "time_resolution": "EXPLICIT_DATE",
+      "valid_from": "2030-03-07",
+      "valid_from_raw": null
+     },
+     {
+      "assertion_mode": "OBSERVATION",
+      "date_direction": null,
+      "object": "lantern-ingest",
+      "object_kind": "entity",
+      "object_raw": null,
+      "object_type_guess": "Service",
+      "predicate": "owns",
+      "qualifiers": {},
+      "quote": "Ivo Marsh owns lantern-ingest for the duration of Quarry.",
+      "subject": "Ivo Marsh",
+      "subject_type_guess": "Person",
+      "supersedes": null,
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2030-03-04",
+      "valid_from_raw": null
+     }
+    ],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-29",
+      "due_raw": "2030-03-29",
+      "kind": "milestone",
+      "owner": null,
+      "quote": "Update: the Quarry target date moves to 2030-03-29 because the load tests found a queue leak.",
+      "status": "open",
+      "subject": "Quarry",
+      "text": "Quarry cutover is targeted for 2030-03-29."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:6dc892193a6683cfedf181e75510e6cc661465ba745bbe6f9e36a3a3bb7c075a": {
+   "anchor": "Tess approved the orchard-api schema change herself",
+   "doc": {
+    "key": "mtg-0320",
+    "rev": 1,
+    "source": "meetings"
+   },
+   "forbid": [],
+   "id": "mtg-0320@r1",
+   "pass1": {
+    "category": "sync summary",
+    "category_type": "meeting_notes",
+    "expected_item_kinds": [
+     {
+      "kind": "events",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Records the schema approval.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "schema change"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-20",
+      "due_raw": null,
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "Tess approved the orchard-api schema change herself because Rowan was out.",
+      "status": "done",
+      "subject": "orchard-api schema change",
+      "text": "Rowan Vale approves the orchard-api schema change by 2030-03-20."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:72505a2397a43dfd0a3a14020e34fb28ac9651c9c9bc7f3126ed0ed3d2b985f9": {
+   "anchor": "move the April freeze if the vendor patch slips",
+   "doc": {
+    "key": "lt-107",
+    "rev": 1,
+    "source": "tickets"
+   },
+   "forbid": [],
+   "id": "lt-107@r1",
+   "pass1": {
+    "category": "risk ticket",
+    "category_type": "ticket",
+    "expected_item_kinds": [
+     {
+      "kind": "risks",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Raises a schedule risk.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "freeze"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "risk",
+      "owner": null,
+      "quote": "We might need to move the April freeze if the vendor patch slips.",
+      "status": "hedged",
+      "subject": "April freeze",
+      "text": "The April freeze may move if the vendor patch slips."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:762343d9993a1aadd11469b0d18f83211836c2cecec652036f22e3cbdfa80674": {
+   "anchor": "Ivo shared the load test results with the team",
+   "doc": {
+    "key": "mtg-0308",
+    "rev": 1,
+    "source": "meetings"
+   },
+   "forbid": [],
+   "id": "mtg-0308@r1",
+   "pass1": {
+    "category": "weekly meeting summary",
+    "category_type": "meeting_notes",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     },
+     {
+      "kind": "milestones",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Weekly Quarry status.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "Quarry plan"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [
+     {
+      "assertion_mode": "BACKGROUND_RESTATEMENT",
+      "date_direction": "future",
+      "object": "2030-03-29",
+      "object_kind": "value",
+      "object_raw": "2030-03-29",
+      "object_type_guess": null,
+      "predicate": "target_date",
+      "qualifiers": {},
+      "quote": "As decided on Thursday, the Quarry target date is 2030-03-29.",
+      "subject": "Quarry",
+      "subject_type_guess": "Project",
+      "supersedes": null,
+      "time_resolution": "RELATIVE_RESOLVED",
+      "valid_from": "2030-03-07",
+      "valid_from_raw": null
+     }
+    ],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "action",
+      "owner": "Ivo Marsh",
+      "quote": "Ivo shared the load test results with the team.",
+      "status": "done",
+      "subject": "load test results",
+      "text": "Ivo Marsh shares the Quarry load test results."
+     },
+     {
+      "date_direction": "future",
+      "due": "2030-03-13",
+      "due_raw": "by 2030-03-13",
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "Rowan Vale will write the Quarry rollback runbook by 2030-03-13.",
+      "status": "open",
+      "subject": "Quarry rollback runbook",
+      "text": "Rowan Vale writes the Quarry rollback runbook by 2030-03-13."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:7f8826ac4e8cad3568e8514ee1f12c9e17e4855a46bd7c2d997cc034a1ee8ef4": {
+   "anchor": "moves orchard-api off the old queue",
+   "doc": {
+    "key": "m-001",
+    "rev": 1,
+    "source": "mail"
+   },
+   "forbid": [
+    "moves to 2030-03-29 because the load tests found a queue leak",
+    "Quarry slips again: the new target date is 2030-04-12"
+   ],
+   "id": "m-001@r1",
+   "pass1": {
+    "category": "project kickoff mail",
+    "category_type": "email_thread",
+    "expected_item_kinds": [
+     {
+      "kind": "milestones",
+      "max": 5,
+      "min": 0
+     },
+     {
+      "kind": "ownership",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Announces Project Quarry and its target date.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "Quarry plan"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [
+     {
+      "assertion_mode": "FORWARD_DECISION",
+      "date_direction": "future",
+      "object": "2030-03-15",
+      "object_kind": "value",
+      "object_raw": "2030-03-15",
+      "object_type_guess": null,
+      "predicate": "target_date",
+      "qualifiers": {},
+      "quote": "The Quarry target date is 2030-03-15.",
+      "subject": "Quarry",
+      "subject_type_guess": "Project",
+      "supersedes": null,
+      "time_resolution": "EXPLICIT_DATE",
+      "valid_from": "2030-03-04",
+      "valid_from_raw": null
+     },
+     {
+      "assertion_mode": "OBSERVATION",
+      "date_direction": null,
+      "object": "lantern-ingest",
+      "object_kind": "entity",
+      "object_raw": null,
+      "object_type_guess": "Service",
+      "predicate": "owns",
+      "qualifiers": {},
+      "quote": "Ivo Marsh owns lantern-ingest for the duration of Quarry.",
+      "subject": "Ivo Marsh",
+      "subject_type_guess": "Person",
+      "supersedes": null,
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2030-03-04",
+      "valid_from_raw": null
+     }
+    ],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-15",
+      "due_raw": "2030-03-15",
+      "kind": "milestone",
+      "owner": null,
+      "quote": "The Quarry target date is 2030-03-15.",
+      "status": "open",
+      "subject": "Quarry",
+      "text": "Quarry cutover is targeted for 2030-03-15."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:8a1e2fa47d670260b98e15996fc7be6be91d7d4258585914e6ef07980c3f7eca": {
+   "anchor": "Quarry: on track for 2030-04-12",
+   "doc": {
+    "key": "m-010",
+    "rev": 1,
+    "source": "mail"
+   },
+   "forbid": [],
+   "id": "m-010@r1",
+   "pass1": {
+    "category": "weekly status mail",
+    "category_type": "status_report",
+    "expected_item_kinds": [
+     {
+      "kind": "status_changes",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Weekly status of the team's projects.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "status"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [
+     {
+      "assertion_mode": "OBSERVATION",
+      "date_direction": null,
+      "object": "on track",
+      "object_kind": "value",
+      "object_raw": null,
+      "object_type_guess": null,
+      "predicate": "status",
+      "qualifiers": {},
+      "quote": "Quarry: on track for 2030-04-12.",
+      "subject": "Quarry",
+      "subject_type_guess": "Project",
+      "supersedes": null,
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2030-03-22",
+      "valid_from_raw": null
+     },
+     {
+      "assertion_mode": "BACKGROUND_RESTATEMENT",
+      "date_direction": "future",
+      "object": "2030-04-12",
+      "object_kind": "value",
+      "object_raw": "2030-04-12",
+      "object_type_guess": null,
+      "predicate": "target_date",
+      "qualifiers": {},
+      "quote": "Quarry: on track for 2030-04-12.",
+      "subject": "Quarry",
+      "subject_type_guess": "Project",
+      "supersedes": null,
+      "time_resolution": "EXPLICIT_DATE",
+      "valid_from": "2030-03-22",
+      "valid_from_raw": null
+     },
+     {
+      "assertion_mode": "OBSERVATION",
+      "date_direction": null,
+      "object": "in development",
+      "object_kind": "value",
+      "object_raw": null,
+      "object_type_guess": null,
+      "predicate": "status",
+      "qualifiers": {},
+      "quote": "beacon: in development.",
+      "subject": "beacon",
+      "subject_type_guess": "Service",
+      "supersedes": null,
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2030-03-22",
+      "valid_from_raw": null
+     }
+    ],
+    "new_terms": [],
+    "records": [],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:8f7b9df55f7964f324cc265d16e391a4fad9d5c11d71c0a5529b32a4727c625f": {
+   "anchor": "we use a big-bang cutover because",
+   "doc": {
+    "key": "quarry-cutover.md",
+    "rev": 1,
+    "source": "design"
+   },
+   "forbid": [],
+   "id": "quarry-cutover.md@r1",
+   "pass1": {
+    "category": "design document",
+    "category_type": "design_doc",
+    "expected_item_kinds": [
+     {
+      "kind": "decisions",
+      "max": 5,
+      "min": 0
+     },
+     {
+      "kind": "risks",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Describes how orchard-api is cut over.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "cutover"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "decision",
+      "owner": null,
+      "quote": "Decision: we use a big-bang cutover because the dual-write path doubles the load on lantern-ingest.",
+      "status": "done",
+      "subject": "Quarry",
+      "text": "Quarry uses a big-bang cutover because the dual-write path doubles the load on lantern-ingest."
+     },
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "risk",
+      "owner": null,
+      "quote": "A rollback needs a runbook; nobody has written one yet.",
+      "status": "open",
+      "subject": "Quarry",
+      "text": "A rollback needs a runbook and none exists yet."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:932dd8c2797732b90e0bb713d53dd12fb5a9849336dac54df03f6f1e99f43bdf": {
+   "anchor": "Please confirm the invoice address for the March order",
+   "doc": {
+    "key": "lt-102",
+    "rev": 1,
+    "source": "tickets"
+   },
+   "forbid": [],
+   "id": "lt-102@r1",
+   "pass1": {
+    "category": "vendor ticket",
+    "category_type": "ticket",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "A vendor asks to confirm an invoice address.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "invoice"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "action",
+      "owner": "Otto Reyes",
+      "quote": "Please confirm the invoice address for the March order.",
+      "status": "open",
+      "subject": "invoice address",
+      "text": "Otto Reyes confirms the invoice address for the March order."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:9549f49feeb699720f66a133ac59d14aad8653c293bcc6dcfbc27cf6cf28457f": {
+   "anchor": "the staging build is green again",
+   "doc": {
+    "key": "builds/t1",
+    "rev": 1,
+    "source": "chat"
+   },
+   "forbid": [],
+   "id": "builds/t1@r1",
+   "pass1": {
+    "category": "status chat",
+    "category_type": "chat",
+    "expected_item_kinds": [
+     {
+      "kind": "events",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Tells the owner the build is green.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "build"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "event",
+      "owner": null,
+      "quote": "FYI @Rowan Vale the staging build is green again.",
+      "status": "done",
+      "subject": "staging build",
+      "text": "The staging build is green again."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:95d6661799e3dd25938ffff95e37dd26fbc6390e17cb4ce3bd9533e95ed0c2fc": {
+   "anchor": "Pellworth sends the renewal quote",
+   "doc": {
+    "key": "vendor-notes.md",
+    "rev": 1,
+    "source": "manual"
+   },
+   "forbid": [],
+   "id": "vendor-notes.md@r1",
+   "pass1": {
+    "category": "vendor notes",
+    "category_type": "other",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Notes about a vendor renewal.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "vendor"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-29",
+      "due_raw": "by 2030-03-29",
+      "kind": "action",
+      "owner": "Pellworth",
+      "quote": "Pellworth sends the renewal quote by 2030-03-29.",
+      "status": "open",
+      "subject": "renewal quote",
+      "text": "Pellworth sends the renewal quote by 2030-03-29."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:9994fb628905b6819668b94587a7f3cb254ecb536648afbac595a78c53d01b63": {
+   "anchor": "the archive job runs at 02:00",
+   "doc": {
+    "key": "m-007",
+    "rev": 1,
+    "source": "mail"
+   },
+   "forbid": [],
+   "id": "m-007@r1",
+   "invalid": "every attempt answers `records` as a string; the item fails after max attempts",
+   "pass1": {
+    "category": "notes mail",
+    "category_type": "email_thread",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Describes the archive job.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "archive"
+     }
+    ]
+   },
+   "pass2": {
+    "__always_invalid__": true,
+    "answer": {
+     "facts": [],
+     "records": "not a list"
+    }
+   }
+  },
+  "sha256:a8a6e1b842a3cf4729dbf3594c1894eec077bd8c4efe2db1b100d433a3d757e7": {
+   "anchor": "retire the old orchard-api queue two weeks after",
+   "doc": {
+    "key": "old-queue-retire.md",
+    "rev": 1,
+    "source": "design"
+   },
+   "forbid": [],
+   "id": "old-queue-retire.md@r1",
+   "pass1": {
+    "category": "design note",
+    "category_type": "design_doc",
+    "expected_item_kinds": [
+     {
+      "kind": "decisions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Decides when the old queue goes away.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "old queue"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [
+     {
+      "assertion_mode": "OBSERVATION",
+      "date_direction": null,
+      "object": "Quarry",
+      "object_kind": "entity",
+      "object_raw": null,
+      "object_type_guess": "Project",
+      "predicate": "depends_on",
+      "qualifiers": {},
+      "quote": "Decision: we retire the old orchard-api queue two weeks after Quarry reaches 100%, because both paths cost double on-call.",
+      "subject": "orchard-api",
+      "subject_type_guess": "Service",
+      "supersedes": null,
+      "time_resolution": "DEFAULTED_TO_OBSERVED",
+      "valid_from": "2030-03-20",
+      "valid_from_raw": null
+     }
+    ],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "decision",
+      "owner": null,
+      "quote": "Decision: we retire the old orchard-api queue two weeks after Quarry reaches 100%, because both paths cost double on-call.",
+      "status": "done",
+      "subject": "old orchard-api queue",
+      "text": "The old orchard-api queue is retired two weeks after Quarry reaches 100% because both paths cost double on-call."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:a921a55751214f37068eaeeb2674c9770a789bf83f9e7299a2320b1fbfe00142": {
+   "anchor": "Prepare the Q2 capacity plan",
+   "doc": {
+    "key": "lt-106",
+    "rev": 1,
+    "source": "tickets"
+   },
+   "forbid": [],
+   "id": "lt-106@r1",
+   "pass1": {
+    "category": "planning ticket",
+    "category_type": "ticket",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Asks for a capacity plan.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "capacity"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-04-15",
+      "due_raw": "by 2030-04-15",
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "Prepare the Q2 capacity plan for orchard-api by 2030-04-15.",
+      "status": "open",
+      "subject": "Q2 capacity plan",
+      "text": "Rowan Vale prepares the Q2 capacity plan for orchard-api by 2030-04-15."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:c36df1f3cc4e1416064d3ac5bdeb8f08ba6ff7822da7ef02ab803f8a026214cb": {
+   "anchor": "the signed copy is in the vendor folder",
+   "doc": {
+    "key": "m-008",
+    "rev": 1,
+    "source": "mail"
+   },
+   "forbid": [],
+   "id": "m-008@r1",
+   "pass1": {
+    "category": "completion mail",
+    "category_type": "email_thread",
+    "expected_item_kinds": [
+     {
+      "kind": "events",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Reports the contract review done.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "vendor contract"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "action",
+      "owner": "Otto Reyes",
+      "quote": "Contract review done;",
+      "status": "done",
+      "subject": "Pellworth vendor contract",
+      "text": "Otto Reyes reviews the Pellworth vendor contract."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:c7ad230994cc9b5d32b984e9aad1a59387d164e0d23513da54a51932b3e68f4e": {
+   "anchor": "happy Friday",
+   "doc": {
+    "key": "random/t1",
+    "rev": 1,
+    "source": "chat"
+   },
+   "forbid": [],
+   "id": "random/t1@r1",
+   "pass1": {
+    "category": "small talk",
+    "category_type": "chat",
+    "expected_item_kinds": [],
+    "key_terms": [],
+    "purpose": "A greeting.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "greeting"
+     }
+    ]
+   },
+   "pass2": {
+    "__nothing_missing__": true
+   }
+  },
+  "sha256:c9b2f23ccf15b389ac581fdb3b149a34d3ea87bd41ef3b2f96c482b210019b59": {
+   "anchor": "can you take the Pellworth contract review",
+   "doc": {
+    "key": "m-002",
+    "rev": 2,
+    "source": "mail"
+   },
+   "forbid": [],
+   "id": "m-002@r2",
+   "pass1": {
+    "category": "request mail thread",
+    "category_type": "email_thread",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "A contract review handed to Otto.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "vendor contract"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [
+     {
+      "quote": "Pellworth contract review",
+      "surface": "Pellworth",
+      "type_guess": "Person"
+     }
+    ],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-11",
+      "due_raw": "by 2030-03-11",
+      "kind": "action",
+      "owner": "Otto Reyes",
+      "quote": "Otto, can you take the Pellworth contract review? I am out on Monday.",
+      "status": "open",
+      "subject": "Pellworth vendor contract",
+      "text": "Otto Reyes reviews the Pellworth vendor contract by 2030-03-11."
+     }
+    ],
+    "unresolved_mentions": []
+   },
+   "wrong": "Pellworth typed Person again (W2)"
+  },
+  "sha256:d05bfe56b38180361fc2775643bb62fbc75cc17d6319c8601b07ed8adb24ec13": {
+   "anchor": "we use a phased cutover because the queue leak",
+   "doc": {
+    "key": "quarry-cutover.md",
+    "rev": 2,
+    "source": "design"
+   },
+   "forbid": [],
+   "id": "quarry-cutover.md@r2",
+   "pass1": {
+    "category": "design document",
+    "category_type": "design_doc",
+    "expected_item_kinds": [
+     {
+      "kind": "decisions",
+      "max": 5,
+      "min": 0
+     },
+     {
+      "kind": "risks",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Describes how orchard-api is cut over.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "cutover"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [
+     {
+      "assertion_mode": "OBSERVATION",
+      "date_direction": "future",
+      "object": "2030-03-25",
+      "object_kind": "value",
+      "object_raw": "2030-03-25",
+      "object_type_guess": null,
+      "predicate": "target_date",
+      "qualifiers": {
+       "milestone": "phase 1 (10%)"
+      },
+      "quote": "10% of traffic on 2030-03-25",
+      "subject": "Quarry",
+      "subject_type_guess": "Project",
+      "supersedes": null,
+      "time_resolution": "EXPLICIT_DATE",
+      "valid_from": "2030-03-11",
+      "valid_from_raw": null
+     }
+    ],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "decision",
+      "owner": null,
+      "quote": "Decision: we use a phased cutover because the queue leak showed that a big-bang cutover is too risky.",
+      "status": "done",
+      "subject": "Quarry",
+      "text": "Quarry uses a phased cutover because the queue leak showed that a big-bang cutover is too risky."
+     },
+     {
+      "date_direction": "future",
+      "due": "2030-03-25",
+      "due_raw": "2030-03-25",
+      "kind": "milestone",
+      "owner": null,
+      "quote": "10% of traffic on 2030-03-25",
+      "status": "open",
+      "subject": "Quarry",
+      "text": "Quarry sends 10% of orchard-api traffic on 2030-03-25."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:d7aca8cad663911696e4f358d21cc1591c714e49253674243b260aa4e310c55d": {
+   "anchor": "send the audit evidence list",
+   "doc": {
+    "key": "m-006",
+    "rev": 1,
+    "source": "mail"
+   },
+   "forbid": [],
+   "id": "m-006@r1",
+   "pass1": {
+    "category": "request mail",
+    "category_type": "email_thread",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Asks for an evidence list.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "audit"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "Rowan, please send the audit evidence list when you get a chance.",
+      "status": "open",
+      "subject": "audit evidence list",
+      "text": "Rowan Vale sends the audit evidence list."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:db6bb2fcbc1556ea181db0865cd44ec16b82ffcfd064ed0c2b78e65dceaf2b46": {
+   "anchor": "Juno Park joins the rotation on 2030-04-01",
+   "doc": {
+    "key": "lt-105",
+    "rev": 1,
+    "source": "tickets"
+   },
+   "forbid": [],
+   "id": "lt-105@r1",
+   "invalid": "attempt 1: status 'finished' and a quote that is not in the text; attempt 2 valid",
+   "pass1": {
+    "category": "planning ticket",
+    "category_type": "ticket",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Asks for a rota update.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "on-call"
+     }
+    ]
+   },
+   "pass2": [
+    {
+     "entities": [],
+     "facts": [],
+     "new_terms": [],
+     "records": [
+      {
+       "date_direction": null,
+       "due": null,
+       "due_raw": null,
+       "kind": "action",
+       "owner": "Juno Park",
+       "quote": "Please update the April rota quickly.",
+       "status": "finished",
+       "subject": null,
+       "text": "Update the rota."
+      }
+     ],
+     "unresolved_mentions": []
+    },
+    {
+     "entities": [],
+     "facts": [
+      {
+       "assertion_mode": "OBSERVATION",
+       "date_direction": null,
+       "object": "on-call rotation",
+       "object_kind": "entity",
+       "object_raw": null,
+       "object_type_guess": "Team",
+       "predicate": "member_of",
+       "qualifiers": {},
+       "quote": "Please update the on-call rota for April; Juno Park joins the rotation on 2030-04-01.",
+       "subject": "Juno Park",
+       "subject_type_guess": "Person",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2030-03-13",
+       "valid_from_raw": null
+      }
+     ],
+     "new_terms": [],
+     "records": [
+      {
+       "date_direction": null,
+       "due": null,
+       "due_raw": null,
+       "kind": "action",
+       "owner": "Juno Park",
+       "quote": "Please update the on-call rota for April;",
+       "status": "open",
+       "subject": "on-call rota",
+       "text": "Juno Park updates the on-call rota for April."
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   ]
+  },
+  "sha256:de6768283604ef4dcfd6d9cb6cf28603e50de0b79cc17575cadc9c580935cdfe": {
+   "anchor": "share the load test results by Friday",
+   "doc": {
+    "key": "m-003",
+    "rev": 1,
+    "source": "mail"
+   },
+   "forbid": [],
+   "id": "m-003@r1",
+   "pass1": {
+    "category": "request mail",
+    "category_type": "email_thread",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "The owner asks Ivo for load test results.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "load test"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-08",
+      "due_raw": "by Friday",
+      "kind": "action",
+      "owner": "Ivo Marsh",
+      "quote": "Ivo, can you share the load test results by Friday?",
+      "status": "open",
+      "subject": "load test results",
+      "text": "Ivo Marsh shares the Quarry load test results by Friday."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:e5d98f2dfde77c63eda272ce0d0c52a91599d5a4ce9a554f760f0088d7320807": {
+   "anchor": "the rollback runbook is due today",
+   "doc": {
+    "key": "dm-ada-rowan/t2",
+    "rev": 1,
+    "source": "chat"
+   },
+   "forbid": [],
+   "id": "dm-ada-rowan/t2@r1",
+   "pass1": {
+    "category": "direct message",
+    "category_type": "chat",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "A follow-up on the runbook.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "runbook"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-13",
+      "due_raw": "due today",
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "Rowan, the rollback runbook is due today, how is it going?",
+      "status": "open",
+      "subject": "Quarry rollback runbook",
+      "text": "Rowan Vale writes the Quarry rollback runbook by 2030-03-13."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:e622f6e6aa68a39c5971503ffc0555085ccd8566daccf8cf414c1cdd06efcd8f": {
+   "anchor": "Phase 1 (10% of traffic) moves to 2030-04-01",
+   "doc": {
+    "key": "mtg-0315",
+    "rev": 1,
+    "source": "meetings"
+   },
+   "forbid": [],
+   "id": "mtg-0315@r1",
+   "pass1": {
+    "category": "weekly meeting summary",
+    "category_type": "meeting_notes",
+    "expected_item_kinds": [
+     {
+      "kind": "milestones",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "Weekly Quarry status.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "Quarry plan"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [
+     {
+      "assertion_mode": "FORWARD_DECISION",
+      "date_direction": "future",
+      "object": "2030-04-01",
+      "object_kind": "value",
+      "object_raw": "2030-04-01",
+      "object_type_guess": null,
+      "predicate": "target_date",
+      "qualifiers": {
+       "milestone": "phase 1 (10%)"
+      },
+      "quote": "Phase 1 (10% of traffic) moves to 2030-04-01.",
+      "subject": "orchard api",
+      "subject_type_guess": "Service",
+      "supersedes": "SLOT",
+      "time_resolution": "EXPLICIT_DATE",
+      "valid_from": "2030-03-15",
+      "valid_from_raw": null
+     }
+    ],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-04-01",
+      "due_raw": "2030-04-01",
+      "kind": "milestone",
+      "owner": null,
+      "quote": "Phase 1 (10% of traffic) moves to 2030-04-01.",
+      "status": "open",
+      "subject": "orchard api",
+      "text": "Quarry phase 1 (10% of traffic) moves to 2030-04-01."
+     }
+    ],
+    "unresolved_mentions": []
+   },
+   "wrong": "subject surface 'orchard api' (spaced) instead of Quarry / orchard-api; review must offer it as an alias of orchard-api"
+  },
+  "sha256:f57a6e2a280f664d6de78f6084acc2c326e396be181d311de890ab049999970b": {
+   "anchor": "could you confirm the April freeze dates",
+   "doc": {
+    "key": "quarry/t3",
+    "rev": 1,
+    "source": "chat"
+   },
+   "forbid": [
+    "the freeze is 2030-04-08 to 2030-04-10"
+   ],
+   "id": "quarry/t3@r1",
+   "pass1": {
+    "category": "team chat thread",
+    "category_type": "chat",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "A question about freeze dates.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "freeze"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "@Rowan Vale could you confirm the April freeze dates?",
+      "status": "open",
+      "subject": "April freeze dates",
+      "text": "Rowan Vale confirms the April freeze dates."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:ff1162337ec61cf61b2bd2620f2c0baf334f4e221992c34a44844f9107904ba0": {
+   "anchor": "join the 3pm sync today",
+   "doc": {
+    "key": "dm-ada-rowan/t1",
+    "rev": 1,
+    "source": "chat"
+   },
+   "forbid": [],
+   "id": "dm-ada-rowan/t1@r1",
+   "pass1": {
+    "category": "direct message",
+    "category_type": "chat",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "A same-day meeting request.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "sync"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": "2030-03-05",
+      "due_raw": "today",
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "quote": "Rowan, can you join the 3pm sync today?",
+      "status": "open",
+      "subject": "3pm sync",
+      "text": "Rowan Vale joins the 3pm sync on 2030-03-05."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  }
+ },
+ "lookup": "sha256 of the normalised anchor (NFC, no BOM, LF, whitespace runs -> one space, casefold); the entry whose normalised anchor occurs in the normalised chunk text and none of whose forbid phrases does",
+ "version": 1
+}

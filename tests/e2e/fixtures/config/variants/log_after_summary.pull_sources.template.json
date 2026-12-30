@@ -1,0 +1,28 @@
+{
+ "e2e_fake": {
+  "corpus": "@@FIXTURES@@/corpus/corpus.json"
+ },
+ "e2e_variant": {
+  "name": "log_after_summary",
+  "request": "list",
+  "what": "log lines before and after the summary (valid)"
+ },
+ "sources": [
+  {
+   "adapter": {
+    "argv": [
+     "python3",
+     "@@FIXTURES@@/adapter/fake_adapter.py",
+     "--variant",
+     "log_after_summary"
+    ],
+    "fetch_timeout_seconds": 30,
+    "hello_timeout_seconds": 10,
+    "list_timeout_seconds": 60,
+    "type": "command"
+   },
+   "kind": "email",
+   "name": "mail"
+  }
+ ]
+}

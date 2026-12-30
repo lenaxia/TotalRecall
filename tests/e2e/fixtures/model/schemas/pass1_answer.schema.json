@@ -1,0 +1,122 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://schemas.tks.invalid/v1/e2e/pass1_answer.schema.json",
+ "title": "pass-1 answer (first reader) as the prompt asks for it",
+ "description": "What prompt_templates/pass1_prompt.txt asks the model to reply and validate_pass1 accepts. In the canned form `topics[].chunks` may be the placeholder \"@@ALL_CHUNKS@@\", which fake_model.py replaces with the chunk ids the prompt lists. Stricter than the validator (which ignores unknown keys): a fixture must not rely on a key the code ignores.",
+ "x-source": "rust/crates/tks-tasks/src/validate.rs:129 (validate_pass1); prompt_templates/pass1_prompt.txt",
+ "type": "object",
+ "additionalProperties": false,
+ "x-reason": "fixture strictness; the code ignores unknown keys",
+ "required": [
+  "category",
+  "category_type",
+  "purpose",
+  "topics"
+ ],
+ "properties": {
+  "category": {
+   "type": "string",
+   "minLength": 1
+  },
+  "category_type": {
+   "enum": [
+    "meeting_notes",
+    "email_thread",
+    "ticket",
+    "design_doc",
+    "plan_or_schedule",
+    "status_report",
+    "chat",
+    "contract",
+    "log_or_alert",
+    "other"
+   ],
+   "x-source": "rust/crates/tks-tasks/src/config.rs:7"
+  },
+  "purpose": {
+   "type": "string",
+   "minLength": 1
+  },
+  "topics": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "chunks"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "chunks": {
+      "anyOf": [
+       {
+        "const": "@@ALL_CHUNKS@@"
+       },
+       {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string",
+         "pattern": "^c[0-9]{3,}$"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "key_terms": {
+   "type": "array",
+   "maxItems": 25
+  },
+  "expected_item_kinds": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kind"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "actions",
+       "decisions",
+       "blockers",
+       "milestones",
+       "events",
+       "risks",
+       "ownership",
+       "dependencies",
+       "status_changes",
+       "dates"
+      ],
+      "x-source": "rust/crates/tks-tasks/src/config.rs:19"
+     },
+     "min": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "max": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   }
+  },
+  "reading_notes": {
+   "type": "string"
+  },
+  "suggested_chunking": {
+   "type": "array",
+   "items": {
+    "type": "integer",
+    "minimum": 0
+   }
+  }
+ }
+}

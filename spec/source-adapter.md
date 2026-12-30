@@ -91,7 +91,7 @@ The files are written into the run directory before the request and are private 
 * Every non-blank line must be one JSON **object** with a string `type` of `hello`, `candidate`, `summary`, `document`, `error` or
   `log`. Anything else (invalid JSON, an array, an unknown or missing `type`, a non-UTF-8 byte) is a protocol error.
 * Output is collected until the program exits; nothing is acted on before that. At most 64 MiB (67 108 864 bytes, counting one byte
-  per line feed) may be written per request; more is a protocol error.
+  per line feed) may be written per request; more is a protocol error, reported at once (the program is stopped then).
 * Standard error is collected too. It is not shown, except that its last line (up to 300 characters) is the reason given for an
   exit code without an error line.
 
@@ -255,9 +255,10 @@ which keeps the source's mark from moving this run, so the next run lists the sa
 | `list` | `timeout_seconds`, else `list_timeout_seconds` | 900 s |
 | `fetch` | `timeout_seconds`, else `fetch_timeout_seconds` | 300 s |
 
-The run polls the program every 20 ms and kills it at the deadline. Only the program itself is killed: a child process it started
-that keeps standard output open keeps the run waiting after the deadline, so an adapter must not leave background processes
-holding its output.
+The run starts the program in its own process group, polls it every 20 ms and kills the whole group at the deadline. When the program
+has exited but a process it started still holds its standard output open, the run waits for the end of the output until the
+deadline (at least 0.5 s), then kills the group and refuses the request (`exited but its output stayed open`). The group is also
+ended after every request, so an adapter must not rely on background processes outliving it.
 
 ## The files the run hands the adapter
 
@@ -356,24 +357,3 @@ else:
     out({"type": "error", "code": "usage", "message": f"unknown request {cmd}"})
     sys.exit(3)
 ```
-
-## Changes from the earlier page (`spec/source-adapter.md`, 2026-12-30 09:16)
-
-* The minimal adapter's `fetch` sent an email with `body_text` and no `messages`; make-doc refuses that. It now sends `messages`.
-* "`body_html`, when not null, is the HTML body of a mail": wrong. It is the body of a design document or meeting summary and is
-  ignored for mail, tickets and chat.
-* "a different major is refused": any protocol string other than exactly `tks-source/1` is refused, also `tks-source/1.1`.
-* Added: `header_source`/`name_prefix` of `pull_sources.json` affect only drop-folder documents; `meta.source` wins over
-  `meta.header_source`; `meta.kind` is not compared with the source's kind; `external_key`, `date` / `received_at` rules.
-* Added: framing details (blank lines skipped, UTF-8, the 64 MiB count, output acted on only after exit, standard error's last
-  line as reason), the decision order of timeout, error line, exit code and shape, "a non-zero exit refuses a valid answer", signals.
-* Added: what each error code and exit code records at `take`, and that item codes on `hello` / `list` refuse the source.
-* Added: the request environment (stdin empty, inherited env and cwd), the flag order, that `hello` runs per `candidates` and not
-  before `fetch`, the one-day window overlap, that an explicit `--since` is not checked, `--until` only with the owner's flag.
-* Added: the three run files with their schemas, the 60-run horizon of `--decided`, that `known.json` covers every source.
-* Added: the per-run limit, `listed_last`, held channels for cut candidates, the reserved summary fields `candidates` and
-  `listed_last`, the reserved candidate field `handled`, that adapter listings are not screened by `excludes.toml`.
-* Clarified: timeouts that are 0 or not integers fall back to the default; `timeout_seconds` never covers `hello`; the kill does not
-  reach the adapter's children.
-* Clarified: key uniqueness and `last` are the adapter's duty; `last` must be convertible to UTC to be matched with decisions.
-* Added: the conformance checklist; the drop folder and `pull_sources.json` details moved to [pull-config.md](pull-config.md).

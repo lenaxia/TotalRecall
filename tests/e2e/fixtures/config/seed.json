@@ -1,0 +1,84 @@
+{
+ "people": {
+  "person:ada-brook": {
+   "aliases": [
+    "Ada"
+   ],
+   "name": "Ada Brook",
+   "type": "Person"
+  },
+  "person:ivo-marsh": {
+   "aliases": [
+    "Ivo"
+   ],
+   "name": "Ivo Marsh",
+   "type": "Person"
+  },
+  "person:juno-park": {
+   "aliases": [
+    "Juno"
+   ],
+   "name": "Juno Park",
+   "type": "Person"
+  },
+  "person:mira-solberg": {
+   "aliases": [
+    "Mira"
+   ],
+   "name": "Mira Solberg",
+   "type": "Person"
+  },
+  "person:otto-reyes": {
+   "aliases": [
+    "Otto"
+   ],
+   "name": "Otto Reyes",
+   "type": "Person"
+  },
+  "person:rowan-vale": {
+   "aliases": [
+    "Rowan"
+   ],
+   "name": "Rowan Vale",
+   "type": "Person"
+  },
+  "person:tess-quill": {
+   "aliases": [
+    "Tess"
+   ],
+   "name": "Tess Quill",
+   "type": "Person"
+  }
+ },
+ "services": {
+  "proj:quarry": {
+   "aliases": [
+    "Project Quarry"
+   ],
+   "name": "Quarry",
+   "type": "Project"
+  },
+  "svc:beacon": {
+   "aliases": [
+    "beacon dashboards"
+   ],
+   "name": "beacon",
+   "type": "Service"
+  },
+  "svc:lantern-ingest": {
+   "aliases": [],
+   "name": "lantern-ingest",
+   "type": "Service"
+  },
+  "svc:orchard-api": {
+   "aliases": [],
+   "name": "orchard-api",
+   "type": "Service"
+  },
+  "team:billing": {
+   "aliases": [],
+   "name": "billing team",
+   "type": "Team"
+  }
+ }
+}

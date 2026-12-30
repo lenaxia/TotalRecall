@@ -1,0 +1,342 @@
+//! Adapter conformance: the protocol client (`tks_pull::adapter::Adapter`) and make-doc against every variant of the fake source
+//! adapter of the e2e fixtures (`tests/e2e/fixtures/adapter/fake_adapter.py --variant NAME`; TEST-PLAN.md section C). Each
+//! variant changes one thing; the table gives today's verdict for it. Where the safe design of TEST-PLAN C differs from today's
+//! code the row says `as_is` with the MISMATCHES row, so the test flips (and the row is edited) when the code is fixed.
+//! Needs `python3`; skipped without it.
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::many_single_char_names
+)] // a test fails by panicking
+
+use serde_json::{Value, json};
+use std::path::{Path, PathBuf};
+use std::time::Instant;
+use tks_pull::adapter::Adapter;
+use tks_pull::make_doc;
+
+const NOW: &str = "2030-03-08T23:30:00Z";
+
+fn fixtures() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../tests/e2e/fixtures")
+}
+
+fn python() -> bool {
+    std::process::Command::new("python3")
+        .arg("-c")
+        .arg("1")
+        .stdin(std::process::Stdio::null())
+        .status()
+        .is_ok_and(|s| s.success())
+}
+
+fn adapter(variant: &str) -> Adapter {
+    let fx = fixtures();
+    Adapter::from_config(&json!({
+        "type": "command",
+        "argv": ["/usr/bin/env", format!("TKS_FIXED_NOW={NOW}"), "python3",
+                 fx.join("adapter/fake_adapter.py").to_string_lossy(), "--variant", variant,
+                 "--corpus", fx.join("corpus/corpus.json").to_string_lossy()],
+        "hello_timeout_seconds": 2, "timeout_seconds": 3}))
+    .unwrap()
+}
+
+/// What one variant does to a request: `Ok(summary)` or `Err(message)`.
+fn run(variant: &str, dir: &Path) -> (String, Result<String, String>) {
+    let a = adapter(variant);
+    let known = dir.join("known.json");
+    std::fs::write(&known, "{}").unwrap();
+    let h = match a.hello(dir) {
+        Ok(h) => h,
+        Err(e) => return ("hello".into(), Err(e.to_string())),
+    };
+    if let Err(e) = h.caps_for("mail", "email") {
+        return ("hello".into(), Err(e.to_string()));
+    }
+    let l = match a.list("mail", "2030-03-01", None, dir, &known, None, None) {
+        Ok(l) => l,
+        Err(e) => return ("list".into(), Err(e.to_string())),
+    };
+    let keys: Vec<&str> = l["candidates"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|c| c["key"].as_str())
+        .collect();
+    let listed = format!("{} candidates, truncated {}", keys.len(), l["truncated"]);
+    let (meta, body) = match a.fetch("mail", "m-002", dir) {
+        Ok(x) => x,
+        Err(e) => return ("fetch".into(), Err(format!("{e:?}"))),
+    };
+    let mut meta = meta;
+    if let Some(b) = body {
+        meta["body_html"] = Value::from(b);
+    }
+    match make_doc::build_document(&meta, None, None) {
+        Ok(d) => {
+            let text = d["text"].as_str().unwrap_or("");
+            // ADP-2: a mail's top-level body_html is not its body
+            let html = if text.contains("This HTML body") {
+                "body_html in the text"
+            } else {
+                "body_html not in the text"
+            };
+            (
+                "fetch".into(),
+                Ok(format!("{listed}; document kind {}; {html}", meta["kind"])),
+            )
+        }
+        Err(e) => ("make-doc".into(), Err(e.to_string())),
+    }
+}
+
+/// `(variant, stage it stops at, verdict)`: `Ok` with a substring of the summary, or `Err` with a substring of the message.
+/// `as_is` names the MISMATCHES row where the safe verdict of TEST-PLAN C is a refusal and the code still accepts.
+enum V {
+    Ok(&'static str),
+    Err(&'static str),
+    AsIs(&'static str, &'static str),
+}
+
+const TABLE: &[(&str, &str, V)] = &[
+    (
+        "good",
+        "fetch",
+        V::Ok("6 candidates, truncated false; document kind \"email\""),
+    ),
+    (
+        "malformed_line",
+        "list",
+        V::Err("adapter protocol: line 2 is not one JSON object"),
+    ),
+    (
+        "non_object_line",
+        "list",
+        V::Err("adapter protocol: line 2 is not one JSON object"),
+    ),
+    ("unknown_type", "list", V::Err("unknown type")),
+    ("missing_type", "list", V::Err("unknown type None")),
+    (
+        "non_utf8",
+        "list",
+        V::Err("adapter protocol: stream did not contain valid UTF-8"),
+    ),
+    ("wrong_version", "hello", V::Err("speaks \"tks-source/2\"")),
+    ("minor_version", "hello", V::Err("speaks \"tks-source/1.1\"")),
+    ("no_protocol", "hello", V::Err("speaks \"\"")),
+    ("hello_missing_source", "hello", V::Err("does not serve mail")),
+    ("hello_wrong_kinds", "hello", V::Err("the source is kind email")),
+    (
+        "hello_bad_marks",
+        "hello",
+        V::Err("marks must be window or per_channel"),
+    ),
+    (
+        "hello_twice",
+        "hello",
+        V::Err("hello must print exactly one message"),
+    ),
+    ("timeout_hello", "hello", V::Err("timed out after 2 s")),
+    ("timeout_list", "list", V::Err("timed out after 3 s")),
+    ("timeout_fetch", "fetch", V::Err("timed out after 3 s")),
+    ("overflow", "list", V::Err("more than 67108864 bytes")),
+    ("exit_nonzero_valid", "list", V::Err("adapter exited 5")),
+    ("exit_refused_stderr", "list", V::Err("credentials expired")),
+    ("exit_usage", "list", V::Err("adapter protocol:")),
+    ("signal", "list", V::Err("adapter exited -1")),
+    ("grandchild", "list", V::Err("its output stayed open")),
+    (
+        "missing_last",
+        "list",
+        V::Err("\"last\" must be an ISO time or null"),
+    ),
+    ("null_last", "fetch", V::Ok("6 candidates")),
+    (
+        "bad_last",
+        "fetch",
+        V::AsIs(
+            "ADP-6 (D15): a `last` only secs_of_iso reads is accepted",
+            "6 candidates",
+        ),
+    ),
+    ("offset_last", "fetch", V::Ok("6 candidates")),
+    ("missing_key", "list", V::Err("one-line \"key\"")),
+    ("multiline_key", "list", V::Err("one-line \"key\"")),
+    (
+        "dup_key",
+        "fetch",
+        V::AsIs("ADP-7 (D16): a duplicate key is listed twice", "7 candidates"),
+    ),
+    ("missing_summary", "list", V::Err("without a summary")),
+    ("two_summaries", "list", V::Err("output after the summary")),
+    (
+        "candidate_after_summary",
+        "list",
+        V::Err("output after the summary"),
+    ),
+    ("log_after_summary", "fetch", V::Ok("6 candidates")),
+    ("blank_lines", "fetch", V::Ok("6 candidates")),
+    ("no_trailing_newline", "fetch", V::Ok("6 candidates")),
+    ("truncated", "fetch", V::Ok("2 candidates, truncated true")),
+    (
+        "cap_ignores_decided",
+        "fetch",
+        V::Ok("2 candidates, truncated true"),
+    ),
+    ("unknown_error_code", "list", V::Err("an unknown code")),
+    ("error_code_missing", "list", V::Err("no code")),
+    (
+        "item_code_on_list",
+        "list",
+        V::Err("the whole source matches an exclusion"),
+    ),
+    ("error_then_valid", "list", V::Err("server busy")),
+    (
+        "wrong_kind",
+        "fetch",
+        V::AsIs(
+            "ADP-5 (D17): a fetched meta.kind other than the source kind is accepted",
+            "document kind \"ticket\"",
+        ),
+    ),
+    ("external_key_differs", "fetch", V::Ok("document kind \"email\"")),
+    (
+        "fetch_two_documents",
+        "fetch",
+        V::Err("fetch must print exactly one message"),
+    ),
+    (
+        "fetch_no_document",
+        "fetch",
+        V::Err("fetch must print exactly one message"),
+    ),
+    (
+        "fetch_email_body_text",
+        "make-doc",
+        V::Err("`messages` is required"),
+    ),
+    (
+        "fetch_body_html_mail",
+        "fetch",
+        V::Ok("body_html not in the text"),
+    ),
+    (
+        "fetch_meta_not_object",
+        "fetch",
+        V::Err("a document needs a \\\"meta\\\" object"),
+    ),
+    ("fetch_refused", "fetch", V::Err("Refused(\"server error\")")),
+    (
+        "fetch_failed",
+        "fetch",
+        V::Err("Refused(\"unexpected answer from the source\")"),
+    ),
+    ("fetch_excluded", "fetch", V::Err("Excluded(")),
+];
+
+#[test]
+fn adapter_conformance_every_variant() {
+    if !python() {
+        eprintln!("python3 not runnable: adapter conformance skipped");
+        return;
+    }
+    let t = tempfile::tempdir().unwrap();
+    // every variant of the fake adapter has a row
+    let src = std::fs::read_to_string(fixtures().join("adapter/fake_adapter.py")).unwrap();
+    let block = &src[src.find("VARIANTS = {").unwrap()..];
+    let block = &block[..block.find("\n}\n").unwrap()];
+    let names: Vec<&str> = block
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix('"')?.split('"').next())
+        .collect();
+    assert_eq!(names.len(), TABLE.len(), "variants {names:?}");
+    let mut out = Vec::new();
+    for (v, stage, want) in TABLE {
+        assert!(names.contains(v), "{v} is not a variant of fake_adapter.py");
+        let start = Instant::now();
+        let (got_stage, r) = run(v, t.path());
+        let secs = start.elapsed().as_secs_f64();
+        let ok = got_stage == *stage
+            && match (want, &r) {
+                (V::Ok(w) | V::AsIs(_, w), Ok(s)) => s.contains(w),
+                (V::Err(w), Err(e)) => e.contains(w),
+                _ => false,
+            };
+        if !ok {
+            out.push(format!(
+                "{v}: want {stage} {}, got {got_stage} {r:?}",
+                match want {
+                    V::Ok(w) => format!("Ok({w})"),
+                    V::Err(w) => format!("Err({w})"),
+                    V::AsIs(row, w) => format!("as-is Ok({w}) [{row}]"),
+                }
+            ));
+        }
+        // ADP-11 / ADP-12: refusals come at once, never after a hang
+        assert!(secs < 15.0, "{v} took {secs:.1} s");
+    }
+    assert!(out.is_empty(), "{out:#?}");
+}
+
+/// ADP-1: the minimal adapter of `spec/source-adapter.md` ("An adapter in a few lines") works end to end: hello, a listing that
+/// leaves out a decided item, and a document make-doc accepts.
+#[test]
+fn adapter_conformance_doc_example() {
+    if !python() {
+        eprintln!("python3 not runnable: skipped");
+        return;
+    }
+    let page = std::fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../spec/source-adapter.md"),
+    )
+    .unwrap();
+    let code = page
+        .split("```python\n")
+        .nth(1)
+        .and_then(|b| b.split("\n```").next())
+        .expect("the page's python block");
+    let t = tempfile::tempdir().unwrap();
+    let script = t.path().join("notes_adapter.py");
+    std::fs::write(&script, code).unwrap();
+    let a = Adapter::from_config(&json!({"type": "command", "argv": ["python3", script.to_string_lossy()]}))
+        .unwrap();
+    let h = a.hello(t.path()).unwrap();
+    assert!(h.caps_for("notes", "email").is_ok());
+    let known = t.path().join("known.json");
+    std::fs::write(&known, "{}").unwrap();
+    let decided = t.path().join("decided.json");
+    std::fs::write(&decided, "{}").unwrap();
+    let l = a
+        .list(
+            "notes",
+            "2030-03-01",
+            None,
+            t.path(),
+            &known,
+            None,
+            Some(&decided),
+        )
+        .unwrap();
+    assert_eq!(l["candidates"][0]["key"], "n-1");
+    std::fs::write(&decided, r#"{"n-1": "2030-03-04T09:15:00Z"}"#).unwrap();
+    let l = a
+        .list(
+            "notes",
+            "2030-03-01",
+            None,
+            t.path(),
+            &known,
+            None,
+            Some(&decided),
+        )
+        .unwrap();
+    assert_eq!(
+        l["candidates"].as_array().map(Vec::len),
+        Some(0),
+        "a decided item is left out"
+    );
+    let (meta, _) = a.fetch("notes", "n-1", t.path()).unwrap();
+    let d = make_doc::build_document(&meta, None, None).unwrap();
+    assert!(d["text"].as_str().unwrap().contains("Ada will ship the beta."));
+}

@@ -1,0 +1,28 @@
+{
+ "e2e_fake": {
+  "corpus": "@@FIXTURES@@/corpus/corpus.json"
+ },
+ "e2e_variant": {
+  "name": "fetch_two_documents",
+  "request": "fetch",
+  "what": "two document lines"
+ },
+ "sources": [
+  {
+   "adapter": {
+    "argv": [
+     "python3",
+     "@@FIXTURES@@/adapter/fake_adapter.py",
+     "--variant",
+     "fetch_two_documents"
+    ],
+    "fetch_timeout_seconds": 30,
+    "hello_timeout_seconds": 10,
+    "list_timeout_seconds": 60,
+    "type": "command"
+   },
+   "kind": "email",
+   "name": "mail"
+  }
+ ]
+}

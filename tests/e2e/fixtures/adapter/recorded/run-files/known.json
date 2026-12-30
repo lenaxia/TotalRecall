@@ -1,0 +1,191 @@
+{
+ "builds/t1": {
+  "date": "2030-03-06",
+  "doc_id": "doc-62e77f01772f",
+  "external_key": "builds/t1",
+  "modified": "2030-03-06",
+  "source": "chat"
+ },
+ "dm-ada-rowan/t1": {
+  "date": "2030-03-05",
+  "doc_id": "doc-d7cb3a353186",
+  "external_key": "dm-ada-rowan/t1",
+  "modified": "2030-03-05",
+  "source": "chat"
+ },
+ "dm-ada-rowan/t2": {
+  "date": "2030-03-13",
+  "doc_id": "doc-3cc0cb3128e1",
+  "external_key": "dm-ada-rowan/t2",
+  "modified": "2030-03-13",
+  "source": "chat"
+ },
+ "lt-101": {
+  "date": "2030-03-08",
+  "doc_id": "doc-43671101614c",
+  "external_key": "lt-101",
+  "modified": "2030-03-08",
+  "source": "tickets"
+ },
+ "lt-102": {
+  "date": "2030-03-05",
+  "doc_id": "doc-c34f8931b76c",
+  "external_key": "lt-102",
+  "modified": "2030-03-05",
+  "source": "tickets"
+ },
+ "lt-103": {
+  "date": "2030-03-07",
+  "doc_id": "doc-dce71a6c3bf6",
+  "external_key": "lt-103",
+  "modified": "2030-03-07",
+  "source": "tickets"
+ },
+ "lt-105": {
+  "date": "2030-03-13",
+  "doc_id": "doc-c37b5be079ad",
+  "external_key": "lt-105",
+  "modified": "2030-03-13",
+  "source": "tickets"
+ },
+ "lt-106": {
+  "date": "2030-03-18",
+  "doc_id": "doc-f7090a56286d",
+  "external_key": "lt-106",
+  "modified": "2030-03-18",
+  "source": "tickets"
+ },
+ "lt-107": {
+  "date": "2030-03-21",
+  "doc_id": "doc-ea7bd4ddc849",
+  "external_key": "lt-107",
+  "modified": "2030-03-21",
+  "source": "tickets"
+ },
+ "m-001": {
+  "date": "2030-03-13",
+  "doc_id": "doc-b1bfdd3b4c37",
+  "external_key": "m-001",
+  "modified": "2030-03-13",
+  "source": "mail"
+ },
+ "m-002": {
+  "date": "2030-03-08",
+  "doc_id": "doc-e3cd3a056cc3",
+  "external_key": "m-002",
+  "modified": "2030-03-08",
+  "source": "mail"
+ },
+ "m-003": {
+  "date": "2030-03-06",
+  "doc_id": "doc-41455a6b323a",
+  "external_key": "m-003",
+  "modified": "2030-03-06",
+  "source": "mail"
+ },
+ "m-005": {
+  "date": "2030-03-11",
+  "doc_id": "doc-9f0afc478be2",
+  "external_key": "m-005",
+  "modified": "2030-03-11",
+  "source": "mail"
+ },
+ "m-006": {
+  "date": "2030-03-12",
+  "doc_id": "doc-949710c6817f",
+  "external_key": "m-006",
+  "modified": "2030-03-12",
+  "source": "mail"
+ },
+ "m-007": {
+  "date": "2030-03-14",
+  "doc_id": "doc-9a935cb2b092",
+  "external_key": "m-007",
+  "modified": "2030-03-14",
+  "source": "mail"
+ },
+ "m-008": {
+  "date": "2030-03-18",
+  "doc_id": "doc-1140a252f068",
+  "external_key": "m-008",
+  "modified": "2030-03-18",
+  "source": "mail"
+ },
+ "m-009": {
+  "date": "2030-03-21",
+  "doc_id": "doc-949c5d442004",
+  "external_key": "m-009",
+  "modified": "2030-03-21",
+  "source": "mail"
+ },
+ "m-010": {
+  "date": "2030-03-22",
+  "doc_id": "doc-f5bcb934568d",
+  "external_key": "m-010",
+  "modified": "2030-03-22",
+  "source": "mail"
+ },
+ "mtg-0304": {
+  "date": "2030-03-04",
+  "doc_id": "doc-5fdc504754a5",
+  "external_key": "mtg-0304",
+  "modified": "2030-03-04",
+  "source": "meetings"
+ },
+ "mtg-0308": {
+  "date": "2030-03-08",
+  "doc_id": "doc-4639f7e0d051",
+  "external_key": "mtg-0308",
+  "modified": "2030-03-08",
+  "source": "meetings"
+ },
+ "mtg-0312": {
+  "date": "2030-03-12",
+  "doc_id": "doc-1bc9dc75dbff",
+  "external_key": "mtg-0312",
+  "modified": "2030-03-12",
+  "source": "meetings"
+ },
+ "mtg-0315": {
+  "date": "2030-03-15",
+  "doc_id": "doc-038d60f07bce",
+  "external_key": "mtg-0315",
+  "modified": "2030-03-15",
+  "source": "meetings"
+ },
+ "mtg-0320": {
+  "date": "2030-03-20",
+  "doc_id": "doc-a2693fedd11c",
+  "external_key": "mtg-0320",
+  "modified": "2030-03-20",
+  "source": "meetings"
+ },
+ "quarry/t1": {
+  "date": "2030-03-06",
+  "doc_id": "doc-fb2d2894e3b1",
+  "external_key": "quarry/t1",
+  "modified": "2030-03-06",
+  "source": "chat"
+ },
+ "quarry/t2": {
+  "date": "2030-03-11",
+  "doc_id": "doc-92f8cb79d7b8",
+  "external_key": "quarry/t2",
+  "modified": "2030-03-11",
+  "source": "chat"
+ },
+ "quarry/t3": {
+  "date": "2030-03-18",
+  "doc_id": "doc-49bb46c6c488",
+  "external_key": "quarry/t3",
+  "modified": "2030-03-18",
+  "source": "chat"
+ },
+ "random/t1": {
+  "date": "2030-03-22",
+  "doc_id": "doc-944fdbe84d07",
+  "external_key": "random/t1",
+  "modified": "2030-03-22",
+  "source": "chat"
+ }
+}

@@ -251,3 +251,30 @@ mod python_checks {
         );
     }
 }
+
+#[cfg(test)]
+mod e2e_fixtures {
+    /// `python3 tests/e2e/fixtures/validate_fixtures.py --skip-slow`: every e2e fixture (the fake adapter's lines in every variant,
+    /// run files, configs, documents, the fake model's answers, the expected outcomes) against the published schemas.
+    #[test]
+    fn spec_e2e_fixtures_validate() {
+        let script = super::spec_dir().join("../tests/e2e/fixtures/validate_fixtures.py");
+        let out = match std::process::Command::new("python3")
+            .arg(&script)
+            .arg("--skip-slow")
+            .stdin(std::process::Stdio::null())
+            .output()
+        {
+            Ok(o) => o,
+            Err(e) => {
+                eprintln!("python3 not runnable ({e}); validate_fixtures.py skipped");
+                return;
+            }
+        };
+        assert!(
+            out.status.success(),
+            "validate_fixtures.py failed:\n{}",
+            String::from_utf8_lossy(&out.stdout)
+        );
+    }
+}

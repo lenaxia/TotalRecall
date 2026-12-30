@@ -453,6 +453,8 @@ pub fn pick_year(
 }
 
 #[cfg(test)]
+mod class_props;
+#[cfg(test)]
 mod class_tests;
 #[cfg(test)]
 mod tests;

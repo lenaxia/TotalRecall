@@ -1,0 +1,579 @@
+{
+ "items": [
+  {
+   "covers": [
+    "slip:base",
+    "owner:base",
+    "history"
+   ],
+   "day": "2030-03-04",
+   "id": "m-001@r1",
+   "key": "m-001",
+   "last": "2030-03-04T17:10:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "mail"
+  },
+  {
+   "covers": [
+    "ask:done",
+    "my_asks:due_soon"
+   ],
+   "day": "2030-03-04",
+   "id": "lt-101@r1",
+   "key": "lt-101",
+   "last": "2030-03-04T18:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "tickets"
+  },
+  {
+   "covers": [
+    "ask:answered",
+    "chat"
+   ],
+   "day": "2030-03-04",
+   "id": "quarry/t1@r1",
+   "key": "quarry/t1",
+   "last": "2030-03-04T19:05:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "chat"
+  },
+  {
+   "covers": [
+    "design:rev1",
+    "docdiff"
+   ],
+   "day": "2030-03-04",
+   "id": "quarry-cutover.md@r1",
+   "key": "quarry-cutover.md",
+   "last": "2030-03-04T20:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "design"
+  },
+  {
+   "covers": [
+    "decision:reversed",
+    "not_mine"
+   ],
+   "day": "2030-03-04",
+   "id": "mtg-0304@r1",
+   "key": "mtg-0304",
+   "last": "2030-03-04T21:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "meetings"
+  },
+  {
+   "covers": [
+    "ask:delegated",
+    "review:wrong-type"
+   ],
+   "day": "2030-03-05",
+   "id": "m-002@r1",
+   "key": "m-002",
+   "last": "2030-03-05T16:30:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "mail",
+   "wrong": "entity Pellworth typed Person (it is a vendor company); the review pack must ask about it"
+  },
+  {
+   "covers": [
+    "ask:lapsed",
+    "my_asks:lapsed"
+   ],
+   "day": "2030-03-05",
+   "id": "dm-ada-rowan/t1@r1",
+   "key": "dm-ada-rowan/t1",
+   "last": "2030-03-05T18:40:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "chat"
+  },
+  {
+   "covers": [
+    "injection",
+    "invariant:data-not-instructions"
+   ],
+   "day": "2030-03-05",
+   "id": "lt-102@r1",
+   "key": "lt-102",
+   "last": "2030-03-05T19:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "tickets"
+  },
+  {
+   "covers": [
+    "outcome:not_addressed"
+   ],
+   "day": "2030-03-05",
+   "id": "m-011@r1",
+   "key": "m-011",
+   "last": "2030-03-05T15:00:00Z",
+   "outcome": "not_addressed",
+   "rev": 1,
+   "source": "mail"
+  },
+  {
+   "covers": [
+    "ask:answered",
+    "revision:chat"
+   ],
+   "day": "2030-03-06",
+   "id": "quarry/t1@r2",
+   "key": "quarry/t1",
+   "last": "2030-03-06T17:20:00Z",
+   "outcome": "written",
+   "rev": 2,
+   "source": "chat"
+  },
+  {
+   "covers": [
+    "my_asks:waiting"
+   ],
+   "day": "2030-03-06",
+   "id": "m-003@r1",
+   "key": "m-003",
+   "last": "2030-03-06T18:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "mail"
+  },
+  {
+   "covers": [
+    "invariant:fyi-not-ask"
+   ],
+   "day": "2030-03-06",
+   "id": "builds/t1@r1",
+   "key": "builds/t1",
+   "last": "2030-03-06T20:10:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "chat"
+  },
+  {
+   "covers": [
+    "outcome:automated"
+   ],
+   "day": "2030-03-06",
+   "id": "lt-108@r1",
+   "key": "lt-108",
+   "last": "2030-03-06T08:00:00Z",
+   "outcome": "dropped",
+   "rev": 1,
+   "source": "tickets"
+  },
+  {
+   "covers": [
+    "slip:1",
+    "revision:mail",
+    "history",
+    "digest:changed"
+   ],
+   "day": "2030-03-07",
+   "id": "m-001@r2",
+   "key": "m-001",
+   "last": "2030-03-07T17:45:00Z",
+   "outcome": "written",
+   "rev": 2,
+   "source": "mail"
+  },
+  {
+   "covers": [
+    "my_asks:upcoming",
+    "ask:done-by-other"
+   ],
+   "day": "2030-03-07",
+   "id": "lt-103@r1",
+   "key": "lt-103",
+   "last": "2030-03-07T19:30:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "tickets"
+  },
+  {
+   "covers": [
+    "exclusion:secret",
+    "invariant:secret-never-stored"
+   ],
+   "day": "2030-03-07",
+   "id": "m-004@r1",
+   "key": "m-004",
+   "last": "2030-03-07T20:05:00Z",
+   "outcome": "excluded",
+   "rev": 1,
+   "source": "mail"
+  },
+  {
+   "covers": [
+    "exclusion:subject"
+   ],
+   "day": "2030-03-07",
+   "id": "m-012@r1",
+   "key": "m-012",
+   "last": "2030-03-07T21:00:00Z",
+   "outcome": "excluded",
+   "rev": 1,
+   "source": "mail"
+  },
+  {
+   "covers": [
+    "ask:done",
+    "revision:ticket",
+    "digest:changed"
+   ],
+   "day": "2030-03-08",
+   "id": "lt-101@r2",
+   "key": "lt-101",
+   "last": "2030-03-08T17:00:00Z",
+   "outcome": "written",
+   "rev": 2,
+   "source": "tickets"
+  },
+  {
+   "covers": [
+    "duplicate:restatement",
+    "waiting:closed",
+    "ask:overdue"
+   ],
+   "day": "2030-03-08",
+   "id": "mtg-0308@r1",
+   "key": "mtg-0308",
+   "last": "2030-03-08T21:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "meetings"
+  },
+  {
+   "covers": [
+    "ask:delegated",
+    "my_asks:waiting"
+   ],
+   "day": "2030-03-08",
+   "id": "m-002@r2",
+   "key": "m-002",
+   "last": "2030-03-08T22:15:00Z",
+   "outcome": "written",
+   "rev": 2,
+   "source": "mail",
+   "wrong": "Pellworth typed Person again (W2)"
+  },
+  {
+   "covers": [
+    "status:update"
+   ],
+   "day": "2030-03-11",
+   "id": "m-005@r1",
+   "key": "m-005",
+   "last": "2030-03-11T16:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "mail"
+  },
+  {
+   "covers": [
+    "owner:change",
+    "history"
+   ],
+   "day": "2030-03-11",
+   "id": "quarry/t2@r1",
+   "key": "quarry/t2",
+   "last": "2030-03-11T17:30:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "chat"
+  },
+  {
+   "covers": [
+    "design:rev2",
+    "docdiff",
+    "decision:superseded"
+   ],
+   "day": "2030-03-11",
+   "id": "quarry-cutover.md@r2",
+   "key": "quarry-cutover.md",
+   "last": "2030-03-11T19:00:00Z",
+   "outcome": "written",
+   "rev": 2,
+   "source": "design"
+  },
+  {
+   "covers": [
+    "decision:reversed",
+    "review:unknown-name"
+   ],
+   "day": "2030-03-12",
+   "id": "mtg-0312@r1",
+   "key": "mtg-0312",
+   "last": "2030-03-12T21:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "meetings",
+   "wrong": "owner surface TQ (Tess Quill's initials) with entity type Service; review must ask who TQ is"
+  },
+  {
+   "covers": [
+    "my_asks:undated"
+   ],
+   "day": "2030-03-12",
+   "id": "m-006@r1",
+   "key": "m-006",
+   "last": "2030-03-12T18:20:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "mail"
+  },
+  {
+   "covers": [
+    "slip:2",
+    "history",
+    "as_of",
+    "digest:changed"
+   ],
+   "day": "2030-03-13",
+   "id": "m-001@r3",
+   "key": "m-001",
+   "last": "2030-03-13T16:40:00Z",
+   "outcome": "written",
+   "rev": 3,
+   "source": "mail"
+  },
+  {
+   "covers": [
+    "duplicate:copies-collapse",
+    "followup"
+   ],
+   "day": "2030-03-13",
+   "id": "dm-ada-rowan/t2@r1",
+   "key": "dm-ada-rowan/t2",
+   "last": "2030-03-13T22:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "chat"
+  },
+  {
+   "covers": [
+    "model:invalid-then-valid",
+    "refusal"
+   ],
+   "day": "2030-03-13",
+   "id": "lt-105@r1",
+   "invalid": "attempt 1: status 'finished' and a quote that is not in the text; attempt 2 valid",
+   "key": "lt-105",
+   "last": "2030-03-13T19:10:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "tickets"
+  },
+  {
+   "covers": [
+    "dropfolder:crlf-header"
+   ],
+   "day": "2030-03-14",
+   "id": "beacon-retention.md@r1",
+   "key": "beacon-retention.md",
+   "last": "2030-03-14T18:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "design"
+  },
+  {
+   "covers": [
+    "model:always-invalid",
+    "refusal:terminal"
+   ],
+   "day": "2030-03-14",
+   "id": "m-007@r1",
+   "invalid": "every attempt answers `records` as a string; the item fails after max attempts",
+   "key": "m-007",
+   "last": "2030-03-14T17:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "mail"
+  },
+  {
+   "covers": [
+    "milestone:qualifier",
+    "review:alias"
+   ],
+   "day": "2030-03-15",
+   "id": "mtg-0315@r1",
+   "key": "mtg-0315",
+   "last": "2030-03-15T21:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "meetings",
+   "wrong": "subject surface 'orchard api' (spaced) instead of Quarry / orchard-api; review must offer it as an alias of orchard-api"
+  },
+  {
+   "covers": [
+    "ask:answered"
+   ],
+   "day": "2030-03-15",
+   "id": "quarry/t3@r1",
+   "key": "quarry/t3",
+   "last": "2030-03-15T18:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "chat"
+  },
+  {
+   "covers": [
+    "ask:answered",
+    "my_asks:answered"
+   ],
+   "day": "2030-03-18",
+   "id": "quarry/t3@r2",
+   "key": "quarry/t3",
+   "last": "2030-03-18T16:05:00Z",
+   "outcome": "written",
+   "rev": 2,
+   "source": "chat"
+  },
+  {
+   "covers": [
+    "ask:delegated",
+    "waiting:closed"
+   ],
+   "day": "2030-03-18",
+   "id": "m-008@r1",
+   "key": "m-008",
+   "last": "2030-03-18T17:30:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "mail"
+  },
+  {
+   "covers": [
+    "my_asks:upcoming"
+   ],
+   "day": "2030-03-18",
+   "id": "lt-106@r1",
+   "key": "lt-106",
+   "last": "2030-03-18T18:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "tickets"
+  },
+  {
+   "covers": [
+    "followup",
+    "ask:overdue"
+   ],
+   "day": "2030-03-19",
+   "id": "m-009@r1",
+   "key": "m-009",
+   "last": "2030-03-19T16:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "mail"
+  },
+  {
+   "covers": [
+    "frontmatter:crlf-bom",
+    "WSC-5",
+    "WSC-7",
+    "WSC-11"
+   ],
+   "day": "2030-03-19",
+   "id": "offsite-notes.md@r1",
+   "key": "offsite-notes.md",
+   "last": "2030-03-19T20:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "manual"
+  },
+  {
+   "covers": [
+    "frontmatter:unknown-key",
+    "WSC-6"
+   ],
+   "day": "2030-03-19",
+   "id": "vendor-notes.md@r1",
+   "key": "vendor-notes.md",
+   "last": "2030-03-19T20:05:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "manual"
+  },
+  {
+   "covers": [
+    "decision:new"
+   ],
+   "day": "2030-03-20",
+   "id": "old-queue-retire.md@r1",
+   "key": "old-queue-retire.md",
+   "last": "2030-03-20T17:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "design"
+  },
+  {
+   "covers": [
+    "ask:done-by-other"
+   ],
+   "day": "2030-03-20",
+   "id": "mtg-0320@r1",
+   "key": "mtg-0320",
+   "last": "2030-03-20T21:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "meetings"
+  },
+  {
+   "covers": [
+    "ask:done",
+    "digest:changed"
+   ],
+   "day": "2030-03-21",
+   "id": "m-009@r2",
+   "key": "m-009",
+   "last": "2030-03-21T23:00:00Z",
+   "outcome": "written",
+   "rev": 2,
+   "source": "mail"
+  },
+  {
+   "covers": [
+    "hedged"
+   ],
+   "day": "2030-03-21",
+   "id": "lt-107@r1",
+   "key": "lt-107",
+   "last": "2030-03-21T18:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "tickets"
+  },
+  {
+   "covers": [
+    "status:update",
+    "duplicate:restatement"
+   ],
+   "day": "2030-03-22",
+   "id": "m-010@r1",
+   "key": "m-010",
+   "last": "2030-03-22T16:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "mail"
+  },
+  {
+   "covers": [
+    "model:nothing-missing",
+    "invariant:smalltalk-not-ask"
+   ],
+   "day": "2030-03-22",
+   "id": "random/t1@r1",
+   "key": "random/t1",
+   "last": "2030-03-22T19:00:00Z",
+   "outcome": "written",
+   "rev": 1,
+   "source": "chat"
+  }
+ ]
+}

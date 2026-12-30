@@ -1,0 +1,19 @@
+# e2e fixtures: the agent config of the drain. Mode 0600 at use (the agent refuses a group/other-readable file).
+# ${E2E_WORKSPACE}, ${E2E_FIXTURES} and ${E2E_STATE} are expanded by tks-agent from the environment.
+workspace = "${E2E_WORKSPACE}"
+
+[transport]
+type = "command"
+argv = ["python3", "${E2E_FIXTURES}/model/fake_model.py", "--answers", "${E2E_FIXTURES}/model/answers.json", "--state", "${E2E_STATE}", "--pins", "${E2E_FIXTURES}/model/pins.json"]
+prompt_via = "stdin"
+timeout_seconds = 30
+local = true
+
+[passes]
+compact = 1
+
+[drain]
+workers = 1
+max_item_tries = 3
+backoff_base_seconds = 0
+backoff_max_seconds = 0

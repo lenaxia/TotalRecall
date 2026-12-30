@@ -546,7 +546,8 @@ fn contextual(
             rolling.join("\n")
         };
         Ok(format!(
-            "{task}\n\n# PART A — FACTS\n{}\n# PART B — COMMITMENTS / RECORDS\n{}\n# THIS DOCUMENT\n- id: {}; type={}; date={} (observed_at; resolve relative dates against it){meta_part}\n## Summary from the first reader (pass 1)\n{}\n## ROLLING TERMS (established earlier in this document, plus pass-1 key terms)\n{rolling}\n\nGlossary note: {gl}the known-entity list in PART A is limited to entities named in this chunk; any other surface is an unknown entity (give it as written).\n\n{ctx_records}\n# THIS CHUNK\n{}\n\n{}",
+            "{task}\n{}\n\n# PART A — FACTS\n{}\n# PART B — COMMITMENTS / RECORDS\n{}\n# THIS DOCUMENT\n- id: {}; type={}; date={} (observed_at; resolve relative dates against it){meta_part}\n## Summary from the first reader (pass 1)\n{}\n## ROLLING TERMS (established earlier in this document, plus pass-1 key terms)\n{rolling}\n\nGlossary note: {gl}the known-entity list in PART A is limited to entities named in this chunk; any other surface is an unknown entity (give it as written).\n\n{ctx_records}\n# THIS CHUNK\n{}\n\n{}",
+            crate::prompt_text::DATA_RULE,
             fact_head(sess.store, &scoped, &sess.meta, &rules)?,
             record_head(),
             sess.doc_id,
