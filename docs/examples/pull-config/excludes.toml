@@ -1,4 +1,4 @@
-# excludes.toml: what tools/pull/make_doc.py must NEVER write (task livews). A document that matches is not written and not ingested; one line
+# excludes.toml: what make-doc (the pull) must NEVER write. A document that matches is not written and not ingested; one line
 # {at, kind, key, reason} goes to excluded.log.jsonl (no subject, no text). Matching is on the subject, the converted text AND the raw HTML / text you passed.
 # Edit this file when the owner adds a standing exclusion; it is read on every call. Regular expressions: use TOML 'literal strings' (no escaping).
 
