@@ -194,10 +194,9 @@ cargo run -p conformance-rs -- --baseline conformance-baseline.json             
 cargo run -p conformance-rs --bin scenarios-rs -- --repo .. --l1                       # the executable scenarios through the dispatcher
 ```
 
-**Disk and time.** A debug test build of the whole workspace (`cargo test --workspace --no-run`) is 4.9 GB of `target/debug` with
-the dev profile of `Cargo.toml` (line tables only, none for dependencies, `split-debuginfo = "unpacked"`, no incremental cache for
-tests); with full debuginfo it was 29 GB and filled a 30 GB disk. Keep about 7 GB free for it (10 GB with a release build beside
-it). Running the whole suite takes ~25 min on 16 cores: while you work, run the crates you touch (`cargo test -q -p <crate>`) and
+**Disk and time.** A debug test build of the whole workspace (`cargo test --workspace --no-run`) is 8.0 GB of `target/debug` with
+the dev profile of `Cargo.toml` (line tables only, none for dependencies); with full debuginfo it was 29 GB and filled a 30 GB disk.
+Keep about 10 GB free for it (13 GB with a release build beside it). Running the whole suite takes ~25 min on 16 cores: while you work, run the crates you touch (`cargo test -q -p <crate>`) and
 leave `--workspace` for the final check. Panics and `RUST_BACKTRACE=1` still name file:line; for a debugger session, build the crate with
 full debuginfo: `CARGO_PROFILE_DEV_DEBUG=2 cargo test -p <crate>`. `conformance-rs --gate all` takes ~7 min in a debug build and
 writes nothing into the checkout except `rust/conformance-results/` (ignored); the scale cases' generated corpora live under
