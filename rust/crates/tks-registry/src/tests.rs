@@ -5,7 +5,7 @@ use serde_json::json;
 #[test]
 fn stamp_adds_the_envelope_last_and_keeps_given_keys() {
     let ev = json!({"status": "alias", "surface": "Ada", "entity_id": "ent_ada"});
-    let out = stamp(&[ev], 3, Some("mk"), "2026-12-14T00:00:00Z").unwrap();
+    let out = stamp(&[ev], 3, Some("ada-brook"), "2026-12-14T00:00:00Z").unwrap();
     let keys: Vec<&str> = out[0].keys().map(String::as_str).collect();
     assert_eq!(
         keys,
@@ -18,11 +18,11 @@ fn stamp_adds_the_envelope_last_and_keeps_given_keys() {
             "decided_at"
         ]
     );
-    assert_eq!(out[0]["actor"], json!("mk"));
+    assert_eq!(out[0]["actor"], json!("ada-brook"));
     let auto = stamp(
         &[json!({"status": "auto_decision", "created_at": "x"})],
         1,
-        Some("mk"),
+        Some("ada-brook"),
         "now",
     )
     .unwrap();

@@ -1,6 +1,6 @@
 //! `pyrx`: a backtracking regular expression engine with the semantics of Python's `re` module for `str` patterns.
 //!
-//! Why not the `regex` crate: the pull tooling matches patterns the OWNER writes (`excludes.toml`, `hr_keywords.txt`) in Python syntax
+//! Why not the `regex` crate: the pull tooling matches patterns the OWNER writes (`excludes.toml`, the `skip_*_rules` of `pull_sources.json`) in Python syntax
 //! (lookahead, lookbehind, backreferences, inline flags), and the reference tools use Python's alternation priority and greedy
 //! backtracking. `tks-dates::pyre` covers only the 25 patterns of the date module (no `\d`, no flags beyond `i`), so this is the general
 //! engine.

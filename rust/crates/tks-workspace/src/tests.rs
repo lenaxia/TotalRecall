@@ -193,7 +193,7 @@ fn post_m7_policies_round_trip_and_are_emitted_only_when_set() {
         d["poc"],
         json!({"derive": true, "sources_auto": true, "sources_auto_max": null, "leases": "off", "idempotency_days": 7})
     );
-    let v = json!({"poc": {"owner": "mk", "passes": {"review": 1, "chunk_target": "900"}, "derive_rule_version": 5,
+    let v = json!({"poc": {"owner": "ada-brook", "passes": {"review": 1, "chunk_target": "900"}, "derive_rule_version": 5,
                            "promote_gate": false, "backlog": {"daily_review": 10, "weights": {"query": 7.0}}}});
     let p = WorkspacePolicies::from_value(Some(&v)).unwrap();
     assert_eq!(
@@ -204,7 +204,7 @@ fn post_m7_policies_round_trip_and_are_emitted_only_when_set() {
     assert!((p.backlog.weight("query", 0.0) - 7.0).abs() < f64::EPSILON);
     assert!((p.backlog.weight("owner", 0.0) - 4.0).abs() < f64::EPSILON);
     let poc = &p.to_value()["poc"];
-    assert_eq!(poc["owner"], json!("mk"));
+    assert_eq!(poc["owner"], json!("ada-brook"));
     assert_eq!(poc["passes"], json!({"chunk_target": 900, "review": 1}));
     assert_eq!(poc["derive_rule_version"], json!(5));
     assert_eq!(poc["promote_gate"], json!(false));

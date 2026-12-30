@@ -266,7 +266,7 @@ fn add_refs(s: &dyn Store, fid: &str) {
     .unwrap();
     s.execute(
         "INSERT INTO review_audit(audit_id, seq, created_at, actor, source, action, surfaces_json, answer, before_json, effects_json) \
-         VALUES ('a-1', 1, ?, 'mk', 'review', 'alias', '[]', 'alias:hlg-1', ?, ?)",
+         VALUES ('a-1', 1, ?, 'ada-brook', 'review', 'alias', '[]', 'alias:hlg-1', ?, ?)",
         &[json!(NOW), json!(format!("{{\"log_lines\": [\"{{\\\"fact\\\": \\\"{fid}\\\"}}\"]}}")),
           json!(format!("{{\"promoted\": [{{\"staged\": \"st-1\", \"fact\": \"{fid}\"}}]}}"))],
     )
