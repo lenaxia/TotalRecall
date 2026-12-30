@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/SlotValue.json",
+  "title": "SlotValue",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "value": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "object": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "valid_from": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "role": {
+      "$ref": "Common.json#/$defs/ValueRole"
+    },
+    "confirmed": {
+      "type": "boolean"
+    },
+    "fact_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "source_doc": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/DocId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "doc_title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "doc_date": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fidelity": {
+      "$ref": "Common.json#/$defs/Fidelity"
+    },
+    "mode": {
+      "$ref": "Common.json#/$defs/AssertionMode"
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/ValueFlag"
+      },
+      "minItems": 0,
+      "maxItems": 20,
+      "uniqueItems": true
+    },
+    "quote": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "quote_truncated": {
+      "type": "boolean"
+    },
+    "who": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "qualifiers": {
+      "$ref": "Qualifiers.json"
+    }
+  },
+  "required": [
+    "value",
+    "object",
+    "valid_from",
+    "role",
+    "confirmed",
+    "fact_id",
+    "source_doc",
+    "doc_title",
+    "doc_date",
+    "fidelity",
+    "mode",
+    "flags",
+    "quote"
+  ],
+  "description": "one known value of a status / target_date slot with where it came from; `value` is the display form (a month or quarter is never shown as a day), `object` the stored value; retr3: `who` = the OPEN END of the slot (the subject when the question was object-directed, else the object; for such a question `value` is `who`), `qualifiers` when the fact has some, `quote_truncated` = the text view cuts `quote` at 400 characters (tks.quotes); lists of these are ordered newest first by (valid_from, document date, fidelity, role, confirmed, fact id), all descending, undated last"
+}

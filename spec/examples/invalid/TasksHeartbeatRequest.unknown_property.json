@@ -1,0 +1,7 @@
+{
+  "work_item_id": "wi_1357913579abcdef",
+  "lease_id": "lse_fedcba9876543210",
+  "extend_seconds": 300,
+  "idempotency_key": "idem-2026-12-08-0001",
+  "zz_unknown_property": 1
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DocumentsDeleteResult.json",
+  "title": "DocumentsDeleteResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "document": {
+      "$ref": "Document.json"
+    },
+    "facts_hidden": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "work_items_cancelled": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "document",
+    "facts_hidden",
+    "work_items_cancelled",
+    "receipt"
+  ],
+  "description": "result of documents.delete"
+}

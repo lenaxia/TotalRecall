@@ -1,0 +1,27 @@
+[package]
+name = "tks-anchors"
+description = "Provisional entities from identity anchors (DECISIONS EA-1..EA-6): structured identifiers whose identity is certain (logins, numbered work items, ticket ids, ticket queues, channels, the site profile's anchor patterns, configured service names, document-defined acronyms) become provisional entities in a reversible workspace sidecar, used for retrieval, grouping and graph expansion only; never a fact subject, never promoted onto."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-site = { workspace = true }
+tks-core = { workspace = true }
+tks-store = { workspace = true }
+tks-workspace = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-ontology = { workspace = true }
+tks-engine = { workspace = true }
+tks-history = { workspace = true }
+serde_json = { workspace = true }
+regex = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tks-store = { workspace = true }
+
+[lints]
+workspace = true

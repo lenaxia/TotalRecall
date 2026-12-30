@@ -1,0 +1,534 @@
+{
+ "derived_from": "spec/examples/scenarios/lookup-and-auto.json",
+ "description": "Enrich a clarification group through a source (queued lookup executed by a wrapper), let auto-promotion act, review and revert it.",
+ "kind": "spec-contract",
+ "name": "spec-lookup-and-auto",
+ "reference": {
+  "status": "unsupported-by-reference"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "description": "a fresh workspace at the spec's initial state (see the scenario's first step); registry and documents exactly as the steps create them"
+ },
+ "source_sha256": "9ff1e14844d7218234a57f96b4c9813ac8e43a244c22ad9186d682769057b6be",
+ "steps": [
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "blocked_by_privacy": 0,
+    "no_source": 0,
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_000000000000000d",
+     "idempotency_key": "scn-0013-0000",
+     "replayed": false
+    },
+    "served_from_cache": 0,
+    "work_item_ids": [
+     "wi_1357913579abcdef"
+    ]
+   },
+   "n": 1,
+   "note": null,
+   "operation": "clarifications.enrich",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G02",
+     "G25",
+     "G26"
+    ],
+    "reason": "lookups go through side files and wrappers",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0013-0000",
+    "limit": 10
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "wrapper-1",
+   "expected_error": null,
+   "expected_response": {
+    "empty_reason": null,
+    "items": [
+     {
+      "answered": null,
+      "attempts": 0,
+      "created_at": "2026-12-08T19:14:11Z",
+      "depends_on": [],
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "guide_changed": false,
+      "guide_version": null,
+      "inputs": {
+       "kind": "lookup",
+       "request": {
+        "op": "resolve",
+        "query": {
+         "surface": "Priya N",
+         "type_guess": "Person"
+        },
+        "v": 1
+       },
+       "request_id": "lkq_7766554433221100",
+       "source": "people"
+      },
+      "kind": "lookup",
+      "lease": {
+       "acquired_at": "2026-12-08T19:14:11Z",
+       "expires_at": "2026-12-08T19:44:11Z",
+       "extensions": 0,
+       "heartbeat_at": null,
+       "lease_id": "lse_fedcba9876543210",
+       "work_item_id": "wi_1357913579abcdef",
+       "worker_id": "wrapper-1"
+      },
+      "max_attempts": 3,
+      "priority": 50,
+      "prompt": null,
+      "response_schema": {
+       "id": "LookupResponse",
+       "version": 1
+      },
+      "state": "leased",
+      "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "step_token": "3fa91c07",
+      "template_id": "lookup",
+      "template_version": 1,
+      "work_item_id": "wi_1357913579abcdef"
+     }
+    ],
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_000000000000000e",
+     "idempotency_key": "scn-0014-0000",
+     "replayed": false
+    }
+   },
+   "n": 2,
+   "note": "the core does no I/O: a wrapper reads the privacy-filtered request, queries the directory and submits the answer",
+   "operation": "tasks.next",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": "poc-work-item-leases#4",
+    "gaps": [
+     "G03",
+     "G17"
+    ],
+    "reason": "one agent per document, cursor in files",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0014-0000",
+    "kinds": [
+     "lookup"
+    ],
+    "worker": {
+     "id": "wrapper-1",
+     "kind": "script",
+     "model": null
+    }
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "wrapper-1",
+   "expected_error": null,
+   "expected_response": {
+    "accepted": true,
+    "attempts_left": 2,
+    "attempts_used": 1,
+    "effects": {
+     "clarifications_opened": 0,
+     "entities_proposed": 0,
+     "facts_staged": 0,
+     "facts_stored": 0,
+     "owners_unverified": 0,
+     "records_stored": 0,
+     "terms_recorded": 0
+    },
+    "issues": [],
+    "next_work_item_ids": [],
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_000000000000000f",
+     "idempotency_key": "scn-0015-0000",
+     "replayed": false
+    },
+    "state": "submitted",
+    "warnings": [],
+    "work_item_id": "wi_1357913579abcdef"
+   },
+   "n": 3,
+   "note": null,
+   "operation": "tasks.submit",
+   "reference": {
+    "closest_poc_op": "apply_response",
+    "covered_by": "poc-extract-and-ask#2",
+    "gaps": [
+     "G03",
+     "G11",
+     "G15"
+    ],
+    "reason": "validation raises instead of returning issues[]; no work item/lease",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0015-0000",
+    "lease_id": "lse_fedcba9876543210",
+    "response": {
+     "candidates": [
+      {
+       "aliases": [
+        "Priya"
+       ],
+       "as_of": "2026-12-01",
+       "attributes": {
+        "team": "platform"
+       },
+       "id": "pnair",
+       "name": "Priya Nair",
+       "quote": null,
+       "score": 0.9,
+       "type": "person",
+       "url": "https://directory.example/pnair"
+      }
+     ],
+     "complete": false,
+     "op": "resolve",
+     "v": 1
+    },
+    "work_item_id": "wi_1357913579abcdef"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "decisions": [
+     {
+      "action": "alias",
+      "decision_id": "dec_0102030405060708",
+      "effects": {
+       "aliases_added": [
+        "Sink Enjin"
+       ],
+       "commitments_bound": 1,
+       "documents_to_requeue": [
+        "doc_5f1c0a9e3b7d42a8c6e1f034"
+       ],
+       "entity_created": null,
+       "facts_promoted": 2
+      },
+      "entity_id": "ent_sync-engine",
+      "provenance": {
+       "actor_id": null,
+       "actor_kind": "auto",
+       "basis": "rule_match",
+       "confidence": 0.93,
+       "decided_at": "2026-12-08T19:14:11Z",
+       "evidence": [
+        {
+         "chunk_id": "chk_00aa11bb22cc33dd",
+         "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+         "ext_id": null,
+         "kind": "quote",
+         "pattern": null,
+         "quote": "Priya now owns the sync engine.",
+         "source": null,
+         "span": [
+          120,
+          152
+         ],
+         "url": null
+        }
+       ],
+       "reversible": true,
+       "reverted_by": null,
+       "rule": "explicit_definition_two_docs"
+      },
+      "state": "active",
+      "surfaces": [
+       "Sink Enjin"
+      ]
+     }
+    ],
+    "dry_run": true,
+    "evaluated": 3,
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000010",
+     "idempotency_key": "scn-0016-0000",
+     "replayed": false
+    },
+    "skipped": [
+     {
+      "reason": "conflicting_expansion",
+      "surface": "Atlas"
+     }
+    ]
+   },
+   "n": 4,
+   "note": "dry run first: nothing changes, the user sees what would be bound",
+   "operation": "auto.run",
+   "reference": {
+    "closest_poc_op": "auto",
+    "covered_by": null,
+    "gaps": [
+     "G04",
+     "G13",
+     "G29"
+    ],
+    "reason": "auto-promotion exists (tks.autopromote) but result shape and audit differ",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "dry_run": true,
+    "idempotency_key": "scn-0016-0000"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "decisions": [
+     {
+      "action": "alias",
+      "decision_id": "dec_0102030405060708",
+      "effects": {
+       "aliases_added": [
+        "Sink Enjin"
+       ],
+       "commitments_bound": 1,
+       "documents_to_requeue": [
+        "doc_5f1c0a9e3b7d42a8c6e1f034"
+       ],
+       "entity_created": null,
+       "facts_promoted": 2
+      },
+      "entity_id": "ent_sync-engine",
+      "provenance": {
+       "actor_id": null,
+       "actor_kind": "auto",
+       "basis": "rule_match",
+       "confidence": 0.93,
+       "decided_at": "2026-12-08T19:14:11Z",
+       "evidence": [
+        {
+         "chunk_id": "chk_00aa11bb22cc33dd",
+         "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+         "ext_id": null,
+         "kind": "quote",
+         "pattern": null,
+         "quote": "Priya now owns the sync engine.",
+         "source": null,
+         "span": [
+          120,
+          152
+         ],
+         "url": null
+        }
+       ],
+       "reversible": true,
+       "reverted_by": null,
+       "rule": "explicit_definition_two_docs"
+      },
+      "state": "active",
+      "surfaces": [
+       "Sink Enjin"
+      ]
+     }
+    ],
+    "dry_run": false,
+    "evaluated": 3,
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000011",
+     "idempotency_key": "scn-0017-0000",
+     "replayed": false
+    },
+    "skipped": [
+     {
+      "reason": "conflicting_expansion",
+      "surface": "Atlas"
+     }
+    ]
+   },
+   "n": 5,
+   "note": null,
+   "operation": "auto.run",
+   "reference": {
+    "closest_poc_op": "auto",
+    "covered_by": null,
+    "gaps": [
+     "G04",
+     "G13",
+     "G29"
+    ],
+    "reason": "auto-promotion exists (tks.autopromote) but result shape and audit differ",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "dry_run": false,
+    "idempotency_key": "scn-0017-0000"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "decisions": [
+     {
+      "action": "alias",
+      "decision_id": "dec_0102030405060708",
+      "effects": {
+       "aliases_added": [
+        "Sink Enjin"
+       ],
+       "commitments_bound": 1,
+       "documents_to_requeue": [
+        "doc_5f1c0a9e3b7d42a8c6e1f034"
+       ],
+       "entity_created": null,
+       "facts_promoted": 2
+      },
+      "entity_id": "ent_sync-engine",
+      "provenance": {
+       "actor_id": null,
+       "actor_kind": "auto",
+       "basis": "rule_match",
+       "confidence": 0.93,
+       "decided_at": "2026-12-08T19:14:11Z",
+       "evidence": [
+        {
+         "chunk_id": "chk_00aa11bb22cc33dd",
+         "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+         "ext_id": null,
+         "kind": "quote",
+         "pattern": null,
+         "quote": "Priya now owns the sync engine.",
+         "source": null,
+         "span": [
+          120,
+          152
+         ],
+         "url": null
+        }
+       ],
+       "reversible": true,
+       "reverted_by": null,
+       "rule": "explicit_definition_two_docs"
+      },
+      "state": "active",
+      "surfaces": [
+       "Sink Enjin"
+      ]
+     }
+    ],
+    "next_cursor": null
+   },
+   "n": 6,
+   "note": null,
+   "operation": "auto.log",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G29"
+    ],
+    "reason": "CLI only",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "limit": 10,
+    "state": "auto"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "decision": {
+     "action": "revert",
+     "decision_id": "dec_0102030405060708",
+     "effects": {
+      "aliases_added": [
+       "Sink Enjin"
+      ],
+      "commitments_bound": 1,
+      "documents_to_requeue": [
+       "doc_5f1c0a9e3b7d42a8c6e1f034"
+      ],
+      "entity_created": null,
+      "facts_promoted": 2
+     },
+     "provenance": {
+      "actor_id": "jvalden",
+      "actor_kind": "human",
+      "basis": "human_stated",
+      "confidence": null,
+      "decided_at": "2026-12-08T19:14:11Z",
+      "evidence": [],
+      "reversible": true,
+      "reverted_by": null,
+      "rule": null
+     },
+     "reason": "wrong entity",
+     "reverts": "dec_0102030405060708",
+     "state": "active"
+    },
+    "effects": {
+     "aliases_added": [
+      "Sink Enjin"
+     ],
+     "commitments_bound": 1,
+     "documents_to_requeue": [
+      "doc_5f1c0a9e3b7d42a8c6e1f034"
+     ],
+     "entity_created": null,
+     "facts_promoted": 2
+    },
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000012",
+     "idempotency_key": "scn-0018-0000",
+     "replayed": false
+    },
+    "reverted": "dec_0102030405060708"
+   },
+   "n": 7,
+   "note": null,
+   "operation": "auto.revert",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G13",
+     "G29"
+    ],
+    "reason": "CLI undo only",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "decision_id": "dec_0102030405060708",
+    "idempotency_key": "scn-0018-0000",
+    "reason": "wrong entity"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/WorkspaceVerifyRequest.json",
+  "title": "WorkspaceVerifyRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/VerifyCheck"
+      },
+      "minItems": 1,
+      "maxItems": 6,
+      "uniqueItems": true
+    }
+  },
+  "description": "request of workspace.verify"
+}

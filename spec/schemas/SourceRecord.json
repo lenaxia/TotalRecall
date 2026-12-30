@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/SourceRecord.json",
+  "title": "SourceRecord",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 50
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "maxItems": 50
+    },
+    "attributes": {
+      "$ref": "Common.json#/$defs/Attributes"
+    },
+    "url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 2000,
+      "format": "uri"
+    },
+    "as_of": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 10,
+      "maxLength": 32,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T[0-9:.]+Z)?$"
+    },
+    "quote": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "type",
+    "aliases",
+    "attributes",
+    "url",
+    "as_of",
+    "quote"
+  ],
+  "description": "one record from an outside source"
+}

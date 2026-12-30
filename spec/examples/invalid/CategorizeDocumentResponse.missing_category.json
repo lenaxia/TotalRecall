@@ -1,0 +1,32 @@
+{
+  "category_type": "meeting_notes",
+  "purpose": "Record decisions and owners from the weekly planning sync.",
+  "topics": [
+    {
+      "name": "Sync engine migration",
+      "chunk_labels": [
+        "c001",
+        "c002"
+      ]
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Sync Engine",
+      "kind_guess": "service",
+      "definition": "the service that replicates data between regions",
+      "definition_form": "explicit",
+      "expansion": null,
+      "quote": "The Sync Engine is the service that replicates data between regions."
+    }
+  ],
+  "expected_item_kinds": [
+    {
+      "kind": "actions",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "reading_notes": "The owner appears before the item in each bullet.",
+  "suggested_chunking": []
+}

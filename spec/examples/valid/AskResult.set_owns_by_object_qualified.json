@@ -1,0 +1,24 @@
+{
+  "status": "SET",
+  "slot": "?|owns|object=ent_sync-engine",
+  "confirmed": true,
+  "unconfirmed": [],
+  "note": null,
+  "members": [
+    {
+      "who": "ent_priya",
+      "since": "2026-12-01",
+      "source_doc": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "qualifiers": {
+        "region": "EU"
+      }
+    },
+    {
+      "who": "ent_sam",
+      "since": "2026-11-01",
+      "source_doc": "doc_a41b7c2d9e0f13586c7d8e90"
+    }
+  ],
+  "removed": [],
+  "corroborated_only": []
+}

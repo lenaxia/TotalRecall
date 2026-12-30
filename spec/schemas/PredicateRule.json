@@ -1,0 +1,649 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/PredicateRule.json",
+  "title": "PredicateRule",
+  "x-stability": "stable",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "uses"
+        },
+        "subject_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Service",
+              "Project",
+              "Team"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "object_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Service",
+              "Concept"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "object_kind": {
+          "const": "entity"
+        },
+        "cardinality": {
+          "const": "multi"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "qualifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "subject_types",
+        "object_types",
+        "object_kind",
+        "cardinality",
+        "recency_first",
+        "qualifiers"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "owns"
+        },
+        "subject_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Person",
+              "Team",
+              "Service"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "object_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Service",
+              "Project"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "object_kind": {
+          "const": "entity"
+        },
+        "cardinality": {
+          "const": "multi"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "qualifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "region"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "subject_types",
+        "object_types",
+        "object_kind",
+        "cardinality",
+        "recency_first",
+        "qualifiers"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "reports_to"
+        },
+        "subject_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Person",
+              "Team"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "object_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Person",
+              "Team"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "object_kind": {
+          "const": "entity"
+        },
+        "cardinality": {
+          "const": "single"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "qualifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "subject_types",
+        "object_types",
+        "object_kind",
+        "cardinality",
+        "recency_first",
+        "qualifiers"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "member_of"
+        },
+        "subject_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Person",
+              "Team"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "object_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Project",
+              "Team"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "object_kind": {
+          "const": "entity"
+        },
+        "cardinality": {
+          "const": "multi"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "qualifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "subject_types",
+        "object_types",
+        "object_kind",
+        "cardinality",
+        "recency_first",
+        "qualifiers"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "status"
+        },
+        "subject_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Person",
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "object_types": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/EntityType"
+          },
+          "maxItems": 0
+        },
+        "object_kind": {
+          "const": "value"
+        },
+        "cardinality": {
+          "const": "single"
+        },
+        "recency_first": {
+          "const": true
+        },
+        "qualifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "subject_types",
+        "object_types",
+        "object_kind",
+        "cardinality",
+        "recency_first",
+        "qualifiers"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "target_date"
+        },
+        "subject_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Person",
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "object_types": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/EntityType"
+          },
+          "maxItems": 0
+        },
+        "object_kind": {
+          "const": "value"
+        },
+        "cardinality": {
+          "const": "single"
+        },
+        "recency_first": {
+          "const": true
+        },
+        "qualifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "milestone"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "subject_types",
+        "object_types",
+        "object_kind",
+        "cardinality",
+        "recency_first",
+        "qualifiers"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "replaces"
+        },
+        "subject_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "object_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "object_kind": {
+          "const": "entity"
+        },
+        "cardinality": {
+          "const": "multi"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "qualifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "subject_types",
+        "object_types",
+        "object_kind",
+        "cardinality",
+        "recency_first",
+        "qualifiers"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "part_of"
+        },
+        "subject_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "object_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "object_kind": {
+          "const": "entity"
+        },
+        "cardinality": {
+          "const": "multi"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "qualifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "subject_types",
+        "object_types",
+        "object_kind",
+        "cardinality",
+        "recency_first",
+        "qualifiers"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "depends_on"
+        },
+        "subject_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "object_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "object_kind": {
+          "const": "entity"
+        },
+        "cardinality": {
+          "const": "multi"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "qualifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "subject_types",
+        "object_types",
+        "object_kind",
+        "cardinality",
+        "recency_first",
+        "qualifiers"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "related_to"
+        },
+        "subject_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Person",
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "object_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Person",
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "object_kind": {
+          "const": "entity"
+        },
+        "cardinality": {
+          "const": "multi"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "qualifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "subject_types",
+        "object_types",
+        "object_kind",
+        "cardinality",
+        "recency_first",
+        "qualifiers"
+      ]
+    }
+  ],
+  "description": "one predicate's type signature: which entity types may be its subject and (for entity-valued predicates) object"
+}

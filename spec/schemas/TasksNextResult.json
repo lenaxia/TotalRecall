@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TasksNextResult.json",
+  "title": "TasksNextResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "WorkItem.json"
+      },
+      "maxItems": 10
+    },
+    "empty_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "nothing_pending",
+        "blocked_by_dependencies",
+        "all_leased",
+        null
+      ]
+    },
+    "waiting": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "doc_id": {
+            "$ref": "Common.json#/$defs/DocId"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "blocked_by_dependencies",
+              "all_leased"
+            ]
+          }
+        },
+        "required": [
+          "doc_id",
+          "reason"
+        ]
+      },
+      "maxItems": 50
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "items",
+    "empty_reason",
+    "receipt"
+  ],
+  "description": "result of tasks.next"
+}

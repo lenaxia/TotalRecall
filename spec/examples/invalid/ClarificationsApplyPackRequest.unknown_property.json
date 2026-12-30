@@ -1,0 +1,30 @@
+{
+  "index": [
+    {
+      "id": "c0",
+      "members": [
+        "Sink Enjin"
+      ],
+      "head": "Sink Enjin",
+      "type_guess": "Service",
+      "choices": [
+        {
+          "label": "Alias of Sync Engine (0.90)",
+          "answer": "alias:ent_sync-engine"
+        },
+        {
+          "label": "Skip",
+          "answer": "skip"
+        }
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "id": "c0",
+      "choice": "Alias of Sync Engine (0.90)"
+    }
+  ],
+  "idempotency_key": "idem-2026-12-08-0001",
+  "zz_unknown_property": 1
+}

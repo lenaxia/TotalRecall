@@ -1,0 +1,1365 @@
+{
+  "name": "extract-document",
+  "description": "Ingest a toy document, lease work items, submit answers (one rejected with a fix hint), reconcile, query, answer a clarification, undo it.",
+  "steps": [
+    {
+      "n": 1,
+      "operation": "workspace.capabilities",
+      "caller": "jvalden",
+      "request": {},
+      "response": {
+        "spec_version": "1.0.0-draft.1",
+        "supported_majors": [
+          1
+        ],
+        "storage_schema_version": 1,
+        "ontology_version": 5,
+        "operations": [
+          "workspace.capabilities",
+          "workspace.create",
+          "workspace.open",
+          "workspace.migrate",
+          "workspace.verify",
+          "workspace.export",
+          "workspace.import",
+          "workspace.stats",
+          "documents.put",
+          "documents.get",
+          "documents.revisions",
+          "documents.diff",
+          "documents.list",
+          "documents.delete",
+          "documents.flag",
+          "tasks.plan",
+          "tasks.get",
+          "tasks.next",
+          "tasks.heartbeat",
+          "tasks.submit",
+          "tasks.release",
+          "tasks.redo",
+          "tasks.stale_guide",
+          "tasks.requeue",
+          "tasks.status",
+          "tasks.reconcile",
+          "facts.query",
+          "facts.ask",
+          "facts.search",
+          "facts.describe",
+          "facts.dismiss",
+          "facts.restore",
+          "commitments.query",
+          "commitments.asks",
+          "commitments.report",
+          "entities.get",
+          "entities.search",
+          "facts.history",
+          "facts.timeline",
+          "graph.neighbourhood",
+          "graph.path",
+          "graph.export",
+          "entities.create",
+          "entities.alias",
+          "entities.retype",
+          "entities.merge_suggest",
+          "entities.split",
+          "entities.alias_remove",
+          "registry.undo",
+          "registry.events",
+          "clarifications.queue",
+          "clarifications.answer",
+          "clarifications.undo",
+          "clarifications.stats",
+          "clarifications.enrich",
+          "clarifications.stale",
+          "clarifications.pack",
+          "clarifications.apply_pack",
+          "auto.run",
+          "auto.log",
+          "auto.review",
+          "auto.revert",
+          "sources.list",
+          "sources.check",
+          "sources.lookup",
+          "sources.scope",
+          "sources.answer",
+          "eval.score",
+          "audit.tail"
+        ],
+        "work_item_kinds": [
+          {
+            "kind": "extract_chunk",
+            "template_id": "extract_chunk",
+            "template_version": 1,
+            "response_schema": {
+              "id": "ExtractChunkResponse",
+              "version": 1
+            }
+          }
+        ],
+        "predicates": [
+          {
+            "id": "uses",
+            "subject_types": [
+              "Service",
+              "Project",
+              "Team"
+            ],
+            "object_types": [
+              "Service",
+              "Concept"
+            ],
+            "object_kind": "entity",
+            "cardinality": "multi",
+            "recency_first": false,
+            "qualifiers": []
+          },
+          {
+            "id": "owns",
+            "subject_types": [
+              "Person",
+              "Team",
+              "Service"
+            ],
+            "object_types": [
+              "Service",
+              "Project"
+            ],
+            "object_kind": "entity",
+            "cardinality": "multi",
+            "recency_first": false,
+            "qualifiers": [
+              "region"
+            ]
+          },
+          {
+            "id": "reports_to",
+            "subject_types": [
+              "Person",
+              "Team"
+            ],
+            "object_types": [
+              "Person",
+              "Team"
+            ],
+            "object_kind": "entity",
+            "cardinality": "single",
+            "recency_first": false,
+            "qualifiers": []
+          },
+          {
+            "id": "member_of",
+            "subject_types": [
+              "Person",
+              "Team"
+            ],
+            "object_types": [
+              "Project",
+              "Team"
+            ],
+            "object_kind": "entity",
+            "cardinality": "multi",
+            "recency_first": false,
+            "qualifiers": []
+          },
+          {
+            "id": "status",
+            "subject_types": [
+              "Person",
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ],
+            "object_types": [],
+            "object_kind": "value",
+            "cardinality": "single",
+            "recency_first": true,
+            "qualifiers": []
+          },
+          {
+            "id": "target_date",
+            "subject_types": [
+              "Person",
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ],
+            "object_types": [],
+            "object_kind": "value",
+            "cardinality": "single",
+            "recency_first": true,
+            "qualifiers": [
+              "milestone"
+            ]
+          },
+          {
+            "id": "replaces",
+            "subject_types": [
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ],
+            "object_types": [
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ],
+            "object_kind": "entity",
+            "cardinality": "multi",
+            "recency_first": false,
+            "qualifiers": []
+          },
+          {
+            "id": "part_of",
+            "subject_types": [
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ],
+            "object_types": [
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ],
+            "object_kind": "entity",
+            "cardinality": "multi",
+            "recency_first": false,
+            "qualifiers": []
+          },
+          {
+            "id": "depends_on",
+            "subject_types": [
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ],
+            "object_types": [
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ],
+            "object_kind": "entity",
+            "cardinality": "multi",
+            "recency_first": false,
+            "qualifiers": []
+          },
+          {
+            "id": "related_to",
+            "subject_types": [
+              "Person",
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ],
+            "object_types": [
+              "Person",
+              "Team",
+              "Service",
+              "Project",
+              "Concept"
+            ],
+            "object_kind": "entity",
+            "cardinality": "multi",
+            "recency_first": false,
+            "qualifiers": []
+          }
+        ],
+        "limits": {
+          "max_request_bytes": 2097152,
+          "max_response_bytes": 4194304,
+          "max_text_bytes": 1048576,
+          "max_lease_seconds": 3600,
+          "max_page_size": 200
+        },
+        "backends": [
+          "sqlite",
+          "postgres"
+        ]
+      },
+      "error": null,
+      "note": "clients negotiate first"
+    },
+    {
+      "n": 2,
+      "operation": "documents.put",
+      "caller": "jvalden",
+      "request": {
+        "external_key": "notes/2026-12-01-planning.md",
+        "text": "Planning sync 2026-12-01.\n\nPriya now owns the sync engine. Sink Enjin is down again.\n\nPriya will migrate the sync engine to the new queue by the 14th.\n",
+        "fidelity": "STT_SUMMARY",
+        "date": "2026-12-01",
+        "idempotency_key": "scn-0001-0000"
+      },
+      "response": {
+        "document": {
+          "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+          "external_key": "notes/2026-12-01-planning.md",
+          "fidelity": "STT_SUMMARY",
+          "category_type": "meeting_notes",
+          "date": "2026-12-01",
+          "created": "2026-12-01",
+          "modified": "2026-12-02",
+          "edit_dates": [
+            "2026-12-01",
+            "2026-12-02"
+          ],
+          "age": "recent",
+          "flags": [],
+          "state": "active",
+          "revision": 1,
+          "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "byte_length": 151,
+          "title": null,
+          "media_type": "text/markdown",
+          "chunk_count": 1,
+          "stage": "unplanned",
+          "ingested_at": "2026-12-08T19:14:11Z",
+          "updated_at": "2026-12-08T19:14:11Z"
+        },
+        "created": true,
+        "revision_changed": true,
+        "chunks": 1,
+        "receipt": {
+          "idempotency_key": "scn-0001-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000001",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 3,
+      "operation": "tasks.plan",
+      "caller": "jvalden",
+      "request": {
+        "doc_ids": [
+          "doc_5f1c0a9e3b7d42a8c6e1f034"
+        ],
+        "idempotency_key": "scn-0002-0000"
+      },
+      "response": {
+        "created": 3,
+        "existing": 0,
+        "by_kind": {
+          "categorize_document": 1,
+          "extract_chunk": 1,
+          "review_chunk": 1,
+          "extract_relations": 0,
+          "extract_links": 0,
+          "lookup": 0,
+          "clarify_group": 0,
+          "derive": 0
+        },
+        "work_item_ids": [
+          "wi_c0c0c0c0c0c0c0c0",
+          "wi_e1e1e1e1e1e1e1e1",
+          "wi_f2f2f2f2f2f2f2f2"
+        ],
+        "receipt": {
+          "idempotency_key": "scn-0002-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000002",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 4,
+      "operation": "tasks.next",
+      "caller": "agent-a",
+      "request": {
+        "worker": {
+          "id": "agent-a",
+          "kind": "agent",
+          "model": null
+        },
+        "kinds": [
+          "categorize_document"
+        ],
+        "idempotency_key": "scn-0003-0000"
+      },
+      "response": {
+        "items": [
+          {
+            "work_item_id": "wi_c0c0c0c0c0c0c0c0",
+            "kind": "categorize_document",
+            "state": "leased",
+            "template_id": "categorize_document",
+            "template_version": 1,
+            "response_schema": {
+              "id": "CategorizeDocumentResponse",
+              "version": 1
+            },
+            "inputs": {
+              "kind": "categorize_document",
+              "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+              "revision": 1,
+              "chunk_labels": [
+                "c001"
+              ]
+            },
+            "prompt": {
+              "text": "You are a knowledge extractor...",
+              "chars": 32,
+              "estimated_tokens": 9,
+              "untrusted_spans": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            },
+            "priority": 50,
+            "attempts": 0,
+            "max_attempts": 3,
+            "depends_on": [],
+            "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+            "created_at": "2026-12-08T19:14:11Z",
+            "lease": {
+              "lease_id": "lse_1111111111111111",
+              "work_item_id": "wi_c0c0c0c0c0c0c0c0",
+              "worker_id": "agent-a",
+              "acquired_at": "2026-12-08T19:14:11Z",
+              "expires_at": "2026-12-08T19:44:11Z",
+              "heartbeat_at": null,
+              "extensions": 0
+            },
+            "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "step_token": "3fa91c07",
+            "guide_version": null,
+            "guide_changed": false,
+            "answered": null
+          }
+        ],
+        "empty_reason": null,
+        "receipt": {
+          "idempotency_key": "scn-0003-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000003",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 5,
+      "operation": "tasks.submit",
+      "caller": "agent-a",
+      "request": {
+        "work_item_id": "wi_c0c0c0c0c0c0c0c0",
+        "lease_id": "lse_1111111111111111",
+        "response": {
+          "category": "weekly planning notes",
+          "category_type": "meeting_notes",
+          "purpose": "Record decisions and owners from the weekly planning sync.",
+          "topics": [
+            {
+              "name": "Sync engine",
+              "chunk_labels": [
+                "c001"
+              ]
+            }
+          ],
+          "key_terms": [],
+          "expected_item_kinds": [
+            {
+              "kind": "actions",
+              "min": 1,
+              "max": 5
+            }
+          ],
+          "reading_notes": "The owner appears before the item in each bullet.",
+          "suggested_chunking": []
+        },
+        "idempotency_key": "scn-0004-0000"
+      },
+      "response": {
+        "work_item_id": "wi_c0c0c0c0c0c0c0c0",
+        "accepted": true,
+        "state": "submitted",
+        "attempts_used": 1,
+        "attempts_left": 2,
+        "issues": [],
+        "warnings": [],
+        "effects": {
+          "facts_stored": 0,
+          "facts_staged": 0,
+          "records_stored": 0,
+          "entities_proposed": 0,
+          "terms_recorded": 0,
+          "clarifications_opened": 0,
+          "owners_unverified": 0
+        },
+        "next_work_item_ids": [
+          "wi_e1e1e1e1e1e1e1e1"
+        ],
+        "receipt": {
+          "idempotency_key": "scn-0004-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000004",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 6,
+      "operation": "tasks.next",
+      "caller": "agent-a",
+      "request": {
+        "worker": {
+          "id": "agent-a",
+          "kind": "agent",
+          "model": null
+        },
+        "kinds": [
+          "extract_chunk"
+        ],
+        "idempotency_key": "scn-0005-0000"
+      },
+      "response": {
+        "items": [
+          {
+            "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+            "kind": "extract_chunk",
+            "state": "leased",
+            "template_id": "extract_chunk",
+            "template_version": 1,
+            "response_schema": {
+              "id": "ExtractChunkResponse",
+              "version": 1
+            },
+            "inputs": {
+              "kind": "extract_chunk",
+              "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+              "revision": 1,
+              "chunk_id": "chk_00aa11bb22cc33dd",
+              "chunk_label": "c001"
+            },
+            "prompt": {
+              "text": "You are a knowledge extractor...",
+              "chars": 32,
+              "estimated_tokens": 9,
+              "untrusted_spans": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            },
+            "priority": 50,
+            "attempts": 0,
+            "max_attempts": 3,
+            "depends_on": [
+              "wi_c0c0c0c0c0c0c0c0"
+            ],
+            "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+            "created_at": "2026-12-08T19:14:11Z",
+            "lease": {
+              "lease_id": "lse_2222222222222222",
+              "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+              "worker_id": "agent-a",
+              "acquired_at": "2026-12-08T19:14:11Z",
+              "expires_at": "2026-12-08T19:44:11Z",
+              "heartbeat_at": null,
+              "extensions": 0
+            },
+            "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "step_token": "3fa91c07",
+            "guide_version": null,
+            "guide_changed": false,
+            "answered": null
+          }
+        ],
+        "empty_reason": null,
+        "receipt": {
+          "idempotency_key": "scn-0005-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000005",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 7,
+      "operation": "tasks.submit",
+      "caller": "agent-a",
+      "request": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "lease_id": "lse_2222222222222222",
+        "response": {
+          "facts": [
+            {
+              "subject": {
+                "surface": "Priya",
+                "entity_id": "ent_priya",
+                "type_guess": "Person"
+              },
+              "predicate": "likes",
+              "qualifiers": {},
+              "object": {
+                "kind": "entity",
+                "surface": "the sync engine",
+                "entity_id": "ent_sync-engine",
+                "type_guess": "Service"
+              },
+              "valid_from": {
+                "iso": "2026-12-01",
+                "raw": null,
+                "direction": null
+              },
+              "time_resolution": "EXPLICIT_DATE",
+              "assertion_mode": "FORWARD_DECISION",
+              "supersedes_slot": true,
+              "retracts": false,
+              "quote": "Priya has taken over the sync engine."
+            },
+            {
+              "subject": {
+                "surface": "Sink Enjin",
+                "entity_id": null,
+                "type_guess": "Service"
+              },
+              "predicate": "status",
+              "qualifiers": {},
+              "object": {
+                "kind": "value",
+                "text": "blocked"
+              },
+              "valid_from": {
+                "iso": "2026-12-01",
+                "raw": null,
+                "direction": null
+              },
+              "time_resolution": "DEFAULTED_TO_OBSERVED",
+              "assertion_mode": "OBSERVATION",
+              "supersedes_slot": false,
+              "retracts": false,
+              "quote": "Sink Enjin is down again."
+            }
+          ],
+          "records": [
+            {
+              "kind": "action",
+              "text": "Priya will migrate the sync engine to the new queue by 14 December.",
+              "owner": {
+                "surface": "Priya",
+                "entity_id": "ent_priya",
+                "type_guess": "Person"
+              },
+              "subject": {
+                "surface": "the sync engine",
+                "entity_id": "ent_sync-engine",
+                "type_guess": "Service"
+              },
+              "due": {
+                "iso": null,
+                "raw": "the 14th",
+                "direction": "future"
+              },
+              "status": "open",
+              "quote": "Priya will migrate the sync engine to the new queue by the 14th."
+            }
+          ],
+          "entities": [],
+          "new_terms": [],
+          "unresolved_mentions": [
+            "Sink Enjin"
+          ]
+        },
+        "idempotency_key": "scn-0006-0000"
+      },
+      "response": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "accepted": false,
+        "state": "leased",
+        "attempts_used": 1,
+        "attempts_left": 2,
+        "issues": [
+          {
+            "path": "/facts/0/predicate",
+            "code": "UNKNOWN_PREDICATE",
+            "severity": "error",
+            "message": "predicate 'likes' is not in the ontology",
+            "fix": {
+              "action": "choose",
+              "allowed_values": [
+                "uses",
+                "owns",
+                "reports_to",
+                "member_of",
+                "status",
+                "target_date",
+                "replaces",
+                "part_of",
+                "depends_on",
+                "related_to"
+              ],
+              "suggested_value": "owns",
+              "instruction": "Use one of the allowed predicates; ownership changes use `owns`."
+            }
+          },
+          {
+            "path": "/facts/0/quote",
+            "code": "QUOTE_NOT_VERBATIM",
+            "severity": "error",
+            "message": "quote is not a verbatim substring of chunk c001: 'Priya has taken over the sync engine.'",
+            "fix": {
+              "action": "requote",
+              "allowed_values": null,
+              "suggested_value": "Priya now owns the sync engine.",
+              "instruction": "Copy the quote from the CHUNK TEXT of this item; do not paraphrase."
+            }
+          }
+        ],
+        "warnings": [],
+        "effects": null,
+        "next_work_item_ids": [],
+        "receipt": {
+          "idempotency_key": "scn-0006-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000006",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "rejected in-band: the lease stays, every issue carries a machine-readable fix"
+    },
+    {
+      "n": 8,
+      "operation": "tasks.submit",
+      "caller": "agent-a",
+      "request": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "lease_id": "lse_2222222222222222",
+        "response": {
+          "facts": [
+            {
+              "subject": {
+                "surface": "Priya",
+                "entity_id": "ent_priya",
+                "type_guess": "Person"
+              },
+              "predicate": "owns",
+              "qualifiers": {},
+              "object": {
+                "kind": "entity",
+                "surface": "the sync engine",
+                "entity_id": "ent_sync-engine",
+                "type_guess": "Service"
+              },
+              "valid_from": {
+                "iso": "2026-12-01",
+                "raw": null,
+                "direction": null
+              },
+              "time_resolution": "EXPLICIT_DATE",
+              "assertion_mode": "FORWARD_DECISION",
+              "supersedes_slot": true,
+              "retracts": false,
+              "quote": "Priya now owns the sync engine."
+            },
+            {
+              "subject": {
+                "surface": "Sink Enjin",
+                "entity_id": null,
+                "type_guess": "Service"
+              },
+              "predicate": "status",
+              "qualifiers": {},
+              "object": {
+                "kind": "value",
+                "text": "blocked"
+              },
+              "valid_from": {
+                "iso": "2026-12-01",
+                "raw": null,
+                "direction": null
+              },
+              "time_resolution": "DEFAULTED_TO_OBSERVED",
+              "assertion_mode": "OBSERVATION",
+              "supersedes_slot": false,
+              "retracts": false,
+              "quote": "Sink Enjin is down again."
+            }
+          ],
+          "records": [
+            {
+              "kind": "action",
+              "text": "Priya will migrate the sync engine to the new queue by 14 December.",
+              "owner": {
+                "surface": "Priya",
+                "entity_id": "ent_priya",
+                "type_guess": "Person"
+              },
+              "subject": {
+                "surface": "the sync engine",
+                "entity_id": "ent_sync-engine",
+                "type_guess": "Service"
+              },
+              "due": {
+                "iso": null,
+                "raw": "the 14th",
+                "direction": "future"
+              },
+              "status": "open",
+              "quote": "Priya will migrate the sync engine to the new queue by the 14th."
+            }
+          ],
+          "entities": [],
+          "new_terms": [],
+          "unresolved_mentions": [
+            "Sink Enjin"
+          ]
+        },
+        "idempotency_key": "scn-0007-0000"
+      },
+      "response": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "accepted": true,
+        "state": "submitted",
+        "attempts_used": 2,
+        "attempts_left": 1,
+        "issues": [],
+        "warnings": [],
+        "effects": {
+          "facts_stored": 1,
+          "facts_staged": 1,
+          "records_stored": 1,
+          "entities_proposed": 0,
+          "terms_recorded": 0,
+          "clarifications_opened": 1,
+          "owners_unverified": 0
+        },
+        "next_work_item_ids": [
+          "wi_f2f2f2f2f2f2f2f2"
+        ],
+        "receipt": {
+          "idempotency_key": "scn-0007-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000007",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 9,
+      "operation": "tasks.next",
+      "caller": "agent-b",
+      "request": {
+        "worker": {
+          "id": "agent-b",
+          "kind": "agent",
+          "model": null
+        },
+        "kinds": [
+          "review_chunk"
+        ],
+        "idempotency_key": "scn-0008-0000"
+      },
+      "response": {
+        "items": [
+          {
+            "work_item_id": "wi_f2f2f2f2f2f2f2f2",
+            "kind": "review_chunk",
+            "state": "leased",
+            "template_id": "review_chunk",
+            "template_version": 1,
+            "response_schema": {
+              "id": "ReviewChunkResponse",
+              "version": 1
+            },
+            "inputs": {
+              "kind": "review_chunk",
+              "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+              "revision": 1,
+              "chunk_id": "chk_00aa11bb22cc33dd",
+              "chunk_label": "c001",
+              "extracted_by": "agent-a"
+            },
+            "prompt": {
+              "text": "You are a knowledge extractor...",
+              "chars": 32,
+              "estimated_tokens": 9,
+              "untrusted_spans": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            },
+            "priority": 50,
+            "attempts": 0,
+            "max_attempts": 3,
+            "depends_on": [
+              "wi_e1e1e1e1e1e1e1e1"
+            ],
+            "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+            "created_at": "2026-12-08T19:14:11Z",
+            "lease": {
+              "lease_id": "lse_3333333333333333",
+              "work_item_id": "wi_f2f2f2f2f2f2f2f2",
+              "worker_id": "agent-b",
+              "acquired_at": "2026-12-08T19:14:11Z",
+              "expires_at": "2026-12-08T19:44:11Z",
+              "heartbeat_at": null,
+              "extensions": 0
+            },
+            "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "step_token": "3fa91c07",
+            "guide_version": null,
+            "guide_changed": false,
+            "answered": null
+          }
+        ],
+        "empty_reason": null,
+        "receipt": {
+          "idempotency_key": "scn-0008-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000008",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "independent review: a different worker id than the extractor"
+    },
+    {
+      "n": 10,
+      "operation": "tasks.submit",
+      "caller": "agent-b",
+      "request": {
+        "work_item_id": "wi_f2f2f2f2f2f2f2f2",
+        "lease_id": "lse_3333333333333333",
+        "response": {
+          "facts": [],
+          "records": [],
+          "entities": [],
+          "new_terms": [],
+          "unresolved_mentions": [],
+          "paragraphs_checked": 3,
+          "rows_checked": [],
+          "no_item": []
+        },
+        "idempotency_key": "scn-0009-0000"
+      },
+      "response": {
+        "work_item_id": "wi_f2f2f2f2f2f2f2f2",
+        "accepted": true,
+        "state": "submitted",
+        "attempts_used": 1,
+        "attempts_left": 2,
+        "issues": [],
+        "warnings": [],
+        "effects": {
+          "facts_stored": 0,
+          "facts_staged": 0,
+          "records_stored": 0,
+          "entities_proposed": 0,
+          "terms_recorded": 0,
+          "clarifications_opened": 0,
+          "owners_unverified": 0
+        },
+        "next_work_item_ids": [],
+        "receipt": {
+          "idempotency_key": "scn-0009-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000009",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 11,
+      "operation": "tasks.reconcile",
+      "caller": "jvalden",
+      "request": {
+        "doc_ids": [
+          "doc_5f1c0a9e3b7d42a8c6e1f034"
+        ],
+        "idempotency_key": "scn-0010-0000"
+      },
+      "response": {
+        "documents_reconciled": 1,
+        "facts_stored": 1,
+        "facts_staged": 1,
+        "records_stored": 1,
+        "records_merged": 0,
+        "derived_facts": 0,
+        "clarifications_opened": 1,
+        "owners_unverified": 0,
+        "owners_fixed_by_layout": 0,
+        "auto_decisions": [],
+        "issues": [],
+        "receipt": {
+          "idempotency_key": "scn-0010-0000",
+          "replayed": false,
+          "audit_id": "aud_000000000000000a",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 12,
+      "operation": "facts.ask",
+      "caller": "jvalden",
+      "request": {
+        "subject": "ent_sync-engine",
+        "predicate": "owns",
+        "via_object": true
+      },
+      "response": {
+        "status": "RESOLVED",
+        "slot": "?|owns|object=ent_sync-engine",
+        "confirmed": true,
+        "unconfirmed": [],
+        "note": null,
+        "answer": {
+          "entity_id": "ent_priya",
+          "text": "Priya Nair"
+        },
+        "as_of": "2026-12-01",
+        "why": {
+          "mode": "FORWARD_DECISION",
+          "fidelity": "STT_SUMMARY",
+          "edge": true,
+          "source_doc": "doc_5f1c0a9e3b7d42a8c6e1f034",
+          "shadowed": [
+            {
+              "object": "ent_sam",
+              "until": "2026-12-01"
+            }
+          ]
+        },
+        "warning": null,
+        "loose_match": []
+      },
+      "error": null,
+      "note": "who owns the sync engine?"
+    },
+    {
+      "n": 13,
+      "operation": "facts.query",
+      "caller": "jvalden",
+      "request": {
+        "text": "Sink Enjin"
+      },
+      "response": {
+        "query": "Sink Enjin",
+        "entities": [],
+        "facts": [
+          {
+            "row_id": "stg_c0ffee00c0ffee00c0ffee00",
+            "confirmed": false,
+            "claim_key": "clm_0f1e2d3c4b5a69788796a5b4",
+            "slot_key": "?sink enjin|status|",
+            "subject": {
+              "surface": "Sink Enjin",
+              "entity_id": null,
+              "type_guess": "Service"
+            },
+            "predicate": "status",
+            "qualifiers": {},
+            "object": {
+              "kind": "value",
+              "text": "blocked"
+            },
+            "valid_from": "2026-12-01",
+            "observed_at": "2026-12-01",
+            "assertion_mode": "OBSERVATION",
+            "time_resolution": "DEFAULTED_TO_OBSERVED",
+            "fidelity": "STT_SUMMARY",
+            "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+            "quote": "Sink Enjin is down again.",
+            "staged_status": "open",
+            "reason": "unresolved_endpoint",
+            "reason_detail": null,
+            "flags": [],
+            "date_confidence": null,
+            "match": "surface",
+            "match_score": 1.0,
+            "match_reasons": [
+              "unresolved surface equals the query text"
+            ],
+            "matched_entity": null,
+            "matched_surface": "Sink Enjin",
+            "loose_links": [],
+            "provenance_note": null,
+            "object_display": null
+          }
+        ],
+        "commitments": [],
+        "counts": {
+          "facts_confirmed": 0,
+          "facts_unconfirmed": 1,
+          "commitments": 0,
+          "commitments_unconfirmed": 0
+        },
+        "truncated": false,
+        "next_cursor": null
+      },
+      "error": null,
+      "note": "unconfirmed rows are returned, marked confirmed=false; they never change a fold"
+    },
+    {
+      "n": 14,
+      "operation": "clarifications.queue",
+      "caller": "jvalden",
+      "request": {
+        "kind": "service"
+      },
+      "response": {
+        "items": [
+          {
+            "item_id": "clg_8899aabbccddeeff",
+            "question": "What is 'Sink Enjin'? Possibly ent_sync-engine (likely_variant, 0.90).",
+            "options": [
+              "alias:<entity_id>",
+              "new:<Type>:<slug>",
+              "noise",
+              "merge",
+              "skip"
+            ],
+            "kind": "clarification_group",
+            "group": {
+              "group_id": "clg_8899aabbccddeeff",
+              "members": [
+                {
+                  "surface": "Sink Enjin",
+                  "doc_count": 1
+                }
+              ],
+              "type_guess": "Service",
+              "kind": "service",
+              "impact": {
+                "facts_unblocked": 1,
+                "commitments_unblocked": 0,
+                "documents": 1
+              },
+              "suggestions": [
+                {
+                  "entity_id": "ent_sync-engine",
+                  "score": 0.9,
+                  "band": "likely_variant",
+                  "reasons": [
+                    "one token differs by 2 characters"
+                  ]
+                }
+              ],
+              "evidence": [
+                {
+                  "kind": "quote",
+                  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+                  "chunk_id": "chk_00aa11bb22cc33dd",
+                  "quote": "Sink Enjin is down again.",
+                  "span": null,
+                  "source": null,
+                  "ext_id": null,
+                  "url": null,
+                  "pattern": null
+                }
+              ],
+              "definition_hint": null,
+              "external": [],
+              "state": "open",
+              "auto_decision_id": null
+            }
+          }
+        ],
+        "next_cursor": null,
+        "totals": {
+          "clarification_groups": 1,
+          "contested_slots": 0,
+          "type_conflicts": 0,
+          "auto_review": 0,
+          "stale_decisions": 0,
+          "held_facts": 0
+        }
+      },
+      "error": null,
+      "note": "the agent relays the question to the user"
+    },
+    {
+      "n": 15,
+      "operation": "clarifications.answer",
+      "caller": "jvalden",
+      "request": {
+        "group_id": "clg_8899aabbccddeeff",
+        "answer": {
+          "action": "alias",
+          "entity_id": "ent_sync-engine"
+        },
+        "basis": "human_stated",
+        "idempotency_key": "scn-0011-0000"
+      },
+      "response": {
+        "decision": {
+          "decision_id": "dec_0102030405060708",
+          "action": "alias",
+          "state": "active",
+          "surfaces": [
+            "Sink Enjin"
+          ],
+          "entity_id": "ent_sync-engine",
+          "provenance": {
+            "actor_kind": "human",
+            "actor_id": "jvalden",
+            "basis": "human_stated",
+            "rule": null,
+            "confidence": null,
+            "evidence": [],
+            "decided_at": "2026-12-08T19:14:11Z",
+            "reversible": true,
+            "reverted_by": null
+          },
+          "effects": {
+            "aliases_added": [
+              "Sink Enjin"
+            ],
+            "entity_created": null,
+            "facts_promoted": 1,
+            "commitments_bound": 1,
+            "documents_to_requeue": [
+              "doc_5f1c0a9e3b7d42a8c6e1f034"
+            ]
+          }
+        },
+        "applied": true,
+        "queued_for_human": false,
+        "effects": {
+          "aliases_added": [
+            "Sink Enjin"
+          ],
+          "entity_created": null,
+          "facts_promoted": 1,
+          "commitments_bound": 1,
+          "documents_to_requeue": [
+            "doc_5f1c0a9e3b7d42a8c6e1f034"
+          ]
+        },
+        "receipt": {
+          "idempotency_key": "scn-0011-0000",
+          "replayed": false,
+          "audit_id": "aud_000000000000000b",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "the user said 'Sink Enjin is the sync engine'; the core promotes the staged fact"
+    },
+    {
+      "n": 16,
+      "operation": "clarifications.undo",
+      "caller": "jvalden",
+      "request": {
+        "decision_id": "dec_0102030405060708",
+        "idempotency_key": "scn-0012-0000"
+      },
+      "response": {
+        "reverted": [
+          {
+            "decision_id": "dec_0102030405060708",
+            "action": "revert",
+            "state": "active",
+            "reverts": "dec_0102030405060708",
+            "reason": "user changed their mind",
+            "provenance": {
+              "actor_kind": "human",
+              "actor_id": "jvalden",
+              "basis": "human_stated",
+              "rule": null,
+              "confidence": null,
+              "evidence": [],
+              "decided_at": "2026-12-08T19:14:11Z",
+              "reversible": true,
+              "reverted_by": null
+            },
+            "effects": {
+              "aliases_added": [
+                "Sink Enjin"
+              ],
+              "entity_created": null,
+              "facts_promoted": 2,
+              "commitments_bound": 1,
+              "documents_to_requeue": [
+                "doc_5f1c0a9e3b7d42a8c6e1f034"
+              ]
+            }
+          }
+        ],
+        "entities_removed": [],
+        "facts_demoted": 1,
+        "receipt": {
+          "idempotency_key": "scn-0012-0000",
+          "replayed": false,
+          "audit_id": "aud_000000000000000c",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 17,
+      "operation": "audit.tail",
+      "caller": "jvalden",
+      "request": {
+        "since_seq": 0,
+        "limit": 5
+      },
+      "response": {
+        "events": [
+          {
+            "audit_id": "aud_0011223344556677",
+            "seq": 42,
+            "at": "2026-12-08T19:14:11Z",
+            "type": "work_item_submitted",
+            "actor": {
+              "kind": "human",
+              "id": "jvalden",
+              "on_behalf_of": null
+            },
+            "operation": "tasks.submit",
+            "idempotency_key": "idem-2026-12-08-0001",
+            "summary": "extract_chunk accepted: 3 facts, 2 records",
+            "detail": {
+              "decision_id": null,
+              "work_item_id": "wi_1357913579abcdef",
+              "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+              "entity_id": null,
+              "fact_id": null,
+              "request_hash": null,
+              "result_count": null,
+              "cache_hit": null,
+              "error_code": null
+            }
+          }
+        ],
+        "next_seq": null
+      },
+      "error": null,
+      "note": null
+    }
+  ]
+}

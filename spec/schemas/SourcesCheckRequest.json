@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/SourcesCheckRequest.json",
+  "title": "SourcesCheckRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "$ref": "Common.json#/$defs/Slug"
+    },
+    "sample_surface": {
+      "$ref": "Common.json#/$defs/Surface"
+    },
+    "sample_flags": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/DocFlag"
+      },
+      "minItems": 0,
+      "maxItems": 8,
+      "uniqueItems": true
+    }
+  },
+  "description": "request of sources.check"
+}

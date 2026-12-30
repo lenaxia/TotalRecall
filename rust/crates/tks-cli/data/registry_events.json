@@ -1,0 +1,147 @@
+{
+ "prog": "tks.registry_events",
+ "usage": "usage: tks.registry_events [-h] [--workspace WORKSPACE] {migrate,list} ...\n",
+ "help": "usage: tks.registry_events [-h] [--workspace WORKSPACE] {migrate,list} ...\n\nthe registry log: migrate to envelope v2, list events\n\npositional arguments:\n  {migrate,list}\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --workspace WORKSPACE\n",
+ "allow_abbrev": true,
+ "actions": [
+  {
+   "flags": [
+    "-h",
+    "--help"
+   ],
+   "dest": "help",
+   "kind": "help",
+   "nargs": 0,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--workspace"
+   ],
+   "dest": "workspace",
+   "kind": "store",
+   "nargs": null,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [],
+   "dest": "cmd",
+   "kind": "subparsers",
+   "nargs": "A...",
+   "type": null,
+   "choices": [
+    "migrate",
+    "list"
+   ],
+   "default": null,
+   "required": true,
+   "metavar": null,
+   "parsers": {
+    "migrate": {
+     "prog": "tks.registry_events migrate",
+     "usage": "usage: tks.registry_events migrate [-h] [--dry-run]\n",
+     "help": "usage: tks.registry_events migrate [-h] [--dry-run]\n\noptional arguments:\n  -h, --help  show this help message and exit\n  --dry-run\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--dry-run"
+       ],
+       "dest": "dry_run",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "list": {
+     "prog": "tks.registry_events list",
+     "usage": "usage: tks.registry_events list [-h] [--status STATUS] [--all] [-n N]\n",
+     "help": "usage: tks.registry_events list [-h] [--status STATUS] [--all] [-n N]\n\noptional arguments:\n  -h, --help       show this help message and exit\n  --status STATUS\n  --all            also reverted events and the reverts\n  -n N\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--status"
+       ],
+       "dest": "status",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--all"
+       ],
+       "dest": "all",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "-n"
+       ],
+       "dest": "n",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 20,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

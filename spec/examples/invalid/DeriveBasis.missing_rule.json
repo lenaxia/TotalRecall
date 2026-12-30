@@ -1,0 +1,7 @@
+{
+  "rule_version": 2,
+  "extractor": "derive-1",
+  "derived_from": [
+    "cmt_1122334455667788"
+  ]
+}

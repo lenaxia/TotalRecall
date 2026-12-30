@@ -1,0 +1,25 @@
+{
+  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "external_key": "notes/2026-12-01-planning.md",
+  "fidelity": "STT_SUMMARY",
+  "category_type": "meeting_notes",
+  "date": "2026-12-01",
+  "created": "2026-12-01",
+  "modified": "2026-12-02",
+  "edit_dates": [
+    "2026-12-01",
+    "2026-12-02"
+  ],
+  "age": "recent",
+  "flags": [],
+  "state": "active",
+  "revision": 1,
+  "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "byte_length": 2048,
+  "title": "Planning sync",
+  "media_type": "text/markdown",
+  "chunk_count": 2,
+  "stage": "extracted",
+  "ingested_at": "2026-12-08T19:14:11Z",
+  "updated_at": "2026-12-08T19:14:11Z"
+}

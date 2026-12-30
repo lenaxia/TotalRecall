@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/AutoRevertResult.json",
+  "title": "AutoRevertResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "$ref": "Decision.json"
+    },
+    "reverted": {
+      "$ref": "Common.json#/$defs/DecisionId"
+    },
+    "effects": {
+      "$ref": "DecisionEffects.json"
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "decision",
+    "reverted",
+    "effects",
+    "receipt"
+  ],
+  "description": "result of auto.revert"
+}

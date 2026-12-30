@@ -1,0 +1,437 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ClaimSignature.json",
+  "title": "ClaimSignature",
+  "x-stability": "stable",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "predicate": {
+          "const": "uses"
+        },
+        "subject_type": {
+          "type": "string",
+          "enum": [
+            "Service",
+            "Project",
+            "Team"
+          ]
+        },
+        "object_type": {
+          "type": "string",
+          "enum": [
+            "Service",
+            "Concept"
+          ]
+        },
+        "cardinality": {
+          "const": "multi"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "ontology_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "predicate",
+        "subject_type",
+        "object_type",
+        "cardinality",
+        "recency_first",
+        "ontology_version"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "predicate": {
+          "const": "owns"
+        },
+        "subject_type": {
+          "type": "string",
+          "enum": [
+            "Person",
+            "Team",
+            "Service"
+          ]
+        },
+        "object_type": {
+          "type": "string",
+          "enum": [
+            "Service",
+            "Project"
+          ]
+        },
+        "cardinality": {
+          "const": "multi"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "ontology_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "predicate",
+        "subject_type",
+        "object_type",
+        "cardinality",
+        "recency_first",
+        "ontology_version"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "predicate": {
+          "const": "reports_to"
+        },
+        "subject_type": {
+          "type": "string",
+          "enum": [
+            "Person",
+            "Team"
+          ]
+        },
+        "object_type": {
+          "type": "string",
+          "enum": [
+            "Person",
+            "Team"
+          ]
+        },
+        "cardinality": {
+          "const": "single"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "ontology_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "predicate",
+        "subject_type",
+        "object_type",
+        "cardinality",
+        "recency_first",
+        "ontology_version"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "predicate": {
+          "const": "member_of"
+        },
+        "subject_type": {
+          "type": "string",
+          "enum": [
+            "Person",
+            "Team"
+          ]
+        },
+        "object_type": {
+          "type": "string",
+          "enum": [
+            "Project",
+            "Team"
+          ]
+        },
+        "cardinality": {
+          "const": "multi"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "ontology_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "predicate",
+        "subject_type",
+        "object_type",
+        "cardinality",
+        "recency_first",
+        "ontology_version"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "predicate": {
+          "const": "status"
+        },
+        "subject_type": {
+          "type": "string",
+          "enum": [
+            "Person",
+            "Team",
+            "Service",
+            "Project",
+            "Concept"
+          ]
+        },
+        "object_type": {
+          "type": "null"
+        },
+        "cardinality": {
+          "const": "single"
+        },
+        "recency_first": {
+          "const": true
+        },
+        "ontology_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "predicate",
+        "subject_type",
+        "object_type",
+        "cardinality",
+        "recency_first",
+        "ontology_version"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "predicate": {
+          "const": "target_date"
+        },
+        "subject_type": {
+          "type": "string",
+          "enum": [
+            "Person",
+            "Team",
+            "Service",
+            "Project",
+            "Concept"
+          ]
+        },
+        "object_type": {
+          "type": "null"
+        },
+        "cardinality": {
+          "const": "single"
+        },
+        "recency_first": {
+          "const": true
+        },
+        "ontology_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "predicate",
+        "subject_type",
+        "object_type",
+        "cardinality",
+        "recency_first",
+        "ontology_version"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "predicate": {
+          "const": "replaces"
+        },
+        "subject_type": {
+          "type": "string",
+          "enum": [
+            "Team",
+            "Service",
+            "Project",
+            "Concept"
+          ]
+        },
+        "object_type": {
+          "type": "string",
+          "enum": [
+            "Team",
+            "Service",
+            "Project",
+            "Concept"
+          ]
+        },
+        "cardinality": {
+          "const": "multi"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "ontology_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "predicate",
+        "subject_type",
+        "object_type",
+        "cardinality",
+        "recency_first",
+        "ontology_version"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "predicate": {
+          "const": "part_of"
+        },
+        "subject_type": {
+          "type": "string",
+          "enum": [
+            "Team",
+            "Service",
+            "Project",
+            "Concept"
+          ]
+        },
+        "object_type": {
+          "type": "string",
+          "enum": [
+            "Team",
+            "Service",
+            "Project",
+            "Concept"
+          ]
+        },
+        "cardinality": {
+          "const": "multi"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "ontology_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "predicate",
+        "subject_type",
+        "object_type",
+        "cardinality",
+        "recency_first",
+        "ontology_version"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "predicate": {
+          "const": "depends_on"
+        },
+        "subject_type": {
+          "type": "string",
+          "enum": [
+            "Team",
+            "Service",
+            "Project",
+            "Concept"
+          ]
+        },
+        "object_type": {
+          "type": "string",
+          "enum": [
+            "Team",
+            "Service",
+            "Project",
+            "Concept"
+          ]
+        },
+        "cardinality": {
+          "const": "multi"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "ontology_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "predicate",
+        "subject_type",
+        "object_type",
+        "cardinality",
+        "recency_first",
+        "ontology_version"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "predicate": {
+          "const": "related_to"
+        },
+        "subject_type": {
+          "type": "string",
+          "enum": [
+            "Person",
+            "Team",
+            "Service",
+            "Project",
+            "Concept"
+          ]
+        },
+        "object_type": {
+          "type": "string",
+          "enum": [
+            "Person",
+            "Team",
+            "Service",
+            "Project",
+            "Concept"
+          ]
+        },
+        "cardinality": {
+          "const": "multi"
+        },
+        "recency_first": {
+          "const": false
+        },
+        "ontology_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "predicate",
+        "subject_type",
+        "object_type",
+        "cardinality",
+        "recency_first",
+        "ontology_version"
+      ]
+    }
+  ],
+  "description": "the (subject type, predicate, object type) a claim satisfied when it was confirmed; the type check as data"
+}

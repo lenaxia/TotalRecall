@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TasksReconcileRequest.json",
+  "title": "TasksReconcileRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "doc_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/DocId"
+      },
+      "minItems": 1,
+      "maxItems": 200,
+      "uniqueItems": true
+    },
+    "derive": {
+      "type": "boolean"
+    },
+    "auto_promote": {
+      "type": "boolean"
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "idempotency_key"
+  ],
+  "description": "request of tasks.reconcile"
+}

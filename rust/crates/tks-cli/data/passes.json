@@ -1,0 +1,1377 @@
+{
+ "prog": "tks.passes",
+ "usage": "usage: tks.passes [-h] [--chunk-target CHUNK_TARGET] [--chunk-max CHUNK_MAX]\n                  [--row-group ROW_GROUP] [--terms-cap TERMS_CAP]\n                  [--relations {0,1,2}] [--review {0,1}]\n                  {plan,guide,chunks,next,reset,redo,stale-guide,inferowners,statedby,dueresolve,fixowners,ownercheck,submit,check,status,reconcile,derive,terms,definitions}\n                  ...\n",
+ "help": "usage: tks.passes [-h] [--chunk-target CHUNK_TARGET] [--chunk-max CHUNK_MAX]\n                  [--row-group ROW_GROUP] [--terms-cap TERMS_CAP]\n                  [--relations {0,1,2}] [--review {0,1}]\n                  {plan,guide,chunks,next,reset,redo,stale-guide,inferowners,statedby,dueresolve,fixowners,ownercheck,submit,check,status,reconcile,derive,terms,definitions}\n                  ...\n\nMulti-pass, chunked extraction with rolling terms.\n\npositional arguments:\n  {plan,guide,chunks,next,reset,redo,stale-guide,inferowners,statedby,dueresolve,fixowners,ownercheck,submit,check,status,reconcile,derive,terms,definitions}\n    guide               print the static instructions once (versioned)\n    redo                reopen ONE accepted step (its answer moves to redo/);\n                        `next` serves it again\n    stale-guide         documents answered under an older guide version\n    inferowners         flagged owner inference from the correspondence block\n                        author (no model; sidecar owner_infer.json)\n    statedby            set stated_by / stated_at from the correspondence\n                        block header (no model; sidecar stated_by.json)\n    dueresolve          resolve day-level due phrases with the right anchor\n                        (no model; sidecar due_resolve.json)\n    fixowners           deterministic owner repair from the trailing_metadata\n                        layout (no model)\n    ownercheck          owner validity rule over the reconciled records (owner\n                        must appear in the chunk)\n    derive              facts projected from the reconciled records\n                        (owns/status/target_date), with the rule that fired\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --chunk-target CHUNK_TARGET\n  --chunk-max CHUNK_MAX\n  --row-group ROW_GROUP\n  --terms-cap TERMS_CAP\n  --relations {0,1,2}   relations step: 0 off (default), 1 on for new\n                        documents, 2 on for every document (policy\n                        passes.relations)\n  --review {0,1}        review step (pass 3): 0 off (default, XF-7), 1 on\n                        (policy passes.review)\n",
+ "allow_abbrev": false,
+ "actions": [
+  {
+   "flags": [
+    "-h",
+    "--help"
+   ],
+   "dest": "help",
+   "kind": "help",
+   "nargs": 0,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--chunk-target"
+   ],
+   "dest": "chunk_target",
+   "kind": "store",
+   "nargs": null,
+   "type": "int",
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--chunk-max"
+   ],
+   "dest": "chunk_max",
+   "kind": "store",
+   "nargs": null,
+   "type": "int",
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--row-group"
+   ],
+   "dest": "row_group",
+   "kind": "store",
+   "nargs": null,
+   "type": "int",
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--terms-cap"
+   ],
+   "dest": "terms_cap",
+   "kind": "store",
+   "nargs": null,
+   "type": "int",
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--relations"
+   ],
+   "dest": "relations",
+   "kind": "store",
+   "nargs": null,
+   "type": "int",
+   "choices": [
+    0,
+    1,
+    2
+   ],
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--review"
+   ],
+   "dest": "review",
+   "kind": "store",
+   "nargs": null,
+   "type": "int",
+   "choices": [
+    0,
+    1
+   ],
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [],
+   "dest": "cmd",
+   "kind": "subparsers",
+   "nargs": "A...",
+   "type": null,
+   "choices": [
+    "plan",
+    "guide",
+    "chunks",
+    "next",
+    "reset",
+    "redo",
+    "stale-guide",
+    "inferowners",
+    "statedby",
+    "dueresolve",
+    "fixowners",
+    "ownercheck",
+    "submit",
+    "check",
+    "status",
+    "reconcile",
+    "derive",
+    "terms",
+    "definitions"
+   ],
+   "default": null,
+   "required": true,
+   "metavar": null,
+   "parsers": {
+    "plan": {
+     "prog": "tks.passes plan",
+     "usage": "usage: tks.passes plan [-h] [--docs DOCS] [--doc DOC] [--out OUT]\n",
+     "help": "usage: tks.passes plan [-h] [--docs DOCS] [--doc DOC] [--out OUT]\n\noptional arguments:\n  -h, --help   show this help message and exit\n  --docs DOCS\n  --doc DOC\n  --out OUT    also write the plan as JSON into this directory\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--docs"
+       ],
+       "dest": "docs",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 3,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "append",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--out"
+       ],
+       "dest": "out",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "guide": {
+     "prog": "tks.passes guide",
+     "usage": "usage: tks.passes guide [-h]\n",
+     "help": "usage: tks.passes guide [-h]\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "chunks": {
+     "prog": "tks.passes chunks",
+     "usage": "usage: tks.passes chunks [-h] doc\n",
+     "help": "usage: tks.passes chunks [-h] doc\n\npositional arguments:\n  doc\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      }
+     ]
+    },
+    "next": {
+     "prog": "tks.passes next",
+     "usage": "usage: tks.passes next [-h] [--compact] [--guide-version GUIDE_VERSION]\n                       [--pass {12,3,all}] [--stop-after {1,2,3}]\n                       [--worker WORKER]\n                       doc\n",
+     "help": "usage: tks.passes next [-h] [--compact] [--guide-version GUIDE_VERSION]\n                       [--pass {12,3,all}] [--stop-after {1,2,3}]\n                       [--worker WORKER]\n                       doc\n\npositional arguments:\n  doc\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --compact             short step prompt; rules come from `guide` (policy\n                        passes.compact = 1)\n  --guide-version GUIDE_VERSION\n                        the guide_version you hold; a different one prints\n                        GUIDE CHANGED\n  --pass {12,3,all}     independent pass 3: `12` serves passes 1-2 and prints\n                        DONE-12; `3` refuses until pass 2 is complete, then\n                        serves pass 3 only\n  --stop-after {1,2,3}  same switch: 2 = --pass 12\n  --worker WORKER       worker id of the implicit lease (only with workspace\n                        policy leases: on; default cli)\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--compact"
+       ],
+       "dest": "compact",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--guide-version"
+       ],
+       "dest": "guide_version",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--pass"
+       ],
+       "dest": "scope",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": [
+        "12",
+        "3",
+        "all"
+       ],
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--stop-after"
+       ],
+       "dest": "stop_after",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": [
+        1,
+        2,
+        3
+       ],
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--worker"
+       ],
+       "dest": "worker",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "reset": {
+     "prog": "tks.passes reset",
+     "usage": "usage: tks.passes reset [-h] doc\n",
+     "help": "usage: tks.passes reset [-h] doc\n\npositional arguments:\n  doc\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      }
+     ]
+    },
+    "redo": {
+     "prog": "tks.passes redo",
+     "usage": "usage: tks.passes redo [-h] [--step STEP] [--chunk CHUNK] [--pass {1,2,3,4}]\n                       doc\n",
+     "help": "usage: tks.passes redo [-h] [--step STEP] [--chunk CHUNK] [--pass {1,2,3,4}]\n                       doc\n\npositional arguments:\n  doc\n\noptional arguments:\n  -h, --help        show this help message and exit\n  --step STEP       pass1 | pass2:c003 | pass3:c003 | relations:c003\n  --chunk CHUNK\n  --pass {1,2,3,4}  4 = relations\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--step"
+       ],
+       "dest": "step",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--chunk"
+       ],
+       "dest": "chunk",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--pass"
+       ],
+       "dest": "pass_n",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "stale-guide": {
+     "prog": "tks.passes stale-guide",
+     "usage": "usage: tks.passes stale-guide [-h] [--min MIN_VERSION]\n",
+     "help": "usage: tks.passes stale-guide [-h] [--min MIN_VERSION]\n\noptional arguments:\n  -h, --help         show this help message and exit\n  --min MIN_VERSION  guide_version to compare with (default: the current\n                     guide)\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--min"
+       ],
+       "dest": "min_version",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "inferowners": {
+     "prog": "tks.passes inferowners",
+     "usage": "usage: tks.passes inferowners [-h] [--doc DOC] [--all] [--dry-run]\n                              [--backup-dir BACKUP_DIR]\n",
+     "help": "usage: tks.passes inferowners [-h] [--doc DOC] [--all] [--dry-run]\n                              [--backup-dir BACKUP_DIR]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --doc DOC\n  --all\n  --dry-run\n  --backup-dir BACKUP_DIR\n                        where a replaced sidecar is copied (default: <passes\n                        base>/backup/owner_infer)\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--all"
+       ],
+       "dest": "all",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--dry-run"
+       ],
+       "dest": "dry_run",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--backup-dir"
+       ],
+       "dest": "backup_dir",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "statedby": {
+     "prog": "tks.passes statedby",
+     "usage": "usage: tks.passes statedby [-h] [--doc DOC] [--all] [--dry-run]\n                           [--backup-dir BACKUP_DIR]\n",
+     "help": "usage: tks.passes statedby [-h] [--doc DOC] [--all] [--dry-run]\n                           [--backup-dir BACKUP_DIR]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --doc DOC\n  --all\n  --dry-run\n  --backup-dir BACKUP_DIR\n                        where a replaced sidecar is copied (default: <passes\n                        base>/backup/stated_by)\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--all"
+       ],
+       "dest": "all",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--dry-run"
+       ],
+       "dest": "dry_run",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--backup-dir"
+       ],
+       "dest": "backup_dir",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "dueresolve": {
+     "prog": "tks.passes dueresolve",
+     "usage": "usage: tks.passes dueresolve [-h] [--doc DOC] [--all] [--dry-run]\n                             [--backup-dir BACKUP_DIR]\n",
+     "help": "usage: tks.passes dueresolve [-h] [--doc DOC] [--all] [--dry-run]\n                             [--backup-dir BACKUP_DIR]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --doc DOC\n  --all\n  --dry-run\n  --backup-dir BACKUP_DIR\n                        where a replaced sidecar is copied (default: <passes\n                        base>/backup/due_resolve)\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--all"
+       ],
+       "dest": "all",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--dry-run"
+       ],
+       "dest": "dry_run",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--backup-dir"
+       ],
+       "dest": "backup_dir",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "fixowners": {
+     "prog": "tks.passes fixowners",
+     "usage": "usage: tks.passes fixowners [-h] [--doc DOC] [--all] [--dry-run]\n",
+     "help": "usage: tks.passes fixowners [-h] [--doc DOC] [--all] [--dry-run]\n\noptional arguments:\n  -h, --help  show this help message and exit\n  --doc DOC\n  --all\n  --dry-run\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--all"
+       ],
+       "dest": "all",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--dry-run"
+       ],
+       "dest": "dry_run",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "ownercheck": {
+     "prog": "tks.passes ownercheck",
+     "usage": "usage: tks.passes ownercheck [-h] [--doc DOC] [--all] [--apply] [--dry-run]\n                             [--groups GROUPS]\n",
+     "help": "usage: tks.passes ownercheck [-h] [--doc DOC] [--all] [--apply] [--dry-run]\n                             [--groups GROUPS]\n\noptional arguments:\n  -h, --help       show this help message and exit\n  --doc DOC\n  --all\n  --apply\n  --dry-run\n  --groups GROUPS  ledger JSON with groups -> docs\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--all"
+       ],
+       "dest": "all",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--apply"
+       ],
+       "dest": "apply",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--dry-run"
+       ],
+       "dest": "dry_run",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--groups"
+       ],
+       "dest": "groups",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "submit": {
+     "prog": "tks.passes submit",
+     "usage": "usage: tks.passes submit [-h] [--step STEP_TOKEN] [--pass {12,3,all}]\n                         [--stop-after {1,2,3}] [--by BY] [--worker WORKER]\n                         [--compact] [--drop-invalid]\n                         doc response\n",
+     "help": "usage: tks.passes submit [-h] [--step STEP_TOKEN] [--pass {12,3,all}]\n                         [--stop-after {1,2,3}] [--by BY] [--worker WORKER]\n                         [--compact] [--drop-invalid]\n                         doc response\n\npositional arguments:\n  doc\n  response\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --step STEP_TOKEN     the step token printed by `next` (refuses a file for\n                        another step)\n  --pass {12,3,all}     the session's pass switch (see `next`); `3` demands\n                        the coverage proof\n  --stop-after {1,2,3}\n  --by BY               session label stored with the step (who did this pass)\n  --worker WORKER       worker id holding the lease (only with workspace\n                        policy leases: on; default: --by, else cli)\n  --compact             accepted for symmetry: validation does not depend on\n                        the mode\n  --drop-invalid        store the valid items, drop and log the invalid ones\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "response",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--step"
+       ],
+       "dest": "step_token",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--pass"
+       ],
+       "dest": "scope",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": [
+        "12",
+        "3",
+        "all"
+       ],
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--stop-after"
+       ],
+       "dest": "stop_after",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": [
+        1,
+        2,
+        3
+       ],
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--by"
+       ],
+       "dest": "by",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--worker"
+       ],
+       "dest": "worker",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--compact"
+       ],
+       "dest": "compact",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--drop-invalid"
+       ],
+       "dest": "drop_invalid",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "check": {
+     "prog": "tks.passes check",
+     "usage": "usage: tks.passes check [-h] [--step STEP_TOKEN] [--pass {12,3,all}]\n                        [--stop-after {1,2,3}] [--by BY] [--worker WORKER]\n                        [--compact]\n                        doc response\n",
+     "help": "usage: tks.passes check [-h] [--step STEP_TOKEN] [--pass {12,3,all}]\n                        [--stop-after {1,2,3}] [--by BY] [--worker WORKER]\n                        [--compact]\n                        doc response\n\npositional arguments:\n  doc\n  response\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --step STEP_TOKEN     the step token printed by `next` (refuses a file for\n                        another step)\n  --pass {12,3,all}     the session's pass switch (see `next`); `3` demands\n                        the coverage proof\n  --stop-after {1,2,3}\n  --by BY               session label stored with the step (who did this pass)\n  --worker WORKER       worker id holding the lease (only with workspace\n                        policy leases: on; default: --by, else cli)\n  --compact             accepted for symmetry: validation does not depend on\n                        the mode\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "response",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--step"
+       ],
+       "dest": "step_token",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--pass"
+       ],
+       "dest": "scope",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": [
+        "12",
+        "3",
+        "all"
+       ],
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--stop-after"
+       ],
+       "dest": "stop_after",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": [
+        1,
+        2,
+        3
+       ],
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--by"
+       ],
+       "dest": "by",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--worker"
+       ],
+       "dest": "worker",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--compact"
+       ],
+       "dest": "compact",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "status": {
+     "prog": "tks.passes status",
+     "usage": "usage: tks.passes status [-h] [--all] [--doc DOC]\n",
+     "help": "usage: tks.passes status [-h] [--all] [--doc DOC]\n\noptional arguments:\n  -h, --help  show this help message and exit\n  --all\n  --doc DOC   only this document\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--all"
+       ],
+       "dest": "all",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "reconcile": {
+     "prog": "tks.passes reconcile",
+     "usage": "usage: tks.passes reconcile [-h] [--doc DOC]\n",
+     "help": "usage: tks.passes reconcile [-h] [--doc DOC]\n\noptional arguments:\n  -h, --help  show this help message and exit\n  --doc DOC\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "derive": {
+     "prog": "tks.passes derive",
+     "usage": "usage: tks.passes derive [-h] [--doc DOC] [--dry-run] [--examples EXAMPLES]\n",
+     "help": "usage: tks.passes derive [-h] [--doc DOC] [--dry-run] [--examples EXAMPLES]\n\noptional arguments:\n  -h, --help           show this help message and exit\n  --doc DOC\n  --dry-run            print only; write nothing\n  --examples EXAMPLES  print at most N derived facts per document (default\n                       all)\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--dry-run"
+       ],
+       "dest": "dry_run",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--examples"
+       ],
+       "dest": "examples",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 0,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "terms": {
+     "prog": "tks.passes terms",
+     "usage": "usage: tks.passes terms [-h] [--doc DOC]\n",
+     "help": "usage: tks.passes terms [-h] [--doc DOC]\n\noptional arguments:\n  -h, --help  show this help message and exit\n  --doc DOC\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "definitions": {
+     "prog": "tks.passes definitions",
+     "usage": "usage: tks.passes definitions [-h] [--min-docs MIN_DOCS] [--all]\n",
+     "help": "usage: tks.passes definitions [-h] [--min-docs MIN_DOCS] [--all]\n\noptional arguments:\n  -h, --help           show this help message and exit\n  --min-docs MIN_DOCS\n  --all\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--min-docs"
+       ],
+       "dest": "min_docs",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 2,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--all"
+       ],
+       "dest": "all",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/RegistryUndoResult.json",
+  "title": "RegistryUndoResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "undone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "event_id": {
+      "$ref": "Common.json#/$defs/RegistryEventId"
+    },
+    "revert_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/RegistryEventId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rebind_needed": {
+      "type": "boolean"
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "audit_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "undone",
+    "event_id",
+    "receipt"
+  ],
+  "description": "result of registry.undo"
+}

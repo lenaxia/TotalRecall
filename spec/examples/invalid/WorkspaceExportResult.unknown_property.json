@@ -1,0 +1,55 @@
+{
+  "export_id": "exp_13579bdf02468ace",
+  "format_version": 1,
+  "records": [
+    {
+      "seq": 1,
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "type": "entity",
+      "record": {
+        "entity_id": "ent_priya",
+        "type": "Person",
+        "name": "Priya Nair",
+        "aliases": [
+          "Priya",
+          "pnair"
+        ],
+        "definition": null,
+        "external_refs": [
+          {
+            "entity_id": "ent_priya",
+            "source": "people",
+            "ext_id": "pnair",
+            "url": "https://directory.example/pnair",
+            "as_of": "2026-12-08T19:14:11Z",
+            "fetched_at": "2026-12-08T19:14:11Z",
+            "name": "Priya Nair",
+            "attributes": {
+              "team": "platform",
+              "level": 5
+            }
+          }
+        ],
+        "created_by": {
+          "actor_kind": "human",
+          "actor_id": "jvalden",
+          "basis": "human_stated",
+          "rule": null,
+          "confidence": null,
+          "evidence": [],
+          "decided_at": "2026-12-08T19:14:11Z",
+          "reversible": true,
+          "reverted_by": null
+        },
+        "created_at": "2026-12-08T19:14:11Z",
+        "updated_at": "2026-12-08T19:14:11Z"
+      }
+    }
+  ],
+  "next_cursor": null,
+  "manifest": {
+    "records": 1,
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "zz_unknown_property": 1
+}

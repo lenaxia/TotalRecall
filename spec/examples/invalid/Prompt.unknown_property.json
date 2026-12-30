@@ -1,0 +1,12 @@
+{
+  "text": "You are a knowledge extractor...\n## CHUNK TEXT\n\"\"\"Priya now owns the sync engine.\"\"\"",
+  "chars": 94,
+  "estimated_tokens": 26,
+  "untrusted_spans": [
+    [
+      58,
+      94
+    ]
+  ],
+  "zz_unknown_property": 1
+}

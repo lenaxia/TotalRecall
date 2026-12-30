@@ -1,0 +1,1799 @@
+{
+ "compare": {
+  "expected": "exact after removing the keys in `ignore_keys` on both sides",
+  "ignore_keys": [
+   "audit_id"
+  ],
+  "semantic": "mandatory for every implementation",
+  "state_after": "tks.statedump canonical logical state (see docs/STATE.md); mandatory"
+ },
+ "derived_from": "spec/examples/scenarios/errors-and-idempotency.json (documents.put replay, IDEMPOTENCY_MISMATCH) + docs/INTERFACE.md rule 6",
+ "description": "Mutating operations with an idempotency key: a replay returns the stored result with receipt.replayed and has no second effect (one registry-log line), a different request under the same key is IDEMPOTENCY_MISMATCH, a key older than the retention window (7 days) is forgotten and prune removes it.",
+ "kind": "reference-sdk",
+ "name": "poc-idempotency-keys",
+ "reference": {
+  "facade": "tks.api.TKS",
+  "status": "executable"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "clock": "not used: no timestamps are compared",
+  "description": "empty workspace, registry seeded from `seed`, no documents",
+  "policies": {
+   "poc": {
+    "passes": {
+     "relations": 1,
+     "review": 1
+    }
+   }
+  },
+  "seed": {
+   "concepts": {},
+   "persons": {
+    "alex": {
+     "aliases": [
+      "Alex Kim",
+      "Alex"
+     ],
+     "name": "Alex Kim",
+     "type": "Person"
+    },
+    "mei": {
+     "aliases": [
+      "Mei Lin",
+      "Mei"
+     ],
+     "name": "Mei Lin",
+     "type": "Person"
+    },
+    "priya": {
+     "aliases": [
+      "Priya Sharma",
+      "Priya"
+     ],
+     "name": "Priya Sharma",
+     "type": "Person"
+    },
+    "tom": {
+     "aliases": [
+      "Tom Reyes",
+      "Tom"
+     ],
+     "name": "Tom Reyes",
+     "type": "Person"
+    }
+   },
+   "projects": {
+    "courier": {
+     "aliases": [
+      "Courier"
+     ],
+     "name": "Courier",
+     "type": "Project"
+    }
+   },
+   "services": {
+    "billing-svc": {
+     "aliases": [
+      "Billing Service"
+     ],
+     "name": "Billing Service",
+     "type": "Service"
+    },
+    "sync-engine": {
+     "aliases": [
+      "Sync Engine",
+      "sync engine"
+     ],
+     "name": "Sync Engine",
+     "type": "Service"
+    }
+   }
+  },
+  "start_time": "2026-12-09T09:00:00Z",
+  "workspaces": {
+   "a": {
+    "seed": {
+     "persons": {
+      "ada": {
+       "aliases": [
+        "Ada Fox",
+        "Ada"
+       ],
+       "name": "Ada Fox",
+       "type": "Person"
+      }
+     },
+     "services": {
+      "relay": {
+       "aliases": [
+        "Relay"
+       ],
+       "name": "Relay",
+       "type": "Service"
+      }
+     }
+    }
+   }
+  }
+ },
+ "steps": [
+  {
+   "args": {
+    "date": "2026-12-01",
+    "doc_id": "d1",
+    "idempotency_key": "scn-doc-000001",
+    "source": "a/planning",
+    "text": "Planning 2026-12-01.\n\nAda now owns Relay.\n"
+   },
+   "expected": {
+    "result": {
+     "doc_id": "d1",
+     "meta": {
+      "date": "2026-12-01",
+      "file": "2026-12-01-d1.md",
+      "type": "STT_SUMMARY"
+     },
+     "pending": [],
+     "prompt": "nonempty",
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "scn-doc-000001",
+      "replayed": false
+     }
+    }
+   },
+   "n": 1,
+   "notes": "a keyed documents.put",
+   "op": "ingest_doc",
+   "semantic": [
+    [
+     "result.receipt.replayed",
+     false
+    ]
+   ],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "date": "2026-12-01",
+    "doc_id": "d1",
+    "idempotency_key": "scn-doc-000001",
+    "source": "a/planning",
+    "text": "Planning 2026-12-01.\n\nAda now owns Relay.\n"
+   },
+   "expected": {
+    "result": {
+     "doc_id": "d1",
+     "meta": {
+      "date": "2026-12-01",
+      "file": "2026-12-01-d1.md",
+      "type": "STT_SUMMARY"
+     },
+     "pending": [],
+     "prompt": "nonempty",
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "scn-doc-000001",
+      "replayed": true
+     }
+    }
+   },
+   "n": 2,
+   "notes": "the identical request replays",
+   "op": "ingest_doc",
+   "semantic": [
+    [
+     "result.receipt.replayed",
+     true
+    ],
+    [
+     "result.doc_id",
+     "d1"
+    ]
+   ],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "date": "2026-12-01",
+    "doc_id": "d1",
+    "idempotency_key": "scn-doc-000001",
+    "source": "a/planning",
+    "text": "different text"
+   },
+   "expected": {
+    "error": {
+     "kind": "IDEMPOTENCY_MISMATCH",
+     "message": "IDEMPOTENCY_MISMATCH: idempotency_key 'scn-doc-000001' was used with a different documents.put request",
+     "python_type": "TksError"
+    }
+   },
+   "n": 3,
+   "notes": "the same key with different text: IDEMPOTENCY_MISMATCH",
+   "op": "ingest_doc",
+   "semantic": [
+    [
+     "error.kind",
+     "IDEMPOTENCY_MISMATCH"
+    ]
+   ],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "doc_id": "d1",
+    "response": {
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "relay",
+       "object_kind": "entity",
+       "predicate": "owns",
+       "qualifiers": {},
+       "quote": "Ada now owns Relay.",
+       "subject": "ada",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-12-01"
+      }
+     ],
+     "unresolved_mentions": [
+      "Reley"
+     ]
+    }
+   },
+   "expected": {
+    "result": {
+     "doc_id": "d1",
+     "ingested": 1,
+     "pending": [
+      {
+       "id": "Reley",
+       "options": [
+        "alias:<entity_id>",
+        "new:<Type>:<entity_id>",
+        "noise"
+       ],
+       "question": "What is 'Reley'? (first seen in d1) Possibly 'relay' (possible_variant, 0.64).",
+       "suggestion": {
+        "band": "possible_variant",
+        "doc_count": 1,
+        "entity_id": "relay",
+        "reasons": [
+         "spelling similarity 0.80 [Relay]"
+        ],
+        "score": 0.64
+       },
+       "type": "unknown_entity"
+      }
+     ],
+     "staged": 0
+    }
+   },
+   "n": 4,
+   "notes": "an unresolved surface of a",
+   "op": "apply_response",
+   "semantic": [
+    [
+     "result.ingested",
+     1
+    ],
+    [
+     "result.pending.0.id",
+     "Reley"
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "action": "alias:relay",
+    "idempotency_key": "scn-answer-0001",
+    "surface": "Reley"
+   },
+   "expected": {
+    "result": {
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "scn-answer-0001",
+      "replayed": false
+     },
+     "requeue": [
+      "d1"
+     ],
+     "resolved": "Reley"
+    }
+   },
+   "n": 5,
+   "notes": "a keyed answer: registry change + one registry-log line",
+   "op": "resolve_clarification",
+   "semantic": [
+    [
+     "result.resolved",
+     "Reley"
+    ],
+    [
+     "result.receipt.replayed",
+     false
+    ]
+   ],
+   "spec_operation": "clarifications.answer",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "lines": 1
+    }
+   },
+   "n": 6,
+   "notes": "one line",
+   "op": "registry_lines",
+   "semantic": [
+    [
+     "result.lines",
+     1
+    ]
+   ],
+   "spec_operation": "audit.tail",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "action": "alias:relay",
+    "idempotency_key": "scn-answer-0001",
+    "surface": "Reley"
+   },
+   "expected": {
+    "result": {
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "scn-answer-0001",
+      "replayed": true
+     },
+     "requeue": [
+      "d1"
+     ],
+     "resolved": "Reley"
+    }
+   },
+   "n": 7,
+   "notes": "the replay: same result, receipt.replayed, NO second log line",
+   "op": "resolve_clarification",
+   "semantic": [
+    [
+     "result.resolved",
+     "Reley"
+    ],
+    [
+     "result.receipt.replayed",
+     true
+    ]
+   ],
+   "spec_operation": "clarifications.answer",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "lines": 1
+    }
+   },
+   "n": 8,
+   "notes": "still one line",
+   "op": "registry_lines",
+   "semantic": [
+    [
+     "result.lines",
+     1
+    ]
+   ],
+   "spec_operation": "audit.tail",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "action": "noise",
+    "idempotency_key": "scn-answer-0001",
+    "surface": "Reley"
+   },
+   "expected": {
+    "error": {
+     "kind": "IDEMPOTENCY_MISMATCH",
+     "message": "IDEMPOTENCY_MISMATCH: idempotency_key 'scn-answer-0001' was used with a different clarifications.answer request",
+     "python_type": "TksError"
+    }
+   },
+   "n": 9,
+   "notes": "the same key, a different answer: refused, nothing applied",
+   "op": "resolve_clarification",
+   "semantic": [
+    [
+     "error.kind",
+     "IDEMPOTENCY_MISMATCH"
+    ]
+   ],
+   "spec_operation": "clarifications.answer",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "lines": 1
+    }
+   },
+   "n": 10,
+   "notes": "unchanged",
+   "op": "registry_lines",
+   "semantic": [
+    [
+     "result.lines",
+     1
+    ]
+   ],
+   "spec_operation": "audit.tail",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "claim_of": [
+     "ada",
+     "owns",
+     {},
+     "relay"
+    ],
+    "idempotency_key": "scn-dismiss-001",
+    "reason": "wrong read"
+   },
+   "expected": {
+    "result": {
+     "dismissed": "fe2f0cf15177a6a5f2213b03",
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "scn-dismiss-001",
+      "replayed": false
+     }
+    }
+   },
+   "n": 11,
+   "notes": "a keyed dismissal",
+   "op": "correct",
+   "semantic": [
+    [
+     "result.receipt.replayed",
+     false
+    ]
+   ],
+   "spec_operation": "facts.dismiss",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [
+      {
+       "claim_key": "fe2f0cf15177a6a5f2213b03",
+       "event_id": "junk-4f98946b381b3dcd34ab3b1f",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "claim_of": [
+     "ada",
+     "owns",
+     {},
+     "relay"
+    ],
+    "idempotency_key": "scn-dismiss-001",
+    "reason": "wrong read"
+   },
+   "expected": {
+    "result": {
+     "dismissed": "fe2f0cf15177a6a5f2213b03",
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "scn-dismiss-001",
+      "replayed": true
+     }
+    }
+   },
+   "n": 12,
+   "notes": "its replay",
+   "op": "correct",
+   "semantic": [
+    [
+     "result.receipt.replayed",
+     true
+    ]
+   ],
+   "spec_operation": "facts.dismiss",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [
+      {
+       "claim_key": "fe2f0cf15177a6a5f2213b03",
+       "event_id": "junk-4f98946b381b3dcd34ab3b1f",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "rebuilt": true
+    }
+   },
+   "n": 13,
+   "notes": "a rebuild from the log: one answer, one dismissal; the keys are operational state and are gone",
+   "op": "rebuild_db",
+   "semantic": [
+    [
+     "result.rebuilt",
+     true
+    ]
+   ],
+   "spec_operation": "workspace.verify",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [
+      {
+       "claim_key": "fe2f0cf15177a6a5f2213b03",
+       "event_id": "junk-4f98946b381b3dcd34ab3b1f",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "state_equals_step": 12,
+   "ws": "a"
+  },
+  {
+   "args": {
+    "action": "alias:relay",
+    "idempotency_key": "scn-expire-0001",
+    "surface": "Reley"
+   },
+   "expected": {
+    "result": {
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "scn-expire-0001",
+      "replayed": false
+     },
+     "requeue": [],
+     "resolved": "Reley"
+    }
+   },
+   "n": 14,
+   "notes": "a fresh key (the rebuild dropped the operational key table)",
+   "op": "resolve_clarification",
+   "semantic": [
+    [
+     "result.receipt.replayed",
+     false
+    ]
+   ],
+   "spec_operation": "clarifications.answer",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [
+      {
+       "claim_key": "fe2f0cf15177a6a5f2213b03",
+       "event_id": "junk-4f98946b381b3dcd34ab3b1f",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "seconds": 601200
+   },
+   "expected": {
+    "result": {
+     "now": "2026-12-16T08:00:00Z"
+    }
+   },
+   "n": 15,
+   "notes": "6 days 23 hours later",
+   "op": "advance_clock",
+   "semantic": [
+    [
+     "result.now",
+     "2026-12-16T08:00:00Z"
+    ]
+   ],
+   "spec_operation": "workspace.stats",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [
+      {
+       "claim_key": "fe2f0cf15177a6a5f2213b03",
+       "event_id": "junk-4f98946b381b3dcd34ab3b1f",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "action": "alias:relay",
+    "idempotency_key": "scn-expire-0001",
+    "surface": "Reley"
+   },
+   "expected": {
+    "result": {
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "scn-expire-0001",
+      "replayed": true
+     },
+     "requeue": [],
+     "resolved": "Reley"
+    }
+   },
+   "n": 16,
+   "notes": "inside the retention window (7 days) the key still replays",
+   "op": "resolve_clarification",
+   "semantic": [
+    [
+     "result.receipt.replayed",
+     true
+    ]
+   ],
+   "spec_operation": "clarifications.answer",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [
+      {
+       "claim_key": "fe2f0cf15177a6a5f2213b03",
+       "event_id": "junk-4f98946b381b3dcd34ab3b1f",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "seconds": 7200
+   },
+   "expected": {
+    "result": {
+     "now": "2026-12-16T10:00:00Z"
+    }
+   },
+   "n": 17,
+   "notes": "7 days 1 hour after the first use",
+   "op": "advance_clock",
+   "semantic": [
+    [
+     "result.now",
+     "2026-12-16T10:00:00Z"
+    ]
+   ],
+   "spec_operation": "workspace.stats",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [
+      {
+       "claim_key": "fe2f0cf15177a6a5f2213b03",
+       "event_id": "junk-4f98946b381b3dcd34ab3b1f",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "action": "alias:relay",
+    "idempotency_key": "scn-expire-0001",
+    "surface": "Reley"
+   },
+   "expected": {
+    "result": {
+     "receipt": {
+      "at": "2026-12-16T10:00:00Z",
+      "idempotency_key": "scn-expire-0001",
+      "replayed": false
+     },
+     "requeue": [],
+     "resolved": "Reley"
+    }
+   },
+   "n": 18,
+   "notes": "past the window the key is forgotten: the request runs again",
+   "op": "resolve_clarification",
+   "semantic": [
+    [
+     "result.receipt.replayed",
+     false
+    ]
+   ],
+   "spec_operation": "clarifications.answer",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [
+      {
+       "claim_key": "fe2f0cf15177a6a5f2213b03",
+       "event_id": "junk-4f98946b381b3dcd34ab3b1f",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "seconds": 691200
+   },
+   "expected": {
+    "result": {
+     "now": "2026-12-24T10:00:00Z"
+    }
+   },
+   "n": 19,
+   "notes": "eight days later",
+   "op": "advance_clock",
+   "semantic": [
+    [
+     "result.now",
+     "2026-12-24T10:00:00Z"
+    ]
+   ],
+   "spec_operation": "workspace.stats",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [
+      {
+       "claim_key": "fe2f0cf15177a6a5f2213b03",
+       "event_id": "junk-4f98946b381b3dcd34ab3b1f",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "pruned": 1
+    }
+   },
+   "n": 20,
+   "notes": "prune deletes the keys older than the window",
+   "op": "prune_idempotency",
+   "semantic": [
+    [
+     "result.pruned",
+     1
+    ]
+   ],
+   "spec_operation": "workspace.stats",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [
+      {
+       "claim_key": "fe2f0cf15177a6a5f2213b03",
+       "event_id": "junk-4f98946b381b3dcd34ab3b1f",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "pruned": 0
+    }
+   },
+   "n": 21,
+   "notes": "nothing left to prune",
+   "op": "prune_idempotency",
+   "semantic": [
+    [
+     "result.pruned",
+     0
+    ]
+   ],
+   "spec_operation": "workspace.stats",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [
+      {
+       "claim_key": "fe2f0cf15177a6a5f2213b03",
+       "event_id": "junk-4f98946b381b3dcd34ab3b1f",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  }
+ ]
+}

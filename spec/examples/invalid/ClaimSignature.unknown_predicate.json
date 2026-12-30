@@ -1,0 +1,8 @@
+{
+  "predicate": "likes",
+  "subject_type": "Team",
+  "object_type": null,
+  "cardinality": "single",
+  "recency_first": false,
+  "ontology_version": 5
+}

@@ -1,0 +1,4 @@
+{
+  "only_derived": true,
+  "only_derived_reason": "every eligible fact of this slot is DERIVED from a commitment record"
+}

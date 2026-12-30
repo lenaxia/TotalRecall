@@ -1,0 +1,17 @@
+[package]
+name = "tks-search"
+description = "Read side of the TKS (port of tks/search.py and tks/doccat.py, pure parts): tokens and stems, the query grammar and registry expansion, the BM25 corpus, argument checks, document head and title matching."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-candidates = { workspace = true }
+tks-dates = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

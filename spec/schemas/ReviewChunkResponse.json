@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ReviewChunkResponse.json",
+  "title": "ReviewChunkResponse",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "facts": {
+      "type": "array",
+      "items": {
+        "$ref": "FactCandidate.json"
+      },
+      "maxItems": 200
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "RecordCandidate.json"
+      },
+      "maxItems": 200
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "EntityMention.json"
+      },
+      "maxItems": 200
+    },
+    "new_terms": {
+      "type": "array",
+      "items": {
+        "$ref": "TermItem.json"
+      },
+      "maxItems": 100
+    },
+    "unresolved_mentions": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/Surface"
+      },
+      "maxItems": 100
+    },
+    "paragraphs_checked": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "rows_checked": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 0,
+      "maxItems": 2000,
+      "uniqueItems": true
+    },
+    "no_item": {
+      "type": "array",
+      "items": {
+        "$ref": "NoItem.json"
+      },
+      "maxItems": 2000
+    },
+    "nothing_missing": {
+      "type": "boolean"
+    },
+    "corrections": {
+      "type": "array",
+      "items": {
+        "$ref": "ReviewCorrection.json"
+      },
+      "maxItems": 200
+    },
+    "rejects": {
+      "type": "array",
+      "items": {
+        "$ref": "ReviewReject.json"
+      },
+      "maxItems": 200
+    },
+    "step_token": {
+      "$ref": "Common.json#/$defs/StepToken"
+    },
+    "step": {
+      "$ref": "Common.json#/$defs/StepKey"
+    }
+  },
+  "required": [
+    "facts",
+    "records",
+    "entities",
+    "new_terms",
+    "unresolved_mentions",
+    "paragraphs_checked",
+    "rows_checked",
+    "no_item"
+  ],
+  "description": "expected answer of a review_chunk work item (pass 3): what is missing (facts, records, ...), corrections of listed records and rejects of listed items (XF-7), plus a coverage proof (paragraphs read; for table chunks every row number)"
+}

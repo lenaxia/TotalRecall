@@ -1,0 +1,3000 @@
+{
+ "derived_from": "spec/examples/scenarios/operation-reference.json",
+ "description": "A tour of the operations the narrative scenarios do not use. Requests and results are the operations' own valid examples (not a coherent story).",
+ "kind": "spec-contract",
+ "name": "spec-operation-reference",
+ "reference": {
+  "status": "unsupported-by-reference"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "description": "a fresh workspace at the spec's initial state (see the scenario's first step); registry and documents exactly as the steps create them"
+ },
+ "source_sha256": "027f73e9830d3e42b84fd6fef4c4d59511c389fc9bdb9687d842016e505655ad",
+ "steps": [
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000024",
+     "idempotency_key": "scn-0036-0000",
+     "replayed": false
+    },
+    "workspace": {
+     "created_at": "2026-12-08T19:14:11Z",
+     "location": {
+      "backend": "sqlite",
+      "path": "/home/user/tks/personal.db"
+     },
+     "name": "personal",
+     "ontology_version": 3,
+     "policies": {
+      "agent_answers": "queue_for_human",
+      "auto_promotion": {
+       "consult_sources": true,
+       "enabled": true,
+       "max_source_groups": null,
+       "min_agreeing_documents": 2,
+       "min_confidence_alias": 0.85,
+       "min_confidence_entity": 0.9
+      },
+      "derive": true,
+      "lease": {
+       "default_seconds": 1800,
+       "independent_review": true,
+       "max_attempts": 3
+      },
+      "privacy": {
+       "blocked_flags": [
+        "possible_hr"
+       ],
+       "keep_text": true,
+       "max_context_chars": 500
+      },
+      "retention": {
+       "idempotency_days": 7,
+       "keep_responses_days": 90
+      },
+      "sources": [
+       {
+        "enabled": true,
+        "kind": "people_directory",
+        "name": "people",
+        "ops": [
+         "resolve",
+         "scope"
+        ],
+        "privacy": {
+         "allow_flags_exclude": [
+          "possible_hr"
+         ],
+         "max_context_chars": 500,
+         "send_context": "surface_only"
+        },
+        "transport": "queue",
+        "trust": "authoritative",
+        "ttl_seconds": 86400
+       }
+      ]
+     },
+     "read_only": false,
+     "spec_version": "1.0.0-draft.1",
+     "storage_schema_version": 1,
+     "workspace_id": "ws_0123456789abcdef"
+    }
+   },
+   "n": 1,
+   "note": "Create a new workspace (storage + policies). Fails if the location already holds one.",
+   "operation": "workspace.create",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G01",
+     "G22"
+    ],
+    "reason": "no workspace handle: TKS(db, corpus) with env mutation",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0036-0000",
+    "location": {
+     "backend": "sqlite",
+     "path": "/home/user/tks/personal.db"
+    },
+    "name": "personal",
+    "policies": {
+     "agent_answers": "queue_for_human",
+     "auto_promotion": {
+      "consult_sources": true,
+      "enabled": true,
+      "max_source_groups": null,
+      "min_agreeing_documents": 2,
+      "min_confidence_alias": 0.85,
+      "min_confidence_entity": 0.9
+     },
+     "derive": true,
+     "lease": {
+      "default_seconds": 1800,
+      "independent_review": true,
+      "max_attempts": 3
+     },
+     "privacy": {
+      "blocked_flags": [
+       "possible_hr"
+      ],
+      "keep_text": true,
+      "max_context_chars": 500
+     },
+     "retention": {
+      "idempotency_days": 7,
+      "keep_responses_days": 90
+     },
+     "sources": [
+      {
+       "enabled": true,
+       "kind": "people_directory",
+       "name": "people",
+       "ops": [
+        "resolve",
+        "scope"
+       ],
+       "privacy": {
+        "allow_flags_exclude": [
+         "possible_hr"
+        ],
+        "max_context_chars": 500,
+        "send_context": "surface_only"
+       },
+       "transport": "queue",
+       "trust": "authoritative",
+       "ttl_seconds": 86400
+      }
+     ]
+    }
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "capabilities": {
+     "backends": [
+      "sqlite",
+      "postgres"
+     ],
+     "limits": {
+      "max_lease_seconds": 3600,
+      "max_page_size": 200,
+      "max_request_bytes": 2097152,
+      "max_response_bytes": 4194304,
+      "max_text_bytes": 1048576
+     },
+     "ontology_version": 5,
+     "operations": [
+      "workspace.capabilities",
+      "documents.put",
+      "tasks.next"
+     ],
+     "predicates": [
+      {
+       "cardinality": "multi",
+       "id": "uses",
+       "object_kind": "entity",
+       "object_types": [
+        "Service",
+        "Concept"
+       ],
+       "qualifiers": [],
+       "recency_first": false,
+       "subject_types": [
+        "Service",
+        "Project",
+        "Team"
+       ]
+      },
+      {
+       "cardinality": "multi",
+       "id": "owns",
+       "object_kind": "entity",
+       "object_types": [
+        "Service",
+        "Project"
+       ],
+       "qualifiers": [
+        "region"
+       ],
+       "recency_first": false,
+       "subject_types": [
+        "Person",
+        "Team",
+        "Service"
+       ]
+      },
+      {
+       "cardinality": "single",
+       "id": "reports_to",
+       "object_kind": "entity",
+       "object_types": [
+        "Person",
+        "Team"
+       ],
+       "qualifiers": [],
+       "recency_first": false,
+       "subject_types": [
+        "Person",
+        "Team"
+       ]
+      },
+      {
+       "cardinality": "multi",
+       "id": "member_of",
+       "object_kind": "entity",
+       "object_types": [
+        "Project",
+        "Team"
+       ],
+       "qualifiers": [],
+       "recency_first": false,
+       "subject_types": [
+        "Person",
+        "Team"
+       ]
+      },
+      {
+       "cardinality": "single",
+       "id": "status",
+       "object_kind": "value",
+       "object_types": [],
+       "qualifiers": [],
+       "recency_first": true,
+       "subject_types": [
+        "Person",
+        "Team",
+        "Service",
+        "Project",
+        "Concept"
+       ]
+      },
+      {
+       "cardinality": "single",
+       "id": "target_date",
+       "object_kind": "value",
+       "object_types": [],
+       "qualifiers": [
+        "milestone"
+       ],
+       "recency_first": true,
+       "subject_types": [
+        "Person",
+        "Team",
+        "Service",
+        "Project",
+        "Concept"
+       ]
+      },
+      {
+       "cardinality": "multi",
+       "id": "replaces",
+       "object_kind": "entity",
+       "object_types": [
+        "Team",
+        "Service",
+        "Project",
+        "Concept"
+       ],
+       "qualifiers": [],
+       "recency_first": false,
+       "subject_types": [
+        "Team",
+        "Service",
+        "Project",
+        "Concept"
+       ]
+      },
+      {
+       "cardinality": "multi",
+       "id": "part_of",
+       "object_kind": "entity",
+       "object_types": [
+        "Team",
+        "Service",
+        "Project",
+        "Concept"
+       ],
+       "qualifiers": [],
+       "recency_first": false,
+       "subject_types": [
+        "Team",
+        "Service",
+        "Project",
+        "Concept"
+       ]
+      },
+      {
+       "cardinality": "multi",
+       "id": "depends_on",
+       "object_kind": "entity",
+       "object_types": [
+        "Team",
+        "Service",
+        "Project",
+        "Concept"
+       ],
+       "qualifiers": [],
+       "recency_first": false,
+       "subject_types": [
+        "Team",
+        "Service",
+        "Project",
+        "Concept"
+       ]
+      },
+      {
+       "cardinality": "multi",
+       "id": "related_to",
+       "object_kind": "entity",
+       "object_types": [
+        "Person",
+        "Team",
+        "Service",
+        "Project",
+        "Concept"
+       ],
+       "qualifiers": [],
+       "recency_first": false,
+       "subject_types": [
+        "Person",
+        "Team",
+        "Service",
+        "Project",
+        "Concept"
+       ]
+      }
+     ],
+     "spec_version": "1.0.0-draft.1",
+     "storage_schema_version": 1,
+     "supported_majors": [
+      1
+     ],
+     "work_item_kinds": [
+      {
+       "kind": "extract_chunk",
+       "response_schema": {
+        "id": "ExtractChunkResponse",
+        "version": 1
+       },
+       "template_id": "extract_chunk",
+       "template_version": 1
+      }
+     ]
+    },
+    "workspace": {
+     "created_at": "2026-12-08T19:14:11Z",
+     "location": {
+      "backend": "sqlite",
+      "path": "/home/user/tks/personal.db"
+     },
+     "name": "personal",
+     "ontology_version": 3,
+     "policies": {
+      "agent_answers": "queue_for_human",
+      "auto_promotion": {
+       "consult_sources": true,
+       "enabled": true,
+       "max_source_groups": null,
+       "min_agreeing_documents": 2,
+       "min_confidence_alias": 0.85,
+       "min_confidence_entity": 0.9
+      },
+      "derive": true,
+      "lease": {
+       "default_seconds": 1800,
+       "independent_review": true,
+       "max_attempts": 3
+      },
+      "privacy": {
+       "blocked_flags": [
+        "possible_hr"
+       ],
+       "keep_text": true,
+       "max_context_chars": 500
+      },
+      "retention": {
+       "idempotency_days": 7,
+       "keep_responses_days": 90
+      },
+      "sources": [
+       {
+        "enabled": true,
+        "kind": "people_directory",
+        "name": "people",
+        "ops": [
+         "resolve",
+         "scope"
+        ],
+        "privacy": {
+         "allow_flags_exclude": [
+          "possible_hr"
+         ],
+         "max_context_chars": 500,
+         "send_context": "surface_only"
+        },
+        "transport": "queue",
+        "trust": "authoritative",
+        "ttl_seconds": 86400
+       }
+      ]
+     },
+     "read_only": false,
+     "spec_version": "1.0.0-draft.1",
+     "storage_schema_version": 1,
+     "workspace_id": "ws_0123456789abcdef"
+    }
+   },
+   "n": 2,
+   "note": "Open an existing workspace and return its descriptor and capabilities. The only place configuration enters.",
+   "operation": "workspace.open",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G01",
+     "G22"
+    ],
+    "reason": "opening a workspace writes (DDL, migration, registry replay)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "location": {
+     "backend": "sqlite",
+     "path": "/home/user/tks/personal.db"
+    },
+    "read_only": false
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "applied": false,
+    "backup_ref": null,
+    "from_version": 1,
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000025",
+     "idempotency_key": "scn-0037-0000",
+     "replayed": false
+    },
+    "steps": [
+     {
+      "applied": false,
+      "description": "add term_evidence.expansion",
+      "version": 2
+     }
+    ],
+    "to_version": 2
+   },
+   "n": 3,
+   "note": "Apply forward-only storage migrations (transactional; backup reference taken first). dry_run lists the steps.",
+   "operation": "workspace.migrate",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G24"
+    ],
+    "reason": "guarded ALTER on every open, no explicit migration",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "dry_run": true,
+    "idempotency_key": "scn-0037-0000"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "checks": [
+     {
+      "count": 0,
+      "detail": null,
+      "name": "ids_rehash",
+      "status": "pass"
+     }
+    ],
+    "ok": true
+   },
+   "n": 4,
+   "note": "Integrity checks: ids re-derive from content, registry events replay to the same state, no orphans, invariants hold.",
+   "operation": "workspace.verify",
+   "reference": {
+    "closest_poc_op": "rebuild_db",
+    "covered_by": "poc-extract-and-ask#16",
+    "gaps": [
+     "G13",
+     "G05"
+    ],
+    "reason": "no verify operation; replay equality is only tested via rm db && seed (tests/test_state.py)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "checks": [
+     "ids_rehash",
+     "event_replay"
+    ]
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "export_id": "exp_13579bdf02468ace",
+    "format_version": 1,
+    "manifest": {
+     "records": 1,
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "next_cursor": null,
+    "records": [
+     {
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "record": {
+       "aliases": [
+        "Priya",
+        "pnair"
+       ],
+       "created_at": "2026-12-08T19:14:11Z",
+       "created_by": {
+        "actor_id": "jvalden",
+        "actor_kind": "human",
+        "basis": "human_stated",
+        "confidence": null,
+        "decided_at": "2026-12-08T19:14:11Z",
+        "evidence": [],
+        "reversible": true,
+        "reverted_by": null,
+        "rule": null
+       },
+       "definition": null,
+       "entity_id": "ent_priya",
+       "external_refs": [
+        {
+         "as_of": "2026-12-08T19:14:11Z",
+         "attributes": {
+          "level": 5,
+          "team": "platform"
+         },
+         "entity_id": "ent_priya",
+         "ext_id": "pnair",
+         "fetched_at": "2026-12-08T19:14:11Z",
+         "name": "Priya Nair",
+         "source": "people",
+         "url": "https://directory.example/pnair"
+        }
+       ],
+       "name": "Priya Nair",
+       "type": "Person",
+       "updated_at": "2026-12-08T19:14:11Z"
+      },
+      "seq": 1,
+      "type": "entity"
+     }
+    ]
+   },
+   "n": 5,
+   "note": "Page through an export (JSON Lines records in dependency order). Read-only; the file is the client's.",
+   "operation": "workspace.export",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G13",
+     "G14"
+    ],
+    "reason": "no export/import",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "limit": 500,
+    "scope": "registry"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "accepted": 1,
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000026",
+     "idempotency_key": "scn-0038-0000",
+     "replayed": false
+    },
+    "rejected": [],
+    "skipped_duplicates": 0
+   },
+   "n": 6,
+   "note": "Replay export records into a workspace (merge, or replace an empty one). dry_run validates only.",
+   "operation": "workspace.import",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G13",
+     "G14"
+    ],
+    "reason": "no export/import",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "dry_run": true,
+    "idempotency_key": "scn-0038-0000",
+    "mode": "merge",
+    "records": [
+     {
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "record": {
+       "aliases": [
+        "Priya",
+        "pnair"
+       ],
+       "created_at": "2026-12-08T19:14:11Z",
+       "created_by": {
+        "actor_id": "jvalden",
+        "actor_kind": "human",
+        "basis": "human_stated",
+        "confidence": null,
+        "decided_at": "2026-12-08T19:14:11Z",
+        "evidence": [],
+        "reversible": true,
+        "reverted_by": null,
+        "rule": null
+       },
+       "definition": null,
+       "entity_id": "ent_priya",
+       "external_refs": [
+        {
+         "as_of": "2026-12-08T19:14:11Z",
+         "attributes": {
+          "level": 5,
+          "team": "platform"
+         },
+         "entity_id": "ent_priya",
+         "ext_id": "pnair",
+         "fetched_at": "2026-12-08T19:14:11Z",
+         "name": "Priya Nair",
+         "source": "people",
+         "url": "https://directory.example/pnair"
+        }
+       ],
+       "name": "Priya Nair",
+       "type": "Person",
+       "updated_at": "2026-12-08T19:14:11Z"
+      },
+      "seq": 1,
+      "type": "entity"
+     }
+    ]
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "audit_events": 410,
+    "chunks": 40,
+    "clarifications_open": 7,
+    "commitments": 55,
+    "contested_slots": 1,
+    "decisions": 31,
+    "documents": {
+     "active": 12,
+     "deleted": 1
+    },
+    "entities": {
+     "Concept": 3,
+     "Person": 9,
+     "Project": 4,
+     "Service": 6,
+     "Team": 2
+    },
+    "facts": {
+     "confirmed": 120,
+     "dismissed": 3
+    },
+    "staged_facts": {
+     "open": 14,
+     "promoted": 40,
+     "rejected": 0
+    },
+    "work_items": {
+     "blocked": 0,
+     "cancelled": 0,
+     "leased": 1,
+     "needs_attention": 0,
+     "pending": 4,
+     "submitted": 80,
+     "superseded": 2
+    }
+   },
+   "n": 7,
+   "note": "Counts by object and state.",
+   "operation": "workspace.stats",
+   "reference": {
+    "closest_poc_op": "stats",
+    "covered_by": "poc-contested-and-dismiss#7",
+    "gaps": [
+     "G23"
+    ],
+    "reason": "stats loads every fact; shape differs (G10)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {},
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "chunks": [
+     {
+      "chunk_id": "chk_00aa11bb22cc33dd",
+      "context_header": "Planning sync > Decisions",
+      "continued": false,
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "end": 812,
+      "index": 0,
+      "kind": "prose",
+      "label": "c001",
+      "layout_hints": [
+       {
+        "confidence": 0.9,
+        "evidence": [
+         "Action Items | Owner | Due",
+         "Draft the plan - Priya | Fri"
+        ],
+        "instruction": "The owner and due date at the end of a line belong to the NEXT item line.",
+        "kind": "trailing_metadata",
+        "span": [
+         120,
+         380
+        ]
+       }
+      ],
+      "own_start": 0,
+      "revision": 1,
+      "rows": null,
+      "start": 0
+     }
+    ],
+    "document": {
+     "age": "recent",
+     "byte_length": 2048,
+     "category_type": "meeting_notes",
+     "chunk_count": 2,
+     "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "created": "2026-12-01",
+     "date": "2026-12-01",
+     "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+     "edit_dates": [
+      "2026-12-01",
+      "2026-12-02"
+     ],
+     "external_key": "notes/2026-12-01-planning.md",
+     "fidelity": "STT_SUMMARY",
+     "flags": [],
+     "ingested_at": "2026-12-08T19:14:11Z",
+     "media_type": "text/markdown",
+     "modified": "2026-12-02",
+     "revision": 1,
+     "stage": "extracted",
+     "state": "active",
+     "title": "Planning sync",
+     "updated_at": "2026-12-08T19:14:11Z"
+    },
+    "text": "Priya now owns the sync engine."
+   },
+   "n": 8,
+   "note": "One document; text and chunks only when requested. `revision` selects the text and chunks of an older revision (default: the current one); `document.revision` is always the current revision.",
+   "operation": "documents.get",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G14"
+    ],
+    "reason": "no document store",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+    "include_chunks": true,
+    "include_text": true
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "current_revision": 2,
+    "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+    "external_key": "notes/2026-12-01-planning.md",
+    "revisions": [
+     {
+      "anchor_date": "2026-12-01",
+      "chars": 31,
+      "current": false,
+      "ingested_at": "2026-12-08T19:14:11Z",
+      "raw_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "revision": 1,
+      "supersedes_revision": null,
+      "text_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     {
+      "anchor_date": "2026-12-09",
+      "chars": 44,
+      "chunks": {
+       "changed": 1,
+       "new": 0,
+       "total": 2,
+       "unchanged": 1
+      },
+      "current": true,
+      "ingested_at": "2026-12-08T19:14:11Z",
+      "raw_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "revision": 2,
+      "supersedes_revision": 1,
+      "text_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     }
+    ]
+   },
+   "n": 9,
+   "note": "Every revision of a document, oldest first: text and raw hashes, anchor date, ingest time (metadata), the revision it supersedes and, for a revision >= 2, how many chunks were new / changed / unchanged against its predecessor. A document with one revision lists one.",
+   "operation": "documents.revisions",
+   "reference": {
+    "closest_poc_op": "ingest_doc",
+    "covered_by": null,
+    "gaps": [
+     "G14",
+     "G07"
+    ],
+    "reason": "an L1 operation of the reference (tks.l1_ops, HTTP / in-process) that lists every revision of a document; the SDK facade has no method for it; `poc-document-revisions` exercises the revision behaviour through ingest_doc / ask / query",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "current_revision": 2,
+    "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+    "external_key": "notes/2026-12-01-planning.md",
+    "newer": {
+     "date": "2026-12-08",
+     "revision": 2
+    },
+    "older": {
+     "date": "2026-12-01",
+     "revision": 1
+    },
+    "text": {
+     "counts": {
+      "added": 0,
+      "changed": 1,
+      "removed": 0,
+      "unchanged": 3
+     },
+     "offset": 0,
+     "sections": [
+      {
+       "added": [],
+       "changed": [
+        {
+         "new": "Target: 2027-02-01.",
+         "old": "Target: 2027-01-15."
+        }
+       ],
+       "heading": "Plan",
+       "removed": [],
+       "status": "changed"
+      }
+     ],
+     "total": 1,
+     "truncated": false
+    }
+   },
+   "n": 10,
+   "note": "What changed between two revisions of a document: a section-aware text diff (sections paired by heading, lines diffed) and the facts and records the newer revision added, withdrew or changed (same slot / same record topic). Defaults: to_rev = the current revision, from_rev = to_rev - 1.",
+   "operation": "documents.diff",
+   "reference": {
+    "closest_poc_op": "documents_diff",
+    "covered_by": "poc-wf-revision-diff-as-of#15",
+    "gaps": [
+     "G14"
+    ],
+    "reason": "tks.docdiff (docs/HISTORY.md section 5); a legacy / caller document id is accepted",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+    "from_rev": 1,
+    "to_rev": 2
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "items": [
+     {
+      "age": "recent",
+      "byte_length": 2048,
+      "category_type": "meeting_notes",
+      "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "created": "2026-12-01",
+      "date": "2026-12-01",
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "edit_dates": [
+       "2026-12-01",
+       "2026-12-02"
+      ],
+      "external_key": "notes/2026-12-01-planning.md",
+      "fidelity": "STT_SUMMARY",
+      "flags": [],
+      "modified": "2026-12-02",
+      "revision": 1,
+      "state": "active"
+     }
+    ],
+    "limit_applied": 50,
+    "next_cursor": null,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+   },
+   "n": 11,
+   "note": "Manifest listing with filters (state, fidelity, flags, age, dates).",
+   "operation": "documents.list",
+   "reference": {
+    "closest_poc_op": "documents_list",
+    "covered_by": null,
+    "gaps": [
+     "G14",
+     "G45"
+    ],
+    "reason": "manifest listing with title/date/kind/counts exists (tks.doccat); no document table: state is always active, cursor is an offset, item shape differs",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "date_from": "2026-11-01",
+    "limit": 50,
+    "state": "active",
+    "title": "weekly sync"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "document": {
+     "age": "recent",
+     "byte_length": 2048,
+     "category_type": "meeting_notes",
+     "chunk_count": 2,
+     "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "created": "2026-12-01",
+     "date": "2026-12-01",
+     "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+     "edit_dates": [
+      "2026-12-01",
+      "2026-12-02"
+     ],
+     "external_key": "notes/2026-12-01-planning.md",
+     "fidelity": "STT_SUMMARY",
+     "flags": [
+      "possible_hr"
+     ],
+     "ingested_at": "2026-12-08T19:14:11Z",
+     "media_type": "text/markdown",
+     "modified": "2026-12-02",
+     "revision": 1,
+     "stage": "extracted",
+     "state": "active",
+     "title": "Planning sync",
+     "updated_at": "2026-12-08T19:14:11Z"
+    },
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000027",
+     "idempotency_key": "scn-0039-0000",
+     "replayed": false
+    }
+   },
+   "n": 12,
+   "note": "Add or remove document flags (e.g. possible_hr blocks the document from every outside lookup).",
+   "operation": "documents.flag",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G14",
+     "G26"
+    ],
+    "reason": "flags live in manifest.json",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "add": [
+     "possible_hr"
+    ],
+    "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+    "idempotency_key": "scn-0039-0000"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "work_item": {
+     "answered": null,
+     "attempts": 0,
+     "created_at": "2026-12-08T19:14:11Z",
+     "depends_on": [
+      "wi_2468a2468ace0246"
+     ],
+     "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+     "guide_changed": false,
+     "guide_version": null,
+     "inputs": {
+      "chunk_id": "chk_00aa11bb22cc33dd",
+      "chunk_label": "c001",
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "kind": "extract_chunk",
+      "revision": 1
+     },
+     "kind": "extract_chunk",
+     "lease": {
+      "acquired_at": "2026-12-08T19:14:11Z",
+      "expires_at": "2026-12-08T19:44:11Z",
+      "extensions": 0,
+      "heartbeat_at": null,
+      "lease_id": "lse_fedcba9876543210",
+      "work_item_id": "wi_1357913579abcdef",
+      "worker_id": "agent-a"
+     },
+     "max_attempts": 3,
+     "priority": 50,
+     "prompt": {
+      "chars": 94,
+      "estimated_tokens": 26,
+      "text": "You are a knowledge extractor...\n## CHUNK TEXT\n\"\"\"Priya now owns the sync engine.\"\"\"",
+      "untrusted_spans": [
+       [
+        58,
+        94
+       ]
+      ]
+     },
+     "response_schema": {
+      "id": "ExtractChunkResponse",
+      "version": 1
+     },
+     "state": "leased",
+     "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "step_token": "3fa91c07",
+     "template_id": "extract_chunk",
+     "template_version": 1,
+     "work_item_id": "wi_1357913579abcdef"
+    }
+   },
+   "n": 13,
+   "note": "One work item, optionally with its rendered prompt.",
+   "operation": "tasks.get",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G03"
+    ],
+    "reason": "no work items",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "include_prompt": true,
+    "work_item_id": "wi_1357913579abcdef"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "index": {
+     "rows": 1204,
+     "stamp": "0123456789abcdef"
+    },
+    "limit_applied": 20,
+    "match": "auto",
+    "offset": 0,
+    "parsed": {
+     "excluded": [],
+     "units": [
+      {
+       "alternatives": [
+        [
+         "sync",
+         "engin"
+        ],
+        [
+         "synceng"
+        ]
+       ],
+       "text": "sync engine"
+      },
+      {
+       "alternatives": [
+        [
+         "migrat"
+        ]
+       ],
+       "text": "migration"
+      }
+     ]
+    },
+    "query": "sync engine migration",
+    "relaxed": false,
+    "rows": [
+     {
+      "complete": true,
+      "confirmed": true,
+      "date": "2026-12-01",
+      "doc_date": "2026-12-01",
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "doc_kind": "STT_SUMMARY",
+      "doc_title": "Planning sync",
+      "flags": [],
+      "id": "fct_9d8c7b6a5f4e3d2c1b0a9f8e",
+      "kind": "fact",
+      "matched": {
+       "units": [
+        "sync engine"
+       ],
+       "via_entity": [],
+       "via_registry": []
+      },
+      "object": "ent_sync-engine",
+      "predicate": "owns",
+      "quote": "Priya now owns the sync engine.",
+      "score": 12.6858,
+      "subject": "ent_priya",
+      "summary": "ent_priya owns ent_sync-engine",
+      "text": "Priya now owns the sync engine."
+     }
+    ],
+    "total": 1,
+    "total_complete": 1,
+    "truncated": false
+   },
+   "n": 14,
+   "note": "Ranked token search over facts, staged facts, commitments and document titles (BM25 with a sqrt idf, stemming, phrases, exclusions, registry aliases, filters). Deterministic: same database, same bytes.",
+   "operation": "facts.search",
+   "reference": {
+    "closest_poc_op": "search",
+    "covered_by": "poc-read-operations#5",
+    "gaps": [
+     "G10",
+     "G45"
+    ],
+    "reason": "ranked token search exists (tks.search.search); row shapes differ from FactRow/CommitmentRow when detail is requested",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "kind": [
+     "fact",
+     "commitment"
+    ],
+    "limit": 20,
+    "match": "auto",
+    "since": "2026-11-01",
+    "text": "sync engine migration"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "claim": {
+     "claim_key": "clm_0f1e2d3c4b5a69788796a5b4",
+     "corroborating_fact_ids": [],
+     "dismissed": false,
+     "signature": {
+      "cardinality": "multi",
+      "object_type": "Service",
+      "ontology_version": 2,
+      "predicate": "owns",
+      "recency_first": false,
+      "subject_type": "Person"
+     }
+    },
+    "decisions": [],
+    "fact": {
+     "assertion_mode": "FORWARD_DECISION",
+     "claim_key": "clm_0f1e2d3c4b5a69788796a5b4",
+     "date_basis": null,
+     "date_confidence": null,
+     "derived_from": null,
+     "dismissed": false,
+     "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+     "extractor": "extract_chunk@1",
+     "fact_id": "fct_9d8c7b6a5f4e3d2c1b0a9f8e",
+     "fidelity": "STT_SUMMARY",
+     "flags": [],
+     "ingested_at": "2026-12-08T19:14:11Z",
+     "loose_links": [],
+     "object": {
+      "entity_id": "ent_sync-engine",
+      "kind": "entity"
+     },
+     "observed_at": "2026-12-01",
+     "ontology_version": 2,
+     "predicate": "owns",
+     "qualifiers": {},
+     "revision": 1,
+     "slot_key": "ent_priya|owns|",
+     "spans": [
+      "Priya now owns the sync engine."
+     ],
+     "subject": "ent_priya",
+     "supersedes": "slot",
+     "time_resolution": "EXPLICIT_DATE",
+     "valid_from": "2026-12-01",
+     "valid_to": null
+    },
+    "staged_fact": null
+   },
+   "n": 15,
+   "note": "One claim in full: the fact or staged fact, dismissals, corroboration, links and the decisions that touched it.",
+   "operation": "facts.describe",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G10"
+    ],
+    "reason": "no describe operation",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "fact_id": "fct_9d8c7b6a5f4e3d2c1b0a9f8e"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "decision": {
+     "action": "dismiss_claim",
+     "claim_key": "clm_0f1e2d3c4b5a69788796a5b4",
+     "decision_id": "dec_0102030405060708",
+     "effects": {
+      "aliases_added": [
+       "Sink Enjin"
+      ],
+      "commitments_bound": 1,
+      "documents_to_requeue": [
+       "doc_5f1c0a9e3b7d42a8c6e1f034"
+      ],
+      "entity_created": null,
+      "facts_promoted": 2
+     },
+     "provenance": {
+      "actor_id": "jvalden",
+      "actor_kind": "human",
+      "basis": "human_stated",
+      "confidence": null,
+      "decided_at": "2026-12-08T19:14:11Z",
+      "evidence": [],
+      "reversible": true,
+      "reverted_by": null,
+      "rule": null
+     },
+     "reason": "misread: this was a restatement",
+     "state": "active"
+    },
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000028",
+     "idempotency_key": "scn-0040-0000",
+     "replayed": false
+    }
+   },
+   "n": 16,
+   "note": "Mark a claim wrong (claim-keyed: re-extractions of the same claim inherit the dismissal). History is kept.",
+   "operation": "facts.dismiss",
+   "reference": {
+    "closest_poc_op": "correct",
+    "covered_by": "poc-contested-and-dismiss#8",
+    "gaps": [
+     "G27",
+     "G12"
+    ],
+    "reason": "no receipt or idempotency key; event id is stable_id('junk', claim_key)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "claim_key": "clm_0f1e2d3c4b5a69788796a5b4",
+    "idempotency_key": "scn-0040-0000",
+    "reason": "restatement, not a decision"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "decision": {
+     "action": "restore_claim",
+     "claim_key": "clm_0f1e2d3c4b5a69788796a5b4",
+     "decision_id": "dec_0102030405060708",
+     "effects": {
+      "aliases_added": [
+       "Sink Enjin"
+      ],
+      "commitments_bound": 1,
+      "documents_to_requeue": [
+       "doc_5f1c0a9e3b7d42a8c6e1f034"
+      ],
+      "entity_created": null,
+      "facts_promoted": 2
+     },
+     "provenance": {
+      "actor_id": "jvalden",
+      "actor_kind": "human",
+      "basis": "human_stated",
+      "confidence": null,
+      "decided_at": "2026-12-08T19:14:11Z",
+      "evidence": [],
+      "reversible": true,
+      "reverted_by": null,
+      "rule": null
+     },
+     "restores": "dec_a0b0c0d0e0f00102",
+     "state": "active"
+    },
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000029",
+     "idempotency_key": "scn-0041-0000",
+     "replayed": false
+    }
+   },
+   "n": 17,
+   "note": "Undo a dismissal.",
+   "operation": "facts.restore",
+   "reference": {
+    "closest_poc_op": "restore",
+    "covered_by": null,
+    "gaps": [
+     "G27"
+    ],
+    "reason": "TKS.restore (a revert of the junk event, RE-4); the result is the facade's, not a Decision",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "claim_key": "clm_0f1e2d3c4b5a69788796a5b4",
+    "idempotency_key": "scn-0041-0000"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "as_of": null,
+    "counts": {
+     "changes": 2,
+     "contested": 0,
+     "evidence": 0,
+     "restated": 0,
+     "restated_old": 0,
+     "statements": 3,
+     "unconfirmed": 0
+    },
+    "current": {
+     "doc_id": "d3",
+     "last_doc_id": "d3",
+     "last_stated": "2026-12-07",
+     "quote": "QZB90 now lands on July 30.",
+     "since": "2026-12-07",
+     "state": "settled",
+     "value": "2027-07-30"
+    },
+    "episodes": [],
+    "offset": 0,
+    "predicate": "target_date",
+    "subject": {
+     "entity_id": "ent_dxb90",
+     "name": "QZB90",
+     "surface": null
+    },
+    "total": 3,
+    "truncated": false
+   },
+   "n": 18,
+   "note": "Change over time. view slot: every value of one slot (target_date, status, owner, any predicate) in order, where and when stated, what superseded it, restatements (stale ones are no change), contested values. slips / owners: every target-date / owner change in a window with old, new, delta in days and source. decisions: records with supersession links. as_of: only what was known then; doc + revision: what that revision stated.",
+   "operation": "facts.history",
+   "reference": {
+    "closest_poc_op": "history",
+    "covered_by": "poc-wf-after-a-meeting#19",
+    "gaps": [
+     "G06"
+    ],
+    "reason": "tks.history (docs/HISTORY.md); document ids are manifest slugs (G06)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "predicate": "target_date",
+    "text": "QZB90",
+    "view": "slot"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "counts": {
+     "documents": 3,
+     "records": 12,
+     "values": 3
+    },
+    "documents": [],
+    "entity": null,
+    "headline": "3 target_date values; newest 2027-07-30 (d3 2026-12-07, unconfirmed)",
+    "query": "QZB90",
+    "truncated": false,
+    "values": []
+   },
+   "n": 19,
+   "note": "How a thing changed: every status / target_date value of a surface or entity (with its fold role) and the records that mention it, grouped by document in date order; a record whose due date a later document restates is marked superseded.",
+   "operation": "facts.timeline",
+   "reference": {
+    "closest_poc_op": "timeline",
+    "covered_by": null,
+    "gaps": [
+     "G06"
+    ],
+    "reason": "tks.entity_view.timeline; document ids are manifest slugs (G06)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "docs": 10,
+    "text": "QZB90"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "commitments": [
+     {
+      "commitment_id": "cmt_1122334455667788",
+      "confirmed": false,
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "due": "2026-12-14",
+      "due_confidence": "high",
+      "due_display": "2026-12-14",
+      "due_end": null,
+      "due_precision": "day",
+      "due_raw": "by the 14th",
+      "flags": [],
+      "kind": "action",
+      "observed_at": "2026-12-01",
+      "owner": {
+       "entity_id": "ent_priya",
+       "surface": "Priya",
+       "type_guess": "Person"
+      },
+      "owner_fixed_by": null,
+      "owner_suggestion": null,
+      "provenance_note": null,
+      "quote": "Priya will migrate the sync engine to the new queue by the 14th.",
+      "status": "open",
+      "subject": {
+       "entity_id": null,
+       "surface": "Sink Enjin",
+       "type_guess": "Service"
+      },
+      "subject_suggestion": {
+       "band": "likely_variant",
+       "entity_id": "ent_sync-engine",
+       "reasons": [
+        "one token differs by 2 characters"
+       ],
+       "score": 0.9
+      },
+      "text": "Priya will migrate the sync engine to the new queue by 14 December.",
+      "unresolved_endpoints": [
+       "subject"
+      ]
+     }
+    ],
+    "counts": {
+     "confirmed": 0,
+     "unconfirmed": 1
+    },
+    "groups": null,
+    "limit_applied": 50,
+    "next_cursor": null,
+    "offset": 0,
+    "order": "observed",
+    "total": 1,
+    "truncated": false
+   },
+   "n": 20,
+   "note": "Commitment records with server-side filters: text, kind, status (one or a list), owner (id, alias, surface or first name), due window, overdue as of a date, document (id or title words), unresolved owner, stated_by (who WROTE the sentence: the author of its correspondence block, matched like owner and separate from it); group_by doc, owner or entity.",
+   "operation": "commitments.query",
+   "reference": {
+    "closest_poc_op": "commitments_query",
+    "covered_by": "poc-read-operations#9",
+    "gaps": [
+     "G34",
+     "G16",
+     "G45"
+    ],
+    "reason": "server-side filters exist (tks.search.commitments_query); row shape differs (G10), no receipt-free cursor beyond offsets",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "due_before": "2026-12-31",
+    "kind": "action",
+    "owner": "ent_priya",
+    "status": [
+     "open",
+     "planned"
+    ]
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "as_of": "2026-12-08",
+    "asks": [
+     {
+      "asked_by": "Rask, Tomo",
+      "band": "due_soon",
+      "copies": [],
+      "days": 3,
+      "due": "2026-12-11",
+      "due_confidence": "high",
+      "due_display": "2026-12-11",
+      "due_end": null,
+      "quote": "Please send your Q1 plan by 12/11.",
+      "rec_id": "1122334455667788",
+      "role": "addressee",
+      "source": {
+       "date": "2026-12-05",
+       "doc_id": "em-20261205-01",
+       "title": "Q1 planning"
+      },
+      "status": "open",
+      "text": "Send the Q1 plan."
+     }
+    ],
+    "collapsed": 0,
+    "counts": {
+     "done": 0,
+     "due_soon": 1,
+     "overdue": 0,
+     "stale": 0,
+     "undated": 0,
+     "upcoming": 0
+    },
+    "person": "ent_priya",
+    "total": 1,
+    "truncated": false
+   },
+   "n": 21,
+   "note": "My open asks (AS-6): the actions a person owns or was asked to do as the workspace's reader (owner OR addressee), with status, due date, source and who asked, by urgency: overdue (up to 14 days late), due within 7 days, upcoming, undated, then stale (older overdue), then done (with include_done). Copies of one ask across thread copies collapse into one row. person defaults to the workspace owner; as_of to the workspace clock.",
+   "operation": "commitments.asks",
+   "reference": {
+    "closest_poc_op": "commitments_asks",
+    "covered_by": "poc-wf-after-a-meeting#23",
+    "gaps": [
+     "G10"
+    ],
+    "reason": "my open asks (tks.my_asks, AS-6) over commitments_query(for_person); row ids are rec ids (G10)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "as_of": "2026-12-08"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "decisions": [
+     "dec_0102030405060708"
+    ],
+    "entity": {
+     "aliases": [
+      "Priya",
+      "pnair"
+     ],
+     "created_at": "2026-12-08T19:14:11Z",
+     "created_by": {
+      "actor_id": "jvalden",
+      "actor_kind": "human",
+      "basis": "human_stated",
+      "confidence": null,
+      "decided_at": "2026-12-08T19:14:11Z",
+      "evidence": [],
+      "reversible": true,
+      "reverted_by": null,
+      "rule": null
+     },
+     "definition": null,
+     "entity_id": "ent_priya",
+     "external_refs": [
+      {
+       "as_of": "2026-12-08T19:14:11Z",
+       "attributes": {
+        "level": 5,
+        "team": "platform"
+       },
+       "entity_id": "ent_priya",
+       "ext_id": "pnair",
+       "fetched_at": "2026-12-08T19:14:11Z",
+       "name": "Priya Nair",
+       "source": "people",
+       "url": "https://directory.example/pnair"
+      }
+     ],
+     "name": "Priya Nair",
+     "type": "Person",
+     "updated_at": "2026-12-08T19:14:11Z"
+    },
+    "fact_counts": {
+     "as_object": 5,
+     "as_subject": 2
+    }
+   },
+   "n": 22,
+   "note": "One entity with aliases, external refs and the decisions that shaped it; with the page: relations, open actions owed, decisions, risks / blockers, the status / target_date timeline, the documents that link it and the entities named with it (related: co-mentions, never facts), bounded, each row with its quote.",
+   "operation": "entities.get",
+   "reference": {
+    "closest_poc_op": "entity",
+    "covered_by": "poc-wf-after-a-meeting#21",
+    "gaps": [
+     "G06",
+     "G10"
+    ],
+    "reason": "the entity page exists (tks.entity_view.entity_page, l1_ops entities.get); ids are POC slugs (G06) and the entity object lacks created_by / created_at (G10)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "entity_id": "ent_priya"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "matches": [
+     {
+      "entity": {
+       "definition": null,
+       "entity_id": "ent_sync-engine",
+       "name": "Sync Engine",
+       "type": "Service"
+      },
+      "how": "alias",
+      "provenance_note": null,
+      "reasons": [
+       "exact after normalisation"
+      ],
+      "score": 1.0
+     }
+    ]
+   },
+   "n": 23,
+   "note": "Find entities by text (id, name, alias, first name, matcher variants).",
+   "operation": "entities.search",
+   "reference": {
+    "closest_poc_op": "entities_search",
+    "covered_by": null,
+    "gaps": [
+     "G06"
+    ],
+    "reason": "tks.entity_view.entity_search; ids are POC slugs",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "text": "Priya",
+    "types": [
+     "Person"
+    ]
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "decision": {
+     "action": "new_entity",
+     "decision_id": "dec_0102030405060708",
+     "definition": null,
+     "effects": {
+      "aliases_added": [
+       "Sink Enjin"
+      ],
+      "commitments_bound": 1,
+      "documents_to_requeue": [
+       "doc_5f1c0a9e3b7d42a8c6e1f034"
+      ],
+      "entity_created": null,
+      "facts_promoted": 2
+     },
+     "entity_id": "ent_project-hydra",
+     "entity_type": "Project",
+     "provenance": {
+      "actor_id": "jvalden",
+      "actor_kind": "human",
+      "basis": "human_stated",
+      "confidence": null,
+      "decided_at": "2026-12-08T19:14:11Z",
+      "evidence": [],
+      "reversible": true,
+      "reverted_by": null,
+      "rule": null
+     },
+     "state": "active",
+     "surfaces": [
+      "Project Hydra"
+     ]
+    },
+    "entity": {
+     "aliases": [
+      "Hydra"
+     ],
+     "created_at": "2026-12-08T19:14:11Z",
+     "created_by": {
+      "actor_id": "jvalden",
+      "actor_kind": "human",
+      "basis": "human_stated",
+      "confidence": null,
+      "decided_at": "2026-12-08T19:14:11Z",
+      "evidence": [],
+      "reversible": true,
+      "reverted_by": null,
+      "rule": null
+     },
+     "definition": null,
+     "entity_id": "ent_project-hydra",
+     "external_refs": [],
+     "name": "Project Hydra",
+     "type": "Project",
+     "updated_at": "2026-12-08T19:14:11Z"
+    },
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_000000000000002a",
+     "idempotency_key": "scn-0042-0000",
+     "replayed": false
+    }
+   },
+   "n": 24,
+   "note": "Create an entity (a Decision of action new_entity). The slug becomes ent_<slug>; omitted slug is derived from the name.",
+   "operation": "entities.create",
+   "reference": {
+    "closest_poc_op": "resolve_clarification",
+    "covered_by": "poc-new-entity-and-reextract#3",
+    "gaps": [
+     "G06",
+     "G35",
+     "G12"
+    ],
+    "reason": "entities are created through a clarification answer (new:<Type>:<id>)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "aliases": [
+     "Hydra"
+    ],
+    "idempotency_key": "scn-0042-0000",
+    "name": "Project Hydra",
+    "slug": "project-hydra",
+    "type": "Project"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "alias": {
+     "alias": "Sink Enjin",
+     "created_at": "2026-12-08T19:14:11Z",
+     "decision_id": "dec_0102030405060708",
+     "entity_id": "ent_sync-engine"
+    },
+    "decision": {
+     "action": "alias",
+     "decision_id": "dec_0102030405060708",
+     "effects": {
+      "aliases_added": [
+       "Sink Enjin"
+      ],
+      "commitments_bound": 1,
+      "documents_to_requeue": [
+       "doc_5f1c0a9e3b7d42a8c6e1f034"
+      ],
+      "entity_created": null,
+      "facts_promoted": 2
+     },
+     "entity_id": "ent_sync-engine",
+     "provenance": {
+      "actor_id": "jvalden",
+      "actor_kind": "human",
+      "basis": "human_stated",
+      "confidence": null,
+      "decided_at": "2026-12-08T19:14:11Z",
+      "evidence": [],
+      "reversible": true,
+      "reverted_by": null,
+      "rule": null
+     },
+     "state": "active",
+     "surfaces": [
+      "Sink Enjin"
+     ]
+    },
+    "entity": {
+     "aliases": [
+      "Priya",
+      "pnair"
+     ],
+     "created_at": "2026-12-08T19:14:11Z",
+     "created_by": {
+      "actor_id": "jvalden",
+      "actor_kind": "human",
+      "basis": "human_stated",
+      "confidence": null,
+      "decided_at": "2026-12-08T19:14:11Z",
+      "evidence": [],
+      "reversible": true,
+      "reverted_by": null,
+      "rule": null
+     },
+     "definition": null,
+     "entity_id": "ent_priya",
+     "external_refs": [
+      {
+       "as_of": "2026-12-08T19:14:11Z",
+       "attributes": {
+        "level": 5,
+        "team": "platform"
+       },
+       "entity_id": "ent_priya",
+       "ext_id": "pnair",
+       "fetched_at": "2026-12-08T19:14:11Z",
+       "name": "Priya Nair",
+       "source": "people",
+       "url": "https://directory.example/pnair"
+      }
+     ],
+     "name": "Priya Nair",
+     "type": "Person",
+     "updated_at": "2026-12-08T19:14:11Z"
+    },
+    "facts_promoted": 2,
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_000000000000002b",
+     "idempotency_key": "scn-0043-0000",
+     "replayed": false
+    }
+   },
+   "n": 25,
+   "note": "Add a surface form to an entity (Decision alias). Staged facts that now resolve are promoted by the core.",
+   "operation": "entities.alias",
+   "reference": {
+    "closest_poc_op": "resolve_clarification",
+    "covered_by": null,
+    "gaps": [
+     "G06",
+     "G35",
+     "G12"
+    ],
+    "reason": "alias:<id> answer; no direct op",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "alias": "Sink Enjin",
+    "entity_id": "ent_sync-engine",
+    "idempotency_key": "scn-0043-0000"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "decision": {
+     "action": "retype",
+     "decision_id": "dec_0102030405060708",
+     "effects": {
+      "aliases_added": [
+       "Sink Enjin"
+      ],
+      "commitments_bound": 1,
+      "documents_to_requeue": [
+       "doc_5f1c0a9e3b7d42a8c6e1f034"
+      ],
+      "entity_created": null,
+      "facts_promoted": 2
+     },
+     "entity_id": "ent_platform-team",
+     "new_type": "Team",
+     "old_type": "Service",
+     "provenance": {
+      "actor_id": "jvalden",
+      "actor_kind": "human",
+      "basis": "human_stated",
+      "confidence": null,
+      "decided_at": "2026-12-08T19:14:11Z",
+      "evidence": [],
+      "reversible": true,
+      "reverted_by": null,
+      "rule": null
+     },
+     "state": "active"
+    },
+    "entity": {
+     "aliases": [
+      "Priya",
+      "pnair"
+     ],
+     "created_at": "2026-12-08T19:14:11Z",
+     "created_by": {
+      "actor_id": "jvalden",
+      "actor_kind": "human",
+      "basis": "human_stated",
+      "confidence": null,
+      "decided_at": "2026-12-08T19:14:11Z",
+      "evidence": [],
+      "reversible": true,
+      "reverted_by": null,
+      "rule": null
+     },
+     "definition": null,
+     "entity_id": "ent_platform-team",
+     "external_refs": [
+      {
+       "as_of": "2026-12-08T19:14:11Z",
+       "attributes": {
+        "level": 5,
+        "team": "platform"
+       },
+       "entity_id": "ent_priya",
+       "ext_id": "pnair",
+       "fetched_at": "2026-12-08T19:14:11Z",
+       "name": "Priya Nair",
+       "source": "people",
+       "url": "https://directory.example/pnair"
+      }
+     ],
+     "name": "Platform Team",
+     "type": "Team",
+     "updated_at": "2026-12-08T19:14:11Z"
+    },
+    "facts_promoted": 3,
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_000000000000002c",
+     "idempotency_key": "scn-0044-0000",
+     "replayed": false
+    }
+   },
+   "n": 26,
+   "note": "Change an entity's type (Decision retype); staged type-conflict facts that now validate are promoted.",
+   "operation": "entities.retype",
+   "reference": {
+    "closest_poc_op": "retype_entity",
+    "covered_by": "poc-type-conflict-retype#5",
+    "gaps": [
+     "G12",
+     "G13"
+    ],
+    "reason": "audit id mixes the clock (G21); no receipt",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "entity_id": "ent_platform-team",
+    "idempotency_key": "scn-0044-0000",
+    "new_type": "Team"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "suggestions": [
+     {
+      "a": {
+       "definition": null,
+       "entity_id": "ent_sync-engine",
+       "name": "Sync Engine",
+       "type": "Service"
+      },
+      "b": {
+       "definition": null,
+       "entity_id": "ent_sync-enjin",
+       "name": "Sync Enjin",
+       "type": "Service"
+      },
+      "band": "likely_variant",
+      "reasons": [
+       "one token differs by 1 character"
+      ],
+      "score": 0.92
+     }
+    ]
+   },
+   "n": 27,
+   "note": "Pairs of entities that may be the same thing. Suggestions only; merging is a clarification decision.",
+   "operation": "entities.merge_suggest",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G33"
+    ],
+    "reason": "matcher is internal (candidates.propose)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "limit": 20,
+    "min_score": 0.8
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "moved": [
+     "Atlas API"
+    ],
+    "rebind_needed": true,
+    "rebound": {
+     "commitments": 2,
+     "staged": 0
+    },
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_000000000000002d",
+     "idempotency_key": "scn-0045-0000",
+     "replayed": false
+    },
+    "split_id": "split-0a1b2c3d4e5f60718293a4b5"
+   },
+   "n": 28,
+   "note": "Split a conflated entity in two: create new_entity_id and move the named aliases to it (flagged, reversible: registry.undo). Commitment and staged rows whose written surface is a moved alias are rebound at once; confirmed facts follow on the next replay of the stored answers.",
+   "operation": "entities.split",
+   "reference": {
+    "closest_poc_op": "split_entity",
+    "covered_by": null,
+    "gaps": [
+     "G06"
+    ],
+    "reason": "TKS.split_entity / l1_ops entities.split (refactor-b); entity ids are POC slugs (G06)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "aliases": [
+     "Atlas API"
+    ],
+    "entity_id": "ent_project-atlas",
+    "idempotency_key": "scn-0045-0000",
+    "name": "Atlas API",
+    "new_entity_id": "ent_atlas-api",
+    "reason": "the project and the service it changes are two things",
+    "type": "Service"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "missing": [],
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_000000000000002e",
+     "idempotency_key": "scn-0046-0000",
+     "replayed": false
+    },
+    "removal_id": "alias_remove-0a1b2c3d4e5f60718293a4b5",
+    "removed": [
+     "Sync"
+    ],
+    "unbound": {
+     "commitments": [],
+     "staged": []
+    }
+   },
+   "n": 29,
+   "note": "Take aliases off an entity (registry event alias_remove; flagged, reversible: registry.undo). Commitment and staged rows bound only through one of them are unbound.",
+   "operation": "entities.alias_remove",
+   "reference": {
+    "closest_poc_op": "alias_remove",
+    "covered_by": null,
+    "gaps": [
+     "G06"
+    ],
+    "reason": "TKS.alias_remove / l1_ops entities.alias_remove; entity ids are POC slugs (G06)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "aliases": [
+     "Sync"
+    ],
+    "entity_id": "ent_sync-engine",
+    "idempotency_key": "scn-0046-0000",
+    "reason": "a single common word"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "by_kind": [
+     {
+      "facts_unblocked": 90,
+      "groups": 40,
+      "kind": "person",
+      "top20_facts_unblocked": 60
+     }
+    ],
+    "open_groups": 120,
+    "payoff": [
+     {
+      "commitments_unblocked": 30,
+      "facts_unblocked": 140,
+      "top": 20
+     }
+    ]
+   },
+   "n": 30,
+   "note": "What answering the first 20/50/100 groups (or all groups of a kind) unblocks.",
+   "operation": "clarifications.stats",
+   "reference": {
+    "closest_poc_op": "harvest",
+    "covered_by": "poc-new-entity-and-reextract#6",
+    "gaps": [
+     "G10"
+    ],
+    "reason": "no stats op",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "by_kind": true,
+    "tops": [
+     20,
+     50,
+     100
+    ]
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "items": [
+     {
+      "decision_id": "dec_a0b0c0d0e0f00102",
+      "detail": "ent_team was retyped from Service to Team after this alias was bound",
+      "item_id": "clg_8899aabbccddeeff",
+      "kind": "stale_decision",
+      "options": [
+       "alias:<entity_id>",
+       "new:<Type>:<slug>",
+       "noise",
+       "merge",
+       "skip"
+      ],
+      "question": "What is 'Sink Enjin'? Possibly ent_sync-engine (likely_variant, 0.90).",
+      "reason": "entity_retyped"
+     }
+    ],
+    "next_cursor": null
+   },
+   "n": 31,
+   "note": "Decisions and pre-filled suggestions that later evidence or registry changes made out of date.",
+   "operation": "clarifications.stale",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G25"
+    ],
+    "reason": "CLI only (sources)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "limit": 20
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "index": [
+     {
+      "choices": [
+       {
+        "answer": "alias:ent_sync-engine",
+        "label": "Alias of Sync Engine (0.90)"
+       },
+       {
+        "answer": "skip",
+        "label": "Skip"
+       }
+      ],
+      "head": "Sink Enjin",
+      "id": "c0",
+      "members": [
+       "Sink Enjin"
+      ],
+      "type_guess": "Service"
+     }
+    ],
+    "questions": [
+     {
+      "choices": [
+       "Alias of Sync Engine (0.90)",
+       "New Service",
+       "Noise / ignore",
+       "Skip"
+      ],
+      "id": "c0",
+      "text": "Sink Enjin (Service, 1 doc(s)). Answering promotes ~1 fact(s)."
+     }
+    ]
+   },
+   "n": 32,
+   "note": "The top groups as plain questions with a closed list of answers, plus the index that maps the answers back (the `clarify pack` loop: any person or agent can answer without knowing the registry).",
+   "operation": "clarifications.pack",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": "poc-wf-review-answer-undo#14",
+    "gaps": [
+     "G10"
+    ],
+    "reason": "`clarify pack` / `tks.triage.make_pack` (and the facade's `TKS.pack`) exist; the spec shape (PackQuestion / PackIndexEntry) is a Level-1 operation only through `tks.l1_ops`",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "kind": "person",
+    "limit": 10
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "applied": 1,
+    "errors": [],
+    "facts_promoted": 2,
+    "owners_bound": 0,
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_000000000000002f",
+     "idempotency_key": "scn-0047-0000",
+     "replayed": false
+    },
+    "skipped": 0,
+    "unanswered": 0
+   },
+   "n": 33,
+   "note": "Apply the answers of a question pack: one decision per answered group; unanswered and skipped groups are untouched. dry_run changes nothing.",
+   "operation": "clarifications.apply_pack",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": "poc-wf-review-answer-undo#15",
+    "gaps": [
+     "G31",
+     "G13"
+    ],
+    "reason": "`clarify apply-pack` / `tks.triage.apply_pack`; answers are the mini-language string, not a typed choice",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "answers": [
+     {
+      "choice": "Alias of Sync Engine (0.90)",
+      "id": "c0"
+     }
+    ],
+    "idempotency_key": "scn-0047-0000",
+    "index": [
+     {
+      "choices": [
+       {
+        "answer": "alias:ent_sync-engine",
+        "label": "Alias of Sync Engine (0.90)"
+       },
+       {
+        "answer": "skip",
+        "label": "Skip"
+       }
+      ],
+      "head": "Sink Enjin",
+      "id": "c0",
+      "members": [
+       "Sink Enjin"
+      ],
+      "type_guess": "Service"
+     }
+    ]
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "decision": {
+     "action": "confirm",
+     "confirms": "dec_a0b0c0d0e0f00102",
+     "decision_id": "dec_0102030405060708",
+     "effects": {
+      "aliases_added": [
+       "Sink Enjin"
+      ],
+      "commitments_bound": 1,
+      "documents_to_requeue": [
+       "doc_5f1c0a9e3b7d42a8c6e1f034"
+      ],
+      "entity_created": null,
+      "facts_promoted": 2
+     },
+     "provenance": {
+      "actor_id": "jvalden",
+      "actor_kind": "human",
+      "basis": "human_stated",
+      "confidence": null,
+      "decided_at": "2026-12-08T19:14:11Z",
+      "evidence": [],
+      "reversible": true,
+      "reverted_by": null,
+      "rule": null
+     },
+     "state": "active"
+    },
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000030",
+     "idempotency_key": "scn-0048-0000",
+     "replayed": false
+    }
+   },
+   "n": 34,
+   "note": "Review one automatic decision: confirm (becomes a human decision) or leave (seen, unchanged).",
+   "operation": "auto.review",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G29"
+    ],
+    "reason": "CLI only",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "decision_id": "dec_a0b0c0d0e0f00102",
+    "idempotency_key": "scn-0048-0000",
+    "verdict": "confirm"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "sources": [
+     {
+      "config": {
+       "enabled": true,
+       "kind": "people_directory",
+       "name": "people",
+       "ops": [
+        "resolve",
+        "scope"
+       ],
+       "privacy": {
+        "allow_flags_exclude": [
+         "possible_hr"
+        ],
+        "max_context_chars": 500,
+        "send_context": "surface_only"
+       },
+       "transport": "queue",
+       "trust": "authoritative",
+       "ttl_seconds": 86400
+      },
+      "last_success_at": null,
+      "pending_requests": 0,
+      "state": "ok"
+     }
+    ]
+   },
+   "n": 35,
+   "note": "Configured sources with state and queue depth. No credentials.",
+   "operation": "sources.list",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G02",
+     "G25"
+    ],
+    "reason": "sources registry is CLI-driven",
+    "status": "unsupported-by-reference"
+   },
+   "request": {},
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "checks": [
+     {
+      "blocked": false,
+      "config_valid": true,
+      "issues": [],
+      "privacy_preview": {
+       "op": "resolve",
+       "query": {
+        "surface": "Priya N",
+        "type_guess": "Person"
+       },
+       "v": 1
+      },
+      "source": "people"
+     }
+    ]
+   },
+   "n": 36,
+   "note": "Validate source configuration and show exactly what a sample request would send after the privacy policy.",
+   "operation": "sources.check",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G02",
+     "G25"
+    ],
+    "reason": "CLI only",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "name": "people",
+    "sample_flags": [
+     "possible_hr"
+    ],
+    "sample_surface": "Priya N"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "privacy": {
+     "dropped": [
+      "query.context.quote"
+     ],
+     "flag_blocked": false,
+     "truncated": false
+    },
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000031",
+     "idempotency_key": "scn-0049-0000",
+     "replayed": false
+    },
+    "request_id": "lkq_7766554433221100",
+    "response": null,
+    "state": "new",
+    "work_item_id": "wi_1357913579abcdef"
+   },
+   "n": 37,
+   "note": "Ask a source (resolve, define, describe). Cached answer, or a queued lookup work item for a wrapper to perform.",
+   "operation": "sources.lookup",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G02",
+     "G25",
+     "G26"
+    ],
+    "reason": "lookupqueue side files",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "allow_cached": true,
+    "idempotency_key": "scn-0049-0000",
+    "request": {
+     "op": "resolve",
+     "query": {
+      "surface": "Priya N",
+      "type_guess": "Person"
+     },
+     "v": 1
+    },
+    "source": "people"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "privacy": {
+     "dropped": [
+      "query.context.quote"
+     ],
+     "flag_blocked": false,
+     "truncated": false
+    },
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000032",
+     "idempotency_key": "scn-0050-0000",
+     "replayed": false
+    },
+    "request_id": "lkq_7766554433221100",
+    "response": null,
+    "state": "new",
+    "work_item_id": "wi_1357913579abcdef"
+   },
+   "n": 38,
+   "note": "Enumerate a named set (team_of, org_of, group, project, custom) through a source; same queue semantics as lookup.",
+   "operation": "sources.scope",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G25"
+    ],
+    "reason": "CLI only",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0050-0000",
+    "scope": {
+     "anchor": "pnair",
+     "depth": 1,
+     "kind": "team_of"
+    }
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "accepted": true,
+    "issues": [],
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000033",
+     "idempotency_key": "scn-0051-0000",
+     "replayed": false
+    },
+    "request_id": "lkq_7766554433221100",
+    "work_item_id": "wi_1357913579abcdef"
+   },
+   "n": 39,
+   "note": "Supply the answer to a queued lookup out of band (a person or a tool-using agent). Validated like a submission.",
+   "operation": "sources.answer",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G25",
+     "G11"
+    ],
+    "reason": "lookupqueue side files",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0051-0000",
+    "request_id": "lkq_7766554433221100",
+    "response": {
+     "candidates": [
+      {
+       "aliases": [
+        "Priya"
+       ],
+       "as_of": "2026-12-01",
+       "attributes": {
+        "team": "platform"
+       },
+       "id": "pnair",
+       "name": "Priya Nair",
+       "quote": null,
+       "score": 0.9,
+       "type": "person",
+       "url": "https://directory.example/pnair"
+      }
+     ],
+     "complete": false,
+     "op": "resolve",
+     "v": 1
+    }
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "commitments": {
+     "corrections": 0,
+     "corrections_per_100": 0.0,
+     "extra_items": [],
+     "extracted": 4,
+     "matched": 4,
+     "missed": 0,
+     "missed_items": [],
+     "recall": 1.0
+    },
+    "facts": {
+     "corrections": 2,
+     "corrections_per_100": 9.5,
+     "extra_items": [
+      "ent_sync-engine uses ent_x"
+     ],
+     "extracted": 21,
+     "matched": 19,
+     "missed": 1,
+     "missed_items": [
+      "ent_priya owns ent_sync-engine"
+     ],
+     "recall": 0.95
+    },
+    "verdict": "tune"
+   },
+   "n": 40,
+   "note": "Score the workspace's facts and commitments against a gold file: corrections per 100 extracted facts and the verdict.",
+   "operation": "eval.score",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G36"
+    ],
+    "reason": "review.auto prints text",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "gold": {
+     "commitments": [
+      {
+       "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+       "kind": "action",
+       "optional": false,
+       "owner": "ent_priya",
+       "text_contains": "migrate the sync engine"
+      }
+     ],
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+       "object": "ent_sync-engine",
+       "optional": false,
+       "predicate": "owns",
+       "subject": "ent_priya",
+       "supersedes_slot": true
+      }
+     ],
+     "version": 1
+    }
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "counts": {
+     "co_mentions": 0,
+     "confirmed": 0,
+     "edges": 0,
+     "nodes": 1,
+     "staged": 0
+    },
+    "depth": 1,
+    "edges": [],
+    "entity": {
+     "entity_id": "ent_sync-engine",
+     "name": "Sync Engine",
+     "type": "Service"
+    },
+    "nodes": [
+     {
+      "distance": 0,
+      "entity_id": "ent_sync-engine",
+      "name": "Sync Engine",
+      "type": "Service"
+     }
+    ],
+    "truncated": false
+   },
+   "n": 41,
+   "note": "The entities within `depth` hops of an entity and the edges that reach them, computed from the folds (live set members, slot winners), staged edges with both ends resolved (include_staged) and, from the entity itself, co-mentions (mentions: never facts). `kinds` filters by predicate, inverse name (used_by, replaced_by, ...) or co_mention.",
+   "operation": "graph.neighbourhood",
+   "reference": {
+    "closest_poc_op": "neighbourhood",
+    "covered_by": null,
+    "gaps": [
+     "G06"
+    ],
+    "reason": "tks.graph.neighbourhood (l1_ops graph.neighbourhood); entity ids are POC slugs (G06)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "depth": 1,
+    "entity": "sync engine"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "max_hops": 3,
+    "paths": [
+     {
+      "confirmed": true,
+      "hops": [
+       {
+        "confirmed": true,
+        "direction": "forward",
+        "evidence": [
+         {
+          "doc_date": "2026-12-01",
+          "doc_id": "d1",
+          "fact_id": "f1",
+          "mode": "OBSERVATION",
+          "quote": "The queue broker replaces the sync engine."
+         }
+        ],
+        "layer": "fact",
+        "predicate": "owns",
+        "relation": "owns",
+        "source": "ent_priya",
+        "status": "confirmed",
+        "step_from": "ent_priya",
+        "step_to": "ent_sync-engine",
+        "target": "ent_sync-engine",
+        "text": "Priya Nair owns Sync Engine"
+       }
+      ],
+      "length": 1
+     }
+    ],
+    "source": {
+     "entity_id": "ent_priya",
+     "name": "Priya Nair",
+     "type": "Person"
+    },
+    "status": "FOUND",
+    "target": {
+     "entity_id": "ent_sync-engine",
+     "name": "Sync Engine",
+     "type": "Service"
+    },
+    "tier": "confirmed"
+   },
+   "n": 42,
+   "note": "How two entities are related: up to k shortest paths of at most max_hops, over confirmed edges first, then staged ones, then (mentions) co-mentions; `tier` names the edges that found it. NO_PATH is a status, not an error.",
+   "operation": "graph.path",
+   "reference": {
+    "closest_poc_op": "path",
+    "covered_by": null,
+    "gaps": [
+     "G06"
+    ],
+    "reason": "tks.graph.path; entity ids are POC slugs (G06)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "max_hops": 3,
+    "source": "Priya",
+    "target": "sync engine"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "counts": {
+     "co_mentions": 0,
+     "confirmed": 0,
+     "edges": 0,
+     "nodes": 1,
+     "quotes_withheld": 0,
+     "staged": 0
+    },
+    "edges": [],
+    "format": "json",
+    "nodes": [
+     {
+      "entity_id": "ent_sync-engine",
+      "name": "Sync Engine",
+      "type": "Service"
+     }
+    ]
+   },
+   "n": 43,
+   "note": "The whole graph for a viewer: JSON nodes and edges (format json) or a GraphML document (format graphml). The quotes of possible_hr documents are left out (quote null, quote_withheld).",
+   "operation": "graph.export",
+   "reference": {
+    "closest_poc_op": "graph_export",
+    "covered_by": null,
+    "gaps": [
+     "G06"
+    ],
+    "reason": "tks.graph.export; entity ids are POC slugs (G06)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "format": "json"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "event_id": "rev-0a1b2c3d4e5f60718293a4b5",
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000034",
+     "idempotency_key": "scn-0052-0000",
+     "replayed": false
+    },
+    "revert_id": "rev-1a2b3c4d5e6f708192a3b4c5",
+    "undone": "split"
+   },
+   "n": 44,
+   "note": "Undo one registry event by its id. The log is append-only: a revert event is appended and the replay skips the event. Refused (UNDO_BLOCKED) while a later live event depends on it (undo that one first).",
+   "operation": "registry.undo",
+   "reference": {
+    "closest_poc_op": "registry_undo",
+    "covered_by": null,
+    "gaps": [
+     "G13"
+    ],
+    "reason": "TKS.registry_undo / l1_ops registry.undo: a revert event per undo (RE-2)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "event_id": "rev-0a1b2c3d4e5f60718293a4b5",
+    "idempotency_key": "scn-0052-0000"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "events": [],
+    "next_offset": null,
+    "total": 0
+   },
+   "n": 45,
+   "note": "The registry-log events, newest first, with the ids registry.undo takes.",
+   "operation": "registry.events",
+   "reference": {
+    "closest_poc_op": "registry_events",
+    "covered_by": "poc-wf-review-answer-undo#17",
+    "gaps": [
+     "G13"
+    ],
+    "reason": "TKS.registry_events / l1_ops registry.events",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "limit": 20,
+    "status": "split"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  }
+ ]
+}

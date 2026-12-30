@@ -1,0 +1,14 @@
+{
+  "entity_id": "ent_priya",
+  "source": "people",
+  "ext_id": "pnair",
+  "url": null,
+  "as_of": null,
+  "fetched_at": "2026-12-08T19:14:11Z",
+  "name": null,
+  "attributes": {
+    "team": {
+      "x": 1
+    }
+  }
+}

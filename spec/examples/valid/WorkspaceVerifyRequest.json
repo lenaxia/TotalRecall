@@ -1,0 +1,6 @@
+{
+  "checks": [
+    "ids_rehash",
+    "event_replay"
+  ]
+}

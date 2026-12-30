@@ -1,0 +1,18 @@
+{
+  "id": "owns",
+  "subject_types": [
+    "Person",
+    "Team",
+    "Service"
+  ],
+  "object_types": [
+    "Service",
+    "Project"
+  ],
+  "object_kind": "entity",
+  "cardinality": "single",
+  "recency_first": false,
+  "qualifiers": [
+    "region"
+  ]
+}

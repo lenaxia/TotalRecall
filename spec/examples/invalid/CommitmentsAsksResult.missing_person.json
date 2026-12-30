@@ -1,0 +1,36 @@
+{
+  "as_of": "2026-12-08",
+  "total": 1,
+  "truncated": false,
+  "collapsed": 0,
+  "counts": {
+    "overdue": 0,
+    "due_soon": 1,
+    "upcoming": 0,
+    "undated": 0,
+    "stale": 0,
+    "done": 0
+  },
+  "asks": [
+    {
+      "rec_id": "1122334455667788",
+      "band": "due_soon",
+      "days": 3,
+      "status": "open",
+      "text": "Send the Q1 plan.",
+      "quote": "Please send your Q1 plan by 12/11.",
+      "due": "2026-12-11",
+      "due_end": null,
+      "due_display": "2026-12-11",
+      "due_confidence": "high",
+      "role": "addressee",
+      "asked_by": "Rask, Tomo",
+      "source": {
+        "doc_id": "em-20261205-01",
+        "title": "Q1 planning",
+        "date": "2026-12-05"
+      },
+      "copies": []
+    }
+  ]
+}

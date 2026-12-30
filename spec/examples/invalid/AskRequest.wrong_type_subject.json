@@ -1,0 +1,5 @@
+{
+  "subject": 12345,
+  "predicate": "owns",
+  "via_object": true
+}

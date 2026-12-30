@@ -1,0 +1,12 @@
+{"expected":{"result":1},"function":"candidates.levenshtein","id":"candidates.levenshtein-2ad80926","input":{"a":"\ud83d\ude00","b":"a"},"notes":"distance counts code points, not UTF-16 units","origin":"authored","tags":["astral","authored","unicode"]}
+{"expected":{"result":3},"function":"candidates.levenshtein","id":"candidates.levenshtein-3179ce7d","input":{"a":"kitten","b":"sitting"},"notes":"classic","origin":"authored","tags":["authored"]}
+{"expected":{"result":0},"function":"candidates.levenshtein","id":"candidates.levenshtein-6dbcbd33","input":{"a":"","b":""},"notes":"both empty","origin":"authored","tags":["authored","empty"]}
+{"expected":{"result":3},"function":"candidates.levenshtein","id":"candidates.levenshtein-6e879b1f","input":{"a":"","b":"abc"},"notes":"empty vs word","origin":"authored","tags":["authored","empty"]}
+{"expected":{"result":2},"function":"candidates.levenshtein","id":"candidates.levenshtein-875e0f99","input":{"a":"\u6771\u4eac","b":"\u4eac\u6771"},"notes":"transposition costs 2 (no Damerau)","origin":"authored","tags":["authored","unicode"]}
+{"expected":{"result":1},"function":"candidates.levenshtein","id":"candidates.levenshtein-8d54fefe","input":{"a":"\ud83d\ude00\ud83d\ude00","b":"\ud83d\ude00"},"notes":"astral deletion","origin":"authored","tags":["astral","authored","unicode"]}
+{"expected":{"result":2},"function":"candidates.levenshtein","id":"candidates.levenshtein-980c7fd9","input":{"a":"ab","b":"ba"},"notes":"transposition costs 2","origin":"authored","tags":["authored"]}
+{"expected":{"result":2},"function":"candidates.levenshtein","id":"candidates.levenshtein-9e5373bc","input":{"a":"flaw","b":"lawn"},"notes":"classic 2","origin":"authored","tags":["authored"]}
+{"expected":{"result":1},"function":"candidates.levenshtein","id":"candidates.levenshtein-a7c3de70","input":{"a":"caf\u00e9","b":"cafe"},"notes":"one substitution","origin":"authored","tags":["authored","unicode"]}
+{"expected":{"result":0},"function":"candidates.levenshtein","id":"candidates.levenshtein-b3d74edd","input":{"a":"abc","b":"abc"},"notes":"equal","origin":"authored","tags":["authored"]}
+{"expected":{"result":3},"function":"candidates.levenshtein","id":"candidates.levenshtein-c2cfbcb1","input":{"a":"abc","b":""},"notes":"word vs empty","origin":"authored","tags":["authored","empty"]}
+{"expected":{"result":1},"function":"candidates.levenshtein","id":"candidates.levenshtein-f47a3fc3","input":{"a":"cafe\u0301","b":"cafe"},"notes":"NFD: the mark is a code point","origin":"authored","tags":["authored","combining","unicode"]}

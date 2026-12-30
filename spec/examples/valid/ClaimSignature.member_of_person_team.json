@@ -1,0 +1,8 @@
+{
+  "predicate": "member_of",
+  "subject_type": "Person",
+  "object_type": "Team",
+  "cardinality": "multi",
+  "recency_first": false,
+  "ontology_version": 5
+}

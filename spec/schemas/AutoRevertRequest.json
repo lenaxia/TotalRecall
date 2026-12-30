@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/AutoRevertRequest.json",
+  "title": "AutoRevertRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "decision_id": {
+      "$ref": "Common.json#/$defs/DecisionId"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "decision_id",
+    "reason",
+    "idempotency_key"
+  ],
+  "description": "request of auto.revert"
+}

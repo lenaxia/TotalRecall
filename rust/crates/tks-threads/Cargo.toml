@@ -1,0 +1,21 @@
+[package]
+name = "tks-threads"
+description = "Structure-based rows of thread documents (DECISIONS RX-12, RX-13, WX-2): status counts, field-change notices, target dates, table rows, corrections, action-item lists and dated item statuses read from the layout of a ticket, chat or meeting text, and the conditional and owner-role repairs of extracted records. Pure."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-site = { workspace = true }
+tks-core = { workspace = true }
+tks-chunker = { workspace = true }
+tks-dates = { workspace = true }
+tks-owner-rule = { workspace = true }
+tks-textnorm = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+regex = { workspace = true }
+
+[lints]
+workspace = true

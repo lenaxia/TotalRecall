@@ -1,0 +1,79 @@
+{
+  "work_item_id": 12345,
+  "lease_id": "lse_fedcba9876543210",
+  "response": {
+    "facts": [
+      {
+        "subject": {
+          "surface": "Priya",
+          "entity_id": "ent_priya",
+          "type_guess": "Person"
+        },
+        "predicate": "owns",
+        "qualifiers": {},
+        "object": {
+          "kind": "entity",
+          "surface": "the sync engine",
+          "entity_id": "ent_sync-engine",
+          "type_guess": "Service"
+        },
+        "valid_from": {
+          "iso": "2026-12-01",
+          "raw": null,
+          "direction": null
+        },
+        "time_resolution": "EXPLICIT_DATE",
+        "assertion_mode": "FORWARD_DECISION",
+        "supersedes_slot": true,
+        "retracts": false,
+        "quote": "Priya now owns the sync engine."
+      }
+    ],
+    "records": [
+      {
+        "kind": "action",
+        "text": "Priya will migrate the sync engine to the new queue by 14 December.",
+        "owner": {
+          "surface": "Priya",
+          "entity_id": "ent_priya",
+          "type_guess": "Person"
+        },
+        "subject": {
+          "surface": "Sink Enjin",
+          "entity_id": null,
+          "type_guess": "Service"
+        },
+        "due": {
+          "iso": null,
+          "raw": "the 14th",
+          "direction": "future"
+        },
+        "status": "open",
+        "quote": "Priya will migrate the sync engine to the new queue by the 14th."
+      }
+    ],
+    "entities": [
+      {
+        "surface": "Project Hydra",
+        "type_guess": "Project",
+        "quote": "Project Hydra kicks off next Monday."
+      }
+    ],
+    "new_terms": [
+      {
+        "term": "Sync Engine",
+        "kind_guess": "service",
+        "definition": "the service that replicates data between regions",
+        "definition_form": "explicit",
+        "expansion": null,
+        "quote": "The Sync Engine is the service that replicates data between regions."
+      }
+    ],
+    "unresolved_mentions": [
+      "Sink Enjin"
+    ]
+  },
+  "step_token": "3fa91c07",
+  "guide_version": "2.ab12cd",
+  "idempotency_key": "idem-2026-12-08-0001"
+}

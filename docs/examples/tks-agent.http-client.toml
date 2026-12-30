@@ -1,0 +1,13 @@
+# tks-agent config: Level 1 is a separate server (python3 -m tks.http_server --workspace ~/tks-ws, later the Rust server).
+# chmod 600 this file.
+
+state_dir = "~/.local/state/tks-agent"
+
+[client]
+mode = "http"
+url = "http://127.0.0.1:8765"
+token_env = "TKS_HTTP_TOKEN"
+
+[transport]
+type = "queue"
+dir = "~/tks-queue"

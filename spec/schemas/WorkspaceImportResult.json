@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/WorkspaceImportResult.json",
+  "title": "WorkspaceImportResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "accepted": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "skipped_duplicates": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "rejected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "ValidationIssue.json"
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "seq",
+          "issues"
+        ]
+      },
+      "maxItems": 500
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "accepted",
+    "skipped_duplicates",
+    "rejected",
+    "receipt"
+  ],
+  "description": "result of workspace.import"
+}

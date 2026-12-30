@@ -1,0 +1,20 @@
+[package]
+name = "tks-incremental"
+description = "Incremental, drift-free reconcile (tks/incremental.py, IC-1..IC-4): input digests, the union of foreign batch entries, stamps, close_replaced, the read-cache refresh hook"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-store = { workspace = true }
+tks-tasks = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

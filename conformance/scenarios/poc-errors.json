@@ -1,0 +1,1173 @@
+{
+ "compare": {
+  "expected": "exact after removing the keys in `ignore_keys` on both sides",
+  "ignore_keys": [
+   "audit_id"
+  ],
+  "semantic": "mandatory for every implementation",
+  "state_after": "tks.statedump canonical logical state (see docs/STATE.md); mandatory"
+ },
+ "derived_from": "spec/examples/scenarios/errors-and-idempotency.json (READ_ONLY, VALIDATION_FAILED rows)",
+ "description": "Rejections: unknown predicate, quote not verbatim, empty answer action, read-only handle, plus the idempotency the POC does have (content-hash fact ids).",
+ "kind": "reference-sdk",
+ "name": "poc-errors",
+ "reference": {
+  "facade": "tks.api.TKS",
+  "status": "executable"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "clock": "not used: no timestamps are compared",
+  "description": "empty workspace, registry seeded from `seed`, no documents",
+  "seed": {
+   "concepts": {},
+   "persons": {
+    "alex": {
+     "aliases": [
+      "Alex Kim",
+      "Alex"
+     ],
+     "name": "Alex Kim",
+     "type": "Person"
+    },
+    "mei": {
+     "aliases": [
+      "Mei Lin",
+      "Mei"
+     ],
+     "name": "Mei Lin",
+     "type": "Person"
+    },
+    "priya": {
+     "aliases": [
+      "Priya Sharma",
+      "Priya"
+     ],
+     "name": "Priya Sharma",
+     "type": "Person"
+    },
+    "tom": {
+     "aliases": [
+      "Tom Reyes",
+      "Tom"
+     ],
+     "name": "Tom Reyes",
+     "type": "Person"
+    }
+   },
+   "projects": {
+    "courier": {
+     "aliases": [
+      "Courier"
+     ],
+     "name": "Courier",
+     "type": "Project"
+    }
+   },
+   "services": {
+    "billing-svc": {
+     "aliases": [
+      "Billing Service"
+     ],
+     "name": "Billing Service",
+     "type": "Service"
+    },
+    "sync-engine": {
+     "aliases": [
+      "Sync Engine",
+      "sync engine"
+     ],
+     "name": "Sync Engine",
+     "type": "Service"
+    }
+   }
+  }
+ },
+ "steps": [
+  {
+   "args": {
+    "date": "2026-12-03",
+    "doc_id": "e1",
+    "source": "e",
+    "text": "Notes 2026-12-03.\n\nPriya now owns the sync engine.\n"
+   },
+   "expected": {
+    "result": {
+     "doc_id": "e1",
+     "meta": {
+      "date": "2026-12-03",
+      "file": "2026-12-03-e1.md",
+      "type": "STT_SUMMARY"
+     },
+     "pending": [],
+     "prompt": "nonempty"
+    }
+   },
+   "n": 1,
+   "notes": "doc",
+   "op": "ingest_doc",
+   "semantic": [],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "doc_id": "e1",
+    "response": {
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "sync-engine",
+       "object_kind": "entity",
+       "predicate": "likes",
+       "qualifiers": {},
+       "quote": "Priya now owns the sync engine.",
+       "subject": "priya",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-12-03"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "error": {
+     "kind": "validation_error",
+     "message": "unknown predicate 'likes'",
+     "python_type": "ValidationError"
+    }
+   },
+   "n": 2,
+   "notes": "unknown predicate",
+   "op": "apply_response",
+   "semantic": [
+    [
+     "error.kind",
+     "validation_error"
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "doc_id": "e1",
+    "response": {
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "sync-engine",
+       "object_kind": "entity",
+       "predicate": "owns",
+       "qualifiers": {},
+       "quote": "Priya owns everything.",
+       "subject": "priya",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-12-03"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "error": {
+     "kind": "validation_error",
+     "message": "quote not found verbatim in doc: 'Priya owns everything.'",
+     "python_type": "ValidationError"
+    }
+   },
+   "n": 3,
+   "notes": "quote is not verbatim in the document",
+   "op": "apply_response",
+   "semantic": [
+    [
+     "error.kind",
+     "validation_error"
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "doc_id": "e1",
+    "response": {
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "sync-engine",
+       "object_kind": "entity",
+       "predicate": "owns",
+       "qualifiers": {},
+       "quote": "Priya now owns the sync engine.",
+       "subject": "priya",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-12-03"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "doc_id": "e1",
+     "ingested": 1,
+     "pending": [],
+     "staged": 0
+    }
+   },
+   "n": 4,
+   "notes": "a valid fact",
+   "op": "apply_response",
+   "semantic": [
+    [
+     "result.ingested",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "doc_id": "e1",
+    "response": {
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "sync-engine",
+       "object_kind": "entity",
+       "predicate": "owns",
+       "qualifiers": {},
+       "quote": "Priya now owns the sync engine.",
+       "subject": "priya",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-12-03"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "doc_id": "e1",
+     "ingested": 0,
+     "pending": [],
+     "staged": 0
+    }
+   },
+   "n": 5,
+   "notes": "the same fact again: content-hash id, no duplicate row (idempotent by content, not by key)",
+   "op": "apply_response",
+   "semantic": [
+    [
+     "result.ingested",
+     0
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "doc_id": "e1",
+    "response": {
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "sync-engine",
+       "object_kind": "entity",
+       "predicate": "owns",
+       "qualifiers": {
+        "nope": "x"
+       },
+       "quote": "Priya now owns the sync engine.",
+       "subject": "priya",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-12-03"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "error": {
+     "kind": "validation_error",
+     "message": "predicate owns does not allow qualifiers ['nope']",
+     "python_type": "ValidationError"
+    }
+   },
+   "n": 6,
+   "notes": "qualifier not allowed for the predicate",
+   "op": "apply_response",
+   "semantic": [
+    [
+     "error.kind",
+     "validation_error"
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "action": "bogus",
+    "surface": "X"
+   },
+   "expected": {
+    "error": {
+     "kind": "invalid_value",
+     "message": "bad action 'bogus'",
+     "python_type": "ValueError"
+    }
+   },
+   "n": 7,
+   "notes": "unparseable action",
+   "op": "resolve_clarification",
+   "semantic": [
+    [
+     "error.kind",
+     "invalid_value"
+    ]
+   ],
+   "spec_operation": "clarifications.answer",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "contested": 0,
+     "entities": 7,
+     "facts": 1,
+     "pending": 0,
+     "staged": 0
+    }
+   },
+   "n": 8,
+   "notes": "exactly one fact stored",
+   "op": "stats",
+   "semantic": [
+    [
+     "result.facts",
+     1
+    ]
+   ],
+   "spec_operation": "workspace.stats",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  }
+ ]
+}

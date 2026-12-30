@@ -1,0 +1,638 @@
+{
+ "derived_from": "spec/examples/scenarios/lease-attempts.json",
+ "description": "Lease lifecycle and attempts: a lapsed lease counts as an attempt, an error release counts, a rejected answer counts; at max_attempts the item is needs_attention (dead) until a person requeues it; cannot_do goes straight to needs_attention.",
+ "kind": "spec-contract",
+ "name": "spec-lease-attempts",
+ "reference": {
+  "status": "unsupported-by-reference"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "description": "a fresh workspace at the spec's initial state (see the scenario's first step); registry and documents exactly as the steps create them"
+ },
+ "source_sha256": "2d820f22288f9146f90d8185164d46bb9369b3e809914894b74e03b824f08ab5",
+ "steps": [
+  {
+   "caller": "agent-a",
+   "expected_error": null,
+   "expected_response": {
+    "empty_reason": null,
+    "items": [
+     {
+      "answered": null,
+      "attempts": 0,
+      "created_at": "2026-12-08T19:14:11Z",
+      "depends_on": [],
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "guide_changed": false,
+      "guide_version": null,
+      "inputs": {
+       "chunk_id": "chk_00aa11bb22cc33dd",
+       "chunk_label": "c001",
+       "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+       "kind": "extract_chunk",
+       "revision": 1
+      },
+      "kind": "extract_chunk",
+      "lease": {
+       "acquired_at": "2026-12-08T19:14:11Z",
+       "expires_at": "2026-12-08T19:44:11Z",
+       "extensions": 0,
+       "heartbeat_at": null,
+       "lease_id": "lse_aaaaaaaaaaaaaaaa",
+       "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+       "worker_id": "agent-a"
+      },
+      "max_attempts": 3,
+      "priority": 50,
+      "prompt": {
+       "chars": 32,
+       "estimated_tokens": 9,
+       "text": "You are a knowledge extractor...",
+       "untrusted_spans": [
+        [
+         0,
+         0
+        ]
+       ]
+      },
+      "response_schema": {
+       "id": "ExtractChunkResponse",
+       "version": 1
+      },
+      "state": "leased",
+      "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "step_token": "3fa91c07",
+      "template_id": "extract_chunk",
+      "template_version": 1,
+      "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+     }
+    ],
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_000000000000001b",
+     "idempotency_key": "scn-0027-0000",
+     "replayed": false
+    }
+   },
+   "n": 1,
+   "note": "lease_seconds is clamped to 30..3600",
+   "operation": "tasks.next",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": "poc-work-item-leases#4",
+    "gaps": [
+     "G03",
+     "G17"
+    ],
+    "reason": "one agent per document, cursor in files",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0027-0000",
+    "kinds": [
+     "extract_chunk"
+    ],
+    "lease_seconds": 30,
+    "worker": {
+     "id": "agent-a",
+     "kind": "agent",
+     "model": null
+    }
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "agent-a",
+   "expected_error": {
+    "code": "LEASE_EXPIRED",
+    "details": {
+     "current_step": null,
+     "expired_at": "2026-12-08T19:44:11Z",
+     "held": null,
+     "lease_id": "lse_aaaaaaaaaaaaaaaa",
+     "path": null,
+     "state": "pending",
+     "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+    },
+    "docs": null,
+    "issues": [],
+    "message": "the lease lapsed at 2026-12-08T19:44:11Z; the item is back in the pool",
+    "retry_after_seconds": null,
+    "retryable": false
+   },
+   "expected_response": null,
+   "n": 2,
+   "note": "the lapse was settled by the first operation after expiry: attempts 0 -> 1, state pending",
+   "operation": "tasks.heartbeat",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": "poc-work-item-leases#7",
+    "gaps": [
+     "G03"
+    ],
+    "reason": "no leases",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0028-0000",
+    "lease_id": "lse_aaaaaaaaaaaaaaaa",
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "agent-b",
+   "expected_error": null,
+   "expected_response": {
+    "empty_reason": null,
+    "items": [
+     {
+      "answered": null,
+      "attempts": 1,
+      "created_at": "2026-12-08T19:14:11Z",
+      "depends_on": [],
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "guide_changed": false,
+      "guide_version": null,
+      "inputs": {
+       "chunk_id": "chk_00aa11bb22cc33dd",
+       "chunk_label": "c001",
+       "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+       "kind": "extract_chunk",
+       "revision": 1
+      },
+      "kind": "extract_chunk",
+      "lease": {
+       "acquired_at": "2026-12-08T19:14:11Z",
+       "expires_at": "2026-12-08T19:44:11Z",
+       "extensions": 0,
+       "heartbeat_at": null,
+       "lease_id": "lse_bbbbbbbbbbbbbbbb",
+       "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+       "worker_id": "agent-b"
+      },
+      "max_attempts": 3,
+      "priority": 50,
+      "prompt": {
+       "chars": 32,
+       "estimated_tokens": 9,
+       "text": "You are a knowledge extractor...",
+       "untrusted_spans": [
+        [
+         0,
+         0
+        ]
+       ]
+      },
+      "response_schema": {
+       "id": "ExtractChunkResponse",
+       "version": 1
+      },
+      "state": "leased",
+      "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "step_token": "3fa91c07",
+      "template_id": "extract_chunk",
+      "template_version": 1,
+      "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+     }
+    ],
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_000000000000001d",
+     "idempotency_key": "scn-0029-0000",
+     "replayed": false
+    }
+   },
+   "n": 3,
+   "note": null,
+   "operation": "tasks.next",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": "poc-work-item-leases#4",
+    "gaps": [
+     "G03",
+     "G17"
+    ],
+    "reason": "one agent per document, cursor in files",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0029-0000",
+    "kinds": [
+     "extract_chunk"
+    ],
+    "worker": {
+     "id": "agent-b",
+     "kind": "agent",
+     "model": null
+    }
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "agent-b",
+   "expected_error": null,
+   "expected_response": {
+    "attempts": 2,
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_000000000000001e",
+     "idempotency_key": "scn-0030-0000",
+     "replayed": false
+    },
+    "state": "pending",
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "n": 4,
+   "note": "reason error: back to the pool, counted",
+   "operation": "tasks.release",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": "poc-work-item-leases#23",
+    "gaps": [
+     "G03"
+    ],
+    "reason": "no leases",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0030-0000",
+    "lease_id": "lse_bbbbbbbbbbbbbbbb",
+    "note": "model timeout",
+    "reason": "error",
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "agent-a",
+   "expected_error": null,
+   "expected_response": {
+    "empty_reason": null,
+    "items": [
+     {
+      "answered": null,
+      "attempts": 2,
+      "created_at": "2026-12-08T19:14:11Z",
+      "depends_on": [],
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "guide_changed": false,
+      "guide_version": null,
+      "inputs": {
+       "chunk_id": "chk_00aa11bb22cc33dd",
+       "chunk_label": "c001",
+       "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+       "kind": "extract_chunk",
+       "revision": 1
+      },
+      "kind": "extract_chunk",
+      "lease": {
+       "acquired_at": "2026-12-08T19:14:11Z",
+       "expires_at": "2026-12-08T19:44:11Z",
+       "extensions": 0,
+       "heartbeat_at": null,
+       "lease_id": "lse_cccccccccccccccc",
+       "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+       "worker_id": "agent-a"
+      },
+      "max_attempts": 3,
+      "priority": 50,
+      "prompt": {
+       "chars": 32,
+       "estimated_tokens": 9,
+       "text": "You are a knowledge extractor...",
+       "untrusted_spans": [
+        [
+         0,
+         0
+        ]
+       ]
+      },
+      "response_schema": {
+       "id": "ExtractChunkResponse",
+       "version": 1
+      },
+      "state": "leased",
+      "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "step_token": "3fa91c07",
+      "template_id": "extract_chunk",
+      "template_version": 1,
+      "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+     }
+    ],
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_000000000000001f",
+     "idempotency_key": "scn-0031-0000",
+     "replayed": false
+    }
+   },
+   "n": 5,
+   "note": null,
+   "operation": "tasks.next",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": "poc-work-item-leases#4",
+    "gaps": [
+     "G03",
+     "G17"
+    ],
+    "reason": "one agent per document, cursor in files",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0031-0000",
+    "kinds": [
+     "extract_chunk"
+    ],
+    "worker": {
+     "id": "agent-a",
+     "kind": "agent",
+     "model": null
+    }
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "agent-a",
+   "expected_error": null,
+   "expected_response": {
+    "accepted": false,
+    "attempts_left": 0,
+    "attempts_used": 3,
+    "effects": null,
+    "issues": [
+     {
+      "code": "UNKNOWN_PREDICATE",
+      "fix": {
+       "action": "choose",
+       "allowed_values": [
+        "uses",
+        "owns",
+        "reports_to",
+        "member_of",
+        "status",
+        "target_date",
+        "replaces",
+        "part_of",
+        "depends_on",
+        "related_to"
+       ],
+       "instruction": "Use one of the allowed predicates.",
+       "suggested_value": "owns"
+      },
+      "message": "predicate 'likes' is not in the ontology",
+      "path": "/facts/0/predicate",
+      "severity": "error"
+     }
+    ],
+    "next_work_item_ids": [],
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000020",
+     "idempotency_key": "scn-0032-0000",
+     "replayed": false
+    },
+    "state": "needs_attention",
+    "warnings": [],
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "n": 6,
+   "note": "the third counted attempt: the lease is released (attempts_exhausted) and the item is dead until a person requeues it",
+   "operation": "tasks.submit",
+   "reference": {
+    "closest_poc_op": "apply_response",
+    "covered_by": "poc-extract-and-ask#2",
+    "gaps": [
+     "G03",
+     "G11",
+     "G15"
+    ],
+    "reason": "validation raises instead of returning issues[]; no work item/lease",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0032-0000",
+    "lease_id": "lse_cccccccccccccccc",
+    "response": {
+     "facts": [
+      {
+       "predicate": "likes"
+      }
+     ]
+    },
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "attention": [
+     {
+      "kind": "extract_chunk",
+      "reason": "3 of 3 attempts used or released by the worker",
+      "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+     }
+    ],
+    "documents": [
+     {
+      "chunks_total": 1,
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "extract_done": 0,
+      "leased": 0,
+      "needs_attention": 1,
+      "pending": 0,
+      "reconcile_stale": false,
+      "reopened": 0,
+      "review_done": 0,
+      "stage": "categorized"
+     }
+    ]
+   },
+   "n": 7,
+   "note": null,
+   "operation": "tasks.status",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": "poc-work-item-leases#10",
+    "gaps": [
+     "G03"
+    ],
+    "reason": "no work items",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "attempts": 0,
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000021",
+     "idempotency_key": "scn-0033-0000",
+     "replayed": false
+    },
+    "state": "pending",
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "n": 8,
+   "note": "a person returns the dead item to the pool with a fresh attempt count",
+   "operation": "tasks.requeue",
+   "reference": {
+    "closest_poc_op": "requeue",
+    "covered_by": "poc-work-item-leases#29",
+    "gaps": [
+     "G03"
+    ],
+    "reason": "the facade has tasks_requeue (a human returns a needs_attention item to the pool, attempts reset); work items are POC-shaped (G03)",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0033-0000",
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "agent-b",
+   "expected_error": null,
+   "expected_response": {
+    "empty_reason": null,
+    "items": [
+     {
+      "answered": null,
+      "attempts": 0,
+      "created_at": "2026-12-08T19:14:11Z",
+      "depends_on": [],
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "guide_changed": false,
+      "guide_version": null,
+      "inputs": {
+       "chunk_id": "chk_00aa11bb22cc33dd",
+       "chunk_label": "c001",
+       "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+       "kind": "extract_chunk",
+       "revision": 1
+      },
+      "kind": "extract_chunk",
+      "lease": {
+       "acquired_at": "2026-12-08T19:14:11Z",
+       "expires_at": "2026-12-08T19:44:11Z",
+       "extensions": 0,
+       "heartbeat_at": null,
+       "lease_id": "lse_dddddddddddddddd",
+       "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+       "worker_id": "agent-b"
+      },
+      "max_attempts": 3,
+      "priority": 50,
+      "prompt": {
+       "chars": 32,
+       "estimated_tokens": 9,
+       "text": "You are a knowledge extractor...",
+       "untrusted_spans": [
+        [
+         0,
+         0
+        ]
+       ]
+      },
+      "response_schema": {
+       "id": "ExtractChunkResponse",
+       "version": 1
+      },
+      "state": "leased",
+      "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "step_token": "3fa91c07",
+      "template_id": "extract_chunk",
+      "template_version": 1,
+      "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+     }
+    ],
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000022",
+     "idempotency_key": "scn-0034-0000",
+     "replayed": false
+    }
+   },
+   "n": 9,
+   "note": null,
+   "operation": "tasks.next",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": "poc-work-item-leases#4",
+    "gaps": [
+     "G03",
+     "G17"
+    ],
+    "reason": "one agent per document, cursor in files",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0034-0000",
+    "kinds": [
+     "extract_chunk"
+    ],
+    "worker": {
+     "id": "agent-b",
+     "kind": "agent",
+     "model": null
+    }
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "agent-b",
+   "expected_error": null,
+   "expected_response": {
+    "attempts": 0,
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000023",
+     "idempotency_key": "scn-0035-0000",
+     "replayed": false
+    },
+    "state": "needs_attention",
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "n": 10,
+   "note": "cannot_do / too_large / privacy_block: the worker cannot or may not do it, a human decides (attempts unchanged)",
+   "operation": "tasks.release",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": "poc-work-item-leases#23",
+    "gaps": [
+     "G03"
+    ],
+    "reason": "no leases",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0035-0000",
+    "lease_id": "lse_dddddddddddddddd",
+    "reason": "cannot_do",
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  }
+ ]
+}

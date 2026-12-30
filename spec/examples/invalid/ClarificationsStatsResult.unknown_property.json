@@ -1,0 +1,19 @@
+{
+  "open_groups": 120,
+  "payoff": [
+    {
+      "top": 20,
+      "facts_unblocked": 140,
+      "commitments_unblocked": 30
+    }
+  ],
+  "by_kind": [
+    {
+      "kind": "person",
+      "groups": 40,
+      "facts_unblocked": 90,
+      "top20_facts_unblocked": 60
+    }
+  ],
+  "zz_unknown_property": 1
+}

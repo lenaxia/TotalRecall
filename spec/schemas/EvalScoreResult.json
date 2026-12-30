@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EvalScoreResult.json",
+  "title": "EvalScoreResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "extracted": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "matched": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "corrections": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "missed": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "recall": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/Confidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "corrections_per_100": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "extra_items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "maxItems": 100
+        },
+        "missed_items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "extracted",
+        "matched",
+        "corrections",
+        "missed",
+        "recall",
+        "corrections_per_100",
+        "extra_items",
+        "missed_items"
+      ]
+    },
+    "commitments": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "extracted": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "matched": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "corrections": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "missed": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "recall": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/Confidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "corrections_per_100": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "extra_items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "maxItems": 100
+        },
+        "missed_items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "extracted",
+        "matched",
+        "corrections",
+        "missed",
+        "recall",
+        "corrections_per_100",
+        "extra_items",
+        "missed_items"
+      ]
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "go",
+        "tune",
+        "pivot",
+        "no_data"
+      ]
+    }
+  },
+  "required": [
+    "facts",
+    "commitments",
+    "verdict"
+  ],
+  "description": "result of eval.score"
+}

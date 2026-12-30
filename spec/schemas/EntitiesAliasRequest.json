@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EntitiesAliasRequest.json",
+  "title": "EntitiesAliasRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "entity_id": {
+      "$ref": "Common.json#/$defs/EntityId"
+    },
+    "alias": {
+      "$ref": "Common.json#/$defs/Surface"
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "entity_id",
+    "alias",
+    "idempotency_key"
+  ],
+  "description": "request of entities.alias"
+}

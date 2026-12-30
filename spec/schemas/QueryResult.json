@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/QueryResult.json",
+  "title": "QueryResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "QueryEntity.json"
+      },
+      "maxItems": 25
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "$ref": "FactRow.json"
+      },
+      "maxItems": 200
+    },
+    "commitments": {
+      "type": "array",
+      "items": {
+        "$ref": "CommitmentRow.json"
+      },
+      "maxItems": 200
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "facts_confirmed": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "facts_unconfirmed": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "commitments": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "commitments_unconfirmed": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "facts_confirmed",
+        "facts_unconfirmed",
+        "commitments",
+        "commitments_unconfirmed"
+      ]
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "next_cursor": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Cursor"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "slot_values": {
+      "type": "array",
+      "items": {
+        "$ref": "SlotGroup.json"
+      },
+      "maxItems": 20
+    }
+  },
+  "required": [
+    "query",
+    "entities",
+    "facts",
+    "commitments",
+    "counts",
+    "truncated",
+    "next_cursor"
+  ],
+  "description": "confirmed rows first, then unconfirmed, each newest first; unconfirmed rows never alter any fold. `slot_values` (ontology version 4, present only when a status / target_date slot was found): every known value of each such slot, newest first"
+}

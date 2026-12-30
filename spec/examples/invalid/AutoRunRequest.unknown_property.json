@@ -1,0 +1,5 @@
+{
+  "dry_run": true,
+  "idempotency_key": "idem-2026-12-08-0001",
+  "zz_unknown_property": 1
+}

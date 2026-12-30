@@ -1,3 +1,15 @@
 out/
 __pycache__/
 *.pyc
+
+# Private data never lives in this repository: workspaces (documents, their databases, passes state) and any corpus of real
+# documents stay outside it.
+/tks-ws
+/tks-data
+/workspace*/
+*.db
+*.db-shm
+*.db-wal
+
+# tempfile leftovers of a crate test that wrote beside its working directory (never data)
+.tmp*/

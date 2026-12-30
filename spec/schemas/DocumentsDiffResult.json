@@ -1,0 +1,656 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DocumentsDiffResult.json",
+  "title": "DocumentsDiffResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "doc_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "external_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "current_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "older": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/IsoDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "revision",
+        "date"
+      ]
+    },
+    "newer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/IsoDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "revision",
+        "date"
+      ]
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "changed",
+                  "added",
+                  "removed"
+                ]
+              },
+              "heading": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "old_heading": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "old": {
+                      "type": "string",
+                      "minLength": 0,
+                      "maxLength": 2000
+                    },
+                    "new": {
+                      "type": "string",
+                      "minLength": 0,
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "old",
+                    "new"
+                  ],
+                  "description": "a replaced line: the old and the new text (a long line is cut to the part that differs)"
+                },
+                "maxItems": 20
+              },
+              "added": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 2000
+                },
+                "maxItems": 20
+              },
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 2000
+                },
+                "maxItems": 20
+              },
+              "lines_truncated": {
+                "$ref": "Common.json#/$defs/Count"
+              }
+            },
+            "required": [
+              "status",
+              "heading"
+            ],
+            "description": "one section of the diff: paired by heading (then by content similarity); unchanged sections are only counted"
+          },
+          "maxItems": 200
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "changed": {
+              "$ref": "Common.json#/$defs/Count"
+            },
+            "added": {
+              "$ref": "Common.json#/$defs/Count"
+            },
+            "removed": {
+              "$ref": "Common.json#/$defs/Count"
+            },
+            "unchanged": {
+              "$ref": "Common.json#/$defs/Count"
+            }
+          },
+          "required": [
+            "changed",
+            "added",
+            "removed",
+            "unchanged"
+          ]
+        },
+        "total": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "offset": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sections",
+        "counts",
+        "total",
+        "offset",
+        "truncated"
+      ]
+    },
+    "rows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "old": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "fact",
+                      "staged",
+                      "record"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "subject": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "predicate": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "object": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "record_kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "text": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "due": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "owner": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "quote": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 400
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "quote",
+                  "revision"
+                ],
+                "description": "a fact, staged fact or commitment record stated by a revision"
+              },
+              "new": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "fact",
+                      "staged",
+                      "record"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "subject": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "predicate": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "object": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "record_kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "text": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "due": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "owner": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "quote": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 400
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "quote",
+                  "revision"
+                ],
+                "description": "a fact, staged fact or commitment record stated by a revision"
+              }
+            },
+            "required": [
+              "old",
+              "new"
+            ]
+          },
+          "maxItems": 50
+        },
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "staged",
+                  "record"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "subject": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "predicate": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "object": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "record_kind": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "due": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/IsoDate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "owner": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 400
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "quote",
+              "revision"
+            ],
+            "description": "a fact, staged fact or commitment record stated by a revision"
+          },
+          "maxItems": 50
+        },
+        "withdrawn": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "staged",
+                  "record"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "subject": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "predicate": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "object": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "record_kind": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "due": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/IsoDate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "owner": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 400
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "quote",
+              "revision"
+            ],
+            "description": "a fact, staged fact or commitment record stated by a revision"
+          },
+          "maxItems": 50
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "changed": {
+              "$ref": "Common.json#/$defs/Count"
+            },
+            "added": {
+              "$ref": "Common.json#/$defs/Count"
+            },
+            "withdrawn": {
+              "$ref": "Common.json#/$defs/Count"
+            }
+          },
+          "required": [
+            "changed",
+            "added",
+            "withdrawn"
+          ]
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "changed",
+        "added",
+        "withdrawn",
+        "counts",
+        "truncated"
+      ]
+    }
+  },
+  "required": [
+    "doc_id",
+    "external_key",
+    "current_revision",
+    "older",
+    "newer",
+    "text"
+  ],
+  "description": "result of documents.diff"
+}

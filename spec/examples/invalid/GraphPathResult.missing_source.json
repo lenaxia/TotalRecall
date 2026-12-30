@@ -1,0 +1,40 @@
+{
+  "target": {
+    "entity_id": "ent_sync-engine",
+    "name": "Sync Engine",
+    "type": "Service"
+  },
+  "max_hops": 3,
+  "status": "FOUND",
+  "tier": "confirmed",
+  "paths": [
+    {
+      "hops": [
+        {
+          "source": "ent_priya",
+          "target": "ent_sync-engine",
+          "predicate": "owns",
+          "confirmed": true,
+          "status": "confirmed",
+          "layer": "fact",
+          "evidence": [
+            {
+              "quote": "The queue broker replaces the sync engine.",
+              "doc_id": "d1",
+              "doc_date": "2026-12-01",
+              "fact_id": "f1",
+              "mode": "OBSERVATION"
+            }
+          ],
+          "step_from": "ent_priya",
+          "step_to": "ent_sync-engine",
+          "direction": "forward",
+          "relation": "owns",
+          "text": "Priya Nair owns Sync Engine"
+        }
+      ],
+      "length": 1,
+      "confirmed": true
+    }
+  ]
+}

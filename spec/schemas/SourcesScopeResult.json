@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/SourcesScopeResult.json",
+  "title": "SourcesScopeResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "request_id": {
+      "$ref": "Common.json#/$defs/LookupRequestId"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "answered",
+        "pending",
+        "requeued",
+        "new",
+        "blocked"
+      ]
+    },
+    "response": {
+      "oneOf": [
+        {
+          "$ref": "LookupResponse.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "work_item_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/WorkItemId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dropped": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "maxItems": 20
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "flag_blocked": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dropped",
+        "truncated",
+        "flag_blocked"
+      ]
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "request_id",
+    "state",
+    "response",
+    "work_item_id",
+    "privacy",
+    "receipt"
+  ],
+  "description": "result of sources.scope"
+}

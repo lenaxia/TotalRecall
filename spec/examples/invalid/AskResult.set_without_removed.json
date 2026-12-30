@@ -1,0 +1,15 @@
+{
+  "status": "SET",
+  "slot": "?|member_of|object=ent_project-atlas",
+  "confirmed": true,
+  "unconfirmed": [],
+  "note": null,
+  "members": [
+    {
+      "who": "ent_priya",
+      "since": "2026-12-01",
+      "source_doc": "doc_5f1c0a9e3b7d42a8c6e1f034"
+    }
+  ],
+  "corroborated_only": []
+}

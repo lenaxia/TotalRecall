@@ -1,0 +1,20 @@
+[package]
+name = "tks-owner-rule"
+description = "The owner validity rule (port of tks/owner_rule.py) and the pure helpers of tks/owner_fix.py: an owner is not evidence unless the text says so."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-ontology = { workspace = true }
+tks-dates = { workspace = true }
+tks-chunker = { workspace = true }
+tks-candidates = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+
+[lints]
+workspace = true

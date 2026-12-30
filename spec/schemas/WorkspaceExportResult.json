@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/WorkspaceExportResult.json",
+  "title": "WorkspaceExportResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "export_id": {
+      "$ref": "Common.json#/$defs/ExportId"
+    },
+    "format_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "ExportRecord.json"
+      },
+      "maxItems": 1000
+    },
+    "next_cursor": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Cursor"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "manifest": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "records": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "sha256": {
+          "$ref": "Common.json#/$defs/Sha256"
+        }
+      },
+      "required": [
+        "records",
+        "sha256"
+      ]
+    }
+  },
+  "required": [
+    "export_id",
+    "format_version",
+    "records",
+    "next_cursor",
+    "manifest"
+  ],
+  "description": "result of workspace.export"
+}

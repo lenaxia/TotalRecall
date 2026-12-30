@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ClarificationsStaleResult.json",
+  "title": "ClarificationsStaleResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "ReviewQueueItem.json"
+      },
+      "maxItems": 200
+    },
+    "next_cursor": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Cursor"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "items",
+    "next_cursor"
+  ],
+  "description": "result of clarifications.stale"
+}

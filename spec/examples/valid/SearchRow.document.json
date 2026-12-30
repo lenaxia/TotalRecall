@@ -1,0 +1,28 @@
+{
+  "kind": "document",
+  "id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "score": 12.6858,
+  "complete": true,
+  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "doc_title": "Planning sync",
+  "doc_date": "2026-12-01",
+  "doc_kind": "STT_SUMMARY",
+  "date": "2026-12-01",
+  "text": "Planning sync",
+  "quote": null,
+  "summary": "Planning sync",
+  "confirmed": null,
+  "flags": [],
+  "matched": {
+    "units": [
+      "sync engine"
+    ],
+    "via_registry": [],
+    "via_entity": []
+  },
+  "counts": {
+    "facts": 2,
+    "staged": 1,
+    "commitments": 4
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/AutoLogRequest.json",
+  "title": "AutoLogRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "state": {
+      "$ref": "Common.json#/$defs/AutoState"
+    },
+    "limit": {
+      "$ref": "Common.json#/$defs/Limit"
+    },
+    "cursor": {
+      "$ref": "Common.json#/$defs/Cursor"
+    }
+  },
+  "description": "request of auto.log"
+}

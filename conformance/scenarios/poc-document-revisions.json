@@ -1,0 +1,2643 @@
+{
+ "compare": {
+  "expected": "exact after removing the keys in `ignore_keys` on both sides",
+  "ignore_keys": [
+   "audit_id"
+  ],
+  "semantic": "mandatory for every implementation",
+  "state_after": "tks.statedump canonical logical state (see docs/STATE.md); mandatory"
+ },
+ "derived_from": "docs/DOCUMENT_REVISIONS.md (identity, ingest, provenance, retrieval) and docs/INTERFACE.md 4.2 / 9.2 (documents.put: a new revision of the same external_key)",
+ "description": "A document is revised: a whitespace-only change is no new revision; a changed text is revision 2 (the old text stays, the receipt counts the chunks); before the new revision is extracted the old date is still the last known value but the answer says it was withdrawn; after it the newer revision supersedes by the existing recency rule, the old fact is history (hidden by default, `include_history` shows it with `withdrawn_in_revision`), an untouched statement stays current; rows of a document with one revision carry none of the new keys.",
+ "kind": "reference-sdk",
+ "name": "poc-document-revisions",
+ "reference": {
+  "facade": "tks.api.TKS",
+  "status": "executable"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "clock": "not used: no timestamps are compared",
+  "description": "empty workspace, registry seeded from `seed`, no documents",
+  "seed": {
+   "concepts": {},
+   "persons": {
+    "alex": {
+     "aliases": [
+      "Alex Kim",
+      "Alex"
+     ],
+     "name": "Alex Kim",
+     "type": "Person"
+    },
+    "mei": {
+     "aliases": [
+      "Mei Lin",
+      "Mei"
+     ],
+     "name": "Mei Lin",
+     "type": "Person"
+    },
+    "priya": {
+     "aliases": [
+      "Priya Sharma",
+      "Priya"
+     ],
+     "name": "Priya Sharma",
+     "type": "Person"
+    },
+    "tom": {
+     "aliases": [
+      "Tom Reyes",
+      "Tom"
+     ],
+     "name": "Tom Reyes",
+     "type": "Person"
+    }
+   },
+   "projects": {
+    "courier": {
+     "aliases": [
+      "Courier"
+     ],
+     "name": "Courier",
+     "type": "Project"
+    }
+   },
+   "services": {
+    "billing-svc": {
+     "aliases": [
+      "Billing Service"
+     ],
+     "name": "Billing Service",
+     "type": "Service"
+    },
+    "sync-engine": {
+     "aliases": [
+      "Sync Engine",
+      "sync engine"
+     ],
+     "name": "Sync Engine",
+     "type": "Service"
+    }
+   }
+  }
+ },
+ "steps": [
+  {
+   "args": {
+    "date": "2026-03-02",
+    "doc_id": "plan",
+    "doc_type": "DESIGN_DOC",
+    "source": "notes/courier-plan",
+    "text": "Courier plan 2026-03-02.\n\nCourier launch is planned for 2026-09-30. Priya owns the sync engine.\n"
+   },
+   "expected": {
+    "result": {
+     "doc_id": "plan",
+     "meta": {
+      "date": "2026-03-02",
+      "file": "2026-03-02-plan.md",
+      "type": "DESIGN_DOC"
+     },
+     "pending": [],
+     "prompt": "nonempty"
+    }
+   },
+   "n": 1,
+   "notes": "revision 1",
+   "op": "ingest_doc",
+   "semantic": [
+    [
+     "result.doc_id",
+     "plan"
+    ],
+    [
+     "result.revision",
+     "<missing>"
+    ]
+   ],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "doc_id": "plan",
+    "response": {
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "2026-09-30",
+       "object_kind": "value",
+       "predicate": "target_date",
+       "qualifiers": {},
+       "quote": "Courier launch is planned for 2026-09-30.",
+       "subject": "courier",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-03-02"
+      },
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "sync-engine",
+       "object_kind": "entity",
+       "predicate": "owns",
+       "qualifiers": {},
+       "quote": "Priya owns the sync engine.",
+       "subject": "priya",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-03-02"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "doc_id": "plan",
+     "ingested": 2,
+     "pending": [],
+     "staged": 0
+    }
+   },
+   "n": 2,
+   "notes": "two facts of revision 1",
+   "op": "apply_response",
+   "semantic": [
+    [
+     "result.ingested",
+     2
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "predicate": "target_date",
+    "subject": "courier"
+   },
+   "expected": {
+    "result": {
+     "answer": "2026-09-30",
+     "as_of": "2026-03-02",
+     "confirmed": true,
+     "corroboration": 1,
+     "single_source": true,
+     "slot": "courier|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "courier",
+      "how": "id",
+      "name": "Courier",
+      "surface": "courier"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-03-02",
+       "doc_title": "Courier plan 2026-03-02.",
+       "fact_id": "118b350918d11c1919f2cfb1",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-09-30",
+       "quote": "Courier launch is planned for 2026-09-30.",
+       "quote_truncated": false,
+       "role": "current",
+       "source_doc": "2026-03-02-plan.md",
+       "valid_from": "2026-03-02",
+       "value": "2026-09-30"
+      }
+     ],
+     "why": {
+      "edge": false,
+      "fidelity": "DESIGN_DOC",
+      "mode": "FORWARD_DECISION",
+      "shadowed": [],
+      "source": "2026-03-02-plan.md"
+     }
+    }
+   },
+   "n": 3,
+   "notes": "a document with one revision: no revision keys anywhere",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.status",
+     "RESOLVED"
+    ],
+    [
+     "result.answer",
+     "2026-09-30"
+    ],
+    [
+     "result.values.0.revision",
+     "<missing>"
+    ],
+    [
+     "result.values.0.older_revision",
+     "<missing>"
+    ],
+    [
+     "result.warning",
+     "<missing>"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "date": "2026-03-09",
+    "doc_id": "plan",
+    "doc_type": "DESIGN_DOC",
+    "source": "notes/courier-plan",
+    "text": "Courier plan 2026-03-02.\n\n\nCourier  launch is planned for 2026-09-30.  Priya owns the sync engine.\n"
+   },
+   "expected": {
+    "result": {
+     "doc_id": "plan",
+     "meta": {
+      "date": "2026-03-02",
+      "file": "2026-03-02-plan.md",
+      "type": "DESIGN_DOC"
+     },
+     "pending": [],
+     "prompt": "nonempty"
+    }
+   },
+   "n": 4,
+   "notes": "the same text with other whitespace and another date: the same revision, nothing written",
+   "op": "ingest_doc",
+   "semantic": [
+    [
+     "result.doc_id",
+     "plan"
+    ],
+    [
+     "result.revision",
+     "<missing>"
+    ],
+    [
+     "result.meta.date",
+     "2026-03-02"
+    ]
+   ],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "date": "2026-11-05",
+    "doc_id": "plan",
+    "doc_type": "DESIGN_DOC",
+    "source": "notes/courier-plan",
+    "text": "Courier plan 2026-03-02, revised.\n\nCourier launch now slips to 2026-12-15. Priya owns the sync engine.\n"
+   },
+   "expected": {
+    "result": {
+     "doc_id": "plan",
+     "meta": {
+      "date": "2026-11-05",
+      "file": "2026-03-02-plan.md",
+      "revision": 2,
+      "revisions": [
+       {
+        "date": "2026-03-02",
+        "raw_sha256": "1580e11988c3ea31909cad2ec1753d704366ce3f4f6e66322dfa08dbdde717e9",
+        "revision": 1,
+        "text_sha256": "5e391e94c379fb6691642b378baf483ab8d8da57674553030e2170f4f6a70ad6"
+       },
+       {
+        "date": "2026-11-05",
+        "raw_sha256": "379d96fccae5272bdf99ac332ecca3a9af01c15ee5778dd69cd42f338dbe5b86",
+        "revision": 2,
+        "text_sha256": "38102c78e9d35d4df2d3a50d38b7d4af3222ec6e0ec644cbf3192b66da259547"
+       }
+      ],
+      "source": "plan",
+      "type": "DESIGN_DOC"
+     },
+     "pending": [],
+     "prompt": "nonempty",
+     "revision": 2,
+     "revision_diff": {
+      "answers_reused": 0,
+      "chunks": {
+       "changed": 1,
+       "new": 0,
+       "removed": 0,
+       "total": 1,
+       "unchanged": 0
+      },
+      "previous_revision": 1,
+      "revision": 2,
+      "state_seeded": false,
+      "text_sha256": "38102c78e9d35d4df2d3a50d38b7d4af3222ec6e0ec644cbf3192b66da259547",
+      "unchanged": false,
+      "warnings": []
+     }
+    }
+   },
+   "n": 5,
+   "notes": "a changed text is revision 2; the receipt counts the chunks (one chunk, changed)",
+   "op": "ingest_doc",
+   "semantic": [
+    [
+     "result.revision",
+     2
+    ],
+    [
+     "result.revision_diff.previous_revision",
+     1
+    ],
+    [
+     "result.revision_diff.unchanged",
+     false
+    ],
+    [
+     "result.revision_diff.chunks.changed",
+     1
+    ],
+    [
+     "result.revision_diff.chunks.unchanged",
+     0
+    ],
+    [
+     "result.revision_diff.chunks.total",
+     1
+    ],
+    [
+     "result.meta.date",
+     "2026-11-05"
+    ],
+    [
+     "result.meta.revision",
+     2
+    ]
+   ],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "predicate": "target_date",
+    "subject": "courier"
+   },
+   "expected": {
+    "result": {
+     "answer": "2026-09-30",
+     "as_of": "2026-03-02",
+     "confirmed": true,
+     "corroboration": 1,
+     "single_source": true,
+     "slot": "courier|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "courier",
+      "how": "id",
+      "name": "Courier",
+      "surface": "courier"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-11-05",
+       "doc_title": "Courier plan 2026-03-02, revised.",
+       "fact_id": "118b350918d11c1919f2cfb1",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-09-30",
+       "older_revision": true,
+       "quote": "Courier launch is planned for 2026-09-30.",
+       "quote_truncated": false,
+       "revision": 1,
+       "role": "current",
+       "source_doc": "2026-03-02-plan.md",
+       "valid_from": "2026-03-02",
+       "value": "2026-09-30",
+       "withdrawn_in_revision": 2
+      }
+     ],
+     "warning": {
+      "withdrawn_in_revision": 2,
+      "withdrawn_reason": "the current revision of the source document no longer states it; it stays the last known value until something supersedes it"
+     },
+     "why": {
+      "edge": false,
+      "fidelity": "DESIGN_DOC",
+      "mode": "FORWARD_DECISION",
+      "shadowed": [],
+      "source": "2026-03-02-plan.md"
+     }
+    }
+   },
+   "n": 6,
+   "notes": "before revision 2 is extracted the old date is the last known value, and the answer says its sentence is gone from the current text",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.status",
+     "RESOLVED"
+    ],
+    [
+     "result.answer",
+     "2026-09-30"
+    ],
+    [
+     "result.warning.withdrawn_in_revision",
+     2
+    ],
+    [
+     "result.values.0.withdrawn_in_revision",
+     2
+    ],
+    [
+     "result.values.0.revision",
+     1
+    ],
+    [
+     "result.values.0.older_revision",
+     true
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "doc_id": "plan",
+    "response": {
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "2026-12-15",
+       "object_kind": "value",
+       "predicate": "target_date",
+       "qualifiers": {},
+       "quote": "Courier launch now slips to 2026-12-15.",
+       "subject": "courier",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-11-05"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "doc_id": "plan",
+     "ingested": 1,
+     "pending": [],
+     "staged": 0
+    }
+   },
+   "n": 7,
+   "notes": "the answer for revision 2: its quote is verified against the text of revision 2",
+   "op": "apply_response",
+   "semantic": [
+    [
+     "result.ingested",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "predicate": "target_date",
+    "subject": "courier"
+   },
+   "expected": {
+    "result": {
+     "answer": "2026-12-15",
+     "as_of": "2026-11-05",
+     "confirmed": true,
+     "corroboration": 1,
+     "single_source": true,
+     "slot": "courier|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "courier",
+      "how": "id",
+      "name": "Courier",
+      "surface": "courier"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-11-05",
+       "doc_title": "Courier plan 2026-03-02, revised.",
+       "fact_id": "59d2b3991564518afc397bb4",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-12-15",
+       "older_revision": false,
+       "quote": "Courier launch now slips to 2026-12-15.",
+       "quote_truncated": false,
+       "revision": 2,
+       "role": "current",
+       "source_doc": "2026-03-02-plan.md",
+       "valid_from": "2026-11-05",
+       "value": "2026-12-15"
+      }
+     ],
+     "why": {
+      "edge": false,
+      "fidelity": "DESIGN_DOC",
+      "mode": "FORWARD_DECISION",
+      "shadowed": [
+       {
+        "object": "2026-09-30",
+        "source": "2026-03-02-plan.md",
+        "until": "2026-03-02"
+       }
+      ],
+      "source": "2026-03-02-plan.md"
+     }
+    }
+   },
+   "n": 8,
+   "notes": "the newer revision supersedes; the withdrawn value is not listed by default",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.status",
+     "RESOLVED"
+    ],
+    [
+     "result.answer",
+     "2026-12-15"
+    ],
+    [
+     "result.values.0.value",
+     "2026-12-15"
+    ],
+    [
+     "result.values.0.role",
+     "current"
+    ],
+    [
+     "result.values.0.revision",
+     2
+    ],
+    [
+     "result.values.0.older_revision",
+     false
+    ],
+    [
+     "result.values.1",
+     "<missing>"
+    ],
+    [
+     "result.warning",
+     "<missing>"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "include_history": true,
+    "predicate": "target_date",
+    "subject": "courier"
+   },
+   "expected": {
+    "result": {
+     "answer": "2026-12-15",
+     "as_of": "2026-11-05",
+     "confirmed": true,
+     "corroboration": 1,
+     "single_source": true,
+     "slot": "courier|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "courier",
+      "how": "id",
+      "name": "Courier",
+      "surface": "courier"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-11-05",
+       "doc_title": "Courier plan 2026-03-02, revised.",
+       "fact_id": "59d2b3991564518afc397bb4",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-12-15",
+       "older_revision": false,
+       "quote": "Courier launch now slips to 2026-12-15.",
+       "quote_truncated": false,
+       "revision": 2,
+       "role": "current",
+       "source_doc": "2026-03-02-plan.md",
+       "valid_from": "2026-11-05",
+       "value": "2026-12-15"
+      },
+      {
+       "confirmed": true,
+       "doc_date": "2026-11-05",
+       "doc_title": "Courier plan 2026-03-02, revised.",
+       "fact_id": "118b350918d11c1919f2cfb1",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-09-30",
+       "older_revision": true,
+       "quote": "Courier launch is planned for 2026-09-30.",
+       "quote_truncated": false,
+       "revision": 1,
+       "role": "superseded",
+       "source_doc": "2026-03-02-plan.md",
+       "valid_from": "2026-03-02",
+       "value": "2026-09-30",
+       "withdrawn_in_revision": 2
+      }
+     ],
+     "why": {
+      "edge": false,
+      "fidelity": "DESIGN_DOC",
+      "mode": "FORWARD_DECISION",
+      "shadowed": [
+       {
+        "object": "2026-09-30",
+        "source": "2026-03-02-plan.md",
+        "until": "2026-03-02"
+       }
+      ],
+      "source": "2026-03-02-plan.md"
+     }
+    }
+   },
+   "n": 9,
+   "notes": "include_history lists the withdrawn value with its history",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.values.1.value",
+     "2026-09-30"
+    ],
+    [
+     "result.values.1.role",
+     "superseded"
+    ],
+    [
+     "result.values.1.revision",
+     1
+    ],
+    [
+     "result.values.1.older_revision",
+     true
+    ],
+    [
+     "result.values.1.withdrawn_in_revision",
+     2
+    ],
+    [
+     "result.values.2",
+     "<missing>"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "as_of": "2026-06-01",
+    "predicate": "target_date",
+    "subject": "courier"
+   },
+   "expected": {
+    "result": {
+     "answer": "2026-09-30",
+     "as_of": "2026-03-02",
+     "confirmed": true,
+     "corroboration": 1,
+     "single_source": true,
+     "slot": "courier|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "courier",
+      "how": "id",
+      "name": "Courier",
+      "surface": "courier"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-11-05",
+       "doc_title": "Courier plan 2026-03-02, revised.",
+       "fact_id": "118b350918d11c1919f2cfb1",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-09-30",
+       "older_revision": true,
+       "quote": "Courier launch is planned for 2026-09-30.",
+       "quote_truncated": false,
+       "revision": 1,
+       "role": "current",
+       "source_doc": "2026-03-02-plan.md",
+       "valid_from": "2026-03-02",
+       "value": "2026-09-30",
+       "withdrawn_in_revision": 2
+      }
+     ],
+     "why": {
+      "edge": false,
+      "fidelity": "DESIGN_DOC",
+      "mode": "FORWARD_DECISION",
+      "shadowed": [],
+      "source": "2026-03-02-plan.md"
+     }
+    }
+   },
+   "n": 10,
+   "notes": "as of before the edit: the old date; the document still said it then, so no withdrawn warning (T-1), the row keeps its key",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.answer",
+     "2026-09-30"
+    ],
+    [
+     "result.warning",
+     "<missing>"
+    ],
+    [
+     "result.values.0.withdrawn_in_revision",
+     2
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "predicate": "owns",
+    "subject": "sync-engine",
+    "via_object": true
+   },
+   "expected": {
+    "result": {
+     "confirmed": true,
+     "corroborated_only": [],
+     "members": [
+      {
+       "since": "2026-03-02",
+       "source": "2026-03-02-plan.md",
+       "who": "priya"
+      }
+     ],
+     "removed": [],
+     "slot": "?|owns|object=sync-engine",
+     "status": "SET",
+     "subject_resolution": {
+      "entity_id": "sync-engine",
+      "how": "id",
+      "name": "Sync Engine",
+      "surface": "sync-engine"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-11-05",
+       "doc_title": "Courier plan 2026-03-02, revised.",
+       "fact_id": "7275aee64ec8f6244833df24",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "sync-engine",
+       "older_revision": true,
+       "quote": "Priya owns the sync engine.",
+       "quote_truncated": false,
+       "revision": 1,
+       "role": "current",
+       "source_doc": "2026-03-02-plan.md",
+       "valid_from": "2026-03-02",
+       "value": "priya",
+       "who": "priya"
+      }
+     ]
+    }
+   },
+   "n": 11,
+   "notes": "a statement the new revision still makes stays current: revision 1, an older revision's row, not withdrawn",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.status",
+     "SET"
+    ],
+    [
+     "result.members.0.who",
+     "priya"
+    ],
+    [
+     "result.values.0.revision",
+     1
+    ],
+    [
+     "result.values.0.older_revision",
+     true
+    ],
+    [
+     "result.values.0.withdrawn_in_revision",
+     "<missing>"
+    ],
+    [
+     "result.warning",
+     "<missing>"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "text": "Courier"
+   },
+   "expected": {
+    "result": {
+     "commitments": [],
+     "counts": {
+      "commitments": 0,
+      "commitments_unconfirmed": 0,
+      "facts_confirmed": 1,
+      "facts_unconfirmed": 0
+     },
+     "entities": [
+      {
+       "entity_id": "courier",
+       "how": "id",
+       "name": "Courier",
+       "score": 1.0,
+       "type": "Project"
+      }
+     ],
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "claim_key": "6bec56b802f63df910ffd028",
+       "confirmed": true,
+       "date_basis": null,
+       "date_confidence": null,
+       "doc_date": "2026-11-05",
+       "doc_kind": "DESIGN_DOC",
+       "doc_title": "Courier plan 2026-03-02, revised.",
+       "fact_id": "59d2b3991564518afc397bb4",
+       "flags": [],
+       "match": "entity",
+       "match_reasons": [
+        "exact after normalisation"
+       ],
+       "match_score": 1.0,
+       "matched_entity": "courier",
+       "matched_surface": null,
+       "object": "2026-12-15",
+       "object_display": "2026-12-15",
+       "object_entity_id": null,
+       "object_name": null,
+       "object_surface": null,
+       "observed_at": "2026-11-05",
+       "older_revision": false,
+       "predicate": "target_date",
+       "qualifiers": [],
+       "query_resolution": {
+        "how": "id",
+        "score": 1.0
+       },
+       "quote": "Courier launch now slips to 2026-12-15.",
+       "quote_truncated": false,
+       "quotes": [
+        "Courier launch now slips to 2026-12-15."
+       ],
+       "reason": null,
+       "revision": 2,
+       "source_doc": "2026-03-02-plan.md",
+       "source_fidelity": "DESIGN_DOC",
+       "staged_status": null,
+       "subject": "courier",
+       "subject_entity_id": "courier",
+       "subject_name": "Courier",
+       "subject_surface": null,
+       "supersedes": null,
+       "unresolved_endpoints": [],
+       "valid_from": "2026-11-05",
+       "valid_to": null
+      }
+     ],
+     "include_unconfirmed": true,
+     "include_weak": false,
+     "predicate": null,
+     "query": "Courier",
+     "slot_values": [
+      {
+       "answer": "2026-12-15",
+       "predicate": "target_date",
+       "slot": "courier|target_date",
+       "status": "RESOLVED",
+       "subject": "courier",
+       "subject_name": "Courier",
+       "values": [
+        {
+         "confirmed": true,
+         "doc_date": "2026-11-05",
+         "doc_title": "Courier plan 2026-03-02, revised.",
+         "fact_id": "59d2b3991564518afc397bb4",
+         "fidelity": "DESIGN_DOC",
+         "flags": [],
+         "mode": "FORWARD_DECISION",
+         "object": "2026-12-15",
+         "older_revision": false,
+         "quote": "Courier launch now slips to 2026-12-15.",
+         "quote_truncated": false,
+         "revision": 2,
+         "role": "current",
+         "source_doc": "2026-03-02-plan.md",
+         "valid_from": "2026-11-05",
+         "value": "2026-12-15"
+        }
+       ]
+      }
+     ],
+     "truncated": false
+    }
+   },
+   "n": 12,
+   "notes": "the default query shows the current revision's facts only",
+   "op": "query",
+   "semantic": [
+    [
+     "result.counts.facts_confirmed",
+     1
+    ],
+    [
+     "result.facts.0.object",
+     "2026-12-15"
+    ],
+    [
+     "result.facts.0.revision",
+     2
+    ]
+   ],
+   "spec_operation": "facts.query",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "include_history": true,
+    "text": "Courier"
+   },
+   "expected": {
+    "result": {
+     "commitments": [],
+     "counts": {
+      "commitments": 0,
+      "commitments_unconfirmed": 0,
+      "facts_confirmed": 2,
+      "facts_unconfirmed": 0
+     },
+     "entities": [
+      {
+       "entity_id": "courier",
+       "how": "id",
+       "name": "Courier",
+       "score": 1.0,
+       "type": "Project"
+      }
+     ],
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "claim_key": "6bec56b802f63df910ffd028",
+       "confirmed": true,
+       "date_basis": null,
+       "date_confidence": null,
+       "doc_date": "2026-11-05",
+       "doc_kind": "DESIGN_DOC",
+       "doc_title": "Courier plan 2026-03-02, revised.",
+       "fact_id": "59d2b3991564518afc397bb4",
+       "flags": [],
+       "match": "entity",
+       "match_reasons": [
+        "exact after normalisation"
+       ],
+       "match_score": 1.0,
+       "matched_entity": "courier",
+       "matched_surface": null,
+       "object": "2026-12-15",
+       "object_display": "2026-12-15",
+       "object_entity_id": null,
+       "object_name": null,
+       "object_surface": null,
+       "observed_at": "2026-11-05",
+       "older_revision": false,
+       "predicate": "target_date",
+       "qualifiers": [],
+       "query_resolution": {
+        "how": "id",
+        "score": 1.0
+       },
+       "quote": "Courier launch now slips to 2026-12-15.",
+       "quote_truncated": false,
+       "quotes": [
+        "Courier launch now slips to 2026-12-15."
+       ],
+       "reason": null,
+       "revision": 2,
+       "source_doc": "2026-03-02-plan.md",
+       "source_fidelity": "DESIGN_DOC",
+       "staged_status": null,
+       "subject": "courier",
+       "subject_entity_id": "courier",
+       "subject_name": "Courier",
+       "subject_surface": null,
+       "supersedes": null,
+       "unresolved_endpoints": [],
+       "valid_from": "2026-11-05",
+       "valid_to": null
+      },
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "claim_key": "641219ddfb42c0f502509d52",
+       "confirmed": true,
+       "date_basis": null,
+       "date_confidence": null,
+       "doc_date": "2026-11-05",
+       "doc_kind": "DESIGN_DOC",
+       "doc_title": "Courier plan 2026-03-02, revised.",
+       "fact_id": "118b350918d11c1919f2cfb1",
+       "flags": [],
+       "match": "entity",
+       "match_reasons": [
+        "exact after normalisation"
+       ],
+       "match_score": 1.0,
+       "matched_entity": "courier",
+       "matched_surface": null,
+       "object": "2026-09-30",
+       "object_display": "2026-09-30",
+       "object_entity_id": null,
+       "object_name": null,
+       "object_surface": null,
+       "observed_at": "2026-03-02",
+       "older_revision": true,
+       "predicate": "target_date",
+       "qualifiers": [],
+       "query_resolution": {
+        "how": "id",
+        "score": 1.0
+       },
+       "quote": "Courier launch is planned for 2026-09-30.",
+       "quote_truncated": false,
+       "quotes": [
+        "Courier launch is planned for 2026-09-30."
+       ],
+       "reason": null,
+       "revision": 1,
+       "source_doc": "2026-03-02-plan.md",
+       "source_fidelity": "DESIGN_DOC",
+       "staged_status": null,
+       "subject": "courier",
+       "subject_entity_id": "courier",
+       "subject_name": "Courier",
+       "subject_surface": null,
+       "supersedes": null,
+       "unresolved_endpoints": [],
+       "valid_from": "2026-03-02",
+       "valid_to": null,
+       "withdrawn_in_revision": 2
+      }
+     ],
+     "include_unconfirmed": true,
+     "include_weak": false,
+     "predicate": null,
+     "query": "Courier",
+     "slot_values": [
+      {
+       "answer": "2026-12-15",
+       "predicate": "target_date",
+       "slot": "courier|target_date",
+       "status": "RESOLVED",
+       "subject": "courier",
+       "subject_name": "Courier",
+       "values": [
+        {
+         "confirmed": true,
+         "doc_date": "2026-11-05",
+         "doc_title": "Courier plan 2026-03-02, revised.",
+         "fact_id": "59d2b3991564518afc397bb4",
+         "fidelity": "DESIGN_DOC",
+         "flags": [],
+         "mode": "FORWARD_DECISION",
+         "object": "2026-12-15",
+         "older_revision": false,
+         "quote": "Courier launch now slips to 2026-12-15.",
+         "quote_truncated": false,
+         "revision": 2,
+         "role": "current",
+         "source_doc": "2026-03-02-plan.md",
+         "valid_from": "2026-11-05",
+         "value": "2026-12-15"
+        },
+        {
+         "confirmed": true,
+         "doc_date": "2026-11-05",
+         "doc_title": "Courier plan 2026-03-02, revised.",
+         "fact_id": "118b350918d11c1919f2cfb1",
+         "fidelity": "DESIGN_DOC",
+         "flags": [],
+         "mode": "FORWARD_DECISION",
+         "object": "2026-09-30",
+         "older_revision": true,
+         "quote": "Courier launch is planned for 2026-09-30.",
+         "quote_truncated": false,
+         "revision": 1,
+         "role": "superseded",
+         "source_doc": "2026-03-02-plan.md",
+         "valid_from": "2026-03-02",
+         "value": "2026-09-30",
+         "withdrawn_in_revision": 2
+        }
+       ]
+      }
+     ],
+     "truncated": false
+    }
+   },
+   "n": 13,
+   "notes": "with include_history the withdrawn fact is listed too, newest first",
+   "op": "query",
+   "semantic": [
+    [
+     "result.counts.facts_confirmed",
+     2
+    ],
+    [
+     "result.facts.0.object",
+     "2026-12-15"
+    ],
+    [
+     "result.facts.1.object",
+     "2026-09-30"
+    ],
+    [
+     "result.facts.1.withdrawn_in_revision",
+     2
+    ]
+   ],
+   "spec_operation": "facts.query",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "rebuilt": true
+    }
+   },
+   "n": 14,
+   "notes": "log replay: the same logical state (documents and revisions are not part of it; they are rebuilt from manifest + files)",
+   "op": "rebuild_db",
+   "semantic": [
+    [
+     "result.rebuilt",
+     true
+    ]
+   ],
+   "spec_operation": "workspace.verify",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   },
+   "state_equals_step": 13
+  }
+ ]
+}

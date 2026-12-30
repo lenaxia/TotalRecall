@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EntitiesAliasRemoveRequest.json",
+  "title": "EntitiesAliasRemoveRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "entity_id": {
+      "$ref": "Common.json#/$defs/EntityId"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/Surface"
+      },
+      "minItems": 1,
+      "maxItems": 50,
+      "uniqueItems": true
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "entity_id",
+    "aliases",
+    "reason",
+    "idempotency_key"
+  ],
+  "description": "request of entities.alias_remove"
+}

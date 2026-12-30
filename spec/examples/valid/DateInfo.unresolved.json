@@ -1,0 +1,13 @@
+{
+  "iso": null,
+  "confidence": "low",
+  "basis": "unresolved",
+  "direction": "unknown",
+  "direction_source": "none",
+  "raw": "Monday 14th",
+  "llm_iso": null,
+  "end": null,
+  "precision": "day",
+  "period": null,
+  "time_resolution": null
+}

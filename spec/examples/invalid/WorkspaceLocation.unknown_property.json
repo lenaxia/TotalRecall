@@ -1,0 +1,5 @@
+{
+  "backend": "sqlite",
+  "path": "/home/user/tks/personal.db",
+  "zz_unknown_property": 1
+}

@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ClarifyGroupResponse.json",
+  "title": "ClarifyGroupResponse",
+  "x-stability": "stable",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "const": "alias"
+        },
+        "entity_id": {
+          "$ref": "Common.json#/$defs/EntityId"
+        },
+        "confidence": {
+          "$ref": "Common.json#/$defs/Confidence"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "evidence_quotes": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/Quote"
+          },
+          "maxItems": 5
+        }
+      },
+      "required": [
+        "decision",
+        "entity_id",
+        "confidence",
+        "rationale",
+        "evidence_quotes"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "const": "new_entity"
+        },
+        "entity_type": {
+          "$ref": "Common.json#/$defs/EntityType"
+        },
+        "slug": {
+          "$ref": "Common.json#/$defs/Slug"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "definition": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "confidence": {
+          "$ref": "Common.json#/$defs/Confidence"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "evidence_quotes": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/Quote"
+          },
+          "maxItems": 5
+        }
+      },
+      "required": [
+        "decision",
+        "entity_type",
+        "slug",
+        "name",
+        "definition",
+        "confidence",
+        "rationale",
+        "evidence_quotes"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "const": "noise"
+        },
+        "confidence": {
+          "$ref": "Common.json#/$defs/Confidence"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "evidence_quotes": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/Quote"
+          },
+          "maxItems": 5
+        }
+      },
+      "required": [
+        "decision",
+        "confidence",
+        "rationale",
+        "evidence_quotes"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "const": "merge"
+        },
+        "confidence": {
+          "$ref": "Common.json#/$defs/Confidence"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "evidence_quotes": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/Quote"
+          },
+          "maxItems": 5
+        }
+      },
+      "required": [
+        "decision",
+        "confidence",
+        "rationale",
+        "evidence_quotes"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "const": "skip"
+        },
+        "confidence": {
+          "$ref": "Common.json#/$defs/Confidence"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "evidence_quotes": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/Quote"
+          },
+          "maxItems": 5
+        }
+      },
+      "required": [
+        "decision",
+        "confidence",
+        "rationale",
+        "evidence_quotes"
+      ]
+    }
+  ],
+  "description": "a suggestion for a clarification group; recorded as a suggestion, binds nothing"
+}

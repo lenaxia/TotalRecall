@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DocumentsGetRequest.json",
+  "title": "DocumentsGetRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "include_text": {
+      "type": "boolean"
+    },
+    "include_chunks": {
+      "type": "boolean"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "doc_id"
+  ],
+  "description": "request of documents.get"
+}

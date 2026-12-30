@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/RevisionDiff.json",
+  "title": "RevisionDiff",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "previous_revision": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "unchanged": {
+      "type": "boolean"
+    },
+    "text_sha256": {
+      "$ref": "Common.json#/$defs/Sha256"
+    },
+    "chunks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "new": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "changed": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "unchanged": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "removed": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "total": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "new",
+        "changed",
+        "unchanged",
+        "removed",
+        "total"
+      ]
+    },
+    "state_seeded": {
+      "type": "boolean"
+    },
+    "answers_reused": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "anchor_date_before_previous_revision"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 5,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "revision",
+    "previous_revision",
+    "unchanged",
+    "text_sha256",
+    "warnings"
+  ],
+  "description": "what documents.put did with a document that has (or just got) a revision >= 2: `unchanged` true = the put was a no-op (same normalised text); `chunks` = the chunk diff against the previous revision (unchanged chunks reuse their answers); present only for such documents"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "uses",
+  "subject_types": [
+    "Service",
+    "Project",
+    "Team"
+  ],
+  "object_types": [
+    "Service",
+    "Concept"
+  ],
+  "object_kind": "entity",
+  "cardinality": "multi",
+  "recency_first": false,
+  "qualifiers": []
+}

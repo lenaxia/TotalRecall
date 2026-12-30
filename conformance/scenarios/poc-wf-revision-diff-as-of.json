@@ -1,0 +1,4938 @@
+{
+ "compare": {
+  "expected": "exact after removing the keys in `ignore_keys` on both sides",
+  "ignore_keys": [
+   "audit_id"
+  ],
+  "semantic": "mandatory for every implementation",
+  "state_after": "tks.statedump canonical logical state (see docs/STATE.md); mandatory"
+ },
+ "derived_from": "docs/HISTORY.md sections 1 and 5, docs/DOCUMENT_REVISIONS.md: a design document edited in place",
+ "description": "A revision -> diff -> as_of: revision 1 extracted and applied; revision 2 moves the date, adds a section and drops a sentence; the diff pairs the sections and lists the rows added / withdrawn / changed; as_of before the edit answers the old date; the revision page shows what each revision said.",
+ "kind": "reference-sdk",
+ "name": "poc-wf-revision-diff-as-of",
+ "reference": {
+  "facade": "tks.api.TKS",
+  "status": "executable"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "clock": "not used: no timestamps are compared",
+  "description": "empty workspace, registry seeded from `seed`, no documents",
+  "policies": {
+   "poc": {
+    "owner": "mira"
+   }
+  },
+  "seed": {
+   "concepts": {},
+   "persons": {
+    "alex": {
+     "aliases": [
+      "Alex Kim",
+      "Alex"
+     ],
+     "name": "Alex Kim",
+     "type": "Person"
+    },
+    "mei": {
+     "aliases": [
+      "Mei Lin",
+      "Mei"
+     ],
+     "name": "Mei Lin",
+     "type": "Person"
+    },
+    "priya": {
+     "aliases": [
+      "Priya Sharma",
+      "Priya"
+     ],
+     "name": "Priya Sharma",
+     "type": "Person"
+    },
+    "tom": {
+     "aliases": [
+      "Tom Reyes",
+      "Tom"
+     ],
+     "name": "Tom Reyes",
+     "type": "Person"
+    }
+   },
+   "projects": {
+    "courier": {
+     "aliases": [
+      "Courier"
+     ],
+     "name": "Courier",
+     "type": "Project"
+    }
+   },
+   "services": {
+    "billing-svc": {
+     "aliases": [
+      "Billing Service"
+     ],
+     "name": "Billing Service",
+     "type": "Service"
+    },
+    "sync-engine": {
+     "aliases": [
+      "Sync Engine",
+      "sync engine"
+     ],
+     "name": "Sync Engine",
+     "type": "Service"
+    }
+   }
+  },
+  "start_time": "2026-12-09T09:00:00Z",
+  "workspaces": {
+   "a": {
+    "seed": {
+     "concepts": {},
+     "persons": {
+      "iris": {
+       "aliases": [
+        "Iris",
+        "Moll, Iris"
+       ],
+       "name": "Iris Moll",
+       "type": "Person"
+      },
+      "mira": {
+       "aliases": [
+        "Mira",
+        "mkahn",
+        "Kahn, Mira"
+       ],
+       "name": "Mira Kahn",
+       "type": "Person"
+      },
+      "tobi": {
+       "aliases": [
+        "Tobi",
+        "Rask, Tobi"
+       ],
+       "name": "Tobi Rask",
+       "type": "Person"
+      }
+     },
+     "projects": {
+      "kelp": {
+       "aliases": [
+        "KF"
+       ],
+       "name": "Kelp Farm",
+       "type": "Project"
+      },
+      "reef": {
+       "aliases": [],
+       "name": "Reef Survey",
+       "type": "Project"
+      }
+     },
+     "services": {
+      "drip": {
+       "aliases": [
+        "DRC"
+       ],
+       "name": "Drip Controller",
+       "type": "Service"
+      }
+     }
+    }
+   }
+  }
+ },
+ "steps": [
+  {
+   "args": {
+    "args": {
+     "date": "2026-11-02",
+     "external_key": "design/drip",
+     "fidelity": "DESIGN_DOC",
+     "text": "# Drip Controller plan\n\n## Scope\n\nThe Drip Controller replaces the manual valves. Tobi Rask owns the Drip Controller.\n\n## Dates\n\nDrip Controller GA target is 2026-12-10.\n\n## Risks\n\nPump supply is a risk for the Drip Controller.\n"
+    },
+    "operation": "documents.put"
+   },
+   "expected": {
+    "result": {
+     "chunks": 0,
+     "created": true,
+     "document": {
+      "date": "2026-11-02",
+      "doc_id": "doc_d42fea1ca8affc44023a68e9",
+      "external_key": "design/drip",
+      "fidelity": "DESIGN_DOC",
+      "flags": [],
+      "possible_hr": false,
+      "revision": 1,
+      "state": "active",
+      "title": null
+     },
+     "revision_changed": false
+    }
+   },
+   "n": 1,
+   "notes": "revision 1",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.document.revision",
+     1
+    ]
+   ],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "by_kind": {
+      "categorize_document": 1,
+      "clarify_group": 0,
+      "derive": 0,
+      "extract_chunk": 0,
+      "extract_links": 0,
+      "extract_relations": 0,
+      "lookup": 0,
+      "review_chunk": 0
+     },
+     "created": 1,
+     "existing": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-6169f79e7b02",
+      "replayed": false
+     },
+     "work_item_ids": [
+      "wi_fd9b3223aa9e2294"
+     ]
+    }
+   },
+   "n": 2,
+   "notes": "plan revision 1",
+   "op": "plan",
+   "semantic": [
+    [
+     "result.created",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.plan",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "doc_d42fea1ca8affc44023a68e9",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_b3ca9c9c4843de42",
+        "work_item_id": "wi_fd9b3223aa9e2294",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "84ff7e84f294bed79e5c44c471382165de1e9df2d92a620e9bdf334ac0551957",
+       "step_token": "354de2d6",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_fd9b3223aa9e2294"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 3,
+   "notes": "the categorize step",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "categorize_document"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 3,
+    "response": {
+     "category": "notes",
+     "category_type": "meeting_notes",
+     "expected_item_kinds": [],
+     "key_terms": [],
+     "purpose": "Synthetic.",
+     "reading_notes": "Short.",
+     "suggested_chunking": [],
+     "topics": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 0,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [
+      "wi_6c47e10a0287dc6a"
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-d1034fa06d93",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_fd9b3223aa9e2294"
+    }
+   },
+   "n": 4,
+   "notes": "the categorize answer",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "inputs": {
+        "chunk": "c001",
+        "doc_id": "doc_d42fea1ca8affc44023a68e9",
+        "kind": "extract_chunk",
+        "scope": "12",
+        "stage": "pass2",
+        "step": "pass2:c001"
+       },
+       "kind": "extract_chunk",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_0caad412e837b685",
+        "work_item_id": "wi_6c47e10a0287dc6a",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 50,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "ExtractChunkResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "9ddd6458dffec6cfe7091c09c1500d0077927fb0254c81b617752c3c023a196f",
+       "step_token": "6989a079",
+       "template_id": "extract_chunk",
+       "template_version": 1,
+       "work_item_id": "wi_6c47e10a0287dc6a"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 5,
+   "notes": "the extract step of chunk c001",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "extract_chunk"
+    ],
+    [
+     "result.items.0.inputs.chunk",
+     "c001"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 5,
+    "response": {
+     "entities": [],
+     "facts": [
+      {
+       "assertion_mode": "OBSERVATION",
+       "object": "Drip Controller",
+       "predicate": "owns",
+       "qualifiers": {},
+       "quote": "Tobi Rask owns the Drip Controller.",
+       "retracts": false,
+       "subject": "Tobi Rask",
+       "supersedes_slot": false,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-11-02"
+      },
+      {
+       "assertion_mode": "OBSERVATION",
+       "object": "2026-12-10",
+       "predicate": "target_date",
+       "qualifiers": {},
+       "quote": "Drip Controller GA target is 2026-12-10.",
+       "retracts": false,
+       "subject": "Drip Controller",
+       "supersedes_slot": false,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-11-02"
+      }
+     ],
+     "new_terms": [],
+     "records": [
+      {
+       "due": null,
+       "kind": "risk",
+       "owner": null,
+       "quote": "Pump supply is a risk for the Drip Controller.",
+       "status": "open",
+       "subject": "Drip Controller",
+       "text": "pump supply"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 2,
+      "records_stored": 1,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-5d64e18183f5",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_6c47e10a0287dc6a"
+    }
+   },
+   "n": 6,
+   "notes": "the extract answer (facts and records with verbatim quotes)",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {},
+    "operation": "tasks.reconcile"
+   },
+   "expected": {
+    "result": {
+     "auto_decisions": [],
+     "clarifications_opened": 0,
+     "complete": true,
+     "derived_facts": 0,
+     "documents_reconciled": 1,
+     "facts_staged": 2,
+     "facts_stored": 2,
+     "issues": [],
+     "owners_fixed_by_layout": 0,
+     "owners_unverified": 0,
+     "records_merged": 0,
+     "records_stored": 1
+    }
+   },
+   "n": 7,
+   "notes": "apply revision 1",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "tasks.reconcile",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "date": "2026-11-20",
+     "external_key": "design/drip",
+     "fidelity": "DESIGN_DOC",
+     "text": "# Drip Controller plan\n\n## Scope\n\nThe Drip Controller replaces the manual valves. Tobi Rask owns the Drip Controller.\n\n## Dates\n\nDrip Controller GA moves to 2027-01-15.\n\n## Rollout\n\nRollout starts with row 4 of the Kelp Farm.\n"
+    },
+    "operation": "documents.put"
+   },
+   "expected": {
+    "result": {
+     "chunks": 0,
+     "created": false,
+     "document": {
+      "date": "2026-11-20",
+      "doc_id": "doc_d42fea1ca8affc44023a68e9",
+      "external_key": "design/drip",
+      "fidelity": "DESIGN_DOC",
+      "flags": [],
+      "possible_hr": false,
+      "revision": 2,
+      "state": "active",
+      "title": null
+     },
+     "revision_changed": true,
+     "revision_diff": {
+      "answers_reused": 0,
+      "chunks": {
+       "changed": 1,
+       "new": 0,
+       "removed": 0,
+       "total": 1,
+       "unchanged": 0
+      },
+      "previous_revision": 1,
+      "revision": 2,
+      "state_seeded": true,
+      "text_sha256": "9f3774cf17bbd2596c7d12c0b3264279695c01d74ddd9b2744f04a3980e4b4c0",
+      "unchanged": false,
+      "warnings": []
+     }
+    }
+   },
+   "n": 8,
+   "notes": "revision 2",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.document.revision",
+     2
+    ],
+    [
+     "result.revision_changed",
+     true
+    ]
+   ],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "by_kind": {
+      "categorize_document": 1,
+      "clarify_group": 0,
+      "derive": 0,
+      "extract_chunk": 0,
+      "extract_links": 0,
+      "extract_relations": 0,
+      "lookup": 0,
+      "review_chunk": 0
+     },
+     "created": 1,
+     "existing": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-6169f79e7b02",
+      "replayed": false
+     },
+     "work_item_ids": [
+      "wi_3873c90414b3be8e"
+     ]
+    }
+   },
+   "n": 9,
+   "notes": "plan revision 2 (a revision is categorized again: XF-6)",
+   "op": "plan",
+   "semantic": [
+    [
+     "result.created",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.plan",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "doc_d42fea1ca8affc44023a68e9",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_5f5c2b44435b1811",
+        "work_item_id": "wi_3873c90414b3be8e",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "6911113a0873f802d57a390d12d9524597b8e8ff77d99e80e2efb0d58a9356f0",
+       "step_token": "68651750",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_3873c90414b3be8e"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 10,
+   "notes": "the categorize step",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "categorize_document"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 10,
+    "response": {
+     "category": "notes",
+     "category_type": "meeting_notes",
+     "expected_item_kinds": [],
+     "key_terms": [],
+     "purpose": "Synthetic.",
+     "reading_notes": "Short.",
+     "suggested_chunking": [],
+     "topics": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 0,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [
+      "wi_2211892ec129b04a"
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-8200034457b1",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_3873c90414b3be8e"
+    }
+   },
+   "n": 11,
+   "notes": "the categorize answer",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "inputs": {
+        "chunk": "c001",
+        "doc_id": "doc_d42fea1ca8affc44023a68e9",
+        "kind": "extract_chunk",
+        "scope": "12",
+        "stage": "pass2",
+        "step": "pass2:c001"
+       },
+       "kind": "extract_chunk",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_d5b5d1b0b03d6977",
+        "work_item_id": "wi_2211892ec129b04a",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 50,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "ExtractChunkResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "9d7c3f53a98a625b746f21cd74e1a640ca06f3710f90904c2502cf2cc442e5c1",
+       "step_token": "94831e7f",
+       "template_id": "extract_chunk",
+       "template_version": 1,
+       "work_item_id": "wi_2211892ec129b04a"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 12,
+   "notes": "the extract step of chunk c001",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "extract_chunk"
+    ],
+    [
+     "result.items.0.inputs.chunk",
+     "c001"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 12,
+    "response": {
+     "entities": [],
+     "facts": [
+      {
+       "assertion_mode": "OBSERVATION",
+       "object": "Drip Controller",
+       "predicate": "owns",
+       "qualifiers": {},
+       "quote": "Tobi Rask owns the Drip Controller.",
+       "retracts": false,
+       "subject": "Tobi Rask",
+       "supersedes_slot": false,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-11-02"
+      },
+      {
+       "assertion_mode": "OBSERVATION",
+       "object": "2027-01-15",
+       "predicate": "target_date",
+       "qualifiers": {},
+       "quote": "Drip Controller GA moves to 2027-01-15.",
+       "retracts": false,
+       "subject": "Drip Controller",
+       "supersedes_slot": true,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-11-20"
+      }
+     ],
+     "new_terms": [],
+     "records": [
+      {
+       "due": null,
+       "kind": "action",
+       "owner": null,
+       "quote": "Rollout starts with row 4 of the Kelp Farm.",
+       "status": "open",
+       "subject": "Drip Controller",
+       "text": "start rollout with row 4"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 2,
+      "records_stored": 1,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-c80680b9cc56",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_2211892ec129b04a"
+    }
+   },
+   "n": 13,
+   "notes": "the extract answer (facts and records with verbatim quotes)",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {},
+    "operation": "tasks.reconcile"
+   },
+   "expected": {
+    "result": {
+     "auto_decisions": [],
+     "clarifications_opened": 0,
+     "complete": true,
+     "derived_facts": 0,
+     "documents_reconciled": 1,
+     "facts_staged": 0,
+     "facts_stored": 2,
+     "issues": [],
+     "owners_fixed_by_layout": 0,
+     "owners_unverified": 0,
+     "records_merged": 0,
+     "records_stored": 1
+    }
+   },
+   "n": 14,
+   "notes": "apply revision 2",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "tasks.reconcile",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "doc_id": "doc_d42fea1ca8affc44023a68e9"
+    },
+    "operation": "documents.diff"
+   },
+   "expected": {
+    "result": {
+     "current_revision": 2,
+     "doc_id": "doc_d42fea1ca8affc44023a68e9",
+     "external_key": "design/drip",
+     "newer": {
+      "date": "2026-11-20",
+      "revision": 2
+     },
+     "older": {
+      "date": "2026-11-02",
+      "revision": 1
+     },
+     "rows": {
+      "added": [
+       {
+        "due": null,
+        "id": "e734d7c549a97c62",
+        "kind": "record",
+        "owner": null,
+        "quote": "Rollout starts with row 4 of the Kelp Farm.",
+        "record_kind": "action",
+        "revision": 2,
+        "status": "open",
+        "text": "start rollout with row 4"
+       }
+      ],
+      "changed": [
+       {
+        "new": {
+         "id": "1f6b36a505a75d67fe4752de",
+         "kind": "fact",
+         "object": "2027-01-15",
+         "predicate": "target_date",
+         "quote": "Drip Controller GA moves to 2027-01-15.",
+         "revision": 2,
+         "subject": "drip"
+        },
+        "old": {
+         "id": "515d962fa05886703ff36e46",
+         "kind": "fact",
+         "object": "2026-12-10",
+         "predicate": "target_date",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "revision": 1,
+         "subject": "drip"
+        }
+       }
+      ],
+      "counts": {
+       "added": 1,
+       "changed": 1,
+       "withdrawn": 2
+      },
+      "truncated": false,
+      "withdrawn": [
+       {
+        "due": null,
+        "id": "728d97531a448eaf",
+        "kind": "record",
+        "owner": null,
+        "quote": "Pump supply is a risk for the Drip Controller.",
+        "record_kind": "risk",
+        "revision": 1,
+        "status": "open",
+        "text": "pump supply"
+       },
+       {
+        "id": "d5bbfbd249c470b5bb9ed439",
+        "kind": "staged",
+        "object": "2026-12-10",
+        "predicate": "target_date",
+        "quote": "Drip Controller GA target is 2026-12-10.",
+        "revision": 1,
+        "subject": "Drip Controller"
+       }
+      ]
+     },
+     "text": {
+      "counts": {
+       "added": 1,
+       "changed": 1,
+       "removed": 1,
+       "unchanged": 2
+      },
+      "offset": 0,
+      "sections": [
+       {
+        "added": [],
+        "changed": [
+         {
+          "new": "Drip Controller GA moves to 2027-01-15.",
+          "old": "Drip Controller GA target is 2026-12-10."
+         }
+        ],
+        "heading": "Dates",
+        "removed": [],
+        "status": "changed"
+       },
+       {
+        "added": [
+         "Rollout starts with row 4 of the Kelp Farm."
+        ],
+        "heading": "Rollout",
+        "status": "added"
+       },
+       {
+        "heading": "Risks",
+        "removed": [
+         "Pump supply is a risk for the Drip Controller."
+        ],
+        "status": "removed"
+       }
+      ],
+      "total": 3,
+      "truncated": false
+     }
+    }
+   },
+   "n": 15,
+   "notes": "the diff of revision 1 -> 2",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.text.counts.changed",
+     1
+    ],
+    [
+     "result.text.counts.added",
+     1
+    ],
+    [
+     "result.text.counts.removed",
+     1
+    ],
+    [
+     "result.rows.counts.changed",
+     1
+    ],
+    [
+     "result.rows.counts.added",
+     1
+    ]
+   ],
+   "spec_operation": "documents.diff",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "predicate": "target_date",
+    "subject": "drip"
+   },
+   "expected": {
+    "result": {
+     "answer": "2027-01-15",
+     "as_of": "2026-11-20",
+     "confirmed": true,
+     "corroboration": 1,
+     "single_source": true,
+     "slot": "drip|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "drip",
+      "how": "id",
+      "name": "Drip Controller",
+      "surface": "drip"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-11-20",
+       "doc_title": "Drip Controller plan",
+       "fact_id": "1f6b36a505a75d67fe4752de",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "OBSERVATION",
+       "object": "2027-01-15",
+       "older_revision": false,
+       "quote": "Drip Controller GA moves to 2027-01-15.",
+       "quote_truncated": false,
+       "revision": 2,
+       "role": "current",
+       "source_doc": "doc_d42fea1ca8affc44023a68e9.md",
+       "valid_from": "2026-11-20",
+       "value": "2027-01-15"
+      }
+     ],
+     "why": {
+      "edge": false,
+      "fidelity": "DESIGN_DOC",
+      "mode": "OBSERVATION",
+      "shadowed": [
+       {
+        "object": "2026-12-10",
+        "source": "doc_d42fea1ca8affc44023a68e9.md",
+        "until": "2026-11-02"
+       }
+      ],
+      "source": "doc_d42fea1ca8affc44023a68e9.md"
+     }
+    }
+   },
+   "n": 16,
+   "notes": "now: the new date",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.answer",
+     "2027-01-15"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "as_of": "2026-11-10",
+    "predicate": "target_date",
+    "subject": "drip"
+   },
+   "expected": {
+    "result": {
+     "answer": "2026-12-10",
+     "as_of": "2026-11-02",
+     "confirmed": true,
+     "corroboration": 1,
+     "single_source": true,
+     "slot": "drip|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "drip",
+      "how": "id",
+      "name": "Drip Controller",
+      "surface": "drip"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-11-20",
+       "doc_title": "Drip Controller plan",
+       "fact_id": "515d962fa05886703ff36e46",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "OBSERVATION",
+       "object": "2026-12-10",
+       "older_revision": true,
+       "quote": "Drip Controller GA target is 2026-12-10.",
+       "quote_truncated": false,
+       "revision": 1,
+       "role": "current",
+       "source_doc": "doc_d42fea1ca8affc44023a68e9.md",
+       "valid_from": "2026-11-02",
+       "value": "2026-12-10",
+       "withdrawn_in_revision": 2
+      }
+     ],
+     "why": {
+      "edge": false,
+      "fidelity": "DESIGN_DOC",
+      "mode": "OBSERVATION",
+      "shadowed": [],
+      "source": "doc_d42fea1ca8affc44023a68e9.md"
+     }
+    }
+   },
+   "n": 17,
+   "notes": "as of before the edit: the old date",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.answer",
+     "2026-12-10"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "doc": "doc_d42fea1ca8affc44023a68e9",
+     "predicate": "target_date",
+     "revision": 1,
+     "subject": "drip"
+    },
+    "operation": "facts.ask"
+   },
+   "expected": {
+    "result": {
+     "answer": "2026-12-10",
+     "as_of": "2026-11-02",
+     "confirmed": true,
+     "corroboration": 1,
+     "doc_scope": {
+      "doc": "doc_d42fea1ca8affc44023a68e9",
+      "documents": [
+       "doc_d42fea1ca8affc44023a68e9"
+      ]
+     },
+     "revision_scope": {
+      "current_revision": 2,
+      "doc_id": "doc_d42fea1ca8affc44023a68e9",
+      "revision": 1,
+      "revision_date": "2026-11-02"
+     },
+     "single_source": true,
+     "slot": "drip|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "drip",
+      "how": "id",
+      "name": "Drip Controller",
+      "surface": "drip"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-11-20",
+       "doc_title": "Drip Controller plan",
+       "fact_id": "515d962fa05886703ff36e46",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "OBSERVATION",
+       "object": "2026-12-10",
+       "older_revision": true,
+       "quote": "Drip Controller GA target is 2026-12-10.",
+       "quote_truncated": false,
+       "revision": 1,
+       "role": "current",
+       "source_doc": "doc_d42fea1ca8affc44023a68e9.md",
+       "valid_from": "2026-11-02",
+       "value": "2026-12-10",
+       "withdrawn_in_revision": 2
+      }
+     ],
+     "why": {
+      "edge": false,
+      "fidelity": "DESIGN_DOC",
+      "mode": "OBSERVATION",
+      "shadowed": [],
+      "source": "doc_d42fea1ca8affc44023a68e9.md"
+     }
+    }
+   },
+   "n": 18,
+   "notes": "what revision 1 said",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.answer",
+     "2026-12-10"
+    ],
+    [
+     "result.revision_scope.revision",
+     1
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "doc": "doc_d42fea1ca8affc44023a68e9",
+     "revision": 1,
+     "surface": "Drip Controller"
+    },
+    "operation": "entities.get"
+   },
+   "expected": {
+    "result": {
+     "as_of": null,
+     "current_revision": 2,
+     "doc_id": "doc_d42fea1ca8affc44023a68e9",
+     "document_revision": {
+      "date": "2026-11-02",
+      "passages": [
+       {
+        "heading": "Drip Controller plan",
+        "text": ""
+       },
+       {
+        "heading": "Scope",
+        "text": "The Drip Controller replaces the manual valves. Tobi Rask owns the Drip Controller."
+       },
+       {
+        "heading": "Dates",
+        "text": "Drip Controller GA target is 2026-12-10."
+       },
+       {
+        "heading": "Risks",
+        "text": "Pump supply is a risk for the Drip Controller."
+       }
+      ],
+      "revision": 1,
+      "rows": [
+       {
+        "id": "49e0fb616e53f3573743fdc1",
+        "kind": "fact",
+        "object": "drip",
+        "predicate": "owns",
+        "quote": "Tobi Rask owns the Drip Controller.",
+        "revision": 1,
+        "subject": "tobi"
+       },
+       {
+        "id": "515d962fa05886703ff36e46",
+        "kind": "fact",
+        "object": "2026-12-10",
+        "predicate": "target_date",
+        "quote": "Drip Controller GA target is 2026-12-10.",
+        "revision": 1,
+        "subject": "drip"
+       },
+       {
+        "due": null,
+        "id": "728d97531a448eaf",
+        "kind": "record",
+        "owner": null,
+        "quote": "Pump supply is a risk for the Drip Controller.",
+        "record_kind": "risk",
+        "revision": 1,
+        "status": "open",
+        "text": "pump supply"
+       },
+       {
+        "id": "819231855f3b6ac77cb4b75c",
+        "kind": "staged",
+        "object": "Drip Controller",
+        "predicate": "owns",
+        "quote": "Tobi Rask owns the Drip Controller.",
+        "revision": 1,
+        "subject": "Tobi Rask"
+       },
+       {
+        "id": "d5bbfbd249c470b5bb9ed439",
+        "kind": "staged",
+        "object": "2026-12-10",
+        "predicate": "target_date",
+        "quote": "Drip Controller GA target is 2026-12-10.",
+        "revision": 1,
+        "subject": "Drip Controller"
+       }
+      ],
+      "rows_total": 5
+     },
+     "entity": {
+      "entity_id": "drip",
+      "name": "Drip Controller"
+     },
+     "now": {
+      "date": "2026-11-20",
+      "passages": [
+       {
+        "heading": "Drip Controller plan",
+        "text": ""
+       },
+       {
+        "heading": "Scope",
+        "text": "The Drip Controller replaces the manual valves. Tobi Rask owns the Drip Controller."
+       },
+       {
+        "heading": "Dates",
+        "text": "Drip Controller GA moves to 2027-01-15."
+       }
+      ],
+      "revision": 2,
+      "rows": [
+       {
+        "id": "1f6b36a505a75d67fe4752de",
+        "kind": "fact",
+        "object": "2027-01-15",
+        "predicate": "target_date",
+        "quote": "Drip Controller GA moves to 2027-01-15.",
+        "revision": 2,
+        "subject": "drip"
+       },
+       {
+        "id": "37c9dad2292136d4c46e0885",
+        "kind": "fact",
+        "object": "drip",
+        "predicate": "owns",
+        "quote": "Tobi Rask owns the Drip Controller.",
+        "revision": 2,
+        "subject": "tobi"
+       },
+       {
+        "due": null,
+        "id": "e734d7c549a97c62",
+        "kind": "record",
+        "owner": null,
+        "quote": "Rollout starts with row 4 of the Kelp Farm.",
+        "record_kind": "action",
+        "revision": 2,
+        "status": "open",
+        "text": "start rollout with row 4"
+       },
+       {
+        "id": "819231855f3b6ac77cb4b75c",
+        "kind": "staged",
+        "object": "Drip Controller",
+        "predicate": "owns",
+        "quote": "Tobi Rask owns the Drip Controller.",
+        "revision": 1,
+        "subject": "Tobi Rask"
+       }
+      ],
+      "rows_total": 4
+     },
+     "page": "revision",
+     "query": "Drip Controller"
+    }
+   },
+   "n": 19,
+   "notes": "the revision page of revision 1",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "entities.get",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "predicate": "target_date",
+     "text": "drip",
+     "view": "slot"
+    },
+    "operation": "facts.history"
+   },
+   "expected": {
+    "result": {
+     "as_of": null,
+     "counts": {
+      "changes": 1,
+      "contested": 0,
+      "evidence": 0,
+      "restated": 0,
+      "restated_old": 0,
+      "statements": 2,
+      "unconfirmed": 0
+     },
+     "current": {
+      "doc_id": "doc_d42fea1ca8affc44023a68e9",
+      "last_doc_id": "doc_d42fea1ca8affc44023a68e9",
+      "last_stated": "2026-11-20",
+      "quote": "Drip Controller GA moves to 2027-01-15.",
+      "since": "2026-11-20",
+      "state": "settled",
+      "value": "2027-01-15"
+     },
+     "episodes": [
+      {
+       "restated": 0,
+       "restated_in": [],
+       "since": "2026-11-20",
+       "stated_in": {
+        "confirmed": true,
+        "doc_id": "doc_d42fea1ca8affc44023a68e9",
+        "doc_title": "Drip Controller plan",
+        "fact_id": "1f6b36a505a75d67fe4752de",
+        "quote": "Drip Controller GA moves to 2027-01-15.",
+        "revision": 2,
+        "role": "change",
+        "stated_on": "2026-11-20",
+        "valid_from": "2026-11-20",
+        "value": "2027-01-15"
+       },
+       "value": "2027-01-15"
+      },
+      {
+       "restated": 0,
+       "restated_in": [],
+       "since": "2026-11-02",
+       "stated_in": {
+        "confirmed": true,
+        "doc_id": "doc_d42fea1ca8affc44023a68e9",
+        "doc_title": "Drip Controller plan",
+        "fact_id": "515d962fa05886703ff36e46",
+        "quote": "Drip Controller GA target is 2026-12-10.",
+        "revision": 1,
+        "role": "initial",
+        "stated_on": "2026-11-02",
+        "valid_from": "2026-11-02",
+        "value": "2026-12-10",
+        "withdrawn_in_revision": 2
+       },
+       "superseded_by": {
+        "doc_id": "doc_d42fea1ca8affc44023a68e9",
+        "fact_id": "1f6b36a505a75d67fe4752de",
+        "on": "2026-11-20",
+        "value": "2027-01-15"
+       },
+       "until": "2026-11-20",
+       "value": "2026-12-10"
+      }
+     ],
+     "offset": 0,
+     "predicate": "target_date",
+     "subject": {
+      "entity_id": "drip",
+      "name": "Drip Controller",
+      "surface": null
+     },
+     "total": 2,
+     "truncated": false
+    }
+   },
+   "n": 20,
+   "notes": "the slot history: one change",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.counts.changes",
+     1
+    ]
+   ],
+   "spec_operation": "facts.history",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "rebuilt": true
+    }
+   },
+   "n": 21,
+   "notes": "log replay: the same logical state",
+   "op": "rebuild_db",
+   "semantic": [
+    [
+     "result.rebuilt",
+     true
+    ]
+   ],
+   "spec_operation": "workspace.verify",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-aed6f055a48f67c487dfdf74",
+       "confidence": 900,
+       "decision_id": "d2-00000003-14e8070a759e7dee70efbee7",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Drip Controller"
+        },
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Drip Controller GA target is 2026-12-10.",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1",
+         "515d962fa05886703ff36e46"
+        ],
+        "records": [
+         "728d97531a448eaf"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-69f4dd90729674d074506db8",
+       "confidence": 900,
+       "decision_id": "d2-00000004-a5275e62de50c54173a752a7",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_d42fea1ca8affc44023a68e9.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask owns the Drip Controller.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "49e0fb616e53f3573743fdc1"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "state_equals_step": 20,
+   "ws": "a"
+  }
+ ]
+}

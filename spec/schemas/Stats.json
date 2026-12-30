@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Stats.json",
+  "title": "Stats",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "documents": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "active": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "deleted": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "active",
+        "deleted"
+      ]
+    },
+    "chunks": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Person": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "Team": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "Service": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "Project": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "Concept": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "Person",
+        "Team",
+        "Service",
+        "Project",
+        "Concept"
+      ]
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "confirmed": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "dismissed": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "confirmed",
+        "dismissed"
+      ]
+    },
+    "staged_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "open": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "promoted": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "rejected": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "open",
+        "promoted",
+        "rejected"
+      ]
+    },
+    "commitments": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "clarifications_open": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "contested_slots": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "work_items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pending": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "blocked": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "leased": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "submitted": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "needs_attention": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "cancelled": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "superseded": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "pending",
+        "blocked",
+        "leased",
+        "submitted",
+        "needs_attention",
+        "cancelled",
+        "superseded"
+      ]
+    },
+    "decisions": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "audit_events": {
+      "$ref": "Common.json#/$defs/Count"
+    }
+  },
+  "required": [
+    "documents",
+    "chunks",
+    "entities",
+    "facts",
+    "staged_facts",
+    "commitments",
+    "clarifications_open",
+    "contested_slots",
+    "work_items",
+    "decisions",
+    "audit_events"
+  ],
+  "description": "counts by object and state; cheap to compute"
+}

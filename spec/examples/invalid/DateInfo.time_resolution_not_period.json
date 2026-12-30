@@ -1,0 +1,13 @@
+{
+  "iso": "2027-06-01",
+  "confidence": "medium",
+  "basis": "explicit-year;period:june",
+  "direction": "future",
+  "direction_source": "extractor",
+  "raw": "June 2027",
+  "llm_iso": null,
+  "end": "2027-06-30",
+  "precision": "month",
+  "period": "june",
+  "time_resolution": "month"
+}

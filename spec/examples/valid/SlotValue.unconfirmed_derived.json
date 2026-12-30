@@ -1,0 +1,19 @@
+{
+  "value": "2026-12-15",
+  "object": "2026-12-15",
+  "valid_from": null,
+  "role": "unconfirmed",
+  "confirmed": false,
+  "fact_id": "fct_9d8c7b6a5f4e3d2c1b0a9f8e",
+  "source_doc": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "doc_title": null,
+  "doc_date": null,
+  "fidelity": "DERIVED",
+  "mode": "OBSERVATION",
+  "flags": [
+    "derived",
+    "unconfirmed",
+    "stale_context"
+  ],
+  "quote": "Hull block 7 launch now slips to 2026-12-15."
+}

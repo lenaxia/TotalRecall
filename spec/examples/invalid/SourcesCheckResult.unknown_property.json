@@ -1,0 +1,19 @@
+{
+  "checks": [
+    {
+      "source": "people",
+      "config_valid": true,
+      "issues": [],
+      "privacy_preview": {
+        "v": 1,
+        "op": "resolve",
+        "query": {
+          "surface": "Priya N",
+          "type_guess": "Person"
+        }
+      },
+      "blocked": false
+    }
+  ],
+  "zz_unknown_property": 1
+}

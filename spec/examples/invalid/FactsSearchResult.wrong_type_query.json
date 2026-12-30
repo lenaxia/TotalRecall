@@ -1,0 +1,67 @@
+{
+  "query": 12345,
+  "parsed": {
+    "units": [
+      {
+        "text": "sync engine",
+        "alternatives": [
+          [
+            "sync",
+            "engin"
+          ],
+          [
+            "synceng"
+          ]
+        ]
+      },
+      {
+        "text": "migration",
+        "alternatives": [
+          [
+            "migrat"
+          ]
+        ]
+      }
+    ],
+    "excluded": []
+  },
+  "match": "auto",
+  "relaxed": false,
+  "total": 1,
+  "total_complete": 1,
+  "limit_applied": 20,
+  "offset": 0,
+  "truncated": false,
+  "rows": [
+    {
+      "kind": "fact",
+      "id": "fct_9d8c7b6a5f4e3d2c1b0a9f8e",
+      "score": 12.6858,
+      "complete": true,
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "doc_title": "Planning sync",
+      "doc_date": "2026-12-01",
+      "doc_kind": "STT_SUMMARY",
+      "date": "2026-12-01",
+      "text": "Priya now owns the sync engine.",
+      "quote": "Priya now owns the sync engine.",
+      "summary": "ent_priya owns ent_sync-engine",
+      "confirmed": true,
+      "flags": [],
+      "matched": {
+        "units": [
+          "sync engine"
+        ],
+        "via_registry": [],
+        "via_entity": []
+      },
+      "subject": "ent_priya",
+      "predicate": "owns",
+      "object": "ent_sync-engine"
+    }
+  ],
+  "index": {
+    "stamp": "0123456789abcdef",
+    "rows": 1204
+  }
+}

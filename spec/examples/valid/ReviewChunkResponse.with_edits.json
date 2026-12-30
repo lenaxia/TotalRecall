@@ -1,0 +1,24 @@
+{
+  "facts": [],
+  "records": [],
+  "entities": [],
+  "new_terms": [],
+  "unresolved_mentions": [],
+  "paragraphs_checked": 4,
+  "rows_checked": [],
+  "no_item": [],
+  "corrections": [
+    {
+      "id": "R2",
+      "field": "owner",
+      "value": "Priya",
+      "reason": "the row names Priya as the owner"
+    }
+  ],
+  "rejects": [
+    {
+      "id": "R3",
+      "reason": "duplicate of R1"
+    }
+  ]
+}

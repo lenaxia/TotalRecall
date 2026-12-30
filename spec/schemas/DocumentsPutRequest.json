@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DocumentsPutRequest.json",
+  "title": "DocumentsPutRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "external_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1048576
+    },
+    "fidelity": {
+      "$ref": "Common.json#/$defs/Fidelity"
+    },
+    "date": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "media_type": {
+      "$ref": "Common.json#/$defs/MediaType"
+    },
+    "created": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "modified": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "edit_dates": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/IsoDate"
+      },
+      "maxItems": 366
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/DocFlag"
+      },
+      "minItems": 0,
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "the revision the caller believes it creates (optimistic check): the next one, or an existing one with the SAME text; anything else is DOCUMENT_TEXT_CONFLICT"
+    },
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "external_key",
+    "text",
+    "fidelity",
+    "date",
+    "idempotency_key"
+  ],
+  "description": "request of documents.put"
+}

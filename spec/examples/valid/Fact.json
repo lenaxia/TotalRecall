@@ -1,0 +1,33 @@
+{
+  "fact_id": "fct_9d8c7b6a5f4e3d2c1b0a9f8e",
+  "claim_key": "clm_0f1e2d3c4b5a69788796a5b4",
+  "slot_key": "ent_priya|owns|",
+  "subject": "ent_priya",
+  "predicate": "owns",
+  "qualifiers": {},
+  "object": {
+    "kind": "entity",
+    "entity_id": "ent_sync-engine"
+  },
+  "valid_from": "2026-12-01",
+  "valid_to": null,
+  "observed_at": "2026-12-01",
+  "ingested_at": "2026-12-08T19:14:11Z",
+  "assertion_mode": "FORWARD_DECISION",
+  "time_resolution": "EXPLICIT_DATE",
+  "fidelity": "STT_SUMMARY",
+  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "revision": 1,
+  "spans": [
+    "Priya now owns the sync engine."
+  ],
+  "extractor": "extract_chunk@1",
+  "ontology_version": 2,
+  "flags": [],
+  "supersedes": "slot",
+  "date_basis": null,
+  "date_confidence": null,
+  "derived_from": null,
+  "dismissed": false,
+  "loose_links": []
+}

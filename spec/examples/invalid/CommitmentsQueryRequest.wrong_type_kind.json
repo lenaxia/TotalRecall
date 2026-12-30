@@ -1,0 +1,9 @@
+{
+  "kind": 12345,
+  "status": [
+    "open",
+    "planned"
+  ],
+  "owner": "ent_priya",
+  "due_before": "2026-12-31"
+}

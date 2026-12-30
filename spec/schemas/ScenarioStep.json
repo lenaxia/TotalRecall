@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ScenarioStep.json",
+  "title": "ScenarioStep",
+  "x-stability": "stable",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "operation": {
+          "$ref": "Common.json#/$defs/OperationId"
+        },
+        "caller": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "request": {
+          "type": "object",
+          "x-reason": "validated against the operation's request schema by validate.py"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "response": {
+          "type": "object",
+          "x-reason": "validated against the operation's result schema by validate.py"
+        },
+        "error": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "n",
+        "operation",
+        "caller",
+        "request",
+        "note",
+        "response",
+        "error"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "operation": {
+          "$ref": "Common.json#/$defs/OperationId"
+        },
+        "caller": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "request": {
+          "type": "object",
+          "x-reason": "validated against the operation's request schema by validate.py"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "response": {
+          "type": "null"
+        },
+        "error": {
+          "$ref": "Error.json"
+        }
+      },
+      "required": [
+        "n",
+        "operation",
+        "caller",
+        "request",
+        "note",
+        "response",
+        "error"
+      ]
+    }
+  ],
+  "description": "one call in a transcript; exactly one of response/error is non-null"
+}

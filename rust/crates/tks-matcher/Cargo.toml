@@ -1,0 +1,15 @@
+[package]
+name = "tks-matcher"
+description = "Registry-level matching (port of Index/propose/cluster_surfaces of tks/candidates.py, surface_vs_entity of tks/retrieve.py, tks/scope_match.py trust caps and person shapes)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-candidates = { workspace = true }
+tks-textnorm = { workspace = true }
+
+[lints]
+workspace = true

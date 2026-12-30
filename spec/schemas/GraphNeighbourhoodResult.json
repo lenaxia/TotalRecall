@@ -1,0 +1,400 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/GraphNeighbourhoodResult.json",
+  "title": "GraphNeighbourhoodResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 68
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "type": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/EntityType"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "distance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "entity_id",
+        "name",
+        "type"
+      ],
+      "description": "an entity of the graph"
+    },
+    "depth": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 68
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "type": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/EntityType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "distance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "entity_id",
+          "name",
+          "type"
+        ],
+        "description": "an entity of the graph"
+      },
+      "maxItems": 500
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 68
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 68
+          },
+          "predicate": {
+            "type": "string",
+            "enum": [
+              "uses",
+              "owns",
+              "reports_to",
+              "member_of",
+              "replaces",
+              "part_of",
+              "depends_on",
+              "related_to",
+              "co_mention"
+            ]
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "contested",
+              "staged",
+              "co_mention"
+            ]
+          },
+          "layer": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "co_mention"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "quote": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/Quote"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "doc_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "doc_date": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/IsoDate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "doc_title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "fact_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "mode": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/AssertionMode"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "possible_hr": {
+                  "type": "boolean"
+                },
+                "quote_withheld": {
+                  "const": "possible_hr"
+                }
+              },
+              "required": [
+                "quote",
+                "doc_id",
+                "doc_date",
+                "fact_id",
+                "mode"
+              ],
+              "description": "the statement behind an edge; export leaves out the quote of a possible_hr document (quote null, quote_withheld)"
+            },
+            "maxItems": 3
+          },
+          "evidence_count": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 10
+          },
+          "source_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "target_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "forward",
+              "inverse"
+            ]
+          },
+          "relation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "fact": {
+            "const": false
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0
+          },
+          "docs": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "doc_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 5
+          },
+          "step_from": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 68
+          },
+          "step_to": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 68
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 700
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "predicate",
+          "confirmed",
+          "status",
+          "layer",
+          "evidence"
+        ],
+        "description": "one edge: subject -> object of a live fact (confirmed / contested), an open staged fact with both ends resolved (staged, confirmed false), or a co-mention (layer co_mention, fact false: a suggestion, never a relation)"
+      },
+      "maxItems": 1000
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "edges": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "confirmed": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "staged": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "co_mentions": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "quotes_withheld": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "nodes",
+        "edges",
+        "confirmed",
+        "staged",
+        "co_mentions"
+      ]
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "as_of": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "resolution": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "surface": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "entity_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 68
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "how": {
+            "const": "likely_variant"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "surface",
+          "entity_id",
+          "name",
+          "how",
+          "reasons"
+        ],
+        "description": "an endpoint text that names no entity, read as the entity it most likely means (EV-11: a likely variant of the matcher, or a transcript variant that sounds like an established entity's name, such as Sink for Sync)"
+      },
+      "maxItems": 2
+    }
+  },
+  "required": [
+    "entity",
+    "depth",
+    "nodes",
+    "edges",
+    "counts",
+    "truncated"
+  ],
+  "description": "result of graph.neighbourhood"
+}

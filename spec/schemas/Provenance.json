@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Provenance.json",
+  "title": "Provenance",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "actor_kind": {
+      "$ref": "Common.json#/$defs/ProvenanceActorKind"
+    },
+    "actor_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "basis": {
+      "$ref": "Common.json#/$defs/DecisionBasis"
+    },
+    "rule": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "confidence": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Confidence"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "Evidence.json"
+      },
+      "maxItems": 20
+    },
+    "decided_at": {
+      "$ref": "Common.json#/$defs/Timestamp"
+    },
+    "reversible": {
+      "type": "boolean"
+    },
+    "reverted_by": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "actor_kind",
+    "actor_id",
+    "basis",
+    "rule",
+    "confidence",
+    "evidence",
+    "decided_at",
+    "reversible",
+    "reverted_by"
+  ],
+  "description": "who or what decided, on what basis, and whether it can be undone"
+}

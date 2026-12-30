@@ -1,0 +1,31 @@
+[package]
+name = "tks-autopromote"
+description = "Flagged, reversible auto-promotion of surfaces from definitions found in documents. Port of tks/autopromote.py."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-store = { workspace = true }
+tks-workspace = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-candidates = { workspace = true }
+tks-dates = { workspace = true }
+tks-matcher = { workspace = true }
+tks-ontology = { workspace = true }
+tks-triage = { workspace = true }
+tks-engine = { workspace = true }
+tks-registry = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+regex = { workspace = true }
+sha2 = { workspace = true }
+rusqlite = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

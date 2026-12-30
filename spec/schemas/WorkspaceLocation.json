@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/WorkspaceLocation.json",
+  "title": "WorkspaceLocation",
+  "x-stability": "stable",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "backend": {
+          "const": "sqlite"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "backend",
+        "path"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "backend": {
+          "const": "postgres"
+        },
+        "url_ref": {
+          "$ref": "Common.json#/$defs/Slug"
+        }
+      },
+      "required": [
+        "backend",
+        "url_ref"
+      ],
+      "description": "url_ref names a secret the host resolves; never a literal URL with a password"
+    }
+  ]
+}

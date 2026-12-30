@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DocumentRevision.json",
+  "title": "DocumentRevision",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "text_sha256": {
+      "$ref": "Common.json#/$defs/Sha256"
+    },
+    "raw_sha256": {
+      "$ref": "Common.json#/$defs/Sha256"
+    },
+    "anchor_date": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "ingested_at": {
+      "$ref": "Common.json#/$defs/Timestamp"
+    },
+    "supersedes_revision": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "chars": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "current": {
+      "type": "boolean"
+    },
+    "chunks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "new": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "changed": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "unchanged": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "total": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "new",
+        "changed",
+        "unchanged",
+        "total"
+      ]
+    },
+    "text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 0,
+      "maxLength": 1048576
+    }
+  },
+  "required": [
+    "revision",
+    "text_sha256",
+    "raw_sha256",
+    "anchor_date",
+    "ingested_at",
+    "supersedes_revision",
+    "chars",
+    "current"
+  ],
+  "description": "one revision of a document. text_sha256 = sha256 of the NFC, whitespace-collapsed text (two texts that differ only in whitespace are one revision); raw_sha256 = sha256 of the newline-normalised UTF-8 bytes; anchor_date = the `date` of the put that created it (relative dates of that revision resolve against it); ingested_at is metadata (the workspace clock), never part of an id"
+}

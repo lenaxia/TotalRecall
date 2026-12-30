@@ -1,0 +1,31 @@
+[package]
+name = "tks-history"
+description = "Change over time and the views a manager opens (port of tks/history.py, tks/docdiff.py, tks/entity_view.py, tks/mentions.py, tks/graph.py): known-by as_of, slot histories with episodes, slips, owner history, decision chains, documents.diff, the revision page, entity and surface pages, the timeline."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-store = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-candidates = { workspace = true }
+tks-dates = { workspace = true }
+tks-ontology = { workspace = true }
+tks-search = { workspace = true }
+tks-engine = { workspace = true }
+tks-owner-rule = { workspace = true }
+tks-incremental = { workspace = true }
+tks-registry = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+chrono = { workspace = true }
+unicode-general-category = { workspace = true }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tks-commitment-fix = { workspace = true }
+tks-workspace = { workspace = true }

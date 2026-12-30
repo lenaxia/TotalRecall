@@ -1,0 +1,42 @@
+{
+  "row_id": "fct_9d8c7b6a5f4e3d2c1b0a9f8e",
+  "confirmed": true,
+  "claim_key": "clm_0f1e2d3c4b5a69788796a5b4",
+  "slot_key": "ent_priya|owns|",
+  "subject": {
+    "surface": "Priya Nair",
+    "entity_id": "ent_priya",
+    "type_guess": "Person"
+  },
+  "predicate": "owns",
+  "qualifiers": {},
+  "object": {
+    "kind": "entity",
+    "surface": "Sync Engine",
+    "entity_id": "ent_sync-engine",
+    "type_guess": "Service"
+  },
+  "valid_from": "2026-12-01",
+  "observed_at": "2026-12-01",
+  "assertion_mode": "FORWARD_DECISION",
+  "time_resolution": "EXPLICIT_DATE",
+  "fidelity": "STT_SUMMARY",
+  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "quote": "Priya now owns the sync engine.",
+  "staged_status": null,
+  "reason": null,
+  "reason_detail": null,
+  "flags": [],
+  "date_confidence": null,
+  "match": "entity",
+  "match_score": 1.0,
+  "match_reasons": [
+    "exact after normalisation"
+  ],
+  "matched_entity": "ent_sync-engine",
+  "matched_surface": null,
+  "loose_links": [],
+  "provenance_note": null,
+  "object_display": null,
+  "quote_truncated": true
+}

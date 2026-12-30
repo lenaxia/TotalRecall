@@ -1,0 +1,28 @@
+{
+  "valid_from": null,
+  "object": {
+    "iso": "2026-12-14",
+    "confidence": "high",
+    "basis": "weekday matches the document anchor",
+    "direction": "future",
+    "direction_source": "extractor",
+    "raw": "Monday 14th",
+    "llm_iso": null,
+    "end": null,
+    "precision": "day",
+    "period": null,
+    "time_resolution": null
+  },
+  "derive": null,
+  "stated_on": {
+    "iso": "2027-10-31",
+    "start": "2027-09-01",
+    "end": "2027-12-31",
+    "precision": "period",
+    "confidence": "low",
+    "basis": "when_column",
+    "raw": "Late 2027",
+    "reported_on": "2028-06-01",
+    "extracted_valid_from": "2028-06-01"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ClarificationsPackResult.json",
+  "title": "ClarificationsPackResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "questions": {
+      "type": "array",
+      "items": {
+        "$ref": "PackQuestion.json"
+      },
+      "maxItems": 200
+    },
+    "index": {
+      "type": "array",
+      "items": {
+        "$ref": "PackIndexEntry.json"
+      },
+      "maxItems": 200
+    }
+  },
+  "required": [
+    "questions",
+    "index"
+  ],
+  "description": "result of clarifications.pack"
+}

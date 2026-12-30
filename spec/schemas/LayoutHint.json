@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/LayoutHint.json",
+  "title": "LayoutHint",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "$ref": "Common.json#/$defs/LayoutKind"
+    },
+    "confidence": {
+      "$ref": "Common.json#/$defs/Confidence"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "maxItems": 20
+    },
+    "instruction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "span": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "Common.json#/$defs/Count"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    }
+  },
+  "required": [
+    "kind",
+    "confidence",
+    "evidence",
+    "instruction",
+    "span"
+  ],
+  "description": "advisory text about how a chunk lays out items and owners (tks.layouts); appended to prompts, never rewrites the text"
+}

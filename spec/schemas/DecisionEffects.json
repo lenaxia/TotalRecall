@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DecisionEffects.json",
+  "title": "DecisionEffects",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "aliases_added": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/Surface"
+      },
+      "maxItems": 50
+    },
+    "entity_created": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/EntityId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "facts_promoted": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "commitments_bound": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "documents_to_requeue": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/DocId"
+      },
+      "maxItems": 200
+    }
+  },
+  "required": [
+    "aliases_added",
+    "entity_created",
+    "facts_promoted",
+    "commitments_bound",
+    "documents_to_requeue"
+  ],
+  "description": "what a decision changed; kept so it can be undone exactly"
+}

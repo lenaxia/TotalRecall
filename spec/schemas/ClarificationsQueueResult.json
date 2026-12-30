@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ClarificationsQueueResult.json",
+  "title": "ClarificationsQueueResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "ReviewQueueItem.json"
+      },
+      "maxItems": 200
+    },
+    "next_cursor": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Cursor"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "clarification_groups": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "contested_slots": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "type_conflicts": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "auto_review": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "stale_decisions": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "held_facts": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "clarification_groups",
+        "contested_slots",
+        "type_conflicts",
+        "auto_review",
+        "stale_decisions",
+        "held_facts"
+      ]
+    }
+  },
+  "required": [
+    "items",
+    "next_cursor",
+    "totals"
+  ],
+  "description": "result of clarifications.queue"
+}

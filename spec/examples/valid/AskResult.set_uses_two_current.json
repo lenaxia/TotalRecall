@@ -1,0 +1,21 @@
+{
+  "status": "SET",
+  "slot": "ent_sync-engine|uses",
+  "confirmed": true,
+  "unconfirmed": [],
+  "note": null,
+  "members": [
+    {
+      "who": "ent_queue-broker",
+      "since": "2026-12-03",
+      "source_doc": "doc_a41b7c2d9e0f13586c7d8e90"
+    },
+    {
+      "who": "ent_object-store",
+      "since": "2026-12-01",
+      "source_doc": "doc_5f1c0a9e3b7d42a8c6e1f034"
+    }
+  ],
+  "removed": [],
+  "corroborated_only": []
+}

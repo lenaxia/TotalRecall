@@ -1,0 +1,1263 @@
+//! `tks_agent/pipeline.py`: ingest -> plan -> drain -> reconcile -> apply -> report, as calls to Level 1; the dry-run estimate; the
+//! review pack, its terminal loop and its apply. Resumable by construction: Level 1 holds the state; `state.json` only remembers which
+//! documents were reconciled and the external key of each path. The report holds ids, counts and sizes, no text.
+
+use serde_json::{Map, Value, json};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeSet;
+use std::io::{BufRead, Write};
+use std::os::unix::fs::PermissionsExt as _;
+use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
+use tks_core::SortDyn;
+use tks_pull::make_doc::hex_encode;
+use tks_pull::pyjson::{py_str, str_or_empty, truthy};
+use tks_pull::pyrx::Regex;
+use tks_sdk::TksError;
+
+use crate::client::L1;
+use crate::drain::{Drain, DrainOptions, DrainResult, FlagCache};
+use crate::runlog::ProgressLog;
+use crate::transports::{ConfigError, ModelTransport};
+
+pub const MAX_DOC_BYTES: u64 = 1024 * 1024;
+const TEXT_SUFFIXES: [&str; 12] = [
+    ".md",
+    ".txt",
+    ".text",
+    ".markdown",
+    ".eml",
+    ".log",
+    ".csv",
+    ".html",
+    ".htm",
+    ".json",
+    "",
+    "",
+];
+const FRONT_KEYS: [&str; 6] = ["date", "fidelity", "title", "flags", "external_key", "kind"];
+pub const FIDELITIES: [&str; 4] = ["DESIGN_DOC", "RAW_TRANSCRIPT", "STT_SUMMARY", "DERIVED"];
+pub const DOC_FLAGS: [&str; 4] = ["possible_hr", "sensitive", "draft", "generated"];
+static DATE_IN_NAME: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"(\d{4}-\d{2}-\d{2})", 0));
+static FRONT_LINE: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"([A-Za-z_]+):\s*(.*)", 0));
+static YMD: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"\d{4}-\d{2}-\d{2}", 0));
+pub const SHOW_HELD: &str = "show held";
+
+/// A failure of a pipeline step: a configuration the user must fix, or a Level-1 error.
+#[derive(Debug, Clone)]
+pub enum PipeError {
+    Config(ConfigError),
+    L1(TksError),
+    /// an exception the reference does not catch (exit 1): the last line of its traceback, e.g.
+    /// `FileNotFoundError: [Errno 2] No such file or directory: '<path>'`
+    Uncaught(String),
+}
+
+impl From<ConfigError> for PipeError {
+    fn from(e: ConfigError) -> Self {
+        Self::Config(e)
+    }
+}
+
+impl From<TksError> for PipeError {
+    fn from(e: TksError) -> Self {
+        Self::L1(e)
+    }
+}
+
+pub type PResult<T> = Result<T, PipeError>;
+
+/// `write_json_atomic(path, obj)`: `indent=1, sort_keys=True`, 0600, parent 0700.
+pub fn write_json_atomic(path: &Path, obj: &Value) -> std::io::Result<()> {
+    if let Some(p) = path.parent() {
+        std::fs::create_dir_all(p)?;
+        let _ = std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o700));
+    }
+    tks_pull::make_doc::write_private(
+        path,
+        &tks_core::pyjson::Dumps::default()
+            .indent(1)
+            .sorted(true)
+            .dumps(obj),
+    )
+}
+
+/// `read_json(path, default)`.
+#[must_use]
+pub fn read_json(path: &Path, default: Value) -> Value {
+    std::fs::read_to_string(path)
+        .ok()
+        .and_then(|t| tks_core::json::parse_str(&t).ok())
+        .unwrap_or(default)
+}
+
+/// `json.dumps(x, sort_keys=True)`.
+#[must_use]
+pub fn dumps_sorted(x: &Value) -> String {
+    tks_core::pyjson::Dumps::default().sorted(true).dumps(x)
+}
+
+/// `hashlib.sha256(s).hexdigest()[:n]`.
+#[must_use]
+pub fn sha_hex(s: &str, n: usize) -> String {
+    hex_encode(&Sha256::digest(s.as_bytes()))[..n].to_string()
+}
+
+/// `parse_front_matter(text)` -> (meta, text without it).
+#[must_use]
+pub fn parse_front_matter(text: &str) -> (Map<String, Value>, String) {
+    let Some(rest) = text.strip_prefix("---\n") else {
+        return (Map::new(), text.to_string());
+    };
+    let Some(end) = rest.find("\n---\n") else {
+        return (Map::new(), text.to_string());
+    };
+    let mut meta = Map::new();
+    for line in rest[..end].split('\n') {
+        if tks_pull::pystr::strip(line).is_empty() {
+            continue;
+        }
+        let lc: Vec<char> = line.chars().collect();
+        let Some(m) = FRONT_LINE.fullmatch(&lc) else {
+            return (Map::new(), text.to_string());
+        };
+        let k = m.text(&lc, 1).unwrap_or_default();
+        if !FRONT_KEYS.contains(&k.as_str()) {
+            return (Map::new(), text.to_string());
+        }
+        let v = m.text(&lc, 2).unwrap_or_default();
+        let v = tks_pull::pystr::strip_chars(tks_pull::pystr::strip(&v), "'\"").to_string();
+        if k == "flags" {
+            let inner = tks_pull::pystr::strip_chars(&v, "[]");
+            let fl: Vec<Value> = inner
+                .split(',')
+                .map(tks_pull::pystr::strip)
+                .filter(|x| !x.is_empty())
+                .map(|x| json!(x))
+                .collect();
+            meta.insert(k, Value::Array(fl));
+        } else {
+            meta.insert(k, json!(v));
+        }
+    }
+    (meta, rest[end + 5..].to_string())
+}
+
+/// `YYYY-MM-DD` of a Unix time in UTC.
+#[must_use]
+pub fn utc_day(secs: i64) -> String {
+    tks_pull::make_doc::iso_of(secs)[..10].to_string()
+}
+
+fn mtime_secs(p: &Path) -> i64 {
+    std::fs::metadata(p)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0))
+}
+
+/// `doc_date(path, front, explicit)` -> (date, source).
+pub fn doc_date(
+    path: &Path,
+    front: &Map<String, Value>,
+    explicit: Option<&str>,
+) -> Result<(String, &'static str), String> {
+    for (src, val) in [
+        ("front_matter", front.get("date").map(py_str)),
+        ("argument", explicit.map(str::to_string)),
+    ] {
+        if let Some(v) = val.filter(|v| !v.is_empty()) {
+            if !YMD.full(&v) {
+                return Err(format!("date {v:?} must be YYYY-MM-DD"));
+            }
+            return Ok((v, src));
+        }
+    }
+    let name: Vec<char> = path
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default()
+        .chars()
+        .collect();
+    if let Some(m) = DATE_IN_NAME.search(&name) {
+        return Ok((m.text(&name, 1).unwrap_or_default(), "filename"));
+    }
+    Ok((utc_day(mtime_secs(path)), "mtime"))
+}
+
+fn suffix_of(p: &Path) -> String {
+    let name = p
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
+    // pathlib suffix: the part from the last dot, unless the name starts with it or ends with it
+    match name.rfind('.') {
+        Some(i) if i > 0 && i + 1 < name.len() => name[i..].to_lowercase(),
+        _ => String::new(),
+    }
+}
+
+fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    for e in rd.flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            walk(&p, out);
+        } else {
+            out.push(p);
+        }
+    }
+}
+
+/// `expand_paths(paths)`: files as given; directories recursively (text suffixes, no hidden parts), sorted.
+#[must_use]
+pub fn expand_paths(paths: &[String]) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    for p in paths {
+        let p = crate::config::expand_user(p);
+        if p.is_dir() {
+            let mut all = Vec::new();
+            walk(&p, &mut all);
+            let mut keep: Vec<PathBuf> = all
+                .into_iter()
+                .filter(|f| f.is_file() && TEXT_SUFFIXES.contains(&suffix_of(f).as_str()))
+                .filter(|f| {
+                    f.strip_prefix(&p).is_ok_and(|r| {
+                        !r.components()
+                            .any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
+                    })
+                })
+                .collect();
+            keep.sort_dyn();
+            out.extend(keep);
+        } else {
+            out.push(p);
+        }
+    }
+    out
+}
+
+/// `select_status(client, doc_ids)`: one `tasks.status` call; per document when one is unknown.
+pub fn select_status(client: &L1, doc_ids: Option<&[String]>) -> Result<Vec<Value>, TksError> {
+    let docs = |r: &Value| {
+        r.get("documents")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+    };
+    let Some(ids) = doc_ids.filter(|d| !d.is_empty()) else {
+        return Ok(docs(&client.call("tasks.status", &json!({}))?));
+    };
+    let mut uniq: Vec<String> = Vec::new();
+    for d in ids {
+        if !uniq.contains(d) {
+            uniq.push(d.clone());
+        }
+    }
+    match client.call("tasks.status", &json!({"doc_ids": uniq})) {
+        Ok(r) => return Ok(docs(&r)),
+        Err(e) if e.code != "NOT_FOUND" => return Err(e),
+        Err(_) => {}
+    }
+    let mut out = Vec::new();
+    for did in &uniq {
+        match client.call("tasks.status", &json!({"doc_id": did})) {
+            Ok(r) => out.extend(
+                docs(&r)
+                    .into_iter()
+                    .filter(|d| d.get("doc_id").and_then(Value::as_str) == Some(did)),
+            ),
+            Err(e) if e.code != "NOT_FOUND" => return Err(e),
+            Err(_) => {}
+        }
+    }
+    Ok(out)
+}
+
+fn i(v: &Value, k: &str) -> i64 {
+    v.get(k).and_then(Value::as_i64).unwrap_or(0)
+}
+
+/// The pipeline.
+pub struct Pipeline<'a> {
+    pub client: &'a L1,
+    pub state_dir: PathBuf,
+    pub defaults: Map<String, Value>,
+    pub log: &'a ProgressLog,
+    /// rows-a4 (item 8): the workspace root and the run directory when the post-passes run around the reconcile (an in-process client;
+    /// `tks agent run` without `--no-postpass`); `None`: the reconcile alone, as before
+    pub postpass: Option<(PathBuf, PathBuf)>,
+}
+
+impl std::fmt::Debug for Pipeline<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Pipeline")
+            .field("state_dir", &self.state_dir)
+            .finish_non_exhaustive()
+    }
+}
+
+/// `_iso(t)`.
+#[must_use]
+pub fn iso_now() -> String {
+    tks_pull::make_doc::utc_now_iso()
+}
+
+impl<'a> Pipeline<'a> {
+    #[must_use]
+    pub fn new(
+        client: &'a L1,
+        state_dir: PathBuf,
+        defaults: &Map<String, Value>,
+        log: &'a ProgressLog,
+    ) -> Self {
+        let mut d = Map::new();
+        d.insert("fidelity".into(), json!("STT_SUMMARY"));
+        d.insert("flags".into(), json!([]));
+        d.extend(defaults.clone());
+        Self {
+            client,
+            state_dir,
+            defaults: d,
+            log,
+            postpass: None,
+        }
+    }
+
+    fn state_path(&self) -> PathBuf {
+        self.state_dir.join("state.json")
+    }
+
+    #[must_use]
+    pub fn load_state(&self) -> Value {
+        let mut s = read_json(&self.state_path(), json!({}));
+        if !s.is_object() {
+            s = json!({});
+        }
+        if let Value::Object(m) = &mut s {
+            m.entry("documents").or_insert(json!({}));
+        }
+        s
+    }
+
+    /// Save `s`, loaded as `base`: a read-modify-write under `state.json.lock` that keeps a concurrent writer's changes (DY-1).
+    pub fn save_state(&self, base: &Value, s: &Value) -> std::io::Result<()> {
+        crate::statefile::save_merged(
+            &self.state_path(),
+            base,
+            s,
+            |_| self.load_state(),
+            write_json_atomic,
+        )
+        .map(drop)
+    }
+
+    /// `ingest(paths, fidelity, date, flags, key_root)`.
+    #[allow(clippy::too_many_lines)]
+    pub fn ingest(
+        &self,
+        paths: &[String],
+        fidelity: Option<&str>,
+        date: Option<&str>,
+        flags: &[String],
+        key_root: Option<&Path>,
+    ) -> PResult<Value> {
+        let fid = fidelity.map_or_else(|| py_str(&self.defaults["fidelity"]), str::to_string);
+        if !FIDELITIES.contains(&fid.as_str()) {
+            return Err(ConfigError(format!("fidelity must be one of {}", FIDELITIES.join(", "))).into());
+        }
+        let mut base: BTreeSet<String> = self
+            .defaults
+            .get("flags")
+            .and_then(Value::as_array)
+            .map(|a| a.iter().map(py_str).collect())
+            .unwrap_or_default();
+        base.extend(flags.iter().cloned());
+        let bad: Vec<&String> = base.iter().filter(|f| !DOC_FLAGS.contains(&f.as_str())).collect();
+        if !bad.is_empty() {
+            return Err(ConfigError(format!(
+                "unknown document flag(s) {} (allowed: {})",
+                bad.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", "),
+                DOC_FLAGS.join(", ")
+            ))
+            .into());
+        }
+        let mut res = json!({"files": 0, "created": 0, "existing": 0, "revised": 0,
+                             "skipped": {"changed": 0, "not_text": 0, "too_large": 0, "missing": 0, "other": 0},
+                             "chunks": {"new": 0, "changed": 0, "unchanged": 0, "removed": 0}, "date_from_mtime": 0, "doc_ids": [], "items": []});
+        let bump = |res: &mut Value, path: &[&str], by: i64| {
+            let mut v = res;
+            for p in path {
+                v = &mut v[*p];
+            }
+            *v = json!(v.as_i64().unwrap_or(0) + by);
+        };
+        let mut state = self.load_state();
+        let loaded = state.clone();
+        let mut doc_of_key: Map<String, Value> = Map::new();
+        if let Some(docs) = state.get("documents").and_then(Value::as_object) {
+            for (k, v) in docs {
+                if let Some(ek) = v.get("external_key").filter(|x| truthy(x)) {
+                    doc_of_key.insert(py_str(ek), json!(k));
+                }
+            }
+        }
+        for f in expand_paths(paths) {
+            bump(&mut res, &["files"], 1);
+            if !f.is_file() {
+                bump(&mut res, &["skipped", "missing"], 1);
+                continue;
+            }
+            if std::fs::metadata(&f).map_or(0, |m| m.len()) > MAX_DOC_BYTES {
+                bump(&mut res, &["skipped", "too_large"], 1);
+                self.log.event(
+                    "warning",
+                    &[
+                        ("what", json!("document over 1 MiB skipped")),
+                        ("file_index", res["files"].clone()),
+                    ],
+                );
+                continue;
+            }
+            let Ok(raw) = std::fs::read(&f)
+                .map_err(|_| ())
+                .and_then(|b| String::from_utf8(b).map_err(|_| ()))
+            else {
+                bump(&mut res, &["skipped", "not_text"], 1);
+                continue;
+            };
+            let (front, text) = parse_front_matter(&raw);
+            if tks_pull::pystr::strip(&text).is_empty() {
+                bump(&mut res, &["skipped", "not_text"], 1);
+                continue;
+            }
+            let (d, src) = doc_date(&f, &front, date).map_err(ConfigError)?;
+            let mut fl = base.clone();
+            fl.extend(
+                front
+                    .get("flags")
+                    .and_then(Value::as_array)
+                    .map(|a| a.iter().map(py_str).collect::<Vec<_>>())
+                    .unwrap_or_default(),
+            );
+            if let Some(ff) = front.get("fidelity").filter(|v| truthy(v)).map(py_str)
+                && !FIDELITIES.contains(&ff.as_str())
+            {
+                return Err(ConfigError(format!(
+                    "front matter fidelity {ff:?} is not one of {}",
+                    FIDELITIES.join(", ")
+                ))
+                .into());
+            }
+            let abs = std::fs::canonicalize(&f).unwrap_or_else(|_| f.clone());
+            let ek = match front.get("external_key").filter(|v| truthy(v)) {
+                Some(k) => py_str(k),
+                None => match key_root {
+                    Some(kr) => {
+                        let kr = std::fs::canonicalize(kr).unwrap_or_else(|_| kr.to_path_buf());
+                        abs.strip_prefix(&kr)
+                            .map_err(|_| {
+                                ConfigError(format!(
+                                    "{} is not in the subpath of {}",
+                                    abs.display(),
+                                    kr.display()
+                                ))
+                            })?
+                            .to_string_lossy()
+                            .to_string()
+                    }
+                    None => abs.to_string_lossy().to_string(),
+                },
+            };
+            let mut args = Map::new();
+            args.insert("external_key".into(), json!(ek));
+            args.insert("text".into(), json!(text));
+            args.insert("date".into(), json!(d));
+            args.insert(
+                "fidelity".into(),
+                json!(
+                    front
+                        .get("fidelity")
+                        .filter(|v| truthy(v))
+                        .map_or_else(|| fid.clone(), py_str)
+                ),
+            );
+            if !fl.is_empty() {
+                args.insert("flags".into(), json!(fl.iter().collect::<Vec<_>>()));
+            }
+            if let Some(t) = front.get("title").filter(|v| truthy(v)) {
+                args.insert("title".into(), t.clone());
+            }
+            let mut cur = 0i64;
+            if let Some(did) = doc_of_key.get(&ek) {
+                cur = self
+                    .client
+                    .call("documents.get", &json!({"doc_id": did}))
+                    .ok()
+                    .and_then(|r| {
+                        r.get("document")
+                            .and_then(|d| d.get("revision"))
+                            .and_then(Value::as_i64)
+                    })
+                    .unwrap_or(0);
+            }
+            let ident = if cur != 0 {
+                json!([Value::Object(args.clone()), cur])
+            } else {
+                Value::Object(args.clone())
+            };
+            args.insert(
+                "idempotency_key".into(),
+                json!(format!("ing-{}", sha_hex(&dumps_sorted(&ident), 40))),
+            );
+            let r = match self.client.call("documents.put", &Value::Object(args)) {
+                Ok(r) => r,
+                Err(e) if e.code == "TOO_LARGE" => {
+                    bump(&mut res, &["skipped", "too_large"], 1);
+                    continue;
+                }
+                Err(e) => {
+                    bump(&mut res, &["skipped", "other"], 1);
+                    self.log.event(
+                        "warning",
+                        &[("what", json!("documents.put failed")), ("code", json!(e.code))],
+                    );
+                    continue;
+                }
+            };
+            let doc = r.get("document").cloned().unwrap_or_else(|| json!({}));
+            let replayed = r
+                .get("receipt")
+                .and_then(|x| x.get("replayed"))
+                .is_some_and(truthy);
+            let new = r.get("created").is_some_and(truthy) && !replayed;
+            let rd = r.get("revision_diff").cloned().unwrap_or(Value::Null);
+            let revised = truthy(&rd)
+                && !rd.get("unchanged").is_some_and(truthy)
+                && r.get("revision_changed").is_some_and(truthy)
+                && !replayed;
+            if revised {
+                bump(&mut res, &["revised"], 1);
+                for k in ["new", "changed", "unchanged", "removed"] {
+                    bump(
+                        &mut res,
+                        &["chunks", k],
+                        rd.get("chunks")
+                            .and_then(|c| c.get(k))
+                            .and_then(Value::as_i64)
+                            .unwrap_or(0),
+                    );
+                }
+            } else {
+                bump(&mut res, &[if new { "created" } else { "existing" }], 1);
+            }
+            bump(&mut res, &["date_from_mtime"], i64::from(src == "mtime"));
+            let did = str_or_empty(doc.get("doc_id"));
+            if let Some(a) = res["doc_ids"].as_array_mut() {
+                a.push(json!(did));
+            }
+            let mut item = json!({"doc_id": did, "created": new, "date": d, "date_source": src, "flags": fl.iter().collect::<Vec<_>>()});
+            if revised {
+                item["revision"] = rd.get("revision").cloned().unwrap_or(Value::Null);
+                item["chunks"] = rd.get("chunks").cloned().unwrap_or(Value::Null);
+            }
+            if let Some(a) = res["items"].as_array_mut() {
+                a.push(item);
+            }
+            if let Some(docs) = state["documents"].as_object_mut() {
+                let e = docs.entry(did.clone()).or_insert_with(|| json!({}));
+                e["external_key"] = json!(ek);
+            }
+            doc_of_key.insert(ek, json!(did));
+            self.log
+                .event("ingest", &[("doc", json!(did)), ("created", json!(new))]);
+        }
+        self.save_state(&loaded, &state)
+            .map_err(|e| ConfigError(format!("{}: {e}", self.state_path().display())))?;
+        Ok(res)
+    }
+
+    pub fn status(&self) -> Result<Value, TksError> {
+        let st = self.client.call("tasks.status", &json!({}))?;
+        Ok(
+            json!({"documents": st.get("documents").cloned().unwrap_or_else(|| json!([])), "attention": st.get("attention").cloned().unwrap_or_else(|| json!([]))}),
+        )
+    }
+
+    /// Reviewed, and its relations steps answered when it has them.
+    #[must_use]
+    pub fn is_complete(d: &Value) -> bool {
+        i(d, "chunks_total") > 0
+            && i(d, "review_done") >= i(d, "chunks_total")
+            && i(d, "relations_done") >= i(d, "relations_total")
+    }
+
+    pub fn select(&self, doc_ids: Option<&[String]>) -> Result<Vec<Value>, TksError> {
+        select_status(self.client, doc_ids)
+    }
+
+    /// The dry run: plan, read the prompts, no transport.
+    pub fn estimate(
+        &self,
+        opts: &DrainOptions,
+        transport_local: Option<bool>,
+        doc_ids: Option<&[String]>,
+    ) -> Result<Value, TksError> {
+        let flags = FlagCache::new(self.client);
+        let mut plan_args = Map::new();
+        plan_args.insert(
+            "idempotency_key".into(),
+            json!(format!("{}-plan-dry", opts.run_id)),
+        );
+        if let Some(d) = doc_ids.filter(|d| !d.is_empty()) {
+            plan_args.insert("doc_ids".into(), json!(d));
+        }
+        let planned = self.client.call("tasks.plan", &Value::Object(plan_args))?;
+        let mut by_doc: Map<String, Value> = Map::new();
+        for wid in planned
+            .get("work_item_ids")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+        {
+            let w = self
+                .client
+                .call("tasks.get", &json!({"work_item_id": wid, "include_prompt": true}))?
+                .get("work_item")
+                .cloned()
+                .unwrap_or_else(|| json!({}));
+            by_doc.insert(str_or_empty(w.get("doc_id")), w);
+        }
+        let (mut steps_total, mut first_chars, mut est_total) = (0i64, 0i64, 0i64);
+        let (mut withheld, mut items) = (Vec::new(), Vec::new());
+        for d in self.select(doc_ids)? {
+            let did = str_or_empty(d.get("doc_id"));
+            let w = by_doc.get(&did).cloned().unwrap_or_else(|| json!({}));
+            let pr = w.get("prompt").cloned().unwrap_or_else(|| json!({}));
+            let chunks = i(&d, "chunks_total");
+            let categorized = d.get("stage").and_then(Value::as_str) != Some("unplanned")
+                || w.get("kind").and_then(Value::as_str) != Some("categorize_document");
+            let mut remaining = i64::from(!categorized)
+                + (chunks - i(&d, "extract_done")).max(0)
+                + (chunks - i(&d, "review_done")).max(0)
+                + (i(&d, "relations_total") - i(&d, "relations_done")).max(0);
+            if chunks == 0 && !categorized {
+                remaining = 1;
+            }
+            let mut item = json!({"doc_id": did, "stage": d.get("stage").cloned().unwrap_or(Value::Null), "chunks_total": chunks, "steps_remaining": remaining,
+                                  "next_step": w.get("kind").cloned().unwrap_or(Value::Null), "next_prompt_chars": pr.get("chars").cloned().unwrap_or(Value::Null),
+                                  "next_prompt_est_tokens": pr.get("estimated_tokens").cloned().unwrap_or(Value::Null)});
+            let rev = d.get("revision").and_then(Value::as_i64).unwrap_or(1);
+            let fl: Vec<String> = flags
+                .of(&did)?
+                .into_iter()
+                .filter(|f| opts.blocked_flags.contains(f))
+                .collect();
+            if !fl.is_empty() {
+                withheld.push(did.clone());
+            }
+            item["blocked_flags"] = json!(fl);
+            if rev >= 2 {
+                let ru = d.get("reuse").cloned().unwrap_or_else(|| json!({}));
+                let rel_on = i(&d, "relations_total") > 0;
+                let full = 1 + 2 * chunks + if rel_on { chunks } else { 0 };
+                item["revision"] = json!(rev);
+                item["chunks_reused"] = json!(i(&ru, "unchanged"));
+                item["chunks_changed"] = json!(i(&ru, "changed"));
+                item["chunks_new"] = json!(i(&ru, "new"));
+                item["chunks_removed"] = json!(i(&ru, "removed"));
+                item["steps_full_rerun"] = json!(full);
+                if rel_on && chunks > i(&d, "relations_total") {
+                    item["relations_missing_reused"] = json!(chunks - i(&d, "relations_total"));
+                }
+            }
+            steps_total += remaining;
+            first_chars += i(&pr, "chars");
+            est_total += remaining * i(&pr, "chars");
+            items.push(item);
+        }
+        withheld.sort_dyn();
+        Ok(
+            json!({"dry_run": true, "transport_calls": 0, "documents": items, "steps_estimated": steps_total, "first_prompt_chars": first_chars,
+                  "prompt_chars_rough_total": est_total, "withheld_if_transport_not_local": withheld, "transport_local": transport_local,
+                  "note": "steps = categorize + extract per chunk + review per chunk (+ relations per chunk once the document is categorized); later prompts depend on earlier answers, so the total is a rough figure (first-step prompt size x steps)"}),
+        )
+    }
+
+    /// The run: plan, drain, reconcile, apply, report.
+    pub fn run(
+        &self,
+        opts: &mut DrainOptions,
+        transport: &dyn ModelTransport,
+        doc_ids: Option<&[String]>,
+        ingest: Option<&Value>,
+        do_reconcile: bool,
+        drain: Option<&Drain<'_>>,
+    ) -> PResult<Value> {
+        let t0 = crate::runlog::now_secs();
+        let mut report = Map::new();
+        report.insert("run_id".into(), json!(opts.run_id));
+        report.insert("started_at".into(), json!(iso_now()));
+        report.insert("dry_run".into(), json!(false));
+        report.insert("client".into(), json!(self.client.kind));
+        report.insert("transport".into(), json!(transport.name()));
+        report.insert("transport_local".into(), json!(transport.local()));
+        report.insert("allow_hr".into(), json!(false)); // HR-0: the key stays in the report; nothing opens a gate any more
+        if let Some(ing) = ingest.and_then(Value::as_object) {
+            report.insert(
+                "ingest".into(),
+                Value::Object(
+                    ing.iter()
+                        .filter(|(k, _)| *k != "items" && *k != "doc_ids")
+                        .map(|(k, v)| (k.clone(), v.clone()))
+                        .collect(),
+                ),
+            );
+        }
+        self.log.event("phase", &[("phase", json!("plan"))]);
+        let mut plan_args = Map::new();
+        plan_args.insert("idempotency_key".into(), json!(format!("{}-plan", opts.run_id)));
+        if let Some(d) = doc_ids.filter(|d| !d.is_empty()) {
+            plan_args.insert("doc_ids".into(), json!(d));
+        }
+        let plan = self.client.call("tasks.plan", &Value::Object(plan_args))?;
+        report.insert("plan".into(), json!({"created": plan.get("created").cloned().unwrap_or(Value::Null), "existing": plan.get("existing").cloned().unwrap_or(Value::Null),
+                                            "by_kind": plan.get("by_kind").cloned().unwrap_or(Value::Null)}));
+        self.log.event("phase", &[("phase", json!("drain"))]);
+        if let Some(d) = doc_ids.filter(|d| !d.is_empty())
+            && opts.doc_ids.as_ref().is_none_or(Vec::is_empty)
+        {
+            opts.doc_ids = Some(d.to_vec());
+        }
+        let dres = match drain {
+            Some(d) => d.run(),
+            None => Drain::new(self.client, transport, opts.clone(), self.log).run(),
+        };
+        report.insert("drain".into(), dres.to_dict());
+        self.log.event("phase", &[("phase", json!("reconcile"))]);
+        report.insert(
+            "reconcile".into(),
+            if do_reconcile {
+                self.reconcile(doc_ids)?
+            } else {
+                Value::Null
+            },
+        );
+        self.log.event("phase", &[("phase", json!("apply"))]);
+        let summary = self.apply_summary(doc_ids, &dres)?;
+        if let Value::Object(s) = summary {
+            report.extend(s);
+        }
+        report.insert("finished_at".into(), json!(iso_now()));
+        report.insert(
+            "wall_seconds".into(),
+            json!(((crate::runlog::now_secs() - t0) * 1000.0).round() / 1000.0),
+        );
+        let outcome = Self::outcome(&report);
+        report.insert("outcome".into(), json!(outcome));
+        let rep = Value::Object(report);
+        let io = |e: std::io::Error| ConfigError(format!("{}: {e}", self.state_dir.display()));
+        write_json_atomic(
+            &self
+                .state_dir
+                .join("reports")
+                .join(format!("{}.json", opts.run_id)),
+            &rep,
+        )
+        .map_err(io)?;
+        write_json_atomic(&self.state_dir.join("reports").join("latest.json"), &rep).map_err(io)?;
+        Ok(rep)
+    }
+
+    fn reconcile(&self, doc_ids: Option<&[String]>) -> PResult<Value> {
+        let mut state = self.load_state();
+        let loaded = state.clone();
+        let mut ready: Vec<String> = Vec::new();
+        let mut sig: Map<String, Value> = Map::new();
+        for dd in self.select(doc_ids)? {
+            if Self::is_complete(&dd) && i(&dd, "needs_attention") == 0 {
+                let did = str_or_empty(dd.get("doc_id"));
+                let rec = state["documents"].get(&did).cloned().unwrap_or_else(|| json!({}));
+                let rev = dd.get("revision").and_then(Value::as_i64).unwrap_or(1);
+                if rec.get("reconciled_review_done") != dd.get("review_done")
+                    || rec
+                        .get("reconciled_revision")
+                        .and_then(Value::as_i64)
+                        .unwrap_or(1)
+                        != rev
+                {
+                    ready.push(did.clone());
+                    let mut s = json!([dd.get("review_done").cloned().unwrap_or(Value::Null), rev]);
+                    // RP-2: a redone document's reconcile is a new request (its own idempotency key), not a replay of the last one
+                    if let (Some(at), Some(a)) = (rec.get("redo"), s.as_array_mut()) {
+                        a.push(at.clone());
+                    }
+                    sig.insert(did, s);
+                }
+            }
+        }
+        let mut tot = json!({"documents_reconciled": 0, "facts_stored": 0, "facts_staged": 0, "records_stored": 0, "records_merged": 0, "derived_facts": 0,
+                             "clarifications_opened": 0, "issue_codes": {}, "complete": true});
+        let sums: [&str; 7] = [
+            "documents_reconciled",
+            "facts_stored",
+            "facts_staged",
+            "records_stored",
+            "records_merged",
+            "derived_facts",
+            "clarifications_opened",
+        ];
+        // rows-a4 (item 8): every path that reconciles a document runs the post-passes the daily finish runs (RX-6): their sidecars
+        // (`stated_by.json` gives each record the day of the message it sits in) before the reconcile, the fix rules after the apply.
+        // A document reconciled any other way (`tks agent run --docs`, a catch-up, a drain's own reconcile) kept the document's day on
+        // every record of a multi-day thread.
+        let side = match (&self.postpass, ready.is_empty()) {
+            (Some((ws, dir)), false) => Some(crate::postpass::sidecars(ws, &ready, dir)),
+            _ => None,
+        };
+        for chunk in ready.chunks(200) {
+            let mut part: Vec<String> = chunk.to_vec();
+            part.sort_dyn();
+            let any_rev = part.iter().any(|x| sig[x][1].as_i64().unwrap_or(1) > 1);
+            let any_redo = part.iter().any(|x| sig[x].get(2).is_some());
+            let ident = if any_redo {
+                Value::Array(
+                    part.iter()
+                        .map(|x| {
+                            json!([
+                                x,
+                                sig[x][0],
+                                sig[x][1],
+                                sig[x].get(2).cloned().unwrap_or(Value::Null)
+                            ])
+                        })
+                        .collect(),
+                )
+            } else if any_rev {
+                Value::Array(part.iter().map(|x| json!([x, sig[x][0], sig[x][1]])).collect())
+            } else {
+                json!(part)
+            };
+            let key = format!("rec-{}", sha_hex(&tks_core::pyjson::dumps(&ident), 40));
+            let r = self.client.call(
+                "tasks.reconcile",
+                &json!({"doc_ids": part, "idempotency_key": key}),
+            )?;
+            for k in sums {
+                tot[k] = json!(i(&tot, k) + r.get(k).and_then(Value::as_i64).unwrap_or(0));
+            }
+            for iss in r
+                .get("issues")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default()
+            {
+                let c = iss.get("code").map_or_else(|| "ISSUE".to_string(), py_str);
+                let n = tot["issue_codes"].get(&c).and_then(Value::as_i64).unwrap_or(0) + 1;
+                tot["issue_codes"][c.as_str()] = json!(n);
+            }
+            tot["complete"] =
+                json!(tot["complete"].as_bool().unwrap_or(true) && r.get("complete").is_none_or(truthy));
+        }
+        let by_id: Map<String, Value> = if ready.is_empty() {
+            Map::new()
+        } else {
+            self.select(Some(&ready))?
+                .into_iter()
+                .map(|x| (str_or_empty(x.get("doc_id")), x))
+                .collect()
+        };
+        for did in &ready {
+            let b = by_id.get(did).cloned().unwrap_or_else(|| json!({}));
+            if let Some(docs) = state["documents"].as_object_mut() {
+                let e = docs.entry(did.clone()).or_insert_with(|| json!({}));
+                e["reconciled_review_done"] = b.get("review_done").cloned().unwrap_or(Value::Null);
+                if let Some(m) = e.as_object_mut() {
+                    m.shift_remove("redo");
+                }
+                if b.get("revision").and_then(Value::as_i64).unwrap_or(1) > 1 {
+                    e["reconciled_revision"] = b["revision"].clone();
+                }
+            }
+        }
+        self.save_state(&loaded, &state)
+            .map_err(|e| ConfigError(format!("{}: {e}", self.state_path().display())))?;
+        if let (Some(side), Some((ws, dir))) = (side, &self.postpass) {
+            // RP-2: the superseded rows of a redone document go before the fix rules compare rows
+            let pr = crate::postpass::prune_pending(ws, &ready, dir);
+            let mut pp = json!({"sidecars": side});
+            if !pr.is_null() {
+                pp["prune"] = pr;
+            }
+            pp["fixes"] = crate::postpass::fixes(ws, &ready, dir);
+            tot["postpass"] = pp;
+        }
+        tot["documents_ready"] = json!(ready.len());
+        Ok(tot)
+    }
+
+    fn apply_summary(&self, doc_ids: Option<&[String]>, dres: &DrainResult) -> PResult<Value> {
+        let docs = self.select(doc_ids)?;
+        let complete = docs.iter().filter(|x| Self::is_complete(x)).count();
+        let attention = docs.iter().filter(|x| i(x, "needs_attention") > 0).count();
+        let stats = self
+            .client
+            .call("workspace.stats", &json!({}))
+            .unwrap_or_else(|_| json!({}));
+        Ok(
+            json!({"docs": {"selected": docs.len(), "complete": complete, "incomplete": docs.len() - complete, "with_needs_attention": attention,
+                           "withheld_hr": dres.restricted_docs.len(), "withheld_outside_selection": dres.flagged_outside},
+                  "clarifications": {"groups": null, "pending_items": stats.get("pending").cloned().unwrap_or(Value::Null)},
+                  "stats": stats}),
+        )
+    }
+
+    fn outcome(report: &Map<String, Value>) -> &'static str {
+        let d = &report["docs"];
+        let stopped = report["drain"]["stopped_because"].as_str().unwrap_or("");
+        if matches!(
+            stopped,
+            "max_steps"
+                | "max_chars"
+                | "max_tokens"
+                | "max_wall"
+                | "stop_requested"
+                | "worker_error"
+                | "client_error"
+        ) {
+            return "partial";
+        }
+        if i(d, "incomplete") != 0 || i(d, "with_needs_attention") != 0 || i(d, "withheld_hr") != 0 {
+            return "partial";
+        }
+        "ok"
+    }
+
+    /// `review_pack(n, out_dir, kind, min_docs)`: `clarifications.pack` written as `pack.json`, `pack.index.json` and `pack.md`;
+    /// `min_docs` > 1 focuses it (SG-5) and the answer carries the row counts `focus` and `open`.
+    pub fn review_pack(&self, n: i64, out_dir: &Path, kind: &str, min_docs: i64) -> PResult<Value> {
+        let r = self
+            .client
+            .call("clarifications.pack", &pack_args(n, kind, min_docs))?;
+        let qs = r.get("questions").cloned().unwrap_or_else(|| json!([]));
+        let io = |e: std::io::Error| ConfigError(format!("{}: {e}", out_dir.display()));
+        write_json_atomic(&out_dir.join("pack.json"), &qs).map_err(io)?;
+        write_json_atomic(
+            &out_dir.join("pack.index.json"),
+            r.get("index").unwrap_or(&Value::Null),
+        )
+        .map_err(io)?;
+        let md = out_dir.join("pack.md");
+        std::fs::write(&md, render_pack(qs.as_array().map_or(&[][..], Vec::as_slice))).map_err(io)?;
+        let _ = std::fs::set_permissions(&md, std::fs::Permissions::from_mode(0o600));
+        let mut res = json!({"questions": qs.as_array().map_or(0, Vec::len), "pack": out_dir.join("pack.json").to_string_lossy(),
+                  "index": out_dir.join("pack.index.json").to_string_lossy(), "markdown": md.to_string_lossy()});
+        for k in ["focus", "open"] {
+            if let Some(v) = r.get(k) {
+                res[k] = v.clone();
+            }
+        }
+        Ok(res)
+    }
+
+    /// The daily review on a terminal: one key per question, then one `apply_pack`.
+    pub fn review_tty(
+        &self,
+        n: i64,
+        out: &mut dyn Write,
+        inp: &mut dyn BufRead,
+        dry_run: bool,
+        tty: bool,
+        min_docs: i64,
+    ) -> PResult<i32> {
+        let r = self
+            .client
+            .call("clarifications.pack", &pack_args(n, "all", min_docs))?;
+        let qs = r
+            .get("questions")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let mut answers: Vec<Value> = Vec::new();
+        for (ix, q) in qs.iter().enumerate() {
+            let _ = writeln!(
+                out,
+                "\n[{}/{}] {} payoff {}\n{}",
+                ix + 1,
+                qs.len(),
+                str_or_empty(q.get("kind")),
+                py_str_or_blank(q.get("payoff")),
+                str_or_empty(q.get("text"))
+            );
+            if let Some(quote) = q.get("quote").filter(|v| truthy(v)) {
+                let _ = writeln!(out, "  quote: \"{}\"", py_str(quote));
+            }
+            let keys = q
+                .get("keys")
+                .and_then(Value::as_object)
+                .cloned()
+                .unwrap_or_default();
+            let shown: Vec<String> = keys
+                .iter()
+                .map(|(k, v)| {
+                    format!(
+                        "[{k}] {}",
+                        if v.as_str() == Some("other") {
+                            "edit".to_string()
+                        } else {
+                            py_str(v)
+                        }
+                    )
+                })
+                .collect();
+            let _ = writeln!(out, "  {}  [q] stop", shown.join("  "));
+            let _ = out.flush();
+            let mut k;
+            loop {
+                k = getkey(inp, tty);
+                if k == "q" {
+                    break;
+                }
+                if keys.get(&k).and_then(Value::as_str) == Some(SHOW_HELD) {
+                    let _ = writeln!(out, "{}", render_held(q));
+                    continue;
+                }
+                if keys.contains_key(&k) {
+                    break;
+                }
+            }
+            if k == "q" {
+                break;
+            }
+            let v = py_str(&keys[&k]);
+            if v == "other" {
+                let _ = write!(out, "  corrected text: ");
+                let _ = out.flush();
+                let mut line = String::new();
+                let _ = inp.read_line(&mut line);
+                answers.push(json!({"id": q.get("id").cloned().unwrap_or(Value::Null), "other": tks_pull::pystr::strip(&line)}));
+            } else if v != "Skip" {
+                answers.push(json!({"id": q.get("id").cloned().unwrap_or(Value::Null), "choice": v}));
+            }
+        }
+        answers.retain(|a| a.get("choice").is_some_and(truthy) || a.get("other").is_some_and(truthy));
+        if answers.is_empty() {
+            let _ = writeln!(out, "nothing to apply");
+            return Ok(0);
+        }
+        let index = r.get("index").cloned().unwrap_or(Value::Null);
+        let key = format!("tty-{}", sha_hex(&dumps_sorted(&json!([index, answers])), 40));
+        let res = self.client.call(
+            "clarifications.apply_pack",
+            &json!({"index": index, "answers": answers, "dry_run": dry_run, "idempotency_key": key}),
+        )?;
+        let errors = res.get("errors").and_then(Value::as_array).map_or(0, Vec::len);
+        let _ = writeln!(
+            out,
+            "{} {} answer(s), {errors} error(s); undo: tks_ws.py api_cli registry events / clarify undo",
+            if dry_run { "would apply" } else { "applied" },
+            py_str(res.get("applied").unwrap_or(&Value::Null))
+        );
+        Ok(if errors == 0 { 0 } else { 3 })
+    }
+
+    /// `review_apply(index_path, answers_path, dry_run)`.
+    pub fn review_apply(&self, index_path: &Path, answers_path: &Path, dry_run: bool) -> PResult<Value> {
+        let read = |p: &Path| -> PResult<Value> {
+            let t = std::fs::read_to_string(p).map_err(|e| ConfigError(format!("{}: {e}", p.display())))?;
+            tks_core::json::parse_str(&t).map_err(|e| ConfigError(format!("{}: {e}", p.display())).into())
+        };
+        let index = read(index_path)?;
+        let raw = read(answers_path)?;
+        let pack_file = index_path.with_file_name("pack.json");
+        let mut qs: Map<String, Value> = Map::new();
+        if pack_file.exists() {
+            for q in read(&pack_file)?.as_array().cloned().unwrap_or_default() {
+                qs.insert(str_or_empty(q.get("id")), q);
+            }
+        }
+        let mut answers = Vec::new();
+        for e in index.as_array().cloned().unwrap_or_default() {
+            let id = str_or_empty(e.get("id"));
+            let mut ans = Map::new();
+            ans.insert("id".into(), e.get("id").cloned().unwrap_or(Value::Null));
+            let mut v = raw.get(&id).cloned();
+            let keys = qs
+                .get(&id)
+                .and_then(|q| q.get("keys"))
+                .and_then(Value::as_object)
+                .cloned()
+                .unwrap_or_default();
+            if let Some(Value::String(s)) = &v {
+                let t = tks_pull::pystr::strip(s).to_lowercase();
+                if tks_pull::pystr::clen(tks_pull::pystr::strip(s)) == 1 && keys.contains_key(&t) {
+                    let mapped = keys[&t].clone();
+                    v = if mapped.as_str() == Some("other") {
+                        None
+                    } else {
+                        Some(mapped)
+                    };
+                }
+            }
+            if let Some(x) = v.filter(truthy) {
+                ans.insert("choice".into(), x);
+            }
+            if let Some(o) = raw
+                .get(format!("{id}_other"))
+                .filter(|o| !tks_pull::pystr::strip(&str_or_empty(Some(o))).is_empty())
+            {
+                ans.insert("other".into(), o.clone());
+            }
+            if ans.len() > 1 {
+                answers.push(Value::Object(ans));
+            }
+        }
+        let key = format!("pack-{}", sha_hex(&dumps_sorted(&json!([index, answers])), 40));
+        Ok(self.client.call(
+            "clarifications.apply_pack",
+            &json!({"index": index, "answers": answers, "dry_run": dry_run, "idempotency_key": key}),
+        )?)
+    }
+}
+
+fn py_str_or_blank(v: Option<&Value>) -> String {
+    v.map_or_else(String::new, py_str)
+}
+
+/// The facts accepting question `q` would leave staged.
+#[must_use]
+pub fn render_held(q: &Value) -> String {
+    let rows = q
+        .get("held_facts")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let held = q
+        .get("effect")
+        .and_then(|e| e.get("held"))
+        .and_then(Value::as_i64)
+        .unwrap_or_else(|| i64::try_from(rows.len()).unwrap_or(0));
+    let mut out = vec![format!("  held if you accept ({held}):")];
+    for h in &rows {
+        let g = |k: &str| h.get(k).map_or_else(|| "None".to_string(), py_str);
+        out.push(format!(
+            "    - {} {} {}: {}",
+            g("subject"),
+            g("predicate"),
+            g("object"),
+            g("reason")
+        ));
+        if let Some(qt) = h.get("quote").filter(|v| truthy(v)) {
+            out.push(format!("      \"{}\"", py_str(qt)));
+        }
+    }
+    let more = held - i64::try_from(rows.len()).unwrap_or(0);
+    if more > 0 {
+        out.push(format!(
+            "    ... and {more} more (`tks --workspace <ws> extract staged --all` lists every held fact)"
+        ));
+    }
+    out.join("\n")
+}
+
+/// `pack.md`.
+#[must_use]
+pub fn render_pack(questions: &[Value]) -> String {
+    let mut out = vec![
+        "# Review".to_string(),
+        String::new(),
+        "Answer each question with one key in answers.json, e.g. {\"q0\": \"a\", \"q1\": \"r\", \"q2\": \"e\", \"q2_other\": \"...\"}.".to_string(),
+        String::new(),
+    ];
+    for q in questions {
+        out.push(format!(
+            "## {}  ({}, payoff {})",
+            str_or_empty(q.get("id")),
+            q.get("kind")
+                .filter(|v| truthy(v))
+                .map_or_else(|| "entity".into(), py_str),
+            q.get("payoff")
+                .filter(|v| truthy(v))
+                .map_or_else(|| "-".into(), py_str)
+        ));
+        out.push(str_or_empty(q.get("text")));
+        if let Some(qt) = q.get("quote").filter(|v| truthy(v)) {
+            out.push(format!("> {}", py_str(qt)));
+        }
+        let keys = q
+            .get("keys")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
+        let shown: Vec<String> = keys
+            .iter()
+            .map(|(k, v)| {
+                format!(
+                    "`{k}` {}",
+                    if v.as_str() == Some("other") {
+                        "edit (free text in <id>_other)".to_string()
+                    } else {
+                        py_str(v)
+                    }
+                )
+            })
+            .collect();
+        if shown.is_empty() {
+            let ch: Vec<String> = q
+                .get("choices")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().map(py_str).collect())
+                .unwrap_or_default();
+            out.push(format!("choices: {}", ch.join(" | ")));
+        } else {
+            out.push(shown.join("  "));
+        }
+        out.push(String::new());
+    }
+    out.join("\n")
+}
+
+/// One key: a raw-mode byte on a terminal, else a line's first character (`q` on end of input).
+fn getkey(inp: &mut dyn BufRead, tty: bool) -> String {
+    if tty {
+        let raw = std::process::Command::new("stty")
+            .args(["-icanon", "-echo", "min", "1"])
+            .stdin(std::process::Stdio::inherit())
+            .status()
+            .is_ok_and(|s| s.success());
+        let mut b = [0u8; 4];
+        let got = std::io::Read::read(&mut std::io::stdin(), &mut b[..1]).unwrap_or(0);
+        if raw {
+            let _ = std::process::Command::new("stty")
+                .args(["icanon", "echo"])
+                .stdin(std::process::Stdio::inherit())
+                .status();
+        }
+        return if got == 0 {
+            "q".into()
+        } else {
+            String::from_utf8_lossy(&b[..1]).to_lowercase()
+        };
+    }
+    let mut ln = String::new();
+    let _ = inp.read_line(&mut ln);
+    let s = tks_pull::pystr::strip(&ln);
+    if s.is_empty() {
+        "q".into()
+    } else {
+        s.chars()
+            .next()
+            .map(|c| c.to_lowercase().collect())
+            .unwrap_or_default()
+    }
+}
+
+/// The `clarifications.pack` request: `min_docs` only when it focuses the review (SG-5), so an unfocused request is as before.
+fn pack_args(n: i64, kind: &str, min_docs: i64) -> Value {
+    let mut a = json!({"limit": n, "kind": kind});
+    if min_docs > 1 {
+        a["min_docs"] = json!(min_docs);
+    }
+    a
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Entity.json",
+  "title": "Entity",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "entity_id": {
+      "$ref": "Common.json#/$defs/EntityId"
+    },
+    "type": {
+      "$ref": "Common.json#/$defs/EntityType"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/Surface"
+      },
+      "minItems": 0,
+      "maxItems": 100,
+      "uniqueItems": true
+    },
+    "definition": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "external_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "ExternalRef.json"
+      },
+      "maxItems": 20
+    },
+    "created_by": {
+      "$ref": "Provenance.json"
+    },
+    "created_at": {
+      "$ref": "Common.json#/$defs/Timestamp"
+    },
+    "updated_at": {
+      "$ref": "Common.json#/$defs/Timestamp"
+    }
+  },
+  "required": [
+    "entity_id",
+    "type",
+    "name",
+    "aliases",
+    "definition",
+    "external_refs",
+    "created_by",
+    "created_at",
+    "updated_at"
+  ],
+  "description": "a Person, Team, Service, Project or Concept in the user's registry"
+}

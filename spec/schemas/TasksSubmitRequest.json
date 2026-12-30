@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TasksSubmitRequest.json",
+  "title": "TasksSubmitRequest",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "work_item_id": {
+      "$ref": "Common.json#/$defs/WorkItemId"
+    },
+    "lease_id": {
+      "$ref": "Common.json#/$defs/LeaseId"
+    },
+    "response": {
+      "$ref": "ModelAnswer.json"
+    },
+    "step_token": {
+      "$ref": "Common.json#/$defs/StepToken"
+    },
+    "guide_version": {
+      "$ref": "Common.json#/$defs/GuideVersion"
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "work_item_id",
+    "lease_id",
+    "response",
+    "idempotency_key"
+  ],
+  "description": "request of tasks.submit"
+}

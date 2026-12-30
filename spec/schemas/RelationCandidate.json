@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/RelationCandidate.json",
+  "title": "RelationCandidate",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "subject": {
+      "$ref": "Common.json#/$defs/Surface"
+    },
+    "predicate": {
+      "$ref": "Common.json#/$defs/Predicate"
+    },
+    "object": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "quote": {
+      "$ref": "Common.json#/$defs/Quote"
+    },
+    "subject_type_guess": {
+      "$ref": "Common.json#/$defs/TypeGuess"
+    },
+    "object_type_guess": {
+      "$ref": "Common.json#/$defs/TypeGuess"
+    },
+    "object_kind": {
+      "type": "string",
+      "enum": [
+        "entity",
+        "value"
+      ]
+    },
+    "object_raw": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "date_direction": {
+      "$ref": "Common.json#/$defs/DateDirection"
+    },
+    "assertion_mode": {
+      "$ref": "Common.json#/$defs/ExtractAssertionMode"
+    },
+    "valid_from": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "valid_from_raw": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    }
+  },
+  "required": [
+    "subject",
+    "predicate",
+    "object",
+    "quote"
+  ],
+  "description": "a relation between two named things in the short format of the relations step (endpoints as written; code resolves them, fills qualifiers, time_resolution and the default assertion_mode OBSERVATION, then validates like a FactCandidate; unknown endpoints are staged, never an error)"
+}

@@ -1,0 +1,15 @@
+{
+  "previous_revision": 1,
+  "unchanged": false,
+  "text_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "chunks": {
+    "new": 0,
+    "changed": 1,
+    "unchanged": 4,
+    "removed": 0,
+    "total": 5
+  },
+  "state_seeded": true,
+  "answers_reused": 12,
+  "warnings": []
+}

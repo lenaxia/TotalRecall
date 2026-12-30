@@ -1,0 +1,33 @@
+{
+  "facts": [
+    {
+      "subject": {
+        "surface": "Priya",
+        "entity_id": "ent_priya",
+        "type_guess": "Person"
+      },
+      "predicate": "owns",
+      "qualifiers": {},
+      "object": {
+        "kind": "entity",
+        "surface": "the sync engine",
+        "entity_id": "ent_sync-engine",
+        "type_guess": "Service"
+      },
+      "valid_from": {
+        "iso": "2026-12-01",
+        "raw": null,
+        "direction": null
+      },
+      "time_resolution": "EXPLICIT_DATE",
+      "assertion_mode": "FORWARD_DECISION",
+      "supersedes_slot": true,
+      "retracts": false,
+      "quote": "Priya now owns the sync engine.",
+      "derived_from": [
+        "cmt_1122334455667788"
+      ]
+    }
+  ],
+  "zz_unknown_property": 1
+}

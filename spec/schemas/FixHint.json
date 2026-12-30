@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/FixHint.json",
+  "title": "FixHint",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "replace",
+        "remove",
+        "add",
+        "choose",
+        "requote",
+        "retry_later",
+        "none"
+      ]
+    },
+    "allowed_values": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 200
+      },
+      "maxItems": 100
+    },
+    "suggested_value": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 0,
+      "maxLength": 500
+    },
+    "instruction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    }
+  },
+  "required": [
+    "action",
+    "allowed_values",
+    "suggested_value",
+    "instruction"
+  ],
+  "description": "machine-readable repair instruction for an LLM caller"
+}

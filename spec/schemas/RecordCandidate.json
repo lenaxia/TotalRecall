@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/RecordCandidate.json",
+  "title": "RecordCandidate",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "$ref": "Common.json#/$defs/RecordKind"
+    },
+    "text": {
+      "$ref": "Common.json#/$defs/ShortText"
+    },
+    "owner": {
+      "oneOf": [
+        {
+          "$ref": "Endpoint.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "subject": {
+      "oneOf": [
+        {
+          "$ref": "Endpoint.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "due": {
+      "oneOf": [
+        {
+          "$ref": "PartialDate.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "$ref": "Common.json#/$defs/RecordStatus"
+    },
+    "quote": {
+      "$ref": "Common.json#/$defs/Quote"
+    }
+  },
+  "required": [
+    "kind",
+    "text",
+    "owner",
+    "subject",
+    "due",
+    "status",
+    "quote"
+  ],
+  "description": "a commitment record a model extracted"
+}

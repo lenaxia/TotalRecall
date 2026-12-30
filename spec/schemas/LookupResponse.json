@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/LookupResponse.json",
+  "title": "LookupResponse",
+  "x-stability": "stable",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "op": {
+          "const": "resolve"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "aliases": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "maxItems": 50
+              },
+              "attributes": {
+                "$ref": "Common.json#/$defs/Attributes"
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 2000,
+                "format": "uri"
+              },
+              "as_of": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 10,
+                "maxLength": 32,
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}(T[0-9:.]+Z)?$"
+              },
+              "quote": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "score": {
+                "$ref": "Common.json#/$defs/Confidence"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "type",
+              "aliases",
+              "attributes",
+              "url",
+              "as_of",
+              "quote",
+              "score"
+            ]
+          },
+          "maxItems": 25
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "v",
+        "op",
+        "candidates",
+        "complete"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "op": {
+          "const": "scope"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "aliases": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "maxItems": 50
+              },
+              "attributes": {
+                "$ref": "Common.json#/$defs/Attributes"
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 2000,
+                "format": "uri"
+              },
+              "quote": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "type",
+              "aliases",
+              "attributes",
+              "url",
+              "quote"
+            ]
+          },
+          "maxItems": 1000
+        },
+        "as_of": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 10,
+          "maxLength": 32
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2000,
+          "format": "uri"
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "v",
+        "op",
+        "members",
+        "as_of",
+        "url",
+        "quote",
+        "complete"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "op": {
+          "const": "define"
+        },
+        "definitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "quote": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 2000,
+                "format": "uri"
+              },
+              "as_of": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 10,
+                "maxLength": 32
+              },
+              "confidence": {
+                "$ref": "Common.json#/$defs/Confidence"
+              },
+              "kind_guess": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/TermKind"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "text",
+              "quote",
+              "url",
+              "as_of",
+              "confidence",
+              "kind_guess"
+            ]
+          },
+          "maxItems": 10
+        }
+      },
+      "required": [
+        "v",
+        "op",
+        "definitions"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "op": {
+          "const": "describe"
+        },
+        "record": {
+          "oneOf": [
+            {
+              "$ref": "SourceRecord.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "op",
+        "record"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "op": {
+          "$ref": "Common.json#/$defs/LookupOp"
+        },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "unsupported",
+                "not_found",
+                "rate_limited",
+                "error"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 500
+            },
+            "retry_after": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 86400
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "retry_after"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "op",
+        "error"
+      ]
+    }
+  ],
+  "description": "answer of an outside source, validated strictly when a model produced it"
+}

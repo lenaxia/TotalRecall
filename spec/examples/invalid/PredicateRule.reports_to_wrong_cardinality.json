@@ -1,0 +1,15 @@
+{
+  "id": "reports_to",
+  "subject_types": [
+    "Person",
+    "Team"
+  ],
+  "object_types": [
+    "Person",
+    "Team"
+  ],
+  "object_kind": "entity",
+  "cardinality": "multi",
+  "recency_first": false,
+  "qualifiers": []
+}

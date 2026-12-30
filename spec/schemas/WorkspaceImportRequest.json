@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/WorkspaceImportRequest.json",
+  "title": "WorkspaceImportRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "ExportRecord.json"
+      },
+      "minItems": 1,
+      "maxItems": 500
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "merge",
+        "replace_empty"
+      ]
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "records",
+    "mode",
+    "dry_run",
+    "idempotency_key"
+  ],
+  "description": "request of workspace.import"
+}

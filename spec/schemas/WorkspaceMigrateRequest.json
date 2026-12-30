@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/WorkspaceMigrateRequest.json",
+  "title": "WorkspaceMigrateRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "dry_run": {
+      "type": "boolean"
+    },
+    "target_schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "dry_run",
+    "idempotency_key"
+  ],
+  "description": "request of workspace.migrate"
+}

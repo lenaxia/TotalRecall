@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Qualifiers.json",
+  "title": "Qualifiers",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "region": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "milestone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    }
+  },
+  "description": "closed per ontology: region applies to owns, milestone to target_date"
+}

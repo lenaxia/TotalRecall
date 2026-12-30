@@ -1,0 +1,24 @@
+{
+  "path": "/facts/0/predicate",
+  "code": "UNKNOWN_PREDICATE",
+  "severity": "error",
+  "message": "predicate 'likes' is not in the ontology",
+  "fix": {
+    "action": "choose",
+    "allowed_values": [
+      "uses",
+      "owns",
+      "reports_to",
+      "member_of",
+      "status",
+      "target_date",
+      "replaces",
+      "part_of",
+      "depends_on",
+      "related_to"
+    ],
+    "suggested_value": "owns",
+    "instruction": "Use one of the allowed predicates; ownership changes use `owns`."
+  },
+  "zz_unknown_property": 1
+}

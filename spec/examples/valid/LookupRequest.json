@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "op": "resolve",
+  "query": {
+    "surface": "Priya N",
+    "type_guess": "Person"
+  }
+}

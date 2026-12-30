@@ -1,0 +1,9 @@
+{
+  "entity_id": "ent_sync-engine",
+  "score": 0.9,
+  "band": "likely_variant",
+  "reasons": [
+    "one token differs by 2 characters"
+  ],
+  "zz_unknown_property": 1
+}

@@ -1,0 +1,17 @@
+{
+  "id": "target_date",
+  "subject_types": [
+    "Person",
+    "Team",
+    "Service",
+    "Project",
+    "Concept"
+  ],
+  "object_types": [],
+  "object_kind": "value",
+  "cardinality": "single",
+  "recency_first": true,
+  "qualifiers": [
+    "milestone"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "status": "RESOLVED",
+  "slot": "?|owns|object=ent_sync-engine",
+  "confirmed": true,
+  "unconfirmed": [],
+  "note": null,
+  "answer": {
+    "entity_id": "ent_priya",
+    "text": "Priya Nair"
+  },
+  "as_of": "2026-12-01",
+  "why": {
+    "mode": "FORWARD_DECISION",
+    "fidelity": "STT_SUMMARY",
+    "edge": true,
+    "source_doc": "doc_5f1c0a9e3b7d42a8c6e1f034",
+    "shadowed": [
+      {
+        "object": "ent_sam",
+        "until": "2026-12-01"
+      }
+    ]
+  },
+  "warning": {
+    "soft_contested": false,
+    "reason": "x",
+    "conflicting_evidence": []
+  },
+  "loose_match": []
+}

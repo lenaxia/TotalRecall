@@ -1,0 +1,25 @@
+[package]
+name = "tks-sdk"
+description = "The Rust SDK of TKS Level 1: one `Api` trait, an in-process `Tks` facade over the engine and an HTTP `Client` that implement it, typed requests and results, the spec error type."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-engine = { workspace = true }
+tks-workspace = { workspace = true }
+tks-store = { workspace = true }
+tks-l1 = { workspace = true }
+tks-tasks = { workspace = true }
+
+serde = { workspace = true }
+serde_json = { workspace = true }
+httparse = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TasksGetResult.json",
+  "title": "TasksGetResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "work_item": {
+      "$ref": "WorkItem.json"
+    }
+  },
+  "required": [
+    "work_item"
+  ],
+  "description": "result of tasks.get"
+}

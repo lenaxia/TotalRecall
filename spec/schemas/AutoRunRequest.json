@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/AutoRunRequest.json",
+  "title": "AutoRunRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "dry_run": {
+      "type": "boolean"
+    },
+    "doc_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/DocId"
+      },
+      "minItems": 1,
+      "maxItems": 200,
+      "uniqueItems": true
+    },
+    "min_confidence": {
+      "$ref": "Common.json#/$defs/Confidence"
+    },
+    "full": {
+      "type": "boolean"
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "idempotency_key"
+  ],
+  "description": "request of auto.run"
+}

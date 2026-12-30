@@ -1,0 +1,265 @@
+{
+ "prog": "tks.split",
+ "usage": "usage: tks.split [-h] [--workspace WORKSPACE] {apply,undo,list} ...\n",
+ "help": "usage: tks.split [-h] [--workspace WORKSPACE] {apply,undo,list} ...\n\nSplit a conflated entity in two (registry event `split`; docs/DECISIONS.md\nEV-8, docs/STATE.md \"Registry log\").\n\npositional arguments:\n  {apply,undo,list}\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --workspace WORKSPACE\n                        workspace directory (default: the environment\n                        workspace)\n",
+ "allow_abbrev": true,
+ "actions": [
+  {
+   "flags": [
+    "-h",
+    "--help"
+   ],
+   "dest": "help",
+   "kind": "help",
+   "nargs": 0,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--workspace"
+   ],
+   "dest": "workspace",
+   "kind": "store",
+   "nargs": null,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [],
+   "dest": "cmd",
+   "kind": "subparsers",
+   "nargs": "A...",
+   "type": null,
+   "choices": [
+    "apply",
+    "undo",
+    "list"
+   ],
+   "default": null,
+   "required": true,
+   "metavar": null,
+   "parsers": {
+    "apply": {
+     "prog": "tks.split apply",
+     "usage": "usage: tks.split apply [-h] --from SOURCE --new-id NEW_ID --name NAME --type\n                       {Person,Team,Service,Project,Concept} --alias ALIAS\n                       --reason REASON [--evidence EVIDENCE] [--dry-run]\n                       [--allow-unspecific]\n",
+     "help": "usage: tks.split apply [-h] --from SOURCE --new-id NEW_ID --name NAME --type\n                       {Person,Team,Service,Project,Concept} --alias ALIAS\n                       --reason REASON [--evidence EVIDENCE] [--dry-run]\n                       [--allow-unspecific]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --from SOURCE\n  --new-id NEW_ID\n  --name NAME\n  --type {Person,Team,Service,Project,Concept}\n  --alias ALIAS\n  --reason REASON\n  --evidence EVIDENCE   DOC=QUOTE (repeatable)\n  --dry-run\n  --allow-unspecific    move single common words too (tks.alias_guard)\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--from"
+       ],
+       "dest": "source",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--new-id"
+       ],
+       "dest": "new_id",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--name"
+       ],
+       "dest": "name",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--type"
+       ],
+       "dest": "type",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": [
+        "Person",
+        "Team",
+        "Service",
+        "Project",
+        "Concept"
+       ],
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--alias"
+       ],
+       "dest": "alias",
+       "kind": "append",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--reason"
+       ],
+       "dest": "reason",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--evidence"
+       ],
+       "dest": "evidence",
+       "kind": "append",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": [],
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--dry-run"
+       ],
+       "dest": "dry_run",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--allow-unspecific"
+       ],
+       "dest": "allow_unspecific",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "undo": {
+     "prog": "tks.split undo",
+     "usage": "usage: tks.split undo [-h] [--force] split_id\n",
+     "help": "usage: tks.split undo [-h] [--force] split_id\n\npositional arguments:\n  split_id\n\noptional arguments:\n  -h, --help  show this help message and exit\n  --force\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "split_id",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--force"
+       ],
+       "dest": "force",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "list": {
+     "prog": "tks.split list",
+     "usage": "usage: tks.split list [-h]\n",
+     "help": "usage: tks.split list [-h]\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

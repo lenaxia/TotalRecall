@@ -1,0 +1,2424 @@
+{
+ "prog": "tks.api_cli",
+ "usage": "usage: tks.api_cli [-h] [--db DB]\n                   {query,ask,documents,search,commitments,asks,entity,entities,timeline,neighbours,neighbors,path,export-graph,reindex,history,diff}\n                   ...\n",
+ "help": "usage: tks.api_cli [-h] [--db DB]\n                   {query,ask,documents,search,commitments,asks,entity,entities,timeline,neighbours,neighbors,path,export-graph,reindex,history,diff}\n                   ...\n\nRetrieval from the shell (read-only: never writes, never seeds).\n\npositional arguments:\n  {query,ask,documents,search,commitments,asks,entity,entities,timeline,neighbours,neighbors,path,export-graph,reindex,history,diff}\n    query               facts + commitments about an entity, surface or phrase\n    ask                 fold one slot (confirmed facts) and list unconfirmed\n                        rows\n    documents           list documents by title words / date / kind / source\n    search              ranked token search over facts, staged facts,\n                        commitments, document titles\n    commitments         commitment records with server-side filters\n    asks                my open asks: what people asked a person to do, by\n                        urgency, with who asked (tks.my_asks)\n    entity              the page of one entity: relations, open actions,\n                        decisions, risks, timeline, documents\n    entities            entities a text names (id, name, alias, Last, First,\n                        first name, variants)\n    timeline            status / target_date values and dated records of a\n                        surface or entity, by document in date order\n    neighbours (neighbors)\n                        what an entity is connected to (graph edges from the\n                        folds, with quotes)\n    path                how two entities are related: shortest paths,\n                        confirmed edges first\n    export-graph        the whole graph for a viewer: GraphML or JSON (no\n                        quotes of possible_hr documents)\n    reindex             rebuild the in-memory search index and print its size\n    history             change over time: every value of a slot (slot),\n                        target-date changes (slips), owner changes (owners),\n                        decision records and what superseded them (decisions);\n                        docs/HISTORY.md\n    diff                what changed between two revisions of a document:\n                        sections, lines, facts and records\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --db DB               database file (default: out/$TKS_DB)\n",
+ "allow_abbrev": true,
+ "actions": [
+  {
+   "flags": [
+    "-h",
+    "--help"
+   ],
+   "dest": "help",
+   "kind": "help",
+   "nargs": 0,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--db"
+   ],
+   "dest": "db",
+   "kind": "store",
+   "nargs": null,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [],
+   "dest": "cmd",
+   "kind": "subparsers",
+   "nargs": "A...",
+   "type": null,
+   "choices": [
+    "query",
+    "ask",
+    "documents",
+    "search",
+    "commitments",
+    "asks",
+    "entity",
+    "entities",
+    "timeline",
+    "neighbours",
+    "neighbors",
+    "path",
+    "export-graph",
+    "reindex",
+    "history",
+    "diff"
+   ],
+   "default": null,
+   "required": true,
+   "metavar": null,
+   "parsers": {
+    "query": {
+     "prog": "tks.api_cli query",
+     "usage": "usage: tks.api_cli query [-h] [--predicate PREDICATE] [--doc DOC]\n                         [--limit LIMIT] [--clean-only] [--weak] [--history]\n                         [--json] [--compact]\n                         text\n",
+     "help": "usage: tks.api_cli query [-h] [--predicate PREDICATE] [--doc DOC]\n                         [--limit LIMIT] [--clean-only] [--weak] [--history]\n                         [--json] [--compact]\n                         text\n\npositional arguments:\n  text\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --predicate PREDICATE\n  --doc DOC             only rows from this source document\n  --limit LIMIT\n  --clean-only          confirmed facts only\n  --weak                also possible_variant matches\n  --history             also rows a newer document revision withdrew\n                        (docs/DOCUMENT_REVISIONS.md)\n  --json\n  --compact             no quotes in the rows (list / count only)\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "text",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--predicate"
+       ],
+       "dest": "predicate",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--limit"
+       ],
+       "dest": "limit",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 50,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--clean-only"
+       ],
+       "dest": "clean_only",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--weak"
+       ],
+       "dest": "weak",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--history"
+       ],
+       "dest": "history",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--json"
+       ],
+       "dest": "json",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--compact"
+       ],
+       "dest": "compact",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "ask": {
+     "prog": "tks.api_cli ask",
+     "usage": "usage: tks.api_cli ask [-h] [--as-of AS_OF] [--object] [--doc DOC]\n                       [--revision REVISION] [--clean-only] [--weak]\n                       [--history] [--json] [--compact]\n                       subject predicate\n",
+     "help": "usage: tks.api_cli ask [-h] [--as-of AS_OF] [--object] [--doc DOC]\n                       [--revision REVISION] [--clean-only] [--weak]\n                       [--history] [--json] [--compact]\n                       subject predicate\n\npositional arguments:\n  subject\n  predicate\n\noptional arguments:\n  -h, --help           show this help message and exit\n  --as-of AS_OF\n  --object             SUBJECT is the object: 'who owns X'\n  --doc DOC            fold only the facts stated in this document (id or\n                       title words)\n  --revision REVISION  with --doc (one document): what that revision stated\n  --clean-only         confirmed facts only\n  --weak               also possible_variant matches\n  --history            also rows a newer document revision withdrew\n                       (docs/DOCUMENT_REVISIONS.md)\n  --json\n  --compact            no quotes in the rows (list / count only)\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "subject",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "predicate",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--as-of"
+       ],
+       "dest": "as_of",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--object"
+       ],
+       "dest": "via_object",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--revision"
+       ],
+       "dest": "revision",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--clean-only"
+       ],
+       "dest": "clean_only",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--weak"
+       ],
+       "dest": "weak",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--history"
+       ],
+       "dest": "history",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--json"
+       ],
+       "dest": "json",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--compact"
+       ],
+       "dest": "compact",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "documents": {
+     "prog": "tks.api_cli documents",
+     "usage": "usage: tks.api_cli documents [-h] [--title TITLE] [--from DATE_FROM]\n                             [--to DATE_TO] [--kind KIND]\n                             [--source-type SOURCE_TYPE] [--possible-hr]\n                             [--no-possible-hr] [--with-rows] [--limit LIMIT]\n                             [--offset OFFSET] [--json]\n",
+     "help": "usage: tks.api_cli documents [-h] [--title TITLE] [--from DATE_FROM]\n                             [--to DATE_TO] [--kind KIND]\n                             [--source-type SOURCE_TYPE] [--possible-hr]\n                             [--no-possible-hr] [--with-rows] [--limit LIMIT]\n                             [--offset OFFSET] [--json]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --title TITLE\n  --from DATE_FROM\n  --to DATE_TO\n  --kind KIND\n  --source-type SOURCE_TYPE\n  --possible-hr\n  --no-possible-hr\n  --with-rows           only documents that have extracted rows\n  --limit LIMIT\n  --offset OFFSET\n  --json\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--title"
+       ],
+       "dest": "title",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--from"
+       ],
+       "dest": "date_from",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--to"
+       ],
+       "dest": "date_to",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--kind"
+       ],
+       "dest": "kind",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--source-type"
+       ],
+       "dest": "source_type",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--possible-hr"
+       ],
+       "dest": "possible_hr",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--no-possible-hr"
+       ],
+       "dest": "possible_hr",
+       "kind": "store_false",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": true,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--with-rows"
+       ],
+       "dest": "with_rows",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--limit"
+       ],
+       "dest": "limit",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 50,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--offset"
+       ],
+       "dest": "offset",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 0,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--json"
+       ],
+       "dest": "json",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "search": {
+     "prog": "tks.api_cli search",
+     "usage": "usage: tks.api_cli search [-h] [--kind KIND] [--since SINCE] [--until UNTIL]\n                          [--doc DOC] [--owner OWNER] [--stated-by STATED_BY]\n                          [--status STATUS] [--predicate PREDICATE]\n                          [--unconfirmed] [--confirmed]\n                          [--match {auto,all,any}] [--limit LIMIT]\n                          [--offset OFFSET] [--detail] [--compact] [--weak]\n                          [--history] [--json]\n                          text\n",
+     "help": "usage: tks.api_cli search [-h] [--kind KIND] [--since SINCE] [--until UNTIL]\n                          [--doc DOC] [--owner OWNER] [--stated-by STATED_BY]\n                          [--status STATUS] [--predicate PREDICATE]\n                          [--unconfirmed] [--confirmed]\n                          [--match {auto,all,any}] [--limit LIMIT]\n                          [--offset OFFSET] [--detail] [--compact] [--weak]\n                          [--history] [--json]\n                          text\n\npositional arguments:\n  text\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --kind KIND           fact | staged | commitment | document (repeatable)\n  --since SINCE\n  --until UNTIL\n  --doc DOC\n  --owner OWNER\n  --stated-by STATED_BY\n                        who wrote the sentence (the author of its\n                        correspondence block); separate from --owner\n  --status STATUS\n  --predicate PREDICATE\n  --unconfirmed\n  --confirmed\n  --match {auto,all,any}\n  --limit LIMIT\n  --offset OFFSET\n  --detail\n  --compact             no quotes in the rows (list / count only)\n  --weak\n  --history             also rows a newer document revision withdrew\n                        (docs/DOCUMENT_REVISIONS.md)\n  --json\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "text",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--kind"
+       ],
+       "dest": "kind",
+       "kind": "append",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--since"
+       ],
+       "dest": "since",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--until"
+       ],
+       "dest": "until",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--owner"
+       ],
+       "dest": "owner",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--stated-by"
+       ],
+       "dest": "stated_by",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--status"
+       ],
+       "dest": "status",
+       "kind": "append",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--predicate"
+       ],
+       "dest": "predicate",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--unconfirmed"
+       ],
+       "dest": "unconfirmed",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--confirmed"
+       ],
+       "dest": "unconfirmed",
+       "kind": "store_false",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": true,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--match"
+       ],
+       "dest": "match",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": [
+        "auto",
+        "all",
+        "any"
+       ],
+       "default": "auto",
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--limit"
+       ],
+       "dest": "limit",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 20,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--offset"
+       ],
+       "dest": "offset",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 0,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--detail"
+       ],
+       "dest": "detail",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--compact"
+       ],
+       "dest": "compact",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--weak"
+       ],
+       "dest": "weak",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--history"
+       ],
+       "dest": "history",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--json"
+       ],
+       "dest": "json",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "commitments": {
+     "prog": "tks.api_cli commitments",
+     "usage": "usage: tks.api_cli commitments [-h] [--text TEXT] [--kind KIND]\n                               [--status STATUS] [--owner OWNER]\n                               [--stated-by STATED_BY] [--for FOR_]\n                               [--subject SUBJECT] [--unresolved-owner]\n                               [--resolved-owner] [--has-owner]\n                               [--due-after DUE_AFTER]\n                               [--due-before DUE_BEFORE] [--has-due]\n                               [--overdue] [--as-of AS_OF] [--since SINCE]\n                               [--until UNTIL] [--doc DOC] [--clean-only]\n                               [--weak] [--history]\n                               [--order {observed,due,relevance}]\n                               [--group-by {doc,owner,entity}] [--with-rows]\n                               [--compact] [--limit LIMIT] [--offset OFFSET]\n                               [--json]\n",
+     "help": "usage: tks.api_cli commitments [-h] [--text TEXT] [--kind KIND]\n                               [--status STATUS] [--owner OWNER]\n                               [--stated-by STATED_BY] [--for FOR_]\n                               [--subject SUBJECT] [--unresolved-owner]\n                               [--resolved-owner] [--has-owner]\n                               [--due-after DUE_AFTER]\n                               [--due-before DUE_BEFORE] [--has-due]\n                               [--overdue] [--as-of AS_OF] [--since SINCE]\n                               [--until UNTIL] [--doc DOC] [--clean-only]\n                               [--weak] [--history]\n                               [--order {observed,due,relevance}]\n                               [--group-by {doc,owner,entity}] [--with-rows]\n                               [--compact] [--limit LIMIT] [--offset OFFSET]\n                               [--json]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --text TEXT\n  --kind KIND\n  --status STATUS\n  --owner OWNER\n  --stated-by STATED_BY\n                        who wrote the sentence (the author of its\n                        correspondence block); separate from --owner\n  --for FOR_            what this person has to act on: owner, or an ask\n                        addressed to them as the workspace owner (addressee)\n  --subject SUBJECT\n  --unresolved-owner\n  --resolved-owner\n  --has-owner\n  --due-after DUE_AFTER\n  --due-before DUE_BEFORE\n  --has-due\n  --overdue\n  --as-of AS_OF\n  --since SINCE\n  --until UNTIL\n  --doc DOC\n  --clean-only\n  --weak\n  --history             also rows a newer document revision withdrew\n                        (docs/DOCUMENT_REVISIONS.md)\n  --order {observed,due,relevance}\n  --group-by {doc,owner,entity}\n  --with-rows\n  --compact             no quotes in the rows (list / count only)\n  --limit LIMIT\n  --offset OFFSET\n  --json\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--text"
+       ],
+       "dest": "text",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--kind"
+       ],
+       "dest": "kind",
+       "kind": "append",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--status"
+       ],
+       "dest": "status",
+       "kind": "append",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--owner"
+       ],
+       "dest": "owner",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--stated-by"
+       ],
+       "dest": "stated_by",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--for"
+       ],
+       "dest": "for_",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--subject"
+       ],
+       "dest": "subject",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--unresolved-owner"
+       ],
+       "dest": "unresolved_owner",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--resolved-owner"
+       ],
+       "dest": "unresolved_owner",
+       "kind": "store_false",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": true,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--has-owner"
+       ],
+       "dest": "has_owner",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--due-after"
+       ],
+       "dest": "due_after",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--due-before"
+       ],
+       "dest": "due_before",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--has-due"
+       ],
+       "dest": "has_due",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--overdue"
+       ],
+       "dest": "overdue",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--as-of"
+       ],
+       "dest": "as_of",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--since"
+       ],
+       "dest": "since",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--until"
+       ],
+       "dest": "until",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--clean-only"
+       ],
+       "dest": "clean_only",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--weak"
+       ],
+       "dest": "weak",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--history"
+       ],
+       "dest": "history",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--order"
+       ],
+       "dest": "order",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": [
+        "observed",
+        "due",
+        "relevance"
+       ],
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--group-by"
+       ],
+       "dest": "group_by",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": [
+        "doc",
+        "owner",
+        "entity"
+       ],
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--with-rows"
+       ],
+       "dest": "with_rows",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--compact"
+       ],
+       "dest": "compact",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--limit"
+       ],
+       "dest": "limit",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 50,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--offset"
+       ],
+       "dest": "offset",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 0,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--json"
+       ],
+       "dest": "json",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "asks": {
+     "prog": "tks.api_cli asks",
+     "usage": "usage: tks.api_cli asks [-h] [--person PERSON] [--as-of AS_OF] [--text TEXT]\n                        [--include-done] [--include-stale] [--include-own]\n                        [--asks-only] [--include-involved]\n                        [--include-lapsed] [--include-waiting]\n                        [--cursor CURSOR] [--limit LIMIT] [--json]\n",
+     "help": "usage: tks.api_cli asks [-h] [--person PERSON] [--as-of AS_OF] [--text TEXT]\n                        [--include-done] [--include-stale] [--include-own]\n                        [--asks-only] [--include-involved]\n                        [--include-lapsed] [--include-waiting]\n                        [--cursor CURSOR] [--limit LIMIT] [--json]\n\noptional arguments:\n  -h, --help       show this help message and exit\n  --person PERSON  entity id, login or name (default: the workspace owner)\n  --as-of AS_OF    YYYY-MM-DD (default: today on the workspace clock)\n  --text TEXT      only asks matching these words\n  --include-done   also finished asks\n  --include-stale  also asks more than a year old (tks.commitment_fix\n                   STALE_AFTER_DAYS)\n  --include-own    also the person's own action items (nobody asked; the\n                   default)\n  --asks-only      only what others asked (leave out the person's own action\n                   items)\n  --include-involved\n                   also the asks that only involve the person (another\n                   person's action, a group ask, an unassigned owner)\n  --include-lapsed   also the short-horizon chat or meeting promises whose\n                   window passed (band lapsed)\n  --include-waiting\n                   also what the person asked other people to do that is\n                   still open (band waiting, with the owner)\n  --cursor CURSOR  next_cursor of the previous page\n  --limit LIMIT\n  --json\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--person"
+       ],
+       "dest": "person",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--as-of"
+       ],
+       "dest": "as_of",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--text"
+       ],
+       "dest": "text",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--include-done"
+       ],
+       "dest": "include_done",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--include-stale"
+       ],
+       "dest": "include_stale",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--include-own"
+       ],
+       "dest": "include_own",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--asks-only"
+       ],
+       "dest": "asks_only",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--include-involved"
+       ],
+       "dest": "include_involved",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--include-lapsed"
+       ],
+       "dest": "include_lapsed",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--include-waiting"
+       ],
+       "dest": "include_waiting",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--cursor"
+       ],
+       "dest": "cursor",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--limit"
+       ],
+       "dest": "limit",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 30,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--json"
+       ],
+       "dest": "json",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "entity": {
+     "prog": "tks.api_cli entity",
+     "usage": "usage: tks.api_cli entity [-h] [--as-of AS_OF] [--doc DOC]\n                          [--revision REVISION] [--clean-only] [--lines LINES]\n                          [--json]\n                          text\n",
+     "help": "usage: tks.api_cli entity [-h] [--as-of AS_OF] [--doc DOC]\n                          [--revision REVISION] [--clean-only] [--lines LINES]\n                          [--json]\n                          text\n\npositional arguments:\n  text\n\noptional arguments:\n  -h, --help           show this help message and exit\n  --as-of AS_OF\n  --doc DOC            one document: what its revision (--revision, else the\n                       one current on --as-of) says about TEXT\n  --revision REVISION\n  --clean-only\n  --lines LINES        text view length (default 80)\n  --json\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "text",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--as-of"
+       ],
+       "dest": "as_of",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--revision"
+       ],
+       "dest": "revision",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--clean-only"
+       ],
+       "dest": "clean_only",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--lines"
+       ],
+       "dest": "lines",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 80,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--json"
+       ],
+       "dest": "json",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "entities": {
+     "prog": "tks.api_cli entities",
+     "usage": "usage: tks.api_cli entities [-h] [--type TYPE] [--limit LIMIT] [--json] text\n",
+     "help": "usage: tks.api_cli entities [-h] [--type TYPE] [--limit LIMIT] [--json] text\n\npositional arguments:\n  text\n\noptional arguments:\n  -h, --help     show this help message and exit\n  --type TYPE\n  --limit LIMIT\n  --json\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "text",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--type"
+       ],
+       "dest": "type",
+       "kind": "append",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--limit"
+       ],
+       "dest": "limit",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 10,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--json"
+       ],
+       "dest": "json",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "timeline": {
+     "prog": "tks.api_cli timeline",
+     "usage": "usage: tks.api_cli timeline [-h] [--docs DOCS] [--per-doc PER_DOC]\n                            [--since SINCE] [--until UNTIL] [--as-of AS_OF]\n                            [--clean-only] [--json]\n                            text\n",
+     "help": "usage: tks.api_cli timeline [-h] [--docs DOCS] [--per-doc PER_DOC]\n                            [--since SINCE] [--until UNTIL] [--as-of AS_OF]\n                            [--clean-only] [--json]\n                            text\n\npositional arguments:\n  text\n\noptional arguments:\n  -h, --help         show this help message and exit\n  --docs DOCS\n  --per-doc PER_DOC\n  --since SINCE\n  --until UNTIL\n  --as-of AS_OF      only what was known on that day\n  --clean-only\n  --json\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "text",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--docs"
+       ],
+       "dest": "docs",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 10,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--per-doc"
+       ],
+       "dest": "per_doc",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 5,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--since"
+       ],
+       "dest": "since",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--until"
+       ],
+       "dest": "until",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--as-of"
+       ],
+       "dest": "as_of",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--clean-only"
+       ],
+       "dest": "clean_only",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--json"
+       ],
+       "dest": "json",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "neighbours": {
+     "prog": "tks.api_cli neighbours",
+     "usage": "usage: tks.api_cli neighbours [-h] [--depth DEPTH] [--kinds KINDS]\n                              [--mentions] [--clean-only] [--as-of AS_OF]\n                              [--lines LINES] [--json]\n                              text\n",
+     "help": "usage: tks.api_cli neighbours [-h] [--depth DEPTH] [--kinds KINDS]\n                              [--mentions] [--clean-only] [--as-of AS_OF]\n                              [--lines LINES] [--json]\n                              text\n\npositional arguments:\n  text\n\noptional arguments:\n  -h, --help     show this help message and exit\n  --depth DEPTH\n  --kinds KINDS  comma list of predicates / inverse names (used_by,\n                 replaced_by, ...) / co_mention\n  --mentions     add co-mention suggestions (never facts)\n  --clean-only   confirmed edges only\n  --as-of AS_OF\n  --lines LINES\n  --json\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "text",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--depth"
+       ],
+       "dest": "depth",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 1,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--kinds"
+       ],
+       "dest": "kinds",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--mentions"
+       ],
+       "dest": "mentions",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--clean-only"
+       ],
+       "dest": "clean_only",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--as-of"
+       ],
+       "dest": "as_of",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--lines"
+       ],
+       "dest": "lines",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 80,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--json"
+       ],
+       "dest": "json",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "neighbors": {
+     "prog": "tks.api_cli neighbours",
+     "usage": "usage: tks.api_cli neighbours [-h] [--depth DEPTH] [--kinds KINDS]\n                              [--mentions] [--clean-only] [--as-of AS_OF]\n                              [--lines LINES] [--json]\n                              text\n",
+     "help": "usage: tks.api_cli neighbours [-h] [--depth DEPTH] [--kinds KINDS]\n                              [--mentions] [--clean-only] [--as-of AS_OF]\n                              [--lines LINES] [--json]\n                              text\n\npositional arguments:\n  text\n\noptional arguments:\n  -h, --help     show this help message and exit\n  --depth DEPTH\n  --kinds KINDS  comma list of predicates / inverse names (used_by,\n                 replaced_by, ...) / co_mention\n  --mentions     add co-mention suggestions (never facts)\n  --clean-only   confirmed edges only\n  --as-of AS_OF\n  --lines LINES\n  --json\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "text",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--depth"
+       ],
+       "dest": "depth",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 1,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--kinds"
+       ],
+       "dest": "kinds",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--mentions"
+       ],
+       "dest": "mentions",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--clean-only"
+       ],
+       "dest": "clean_only",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--as-of"
+       ],
+       "dest": "as_of",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--lines"
+       ],
+       "dest": "lines",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 80,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--json"
+       ],
+       "dest": "json",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "path": {
+     "prog": "tks.api_cli path",
+     "usage": "usage: tks.api_cli path [-h] [--max-hops MAX_HOPS] [--mentions] [--clean-only]\n                        [--as-of AS_OF] [--json]\n                        a b\n",
+     "help": "usage: tks.api_cli path [-h] [--max-hops MAX_HOPS] [--mentions] [--clean-only]\n                        [--as-of AS_OF] [--json]\n                        a b\n\npositional arguments:\n  a\n  b\n\noptional arguments:\n  -h, --help           show this help message and exit\n  --max-hops MAX_HOPS\n  --mentions           last resort: co-mentions (never facts)\n  --clean-only         confirmed edges only\n  --as-of AS_OF\n  --json\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "a",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "b",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--max-hops"
+       ],
+       "dest": "max_hops",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 3,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--mentions"
+       ],
+       "dest": "mentions",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--clean-only"
+       ],
+       "dest": "clean_only",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--as-of"
+       ],
+       "dest": "as_of",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--json"
+       ],
+       "dest": "json",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "export-graph": {
+     "prog": "tks.api_cli export-graph",
+     "usage": "usage: tks.api_cli export-graph [-h] [--format {graphml,json}] [--out OUT]\n                                [--mentions] [--clean-only]\n",
+     "help": "usage: tks.api_cli export-graph [-h] [--format {graphml,json}] [--out OUT]\n                                [--mentions] [--clean-only]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --format {graphml,json}\n  --out OUT             file to write (default: stdout)\n  --mentions\n  --clean-only          confirmed edges only\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--format"
+       ],
+       "dest": "format",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": [
+        "graphml",
+        "json"
+       ],
+       "default": "graphml",
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--out"
+       ],
+       "dest": "out",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--mentions"
+       ],
+       "dest": "mentions",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--clean-only"
+       ],
+       "dest": "clean_only",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "reindex": {
+     "prog": "tks.api_cli reindex",
+     "usage": "usage: tks.api_cli reindex [-h]\n",
+     "help": "usage: tks.api_cli reindex [-h]\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "history": {
+     "prog": "tks.api_cli history",
+     "usage": "usage: tks.api_cli history [-h] [--predicate PREDICATE] [--as-of AS_OF]\n                           [--since SINCE] [--until UNTIL] [--doc DOC]\n                           [--revision REVISION] [--only-changed]\n                           [--clean-only] [--limit LIMIT] [--offset OFFSET]\n                           [--json]\n                           {slot,slips,owners,decisions} [text]\n",
+     "help": "usage: tks.api_cli history [-h] [--predicate PREDICATE] [--as-of AS_OF]\n                           [--since SINCE] [--until UNTIL] [--doc DOC]\n                           [--revision REVISION] [--only-changed]\n                           [--clean-only] [--limit LIMIT] [--offset OFFSET]\n                           [--json]\n                           {slot,slips,owners,decisions} [text]\n\npositional arguments:\n  {slot,slips,owners,decisions}\n  text                  the subject (entity or surface); slips / owners /\n                        decisions without it: every subject\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --predicate PREDICATE\n                        slot view: target_date (default), status, owner, or\n                        any predicate\n  --as-of AS_OF         only what was known on that day\n  --since SINCE         slips / owners: changes on or after; decisions:\n                        records stated on or after\n  --until UNTIL\n  --doc DOC             slot view: one document (with --revision)\n  --revision REVISION\n  --only-changed        decisions: only those a later one superseded\n  --clean-only          confirmed facts only\n  --limit LIMIT\n  --offset OFFSET\n  --json\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "view",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": [
+        "slot",
+        "slips",
+        "owners",
+        "decisions"
+       ],
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "text",
+       "kind": "store",
+       "nargs": "?",
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--predicate"
+       ],
+       "dest": "predicate",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--as-of"
+       ],
+       "dest": "as_of",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--since"
+       ],
+       "dest": "since",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--until"
+       ],
+       "dest": "until",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--doc"
+       ],
+       "dest": "doc",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--revision"
+       ],
+       "dest": "revision",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--only-changed"
+       ],
+       "dest": "only_changed",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--clean-only"
+       ],
+       "dest": "clean_only",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--limit"
+       ],
+       "dest": "limit",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 50,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--offset"
+       ],
+       "dest": "offset",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 0,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--json"
+       ],
+       "dest": "json",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "diff": {
+     "prog": "tks.api_cli diff",
+     "usage": "usage: tks.api_cli diff [-h] [--from FROM_REV] [--to TO_REV] [--no-rows]\n                        [--json]\n                        doc_id\n",
+     "help": "usage: tks.api_cli diff [-h] [--from FROM_REV] [--to TO_REV] [--no-rows]\n                        [--json]\n                        doc_id\n\npositional arguments:\n  doc_id\n\noptional arguments:\n  -h, --help       show this help message and exit\n  --from FROM_REV  default: --to minus 1\n  --to TO_REV      default: the current revision\n  --no-rows        text only\n  --json\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "doc_id",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--from"
+       ],
+       "dest": "from_rev",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--to"
+       ],
+       "dest": "to_rev",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--no-rows"
+       ],
+       "dest": "no_rows",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--json"
+       ],
+       "dest": "json",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

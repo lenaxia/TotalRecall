@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TasksStaleGuideResult.json",
+  "title": "TasksStaleGuideResult",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "current_version": {
+      "$ref": "Common.json#/$defs/GuideVersion"
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "doc_id": {
+            "$ref": "Common.json#/$defs/DocId"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "guide_version": {
+                  "$ref": "Common.json#/$defs/GuideVersion"
+                },
+                "steps": {
+                  "$ref": "Common.json#/$defs/Count"
+                }
+              },
+              "required": [
+                "guide_version",
+                "steps"
+              ]
+            },
+            "maxItems": 50
+          },
+          "older": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "guide_version": {
+                  "$ref": "Common.json#/$defs/GuideVersion"
+                },
+                "steps": {
+                  "$ref": "Common.json#/$defs/Count"
+                }
+              },
+              "required": [
+                "guide_version",
+                "steps"
+              ]
+            },
+            "maxItems": 50
+          },
+          "unrecorded": {
+            "$ref": "Common.json#/$defs/Count"
+          }
+        },
+        "required": [
+          "doc_id",
+          "versions",
+          "older",
+          "unrecorded"
+        ]
+      },
+      "maxItems": 1000
+    }
+  },
+  "required": [
+    "current_version",
+    "documents"
+  ],
+  "description": "result of tasks.stale_guide"
+}

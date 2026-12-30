@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DateInfo.json",
+  "title": "DateInfo",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "iso": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "confidence": {
+      "$ref": "Common.json#/$defs/DateConfidence"
+    },
+    "basis": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "direction": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/DateDirection"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "direction_source": {
+      "type": "string",
+      "enum": [
+        "extractor",
+        "cue",
+        "none"
+      ]
+    },
+    "raw": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "llm_iso": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "end": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "precision": {
+      "$ref": "Common.json#/$defs/DatePrecision"
+    },
+    "period": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "time_resolution": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^period:.+$"
+    },
+    "relative_rule": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "anchor": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    }
+  },
+  "required": [
+    "iso",
+    "confidence",
+    "basis",
+    "direction",
+    "direction_source",
+    "raw",
+    "llm_iso",
+    "end",
+    "precision",
+    "period",
+    "time_resolution"
+  ],
+  "description": "how a date was resolved. precision != day means a SPAN: iso is its first day (a storage convenience, never a claim), end its last day, period its label (june, q3, h1, mid-march, 2027); rows written before precision existed read as day. iso is null when the text could not be resolved. basis relative_to_block: a RELATIVE phrase (tomorrow, next week, Friday, by EOD) was resolved against the date of the correspondence block it was written in (relative_rule names the rule, anchor is that date); relative_to_meeting: the same against the meeting date of a meeting summary, relative_to_doc: against the document date; a PERIOD phrase (next week, Q3, end of month) the post-pass flags has iso null, precision period and the phrase slug in period (the text names a span, no day is written)"
+}

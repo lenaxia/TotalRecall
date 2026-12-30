@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ClarificationsAnswerResult.json",
+  "title": "ClarificationsAnswerResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "oneOf": [
+        {
+          "$ref": "Decision.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "applied": {
+      "type": "boolean"
+    },
+    "queued_for_human": {
+      "type": "boolean"
+    },
+    "effects": {
+      "$ref": "DecisionEffects.json"
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "decision",
+    "applied",
+    "queued_for_human",
+    "effects",
+    "receipt"
+  ],
+  "description": "result of clarifications.answer"
+}

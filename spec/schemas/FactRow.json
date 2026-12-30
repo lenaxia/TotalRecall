@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/FactRow.json",
+  "title": "FactRow",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "row_id": {
+      "type": "string",
+      "minLength": 28,
+      "maxLength": 28,
+      "pattern": "^(fct|stg)_[0-9a-f]{24}$"
+    },
+    "confirmed": {
+      "type": "boolean"
+    },
+    "claim_key": {
+      "$ref": "Common.json#/$defs/ClaimKey"
+    },
+    "slot_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 420
+    },
+    "subject": {
+      "$ref": "Endpoint.json"
+    },
+    "predicate": {
+      "$ref": "Common.json#/$defs/Predicate"
+    },
+    "qualifiers": {
+      "$ref": "Qualifiers.json"
+    },
+    "object": {
+      "$ref": "ObjectRef.json"
+    },
+    "valid_from": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "observed_at": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "assertion_mode": {
+      "$ref": "Common.json#/$defs/AssertionMode"
+    },
+    "time_resolution": {
+      "$ref": "Common.json#/$defs/TimeResolution"
+    },
+    "fidelity": {
+      "$ref": "Common.json#/$defs/Fidelity"
+    },
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "quote": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Quote"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "quote_truncated": {
+      "type": "boolean"
+    },
+    "staged_status": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/StagedStatus"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reason": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/StagedReason"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reason_detail": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/StagedFlag"
+      },
+      "minItems": 0,
+      "maxItems": 11,
+      "uniqueItems": true
+    },
+    "date_confidence": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/DateConfidence"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "match": {
+      "$ref": "Common.json#/$defs/QueryMatch"
+    },
+    "match_score": {
+      "$ref": "Common.json#/$defs/Confidence"
+    },
+    "match_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "maxItems": 10
+    },
+    "matched_entity": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/EntityId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "matched_surface": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Surface"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "loose_links": {
+      "type": "array",
+      "items": {
+        "$ref": "LooseLink.json"
+      },
+      "maxItems": 5
+    },
+    "provenance_note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "object_display": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "doc_title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "doc_date": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "doc_kind": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "older_revision": {
+      "type": "boolean"
+    },
+    "withdrawn_in_revision": {
+      "type": "integer",
+      "minimum": 2
+    }
+  },
+  "required": [
+    "row_id",
+    "confirmed",
+    "claim_key",
+    "slot_key",
+    "subject",
+    "predicate",
+    "qualifiers",
+    "object",
+    "valid_from",
+    "observed_at",
+    "assertion_mode",
+    "time_resolution",
+    "fidelity",
+    "doc_id",
+    "quote",
+    "staged_status",
+    "reason",
+    "reason_detail",
+    "flags",
+    "date_confidence",
+    "match",
+    "match_score",
+    "match_reasons",
+    "matched_entity",
+    "matched_surface",
+    "loose_links",
+    "provenance_note",
+    "object_display"
+  ],
+  "description": "unified retrieval row: a Fact (confirmed true) or a StagedFact (confirmed false); object_display is set for target_date rows and never shows a month/quarter/half/year as a day ('Jun 2027 (month)', 'Q3 2027 (quarter)', '2029 (year)')"
+}

@@ -1,0 +1,19 @@
+{
+  "format": 12345,
+  "nodes": [
+    {
+      "entity_id": "ent_sync-engine",
+      "name": "Sync Engine",
+      "type": "Service"
+    }
+  ],
+  "edges": [],
+  "counts": {
+    "nodes": 1,
+    "edges": 0,
+    "confirmed": 0,
+    "staged": 0,
+    "co_mentions": 0,
+    "quotes_withheld": 0
+  }
+}

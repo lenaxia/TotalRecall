@@ -1,0 +1,19 @@
+{
+  "id": "depends_on",
+  "subject_types": [
+    "Team",
+    "Service",
+    "Project",
+    "Concept"
+  ],
+  "object_types": [
+    "Team",
+    "Service",
+    "Project",
+    "Concept"
+  ],
+  "object_kind": "entity",
+  "cardinality": "multi",
+  "recency_first": false,
+  "qualifiers": []
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DocumentsPutResult.json",
+  "title": "DocumentsPutResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "document": {
+      "$ref": "Document.json"
+    },
+    "created": {
+      "type": "boolean"
+    },
+    "revision_changed": {
+      "type": "boolean"
+    },
+    "chunks": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "revision_diff": {
+      "$ref": "RevisionDiff.json"
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "document",
+    "created",
+    "revision_changed",
+    "chunks",
+    "receipt"
+  ],
+  "description": "result of documents.put"
+}

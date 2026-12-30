@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ClarificationGroup.json",
+  "title": "ClarificationGroup",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "group_id": {
+      "$ref": "Common.json#/$defs/ClarificationGroupId"
+    },
+    "members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "surface": {
+            "$ref": "Common.json#/$defs/Surface"
+          },
+          "doc_count": {
+            "$ref": "Common.json#/$defs/Count"
+          }
+        },
+        "required": [
+          "surface",
+          "doc_count"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 50
+    },
+    "type_guess": {
+      "$ref": "Common.json#/$defs/TypeGuess"
+    },
+    "kind": {
+      "$ref": "Common.json#/$defs/GroupKind"
+    },
+    "impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "facts_unblocked": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "commitments_unblocked": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "documents": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "facts_unblocked",
+        "commitments_unblocked",
+        "documents"
+      ]
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "$ref": "Suggestion.json"
+      },
+      "maxItems": 5
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "Evidence.json"
+      },
+      "maxItems": 5
+    },
+    "definition_hint": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "external": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "$ref": "Common.json#/$defs/Slug"
+          },
+          "ext_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "answered",
+              "pending",
+              "blocked"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "ext_id",
+          "name",
+          "state"
+        ]
+      },
+      "maxItems": 5
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "open",
+        "answered",
+        "auto",
+        "stale"
+      ]
+    },
+    "auto_decision_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "group_id",
+    "members",
+    "type_guess",
+    "kind",
+    "impact",
+    "suggestions",
+    "evidence",
+    "definition_hint",
+    "external",
+    "state",
+    "auto_decision_id"
+  ],
+  "description": "variants of one surface that probably name one thing, ranked by what answering unblocks"
+}

@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ExportRecord.json",
+  "title": "ExportRecord",
+  "x-stability": "provisional",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "Common.json#/$defs/Sha256"
+        },
+        "type": {
+          "const": "workspace"
+        },
+        "record": {
+          "$ref": "Workspace.json"
+        }
+      },
+      "required": [
+        "seq",
+        "digest",
+        "type",
+        "record"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "Common.json#/$defs/Sha256"
+        },
+        "type": {
+          "const": "document"
+        },
+        "record": {
+          "$ref": "Document.json"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 0,
+          "maxLength": 1048576
+        }
+      },
+      "required": [
+        "seq",
+        "digest",
+        "type",
+        "record",
+        "text"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "Common.json#/$defs/Sha256"
+        },
+        "type": {
+          "const": "entity"
+        },
+        "record": {
+          "$ref": "Entity.json"
+        }
+      },
+      "required": [
+        "seq",
+        "digest",
+        "type",
+        "record"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "Common.json#/$defs/Sha256"
+        },
+        "type": {
+          "const": "decision"
+        },
+        "record": {
+          "$ref": "Decision.json"
+        }
+      },
+      "required": [
+        "seq",
+        "digest",
+        "type",
+        "record"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "Common.json#/$defs/Sha256"
+        },
+        "type": {
+          "const": "fact"
+        },
+        "record": {
+          "$ref": "Fact.json"
+        }
+      },
+      "required": [
+        "seq",
+        "digest",
+        "type",
+        "record"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "Common.json#/$defs/Sha256"
+        },
+        "type": {
+          "const": "staged_fact"
+        },
+        "record": {
+          "$ref": "StagedFact.json"
+        }
+      },
+      "required": [
+        "seq",
+        "digest",
+        "type",
+        "record"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "Common.json#/$defs/Sha256"
+        },
+        "type": {
+          "const": "commitment"
+        },
+        "record": {
+          "$ref": "Commitment.json"
+        }
+      },
+      "required": [
+        "seq",
+        "digest",
+        "type",
+        "record"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "Common.json#/$defs/Sha256"
+        },
+        "type": {
+          "const": "term_evidence"
+        },
+        "record": {
+          "$ref": "TermEvidence.json"
+        }
+      },
+      "required": [
+        "seq",
+        "digest",
+        "type",
+        "record"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "Common.json#/$defs/Sha256"
+        },
+        "type": {
+          "const": "external_ref"
+        },
+        "record": {
+          "$ref": "ExternalRef.json"
+        }
+      },
+      "required": [
+        "seq",
+        "digest",
+        "type",
+        "record"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "Common.json#/$defs/Sha256"
+        },
+        "type": {
+          "const": "audit_event"
+        },
+        "record": {
+          "$ref": "AuditEvent.json"
+        }
+      },
+      "required": [
+        "seq",
+        "digest",
+        "type",
+        "record"
+      ]
+    }
+  ],
+  "description": "one line of an export file (JSON Lines); import replays them in seq order"
+}

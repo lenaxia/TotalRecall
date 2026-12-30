@@ -1,0 +1,32 @@
+[package]
+name = "tks-agent"
+description = "Level 2 of TKS: config, model transports, the drain with crash resume, the pipeline, the next / answer queue, add, the review loop, and the unattended daily run. Talks to Level 1 only through tks-sdk."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-sdk = { workspace = true }
+tks-core = { workspace = true }
+tks-pull = { workspace = true }
+tks-backup = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-tasks = { workspace = true }
+tks-passes-cli = { workspace = true }
+tks-commitment-fix = { workspace = true }
+tks-asks = { workspace = true }
+tks-workspace = { workspace = true }
+tks-anchors = { workspace = true }
+tks-triage = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+signal-hook = { workspace = true }
+
+[dev-dependencies]
+rusqlite = { workspace = true }
+tks-store = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

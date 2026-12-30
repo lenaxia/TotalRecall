@@ -1,0 +1,7 @@
+{
+  "subject_type": "Person",
+  "object_type": "Service",
+  "cardinality": "multi",
+  "recency_first": false,
+  "ontology_version": 5
+}

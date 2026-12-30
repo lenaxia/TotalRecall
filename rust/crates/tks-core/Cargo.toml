@@ -1,0 +1,17 @@
+[package]
+name = "tks-core"
+description = "TKS core types: stable error codes (spec/errors.json) and the neutral fault kinds of pure functions. Also the modules ids (tks/ids.py, store.fact_ids), pyval (Python value semantics) and pyjson (json.dumps bytes), the crates tks-ids, tks-pyval and tks-pyjson until simp-c (SC-1); numeric (tks/numeric.py score quantisation), the crate tks-numeric until simp-d (SD-1)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+regex = { workspace = true }
+unicode-general-category = { workspace = true }
+
+[lints]
+workspace = true

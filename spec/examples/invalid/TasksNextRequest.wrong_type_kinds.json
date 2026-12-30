@@ -1,0 +1,10 @@
+{
+  "worker": {
+    "id": "agent-a",
+    "kind": "agent",
+    "model": null
+  },
+  "kinds": "not-a-list",
+  "max_items": 1,
+  "idempotency_key": "idem-2026-12-08-0001"
+}

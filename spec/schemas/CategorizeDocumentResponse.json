@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/CategorizeDocumentResponse.json",
+  "title": "CategorizeDocumentResponse",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "category_type": {
+      "$ref": "Common.json#/$defs/CategoryType"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "chunk_labels": {
+            "type": "array",
+            "items": {
+              "$ref": "Common.json#/$defs/ChunkLabel"
+            },
+            "minItems": 1,
+            "maxItems": 200,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "name",
+          "chunk_labels"
+        ]
+      },
+      "maxItems": 50
+    },
+    "key_terms": {
+      "type": "array",
+      "items": {
+        "$ref": "TermItem.json"
+      },
+      "maxItems": 25
+    },
+    "expected_item_kinds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "$ref": "Common.json#/$defs/ItemKind"
+          },
+          "min": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "max": {
+            "$ref": "Common.json#/$defs/Count"
+          }
+        },
+        "required": [
+          "kind",
+          "min",
+          "max"
+        ]
+      },
+      "maxItems": 10
+    },
+    "reading_notes": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 1000
+    },
+    "suggested_chunking": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/Count"
+      },
+      "minItems": 0,
+      "maxItems": 100,
+      "uniqueItems": true
+    },
+    "step_token": {
+      "$ref": "Common.json#/$defs/StepToken"
+    },
+    "step": {
+      "$ref": "Common.json#/$defs/StepKey"
+    }
+  },
+  "required": [
+    "category",
+    "category_type",
+    "purpose",
+    "topics",
+    "key_terms",
+    "expected_item_kinds",
+    "reading_notes",
+    "suggested_chunking"
+  ],
+  "description": "expected answer of a categorize_document work item (pass 1); min <= max is checked by code"
+}

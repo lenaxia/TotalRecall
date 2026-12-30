@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Evidence.json",
+  "title": "Evidence",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "quote",
+        "source_record",
+        "rule_match",
+        "decision"
+      ]
+    },
+    "doc_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/DocId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "chunk_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/ChunkId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "quote": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Quote"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "span": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "source": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Slug"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ext_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 2000,
+      "format": "uri"
+    },
+    "pattern": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 100
+    }
+  },
+  "required": [
+    "kind",
+    "doc_id",
+    "chunk_id",
+    "quote",
+    "span",
+    "source",
+    "ext_id",
+    "url",
+    "pattern"
+  ],
+  "description": "one piece of evidence behind a decision or derived item"
+}

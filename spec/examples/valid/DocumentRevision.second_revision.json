@@ -1,0 +1,16 @@
+{
+  "revision": 2,
+  "text_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "raw_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "anchor_date": "2026-12-09",
+  "ingested_at": "2026-12-08T19:14:11Z",
+  "supersedes_revision": 1,
+  "chars": 44,
+  "current": true,
+  "chunks": {
+    "new": 0,
+    "changed": 1,
+    "unchanged": 1,
+    "total": 2
+  }
+}

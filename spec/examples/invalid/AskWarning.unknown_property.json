@@ -1,0 +1,12 @@
+{
+  "soft_contested": true,
+  "reason": "ineligible evidence conflicts with the current winner",
+  "conflicting_evidence": [
+    {
+      "object": "2026-09-30",
+      "mode": "BACKGROUND_RESTATEMENT",
+      "valid_from": "2026-11-05"
+    }
+  ],
+  "zz_unknown_property": 1
+}

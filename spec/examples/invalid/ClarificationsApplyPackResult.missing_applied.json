@@ -1,0 +1,13 @@
+{
+  "skipped": 0,
+  "unanswered": 0,
+  "errors": [],
+  "facts_promoted": 2,
+  "owners_bound": 0,
+  "receipt": {
+    "idempotency_key": "idem-2026-12-08-0001",
+    "replayed": false,
+    "audit_id": "aud_0011223344556677",
+    "at": "2026-12-08T19:14:11Z"
+  }
+}

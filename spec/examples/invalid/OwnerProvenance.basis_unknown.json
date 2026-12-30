@@ -1,0 +1,19 @@
+{
+  "rule": null,
+  "item": null,
+  "old_owner": null,
+  "old_due": null,
+  "old_due_raw": null,
+  "owner_dropped": null,
+  "unverified_reason": null,
+  "owner_basis": "guess",
+  "owner_rule": "correspondence_block_author:first_person_commitment",
+  "owner_rule_version": 1,
+  "owner_header": "--- ravi @ 2026-04-10T09:00:00Z (reply)",
+  "owner_block_date": "2026-04-10",
+  "owner_block_style": "separator",
+  "owner_block_confidence": 0.95,
+  "owner_wording": "I'll",
+  "due_basis": null,
+  "due_anchor_header": null
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "fact",
+  "id": "fct_9d8c7b6a5f4e3d2c1b0a9f8e",
+  "score": -1,
+  "complete": true,
+  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "doc_title": "Planning sync",
+  "doc_date": "2026-12-01",
+  "doc_kind": "STT_SUMMARY",
+  "date": "2026-12-01",
+  "text": "Priya now owns the sync engine.",
+  "quote": "Priya now owns the sync engine.",
+  "summary": "ent_priya owns ent_sync-engine",
+  "confirmed": true,
+  "flags": [],
+  "matched": {
+    "units": [
+      "sync engine"
+    ],
+    "via_registry": [],
+    "via_entity": []
+  },
+  "subject": "ent_priya",
+  "predicate": "owns",
+  "object": "ent_sync-engine"
+}

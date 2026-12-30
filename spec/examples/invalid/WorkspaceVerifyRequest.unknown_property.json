@@ -1,0 +1,7 @@
+{
+  "checks": [
+    "ids_rehash",
+    "event_replay"
+  ],
+  "zz_unknown_property": 1
+}

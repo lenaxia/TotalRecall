@@ -1,0 +1,2142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/AskResult.json",
+  "title": "AskResult",
+  "x-stability": "stable",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "RESOLVED"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 420
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "unconfirmed": {
+          "type": "array",
+          "items": {
+            "$ref": "FactRow.json"
+          },
+          "maxItems": 50
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "SlotValue.json"
+          },
+          "maxItems": 200
+        },
+        "doc_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "doc": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "documents": {
+              "type": "array",
+              "items": {
+                "$ref": "Common.json#/$defs/DocId"
+              },
+              "maxItems": 200
+            }
+          },
+          "required": [
+            "doc",
+            "documents"
+          ],
+          "description": "present when `doc` was given: the documents the fold was limited to"
+        },
+        "subject_resolution": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "surface": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "entity_id": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/EntityId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "how": {
+              "type": "string",
+              "enum": [
+                "id",
+                "name",
+                "alias",
+                "surface_match",
+                "first_name",
+                "as_given",
+                "ambiguous"
+              ]
+            }
+          },
+          "required": [
+            "surface",
+            "entity_id",
+            "name",
+            "how"
+          ],
+          "description": "how the subject of the question was resolved through the registry: an entity id as given, a name / alias (after normalisation), the match key of tks.surface_match (`Last, First`, a middle name or initial, a team word), a unique first name, or `as_given` (no entity: the surface is used as written, staged rows may still match it); `ambiguous` accompanies status AMBIGUOUS_SUBJECT"
+        },
+        "related_rows": {
+          "type": "array",
+          "items": {
+            "$ref": "SearchRow.json"
+          },
+          "maxItems": 5
+        },
+        "related_rows_note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "present with related_rows: they are search hits, never an answer"
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "present when the fold decided nothing and `values` is not empty: `N <predicate> values, newest X (doc, date, confirmed|unconfirmed)`"
+        },
+        "history": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "current": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "since": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/IsoDate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "settled",
+                "contested"
+              ]
+            },
+            "doc_id": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "contested_by": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "doc_id": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 200
+                  },
+                  "stated_on": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "doc_id",
+                  "stated_on"
+                ]
+              },
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "current",
+            "since",
+            "state",
+            "doc_id",
+            "note"
+          ],
+          "description": "present when the slot history (facts.history) disagrees with the fold: a stale restatement of a replaced value, or a contradiction left unanswered"
+        },
+        "revision_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "doc_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "current_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision_date": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/IsoDate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "doc_id",
+            "revision",
+            "current_revision",
+            "revision_date"
+          ],
+          "description": "present with `revision` (or doc + as_of on a revised document): the document revision the fold was limited to"
+        },
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "entity_id": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/EntityId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "required": [
+            "entity_id",
+            "text"
+          ],
+          "description": "the answer: an entity id (with its name in text) or a plain value"
+        },
+        "as_of": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/IsoDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "why": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "$ref": "Common.json#/$defs/AssertionMode"
+            },
+            "fidelity": {
+              "$ref": "Common.json#/$defs/Fidelity"
+            },
+            "edge": {
+              "type": "boolean"
+            },
+            "source_doc": {
+              "$ref": "Common.json#/$defs/DocId"
+            },
+            "shadowed": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "object": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "until": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "object",
+                  "until"
+                ]
+              },
+              "maxItems": 50
+            }
+          },
+          "required": [
+            "mode",
+            "fidelity",
+            "edge",
+            "source_doc",
+            "shadowed"
+          ]
+        },
+        "warning": {
+          "oneOf": [
+            {
+              "$ref": "AskWarning.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "loose_match": {
+          "type": "array",
+          "items": {
+            "$ref": "LooseLink.json"
+          },
+          "maxItems": 5
+        }
+      },
+      "required": [
+        "status",
+        "slot",
+        "confirmed",
+        "unconfirmed",
+        "note",
+        "answer",
+        "as_of",
+        "why",
+        "warning",
+        "loose_match"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "CONTESTED"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 420
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "unconfirmed": {
+          "type": "array",
+          "items": {
+            "$ref": "FactRow.json"
+          },
+          "maxItems": 50
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "SlotValue.json"
+          },
+          "maxItems": 200
+        },
+        "doc_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "doc": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "documents": {
+              "type": "array",
+              "items": {
+                "$ref": "Common.json#/$defs/DocId"
+              },
+              "maxItems": 200
+            }
+          },
+          "required": [
+            "doc",
+            "documents"
+          ],
+          "description": "present when `doc` was given: the documents the fold was limited to"
+        },
+        "subject_resolution": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "surface": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "entity_id": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/EntityId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "how": {
+              "type": "string",
+              "enum": [
+                "id",
+                "name",
+                "alias",
+                "surface_match",
+                "first_name",
+                "as_given",
+                "ambiguous"
+              ]
+            }
+          },
+          "required": [
+            "surface",
+            "entity_id",
+            "name",
+            "how"
+          ],
+          "description": "how the subject of the question was resolved through the registry: an entity id as given, a name / alias (after normalisation), the match key of tks.surface_match (`Last, First`, a middle name or initial, a team word), a unique first name, or `as_given` (no entity: the surface is used as written, staged rows may still match it); `ambiguous` accompanies status AMBIGUOUS_SUBJECT"
+        },
+        "related_rows": {
+          "type": "array",
+          "items": {
+            "$ref": "SearchRow.json"
+          },
+          "maxItems": 5
+        },
+        "related_rows_note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "present with related_rows: they are search hits, never an answer"
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "present when the fold decided nothing and `values` is not empty: `N <predicate> values, newest X (doc, date, confirmed|unconfirmed)`"
+        },
+        "history": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "current": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "since": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/IsoDate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "settled",
+                "contested"
+              ]
+            },
+            "doc_id": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "contested_by": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "doc_id": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 200
+                  },
+                  "stated_on": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "doc_id",
+                  "stated_on"
+                ]
+              },
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "current",
+            "since",
+            "state",
+            "doc_id",
+            "note"
+          ],
+          "description": "present when the slot history (facts.history) disagrees with the fold: a stale restatement of a replaced value, or a contradiction left unanswered"
+        },
+        "revision_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "doc_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "current_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision_date": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/IsoDate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "doc_id",
+            "revision",
+            "current_revision",
+            "revision_date"
+          ],
+          "description": "present with `revision` (or doc + as_of on a revised document): the document revision the fold was limited to"
+        },
+        "sides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "object": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "valid_from": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/IsoDate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source_doc": {
+                "$ref": "Common.json#/$defs/DocId"
+              },
+              "claim_key": {
+                "$ref": "Common.json#/$defs/ClaimKey"
+              }
+            },
+            "required": [
+              "object",
+              "valid_from",
+              "source_doc",
+              "claim_key"
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 10
+        }
+      },
+      "required": [
+        "status",
+        "slot",
+        "confirmed",
+        "unconfirmed",
+        "note",
+        "sides"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "DECOMPOSED"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 420
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "unconfirmed": {
+          "type": "array",
+          "items": {
+            "$ref": "FactRow.json"
+          },
+          "maxItems": 50
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "SlotValue.json"
+          },
+          "maxItems": 200
+        },
+        "doc_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "doc": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "documents": {
+              "type": "array",
+              "items": {
+                "$ref": "Common.json#/$defs/DocId"
+              },
+              "maxItems": 200
+            }
+          },
+          "required": [
+            "doc",
+            "documents"
+          ],
+          "description": "present when `doc` was given: the documents the fold was limited to"
+        },
+        "subject_resolution": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "surface": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "entity_id": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/EntityId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "how": {
+              "type": "string",
+              "enum": [
+                "id",
+                "name",
+                "alias",
+                "surface_match",
+                "first_name",
+                "as_given",
+                "ambiguous"
+              ]
+            }
+          },
+          "required": [
+            "surface",
+            "entity_id",
+            "name",
+            "how"
+          ],
+          "description": "how the subject of the question was resolved through the registry: an entity id as given, a name / alias (after normalisation), the match key of tks.surface_match (`Last, First`, a middle name or initial, a team word), a unique first name, or `as_given` (no entity: the surface is used as written, staged rows may still match it); `ambiguous` accompanies status AMBIGUOUS_SUBJECT"
+        },
+        "related_rows": {
+          "type": "array",
+          "items": {
+            "$ref": "SearchRow.json"
+          },
+          "maxItems": 5
+        },
+        "related_rows_note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "present with related_rows: they are search hits, never an answer"
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "present when the fold decided nothing and `values` is not empty: `N <predicate> values, newest X (doc, date, confirmed|unconfirmed)`"
+        },
+        "history": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "current": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "since": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/IsoDate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "settled",
+                "contested"
+              ]
+            },
+            "doc_id": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "contested_by": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "doc_id": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 200
+                  },
+                  "stated_on": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "doc_id",
+                  "stated_on"
+                ]
+              },
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "current",
+            "since",
+            "state",
+            "doc_id",
+            "note"
+          ],
+          "description": "present when the slot history (facts.history) disagrees with the fold: a stale restatement of a replaced value, or a contradiction left unanswered"
+        },
+        "revision_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "doc_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "current_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision_date": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/IsoDate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "doc_id",
+            "revision",
+            "current_revision",
+            "revision_date"
+          ],
+          "description": "present with `revision` (or doc + as_of on a revised document): the document revision the fold was limited to"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "who": {
+                "$ref": "Common.json#/$defs/EntityId"
+              },
+              "qualifiers": {
+                "$ref": "Qualifiers.json"
+              },
+              "since": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/IsoDate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source_doc": {
+                "$ref": "Common.json#/$defs/DocId"
+              }
+            },
+            "required": [
+              "who",
+              "qualifiers",
+              "since",
+              "source_doc"
+            ]
+          },
+          "maxItems": 50
+        },
+        "decomposed_into": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/SlotKey"
+          },
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "status",
+        "slot",
+        "confirmed",
+        "unconfirmed",
+        "note",
+        "members",
+        "decomposed_into"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "SET"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 420
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "unconfirmed": {
+          "type": "array",
+          "items": {
+            "$ref": "FactRow.json"
+          },
+          "maxItems": 50
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "SlotValue.json"
+          },
+          "maxItems": 200
+        },
+        "doc_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "doc": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "documents": {
+              "type": "array",
+              "items": {
+                "$ref": "Common.json#/$defs/DocId"
+              },
+              "maxItems": 200
+            }
+          },
+          "required": [
+            "doc",
+            "documents"
+          ],
+          "description": "present when `doc` was given: the documents the fold was limited to"
+        },
+        "subject_resolution": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "surface": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "entity_id": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/EntityId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "how": {
+              "type": "string",
+              "enum": [
+                "id",
+                "name",
+                "alias",
+                "surface_match",
+                "first_name",
+                "as_given",
+                "ambiguous"
+              ]
+            }
+          },
+          "required": [
+            "surface",
+            "entity_id",
+            "name",
+            "how"
+          ],
+          "description": "how the subject of the question was resolved through the registry: an entity id as given, a name / alias (after normalisation), the match key of tks.surface_match (`Last, First`, a middle name or initial, a team word), a unique first name, or `as_given` (no entity: the surface is used as written, staged rows may still match it); `ambiguous` accompanies status AMBIGUOUS_SUBJECT"
+        },
+        "related_rows": {
+          "type": "array",
+          "items": {
+            "$ref": "SearchRow.json"
+          },
+          "maxItems": 5
+        },
+        "related_rows_note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "present with related_rows: they are search hits, never an answer"
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "present when the fold decided nothing and `values` is not empty: `N <predicate> values, newest X (doc, date, confirmed|unconfirmed)`"
+        },
+        "history": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "current": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "since": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/IsoDate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "settled",
+                "contested"
+              ]
+            },
+            "doc_id": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "contested_by": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "doc_id": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 200
+                  },
+                  "stated_on": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "doc_id",
+                  "stated_on"
+                ]
+              },
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "current",
+            "since",
+            "state",
+            "doc_id",
+            "note"
+          ],
+          "description": "present when the slot history (facts.history) disagrees with the fold: a stale restatement of a replaced value, or a contradiction left unanswered"
+        },
+        "revision_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "doc_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "current_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision_date": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/IsoDate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "doc_id",
+            "revision",
+            "current_revision",
+            "revision_date"
+          ],
+          "description": "present with `revision` (or doc + as_of on a revised document): the document revision the fold was limited to"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "who": {
+                "$ref": "Common.json#/$defs/EntityId"
+              },
+              "since": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/IsoDate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source_doc": {
+                "$ref": "Common.json#/$defs/DocId"
+              },
+              "qualifiers": {
+                "$ref": "Qualifiers.json"
+              }
+            },
+            "required": [
+              "who",
+              "since",
+              "source_doc"
+            ]
+          },
+          "maxItems": 200
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "who": {
+                "$ref": "Common.json#/$defs/EntityId"
+              },
+              "removed_at": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/IsoDate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "qualifiers": {
+                "$ref": "Qualifiers.json"
+              }
+            },
+            "required": [
+              "who",
+              "removed_at"
+            ]
+          },
+          "maxItems": 200
+        },
+        "corroborated_only": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "who": {
+                "$ref": "Common.json#/$defs/EntityId"
+              },
+              "mode": {
+                "$ref": "Common.json#/$defs/AssertionMode"
+              },
+              "qualifiers": {
+                "$ref": "Qualifiers.json"
+              }
+            },
+            "required": [
+              "who",
+              "mode"
+            ]
+          },
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "status",
+        "slot",
+        "confirmed",
+        "unconfirmed",
+        "note",
+        "members",
+        "removed",
+        "corroborated_only"
+      ],
+      "description": "a set predicate (member_of, uses, owns): the live members, newest first by (since, fact id). `who` is the OPEN END of the slot: the subject of each member when the slot is `?|<predicate>|object=<id>` (who uses / owns / is in X), the OBJECT when the slot is `<subject>|<predicate>` (what S uses / owns). `removed` = members whose latest effective event is a retraction; `corroborated_only` = facts that decide nothing (hedged, conditional, restatements, unknown time)"
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "ONLY_EVIDENCE"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 420
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "unconfirmed": {
+          "type": "array",
+          "items": {
+            "$ref": "FactRow.json"
+          },
+          "maxItems": 50
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "SlotValue.json"
+          },
+          "maxItems": 200
+        },
+        "doc_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "doc": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "documents": {
+              "type": "array",
+              "items": {
+                "$ref": "Common.json#/$defs/DocId"
+              },
+              "maxItems": 200
+            }
+          },
+          "required": [
+            "doc",
+            "documents"
+          ],
+          "description": "present when `doc` was given: the documents the fold was limited to"
+        },
+        "subject_resolution": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "surface": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "entity_id": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/EntityId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "how": {
+              "type": "string",
+              "enum": [
+                "id",
+                "name",
+                "alias",
+                "surface_match",
+                "first_name",
+                "as_given",
+                "ambiguous"
+              ]
+            }
+          },
+          "required": [
+            "surface",
+            "entity_id",
+            "name",
+            "how"
+          ],
+          "description": "how the subject of the question was resolved through the registry: an entity id as given, a name / alias (after normalisation), the match key of tks.surface_match (`Last, First`, a middle name or initial, a team word), a unique first name, or `as_given` (no entity: the surface is used as written, staged rows may still match it); `ambiguous` accompanies status AMBIGUOUS_SUBJECT"
+        },
+        "related_rows": {
+          "type": "array",
+          "items": {
+            "$ref": "SearchRow.json"
+          },
+          "maxItems": 5
+        },
+        "related_rows_note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "present with related_rows: they are search hits, never an answer"
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "present when the fold decided nothing and `values` is not empty: `N <predicate> values, newest X (doc, date, confirmed|unconfirmed)`"
+        },
+        "history": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "current": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "since": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/IsoDate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "settled",
+                "contested"
+              ]
+            },
+            "doc_id": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "contested_by": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "doc_id": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 200
+                  },
+                  "stated_on": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "doc_id",
+                  "stated_on"
+                ]
+              },
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "current",
+            "since",
+            "state",
+            "doc_id",
+            "note"
+          ],
+          "description": "present when the slot history (facts.history) disagrees with the fold: a stale restatement of a replaced value, or a contradiction left unanswered"
+        },
+        "revision_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "doc_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "current_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision_date": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/IsoDate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "doc_id",
+            "revision",
+            "current_revision",
+            "revision_date"
+          ],
+          "description": "present with `revision` (or doc + as_of on a revised document): the document revision the fold was limited to"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "object": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "mode": {
+                "$ref": "Common.json#/$defs/AssertionMode"
+              }
+            },
+            "required": [
+              "object",
+              "mode"
+            ]
+          },
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "status",
+        "slot",
+        "confirmed",
+        "unconfirmed",
+        "note",
+        "evidence"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "NO_EVIDENCE"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 420
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "unconfirmed": {
+          "type": "array",
+          "items": {
+            "$ref": "FactRow.json"
+          },
+          "maxItems": 50
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "SlotValue.json"
+          },
+          "maxItems": 200
+        },
+        "doc_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "doc": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "documents": {
+              "type": "array",
+              "items": {
+                "$ref": "Common.json#/$defs/DocId"
+              },
+              "maxItems": 200
+            }
+          },
+          "required": [
+            "doc",
+            "documents"
+          ],
+          "description": "present when `doc` was given: the documents the fold was limited to"
+        },
+        "subject_resolution": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "surface": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "entity_id": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/EntityId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "how": {
+              "type": "string",
+              "enum": [
+                "id",
+                "name",
+                "alias",
+                "surface_match",
+                "first_name",
+                "as_given",
+                "ambiguous"
+              ]
+            }
+          },
+          "required": [
+            "surface",
+            "entity_id",
+            "name",
+            "how"
+          ],
+          "description": "how the subject of the question was resolved through the registry: an entity id as given, a name / alias (after normalisation), the match key of tks.surface_match (`Last, First`, a middle name or initial, a team word), a unique first name, or `as_given` (no entity: the surface is used as written, staged rows may still match it); `ambiguous` accompanies status AMBIGUOUS_SUBJECT"
+        },
+        "related_rows": {
+          "type": "array",
+          "items": {
+            "$ref": "SearchRow.json"
+          },
+          "maxItems": 5
+        },
+        "related_rows_note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "present with related_rows: they are search hits, never an answer"
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "present when the fold decided nothing and `values` is not empty: `N <predicate> values, newest X (doc, date, confirmed|unconfirmed)`"
+        },
+        "history": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "current": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "since": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/IsoDate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "settled",
+                "contested"
+              ]
+            },
+            "doc_id": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "contested_by": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "doc_id": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 200
+                  },
+                  "stated_on": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "doc_id",
+                  "stated_on"
+                ]
+              },
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "current",
+            "since",
+            "state",
+            "doc_id",
+            "note"
+          ],
+          "description": "present when the slot history (facts.history) disagrees with the fold: a stale restatement of a replaced value, or a contradiction left unanswered"
+        },
+        "revision_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "doc_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "current_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision_date": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/IsoDate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "doc_id",
+            "revision",
+            "current_revision",
+            "revision_date"
+          ],
+          "description": "present with `revision` (or doc + as_of on a revised document): the document revision the fold was limited to"
+        }
+      },
+      "required": [
+        "status",
+        "slot",
+        "confirmed",
+        "unconfirmed",
+        "note"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "AMBIGUOUS_SUBJECT"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 420
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "unconfirmed": {
+          "type": "array",
+          "items": {
+            "$ref": "FactRow.json"
+          },
+          "maxItems": 50
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "SlotValue.json"
+          },
+          "maxItems": 200
+        },
+        "doc_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "doc": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "documents": {
+              "type": "array",
+              "items": {
+                "$ref": "Common.json#/$defs/DocId"
+              },
+              "maxItems": 200
+            }
+          },
+          "required": [
+            "doc",
+            "documents"
+          ],
+          "description": "present when `doc` was given: the documents the fold was limited to"
+        },
+        "subject_resolution": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "surface": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "entity_id": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/EntityId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "how": {
+              "type": "string",
+              "enum": [
+                "id",
+                "name",
+                "alias",
+                "surface_match",
+                "first_name",
+                "as_given",
+                "ambiguous"
+              ]
+            }
+          },
+          "required": [
+            "surface",
+            "entity_id",
+            "name",
+            "how"
+          ],
+          "description": "how the subject of the question was resolved through the registry: an entity id as given, a name / alias (after normalisation), the match key of tks.surface_match (`Last, First`, a middle name or initial, a team word), a unique first name, or `as_given` (no entity: the surface is used as written, staged rows may still match it); `ambiguous` accompanies status AMBIGUOUS_SUBJECT"
+        },
+        "related_rows": {
+          "type": "array",
+          "items": {
+            "$ref": "SearchRow.json"
+          },
+          "maxItems": 5
+        },
+        "related_rows_note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "present with related_rows: they are search hits, never an answer"
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "present when the fold decided nothing and `values` is not empty: `N <predicate> values, newest X (doc, date, confirmed|unconfirmed)`"
+        },
+        "history": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "current": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "since": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/IsoDate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "settled",
+                "contested"
+              ]
+            },
+            "doc_id": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "contested_by": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "doc_id": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 200
+                  },
+                  "stated_on": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "doc_id",
+                  "stated_on"
+                ]
+              },
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "current",
+            "since",
+            "state",
+            "doc_id",
+            "note"
+          ],
+          "description": "present when the slot history (facts.history) disagrees with the fold: a stale restatement of a replaced value, or a contradiction left unanswered"
+        },
+        "revision_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "doc_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "current_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision_date": {
+              "oneOf": [
+                {
+                  "$ref": "Common.json#/$defs/IsoDate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "doc_id",
+            "revision",
+            "current_revision",
+            "revision_date"
+          ],
+          "description": "present with `revision` (or doc + as_of on a revised document): the document revision the fold was limited to"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "$ref": "Common.json#/$defs/EntityId"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "type": {
+                "$ref": "Common.json#/$defs/EntityType"
+              },
+              "how": {
+                "type": "string",
+                "enum": [
+                  "id",
+                  "name",
+                  "alias",
+                  "surface_match",
+                  "first_name",
+                  "likely_variant"
+                ]
+              },
+              "score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "docs": {
+                "$ref": "Common.json#/$defs/Count"
+              }
+            },
+            "required": [
+              "entity_id",
+              "name",
+              "type",
+              "how",
+              "score",
+              "docs"
+            ]
+          },
+          "maxItems": 25
+        }
+      },
+      "required": [
+        "status",
+        "slot",
+        "confirmed",
+        "unconfirmed",
+        "note",
+        "candidates"
+      ],
+      "description": "retr3: the subject surface names several entities; `candidates` = id, name, type, how it matched, score, and the number of documents that touch the entity, ordered by docs descending then entity id. Ask again with one entity id. No fold ran: `values` is absent"
+    }
+  ],
+  "description": "the fold of one slot over confirmed facts; shape depends on status"
+}

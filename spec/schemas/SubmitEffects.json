@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/SubmitEffects.json",
+  "title": "SubmitEffects",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "facts_stored": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "facts_staged": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "records_stored": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "entities_proposed": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "terms_recorded": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "clarifications_opened": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "owners_unverified": {
+      "$ref": "Common.json#/$defs/Count"
+    }
+  },
+  "required": [
+    "facts_stored",
+    "facts_staged",
+    "records_stored",
+    "entities_proposed",
+    "terms_recorded",
+    "clarifications_opened",
+    "owners_unverified"
+  ],
+  "description": "what an accepted submission STORED, counted from the stored (validated) answer, never from the raw one; each count is the number of list items of that key, a key the step does not accept counts 0. pass 1: terms_recorded = key_terms, every other count 0. pass 2 / pass 3: facts_stored = facts, records_stored = records, entities_proposed = entities, terms_recorded = new_terms. relations: facts_stored = facts. facts_staged and clarifications_opened are 0 at every step (staging and clarifications happen at reconcile / apply). owners_unverified counts records whose owner the chunk text did not support (owner nulled, record kept)"
+}

@@ -1,0 +1,27 @@
+[package]
+name = "tks-mcp"
+description = "The MCP server of TKS Level 1 over stdio (JSON-RPC 2.0, newline-delimited), the port of tks/mcp_server.py and tks/mcp_daily.py: the daily, spec, legacy and all catalogues over any tks_sdk::Api."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-sdk = { workspace = true }
+tks-l1 = { workspace = true }
+tks-dates = { workspace = true }
+tks-recall = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[build-dependencies]
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tks-core = { workspace = true }
+
+[lints]
+workspace = true

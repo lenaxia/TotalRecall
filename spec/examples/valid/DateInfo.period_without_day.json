@@ -1,0 +1,15 @@
+{
+  "iso": null,
+  "confidence": "medium",
+  "basis": "relative_to_block",
+  "direction": "future",
+  "direction_source": "none",
+  "raw": "next week",
+  "llm_iso": null,
+  "end": null,
+  "precision": "period",
+  "period": "next-week",
+  "time_resolution": null,
+  "relative_rule": "period_week_month",
+  "anchor": "2026-06-03"
+}

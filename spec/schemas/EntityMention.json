@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EntityMention.json",
+  "title": "EntityMention",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "surface": {
+      "$ref": "Common.json#/$defs/Surface"
+    },
+    "type_guess": {
+      "$ref": "Common.json#/$defs/TypeGuess"
+    },
+    "quote": {
+      "$ref": "Common.json#/$defs/Quote"
+    }
+  },
+  "required": [
+    "surface",
+    "type_guess",
+    "quote"
+  ],
+  "description": "a named thing in the records that is not in the known-entity list"
+}

@@ -1,0 +1,210 @@
+// TKS Rust trait sketch (plain text, NOT compiled). GENERATED from the operation catalogue by spec/tools/gen_spec.py.
+//
+// Types: one Rust type per schema file in spec/schemas, generated with serde (`#[serde(deny_unknown_fields)]`).
+//  - closed enums (Common.json $defs with `enum`)      -> `enum` with #[serde(rename_all = "...")] or explicit renames
+//  - oneOf with a const tag (Decision, ReviewQueueItem,  -> `#[serde(tag = "action" | "kind" | "status" | "decision" | "op" | "type")] enum`
+//    AskResult, WorkItemInputs, ExportRecord, ...)
+//  - nullable property                                 -> `Option<T>` (always serialised, as null)
+//  - optional request property (key absent)            -> `Option<T>` with `#[serde(skip_serializing_if = "Option::is_none")]`
+//  - ids and timestamps                                -> newtypes with `TryFrom<String>` enforcing the pattern (invalid states unrepresentable)
+//  - Count/Limit/Confidence                            -> newtypes over u32/u16/f64 with range checks
+// Errors: every method returns Result<_, TksError>; TksError wraps the `Error` schema (code is a closed enum from errors.json).
+// Idempotency: mutating request types carry `idempotency_key: IdempotencyKey` (required).
+// The core performs no network or model I/O: implementations of these traits own storage only.
+
+pub trait Tks {
+    fn capabilities(&self) -> Result<Capabilities, TksError>;
+    fn workspace(&self) -> &dyn WorkspaceApi;
+    fn documents(&self) -> &dyn DocumentsApi;
+    fn tasks(&self) -> &dyn TasksApi;
+    fn facts(&self) -> &dyn FactsApi;
+    fn commitments(&self) -> &dyn CommitmentsApi;
+    fn entities(&self) -> &dyn EntitiesApi;
+    fn clarifications(&self) -> &dyn ClarificationsApi;
+    fn auto(&self) -> &dyn AutoApi;
+    fn sources(&self) -> &dyn SourcesApi;
+    fn eval(&self) -> &dyn EvalApi;
+    fn audit(&self) -> &dyn AuditApi;
+    fn graph(&self) -> &dyn GraphApi;
+    fn registry(&self) -> &dyn RegistryApi;
+}
+
+pub trait WorkspaceApi {
+    /// Capability negotiation: spec/storage/ontology versions, operations, work-item kinds, limits. Call first. [read-only]
+    fn workspace_capabilities(&self, req: WorkspaceCapabilitiesRequest) -> Result<Capabilities, TksError>;
+    /// Create a new workspace (storage + policies). Fails if the location already holds one. [mutating]
+    fn workspace_create(&self, req: WorkspaceCreateRequest) -> Result<WorkspaceCreateResult, TksError>;
+    /// Open an existing workspace and return its descriptor and capabilities. The only place configuration enters. [read-only]
+    fn workspace_open(&self, req: WorkspaceOpenRequest) -> Result<WorkspaceOpenResult, TksError>;
+    /// Apply forward-only storage migrations (transactional; backup reference taken first). dry_run lists the steps. [mutating]
+    fn workspace_migrate(&self, req: WorkspaceMigrateRequest) -> Result<WorkspaceMigrateResult, TksError>;
+    /// Integrity checks: ids re-derive from content, registry events replay to the same state, no orphans, invariants hold. [read-only]
+    fn workspace_verify(&self, req: WorkspaceVerifyRequest) -> Result<WorkspaceVerifyResult, TksError>;
+    /// Page through an export (JSON Lines records in dependency order). Read-only; the file is the client's. [read-only]
+    fn workspace_export(&self, req: WorkspaceExportRequest) -> Result<WorkspaceExportResult, TksError>;
+    /// Replay export records into a workspace (merge, or replace an empty one). dry_run validates only. [mutating]
+    fn workspace_import(&self, req: WorkspaceImportRequest) -> Result<WorkspaceImportResult, TksError>;
+    /// Counts by object and state. [read-only]
+    fn workspace_stats(&self, req: WorkspaceStatsRequest) -> Result<Stats, TksError>;
+}
+
+pub trait DocumentsApi {
+    /// Add a document or a new revision of it (same external_key, changed text). Chunks it deterministically. [mutating]
+    fn documents_put(&self, req: DocumentsPutRequest) -> Result<DocumentsPutResult, TksError>;
+    /// One document; text and chunks only when requested. `revision` selects the text and chunks of an older revision (default: the current one); `document.revision` is always the current revision. [read-only]
+    fn documents_get(&self, req: DocumentsGetRequest) -> Result<DocumentsGetResult, TksError>;
+    /// Every revision of a document, oldest first: text and raw hashes, anchor date, ingest time (metadata), the revision it supersedes and, for a revision >= 2, how many chunks were new / changed / unchanged against its predecessor. A document with one revision lists one. [read-only]
+    fn documents_revisions(&self, req: DocumentsRevisionsRequest) -> Result<DocumentsRevisionsResult, TksError>;
+    /// What changed between two revisions of a document: a section-aware text diff (sections paired by heading, lines diffed) and the facts and records the newer revision added, withdrew or changed (same slot / same record topic). Defaults: to_rev = the current revision, from_rev = to_rev - 1. [read-only]
+    fn documents_diff(&self, req: DocumentsDiffRequest) -> Result<DocumentsDiffResult, TksError>;
+    /// Manifest listing with filters (state, fidelity, flags, age, dates). [read-only]
+    fn documents_list(&self, req: DocumentsListRequest) -> Result<DocumentsListResult, TksError>;
+    /// Soft-delete: the document and its derived rows leave retrieval and the fold; history stays and it can be re-put. [mutating]
+    fn documents_delete(&self, req: DocumentsDeleteRequest) -> Result<DocumentsDeleteResult, TksError>;
+    /// Add or remove document flags (e.g. possible_hr blocks the document from every outside lookup). [mutating]
+    fn documents_flag(&self, req: DocumentsFlagRequest) -> Result<DocumentsFlagResult, TksError>;
+}
+
+pub trait TasksApi {
+    /// Create work items for documents from their state. Deterministic ids: replanning an unchanged document creates nothing. [mutating]
+    fn tasks_plan(&self, req: TasksPlanRequest) -> Result<TasksPlanResult, TksError>;
+    /// One work item, optionally with its rendered prompt. [read-only]
+    fn tasks_get(&self, req: TasksGetRequest) -> Result<TasksGetResult, TksError>;
+    /// Lease the next available work item(s) for a worker (lapsed leases are settled first: attempts + 1). A worker holds at most 10 leases; lease_seconds is clamped to 30..3600. Idempotent per key: a replay returns the same leases. doc_ids: serve only these documents, in this order (not with doc_id); exclude_doc_ids: never these. With either, `waiting` names up to 50 documents skipped because their step is leased elsewhere or must be reviewed by another worker. reclaim_own: the live leases this worker id already holds (on the selected documents) are returned first, same lease id, fresh expiry: a worker restarted after a crash resumes its own items (only for a caller that knows no other process uses the id). [mutating]
+    fn tasks_next(&self, req: TasksNextRequest) -> Result<TasksNextResult, TksError>;
+    /// Extend a lease (never shortens it). A lease that lapsed is gone: the item returned to the pool with attempts + 1 (or needs_attention at max_attempts). [mutating]
+    fn tasks_heartbeat(&self, req: TasksHeartbeatRequest) -> Result<TasksHeartbeatResult, TksError>;
+    /// Submit the answer for a leased work item. Rejection returns issues with fix hints, counts as an attempt and keeps the lease; at max_attempts the item becomes needs_attention and the lease is released. [mutating]
+    fn tasks_submit(&self, req: TasksSubmitRequest) -> Result<SubmitResult, TksError>;
+    /// Give a leased item back. error: back to pending, attempts + 1 (needs_attention at the cap); cannot_do / too_large / privacy_block: needs_attention, attempts unchanged; cancelled_by_user: cancelled. [mutating]
+    fn tasks_release(&self, req: TasksReleaseRequest) -> Result<TasksReleaseResult, TksError>;
+    /// Reopen exactly ONE accepted step: its answer moves to history, every other answer stays, the document's reconcile output is marked stale. The item returns to pending (attempts reset) and gets a new step_token. [mutating]
+    fn tasks_redo(&self, req: TasksRedoRequest) -> Result<TasksRedoResult, TksError>;
+    /// Documents with steps answered under a guide older than min_version (default: the current guide) or under an unrecorded one. [read-only]
+    fn tasks_stale_guide(&self, req: TasksStaleGuideRequest) -> Result<TasksStaleGuideResult, TksError>;
+    /// A person returns a needs_attention (dead) or cancelled item to the pool with attempts reset to 0. [mutating]
+    fn tasks_requeue(&self, req: TasksRequeueRequest) -> Result<TasksRequeueResult, TksError>;
+    /// Progress per document and the items that need a person. relations_total / relations_done count the relations steps (kind extract_relations) of a document that has them (0 / absent otherwise); stage is `reviewed` only when every step of the document is answered, relations steps included. [read-only]
+    fn tasks_status(&self, req: TasksStatusRequest) -> Result<TasksStatusResult, TksError>;
+    /// Deterministic pass 4: merge duplicates, ingest facts/records, stage open-world items, open clarifications, derive, auto-promote. [mutating]
+    fn tasks_reconcile(&self, req: TasksReconcileRequest) -> Result<TasksReconcileResult, TksError>;
+}
+
+pub trait FactsApi {
+    /// Everything known about an entity, surface or text: confirmed and (by default) unconfirmed facts and commitments. [read-only]
+    fn facts_query(&self, req: QueryRequest) -> Result<QueryResult, TksError>;
+    /// Fold one slot over confirmed facts as of a date. via_object answers 'who owns X'; a set predicate (member_of, uses, owns) answers a SET of objects, or with via_object of subjects. Unconfirmed rows ride alongside. [read-only]
+    fn facts_ask(&self, req: AskRequest) -> Result<AskResult, TksError>;
+    /// Ranked token search over facts, staged facts, commitments and document titles (BM25 with a sqrt idf, stemming, phrases, exclusions, registry aliases, filters). Deterministic: same database, same bytes. [read-only]
+    fn facts_search(&self, req: FactsSearchRequest) -> Result<FactsSearchResult, TksError>;
+    /// One claim in full: the fact or staged fact, dismissals, corroboration, links and the decisions that touched it. [read-only]
+    fn facts_describe(&self, req: FactsDescribeRequest) -> Result<FactsDescribeResult, TksError>;
+    /// Mark a claim wrong (claim-keyed: re-extractions of the same claim inherit the dismissal). History is kept. [mutating]
+    fn facts_dismiss(&self, req: FactsDismissRequest) -> Result<FactsDismissResult, TksError>;
+    /// Undo a dismissal. [mutating]
+    fn facts_restore(&self, req: FactsRestoreRequest) -> Result<FactsRestoreResult, TksError>;
+    /// Change over time. view slot: every value of one slot (target_date, status, owner, any predicate) in order, where and when stated, what superseded it, restatements (stale ones are no change), contested values. slips / owners: every target-date / owner change in a window with old, new, delta in days and source. decisions: records with supersession links. as_of: only what was known then; doc + revision: what that revision stated. [read-only]
+    fn facts_history(&self, req: FactsHistoryRequest) -> Result<FactsHistoryResult, TksError>;
+    /// How a thing changed: every status / target_date value of a surface or entity (with its fold role) and the records that mention it, grouped by document in date order; a record whose due date a later document restates is marked superseded. [read-only]
+    fn facts_timeline(&self, req: FactsTimelineRequest) -> Result<FactsTimelineResult, TksError>;
+}
+
+pub trait CommitmentsApi {
+    /// Commitment records with server-side filters: text, kind, status (one or a list), owner (id, alias, surface or first name), due window, overdue as of a date, document (id or title words), unresolved owner, stated_by (who WROTE the sentence: the author of its correspondence block, matched like owner and separate from it); group_by doc, owner or entity. [read-only]
+    fn commitments_query(&self, req: CommitmentsQueryRequest) -> Result<CommitmentsQueryResult, TksError>;
+    /// My open asks (AS-6): the actions a person owns or was asked to do as the workspace's reader (owner OR addressee), with status, due date, source and who asked, by urgency: overdue (up to 14 days late), due within 7 days, upcoming, undated, then stale (older overdue), then done (with include_done). Copies of one ask across thread copies collapse into one row. person defaults to the workspace owner; as_of to the workspace clock. [read-only]
+    fn commitments_asks(&self, req: CommitmentsAsksRequest) -> Result<CommitmentsAsksResult, TksError>;
+    /// Prepared views: open actions, by owner, overdue, promotion candidates (unresolved owners). [read-only]
+    fn commitments_report(&self, req: CommitmentsReportRequest) -> Result<CommitmentsReportResult, TksError>;
+}
+
+pub trait EntitiesApi {
+    /// One entity with aliases, external refs and the decisions that shaped it; with the page: relations, open actions owed, decisions, risks / blockers, the status / target_date timeline, the documents that link it and the entities named with it (related: co-mentions, never facts), bounded, each row with its quote. [read-only]
+    fn entities_get(&self, req: EntitiesGetRequest) -> Result<EntitiesGetResult, TksError>;
+    /// Find entities by text (id, name, alias, first name, matcher variants). [read-only]
+    fn entities_search(&self, req: EntitiesSearchRequest) -> Result<EntitiesSearchResult, TksError>;
+    /// Create an entity (a Decision of action new_entity). The slug becomes ent_<slug>; omitted slug is derived from the name. [mutating]
+    fn entities_create(&self, req: EntitiesCreateRequest) -> Result<EntitiesCreateResult, TksError>;
+    /// Add a surface form to an entity (Decision alias). Staged facts that now resolve are promoted by the core. [mutating]
+    fn entities_alias(&self, req: EntitiesAliasRequest) -> Result<EntitiesAliasResult, TksError>;
+    /// Change an entity's type (Decision retype); staged type-conflict facts that now validate are promoted. [mutating]
+    fn entities_retype(&self, req: EntitiesRetypeRequest) -> Result<EntitiesRetypeResult, TksError>;
+    /// Pairs of entities that may be the same thing. Suggestions only; merging is a clarification decision. [read-only]
+    fn entities_merge_suggest(&self, req: EntitiesMergeSuggestRequest) -> Result<EntitiesMergeSuggestResult, TksError>;
+    /// Split a conflated entity in two: create new_entity_id and move the named aliases to it (flagged, reversible: registry.undo). Commitment and staged rows whose written surface is a moved alias are rebound at once; confirmed facts follow on the next replay of the stored answers. [mutating]
+    fn entities_split(&self, req: EntitiesSplitRequest) -> Result<EntitiesSplitResult, TksError>;
+    /// Take aliases off an entity (registry event alias_remove; flagged, reversible: registry.undo). Commitment and staged rows bound only through one of them are unbound. [mutating]
+    fn entities_alias_remove(&self, req: EntitiesAliasRemoveRequest) -> Result<EntitiesAliasRemoveResult, TksError>;
+}
+
+pub trait ClarificationsApi {
+    /// The single inbox: clarification groups, contested slots, type conflicts, auto decisions to review, stale decisions. [read-only]
+    fn clarifications_queue(&self, req: ClarificationsQueueRequest) -> Result<ClarificationsQueueResult, TksError>;
+    /// Apply one answer to a whole group. basis says who stands behind it; policy agent_answers decides what an agent_suggestion does (queue, apply, or reject). [mutating]
+    fn clarifications_answer(&self, req: ClarificationsAnswerRequest) -> Result<ClarificationsAnswerResult, TksError>;
+    /// Revert decisions (aliases, created entities, promotions, bound owners). Refuses when later work depends on one. [mutating]
+    fn clarifications_undo(&self, req: ClarificationsUndoRequest) -> Result<ClarificationsUndoResult, TksError>;
+    /// What answering the first 20/50/100 groups (or all groups of a kind) unblocks. [read-only]
+    fn clarifications_stats(&self, req: ClarificationsStatsRequest) -> Result<ClarificationsStatsResult, TksError>;
+    /// Ask the configured sources about groups: queues lookup work items (or serves cached answers). No I/O here. [mutating]
+    fn clarifications_enrich(&self, req: ClarificationsEnrichRequest) -> Result<ClarificationsEnrichResult, TksError>;
+    /// Decisions and pre-filled suggestions that later evidence or registry changes made out of date. [read-only]
+    fn clarifications_stale(&self, req: ClarificationsStaleRequest) -> Result<ClarificationsStaleResult, TksError>;
+    /// The top groups as plain questions with a closed list of answers, plus the index that maps the answers back (the `clarify pack` loop: any person or agent can answer without knowing the registry). [read-only]
+    fn clarifications_pack(&self, req: ClarificationsPackRequest) -> Result<ClarificationsPackResult, TksError>;
+    /// Apply the answers of a question pack: one decision per answered group; unanswered and skipped groups are untouched. dry_run changes nothing. [mutating]
+    fn clarifications_apply_pack(&self, req: ClarificationsApplyPackRequest) -> Result<ClarificationsApplyPackResult, TksError>;
+}
+
+pub trait AutoApi {
+    /// Evaluate definitions and promote what clears the policy thresholds. Flagged, reversible, replayable. dry_run changes nothing. [mutating]
+    fn auto_run(&self, req: AutoRunRequest) -> Result<AutoRunResult, TksError>;
+    /// Automatic decisions, newest first, with confidence, rule and evidence. [read-only]
+    fn auto_log(&self, req: AutoLogRequest) -> Result<AutoLogResult, TksError>;
+    /// Review one automatic decision: confirm (becomes a human decision) or leave (seen, unchanged). [mutating]
+    fn auto_review(&self, req: AutoReviewRequest) -> Result<AutoReviewResult, TksError>;
+    /// Revert an automatic decision; its effects (alias, entity, promotions) are undone exactly. [mutating]
+    fn auto_revert(&self, req: AutoRevertRequest) -> Result<AutoRevertResult, TksError>;
+}
+
+pub trait SourcesApi {
+    /// Configured sources with state and queue depth. No credentials. [read-only]
+    fn sources_list(&self, req: SourcesListRequest) -> Result<SourcesListResult, TksError>;
+    /// Validate source configuration and show exactly what a sample request would send after the privacy policy. [read-only]
+    fn sources_check(&self, req: SourcesCheckRequest) -> Result<SourcesLedgerSync, TksError>;
+    /// Ask a source (resolve, define, describe). Cached answer, or a queued lookup work item for a wrapper to perform. [mutating]
+    fn sources_lookup(&self, req: SourcesLookupRequest) -> Result<SourcesLookupResult, TksError>;
+    /// Enumerate a named set (team_of, org_of, group, project, custom) through a source; same queue semantics as lookup. [mutating]
+    fn sources_scope(&self, req: SourcesScopeRequest) -> Result<SourcesScopeResult, TksError>;
+    /// Supply the answer to a queued lookup out of band (a person or a tool-using agent). Validated like a submission. [mutating]
+    fn sources_answer(&self, req: SourcesAnswerRequest) -> Result<SourcesAnswerResult, TksError>;
+}
+
+pub trait EvalApi {
+    /// Score the workspace's facts and commitments against a gold file: corrections per 100 extracted facts and the verdict. [read-only]
+    fn eval_score(&self, req: EvalScoreRequest) -> Result<EvalScoreResult, TksError>;
+}
+
+pub trait AuditApi {
+    /// Newest audit events after a sequence number; the log is append-only and never holds document text. [read-only]
+    fn audit_tail(&self, req: AuditTailRequest) -> Result<AuditTailResult, TksError>;
+}
+
+pub trait GraphApi {
+    /// The entities within `depth` hops of an entity and the edges that reach them, computed from the folds (live set members, slot winners), staged edges with both ends resolved (include_staged) and, from the entity itself, co-mentions (mentions: never facts). `kinds` filters by predicate, inverse name (used_by, replaced_by, ...) or co_mention. [read-only]
+    fn graph_neighbourhood(&self, req: GraphNeighbourhoodRequest) -> Result<GraphNeighbourhoodResult, TksError>;
+    /// How two entities are related: up to k shortest paths of at most max_hops, over confirmed edges first, then staged ones, then (mentions) co-mentions; `tier` names the edges that found it. NO_PATH is a status, not an error. [read-only]
+    fn graph_path(&self, req: GraphPathRequest) -> Result<GraphPathResult, TksError>;
+    /// The whole graph for a viewer: JSON nodes and edges (format json) or a GraphML document (format graphml). The quotes of possible_hr documents are left out (quote null, quote_withheld). [read-only]
+    fn graph_export(&self, req: GraphExportRequest) -> Result<GraphExportResult, TksError>;
+}
+
+pub trait RegistryApi {
+    /// Undo one registry event by its id. The log is append-only: a revert event is appended and the replay skips the event. Refused (UNDO_BLOCKED) while a later live event depends on it (undo that one first). [mutating]
+    fn registry_undo(&self, req: RegistryUndoRequest) -> Result<RegistryUndoResult, TksError>;
+    /// The registry-log events, newest first, with the ids registry.undo takes. [read-only]
+    fn registry_events(&self, req: RegistryEventsRequest) -> Result<RegistryEventsResult, TksError>;
+}
+
+// Opening: the only place configuration enters.
+pub fn open_workspace(location: WorkspaceLocation, read_only: bool) -> Result<Box<dyn Tks>, TksError>;

@@ -1,0 +1,58 @@
+[package]
+name = "conformance-rs"
+description = "Runs conformance/cases/*.jsonl and the scenarios against the Rust crates and writes a result file; applies the intended deviations and the Rust-owned golden values; the ratchet against conformance-baseline.json."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+default-run = "conformance-rs"
+
+[[bin]]
+name = "conformance-rs"
+path = "src/main.rs"
+
+[[bin]]
+name = "scenarios-rs"
+path = "src/scenarios_g.rs"
+
+[dependencies]
+tks-core = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-dates = { workspace = true }
+tks-candidates = { workspace = true }
+tks-chunker = { workspace = true }
+tks-matcher = { workspace = true }
+tks-ontology = { workspace = true }
+tks-owner-rule = { workspace = true }
+tks-validate = { workspace = true }
+tks-store = { workspace = true }
+tks-registry = { workspace = true }
+tks-workspace = { workspace = true }
+tks-engine = { workspace = true }
+tks-tasks = { workspace = true }
+tks-l1 = { workspace = true }
+tks-history = { workspace = true }
+tks-asks = { workspace = true }
+tks-commitment-fix = { workspace = true }
+tks-mcp = { workspace = true }
+tks-http = { workspace = true }
+tks-sdk = { workspace = true }
+tks-triage = { workspace = true }
+tks-autopromote = { workspace = true }
+tks-search = { workspace = true }
+tks-passes = { workspace = true }
+tks-pull = { workspace = true }
+tks-review = { workspace = true }
+tks-passes-cli = { workspace = true }
+regex = { workspace = true }
+tempfile = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+unicode-normalization = { workspace = true }
+unicode-general-category = { workspace = true }
+caseless = { workspace = true }
+
+[lints]
+workspace = true

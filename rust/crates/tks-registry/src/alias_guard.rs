@@ -1,0 +1,595 @@
+//! Alias quality (`tks/alias_guard.py`, G-5): a single common word is not an alias without a qualifier, and the flagged,
+//! reversible registry event `alias_remove` that takes existing ones out.
+//!
+//! An alias is SPECIFIC (allowed) when it has two or more words, equals the entity id or name, is an acronym / has a digit / an
+//! inner capital / one of `-_@.`, is a capitalised alias of a Person, or is listed in the configuration's `allow`. Otherwise it is
+//! UNSPECIFIC when shorter than `min_chars` (3) or when it, or its stem after one ending, is a dictionary word.
+//!
+//! Configuration `<corpus>/config/alias_guard.json`: `{"word_files", "extra_words", "allow", "min_chars"}`; default word files
+//! `/usr/share/hunspell/en_US.dic`, `/usr/share/dict/words` (whichever exist), always joined with [`BUILTIN_COMMON`].
+
+use crate::apply::{AliasRemoved, apply_alias_remove};
+use crate::events::find;
+use crate::log::read;
+use crate::write::{RevertOpts, append_in, revert};
+use crate::{Result, err, fault, py_strip};
+use regex::Regex;
+use serde_json::{Map, Value, json};
+use std::collections::{BTreeSet, HashMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, OnceLock};
+use tks_core::ErrorCode;
+use tks_core::SortDyn;
+use tks_core::ids::{Part, stable_id};
+use tks_core::pyval::{py_json_dumps, py_repr, py_repr_str};
+use tks_store::{Store, in_transaction, row_str};
+use tks_textnorm::casefold;
+
+/// The default dictionaries (`DEFAULT_WORD_FILES`).
+pub const DEFAULT_WORD_FILES: [&str; 2] = ["/usr/share/hunspell/en_US.dic", "/usr/share/dict/words"];
+/// The configuration file under `<corpus>/config/`.
+pub const CONFIG_FILE: &str = "alias_guard.json";
+/// The default minimum length of a single plain word.
+pub const MIN_CHARS: usize = 3;
+/// The most frequent English words that also name things in work documents: the floor when no dictionary file exists.
+pub const BUILTIN_COMMON: &str = "a about above access account action add after again against agent all allow also an and any api app apply are area as ask at auto back
+base be before best beta big bill board book both bridge build bus but by call can card care case catalog cell change channel chart check
+cloud code coin cold common config console core cost could count cover create cut daily dash data date day deal default delta design
+desk dev did do doc down draft drive each early east edge end engine entry even event every fast field file fill find fire first fix flag
+flow for form forward free from front full gate get give glass go gold good graph green grid group guard hand have head health help here
+high hold home hook host hub if in index info input into is it item job join just keep key kind lake last launch layer lead left level
+light like limit line link list live load local lock log long look loop low made mail main make map mark market may me mesh might
+mine mint mirror mode model monitor more most move must my name need net new next no node north not note now of off office on one only
+open or order other our out over owner page pan part pass path pay peak pilot pipe place plan platform plus point pool port post power
+press prime pro profile pulse push queue quick rain range rate raw reach read real record red relay report rest review right ring
+rise road rock role root rule run safe sale same save say scale scan scope score sea search see seed send serve service set shadow share
+shield ship shop show side sign signal simple single site sky slate smart snap so soft some source south space spark spot stack stage
+star start state step stock stone store storm stream street summit sun support sync system table take talent target task team test
+that the their them then there these they thing this those through tier time to token tool top tower track trade trail train tree true
+trust try turn under unit up update use user value vault view vision wall want watch water wave way we web well west what when where
+which while white who why will wind window wing with word work world would write yes you your zone";
+const SUFFIXES: [&str; 9] = ["'s", "ers", "ing", "es", "ed", "er", "ly", "s", "d"];
+
+fn acronym() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"^[A-Z][A-Z0-9&]{1,7}$").unwrap_or_else(|_| unreachable!()))
+}
+
+fn inner_cap() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"[a-z][A-Z]").unwrap_or_else(|_| unreachable!()))
+}
+
+fn expanduser(p: &str) -> PathBuf {
+    if let Some(rest) = p.strip_prefix('~')
+        && (rest.is_empty() || rest.starts_with('/'))
+        && let Ok(h) = std::env::var("HOME")
+    {
+        return PathBuf::from(format!("{h}{rest}"));
+    }
+    PathBuf::from(p)
+}
+
+/// The workspace configuration; a relative `word_files` entry is relative to the configuration directory.
+fn config(corpus_dir: Option<&Path>) -> Map<String, Value> {
+    let Some(corpus) = corpus_dir else {
+        return Map::new();
+    };
+    let d = corpus.join("config");
+    let Ok(text) = std::fs::read_to_string(d.join(CONFIG_FILE)) else {
+        return Map::new();
+    };
+    let Ok(Value::Object(mut cfg)) = tks_core::json::parse_str(&text) else {
+        return Map::new();
+    };
+    if let Some(Value::Array(files)) = cfg.get("word_files").cloned() {
+        let fixed: Vec<Value> = files
+            .into_iter()
+            .map(|f| match f {
+                Value::String(s) if !expanduser(&s).is_absolute() && !s.starts_with('~') => {
+                    json!(d.join(&s).to_string_lossy())
+                }
+                other => other,
+            })
+            .collect();
+        cfg.insert("word_files".into(), Value::Array(fixed));
+    }
+    cfg
+}
+
+fn read_words(path: &str) -> Arc<HashSet<String>> {
+    static CACHE: OnceLock<Mutex<HashMap<String, Arc<HashSet<String>>>>> = OnceLock::new();
+    let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Ok(c) = cache.lock()
+        && let Some(w) = c.get(path)
+    {
+        return Arc::clone(w);
+    }
+    let mut words = HashSet::new();
+    if let Ok(bytes) = std::fs::read(path) {
+        for ln in String::from_utf8_lossy(&bytes).lines() {
+            let w = py_strip(ln.split('/').next().unwrap_or(""));
+            if !w.is_empty() && !w.chars().all(char::is_numeric) {
+                words.insert(casefold(w));
+            }
+        }
+    }
+    let w = Arc::new(words);
+    if let Ok(mut c) = cache.lock() {
+        c.insert(path.to_string(), Arc::clone(&w));
+    }
+    w
+}
+
+/// The guard of one workspace configuration.
+#[derive(Debug, Clone)]
+pub struct Guard {
+    words: HashSet<String>,
+    allow: HashSet<String>,
+    min_chars: usize,
+    /// the word files that exist (what a rule records as its `word_sources`)
+    pub sources: Vec<String>,
+}
+
+fn str_list(v: Option<&Value>) -> Vec<String> {
+    v.and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(tks_core::pyval::py_str)
+        .collect()
+}
+
+impl Guard {
+    /// The guard of the configuration `cfg` (`Guard(config=...)`).
+    #[must_use]
+    pub fn from_config(cfg: &Map<String, Value>) -> Self {
+        let files: Vec<String> = match cfg.get("word_files") {
+            Some(v) => str_list(Some(v)),
+            None => DEFAULT_WORD_FILES.iter().map(|s| (*s).to_string()).collect(),
+        };
+        let mut words: HashSet<String> = BUILTIN_COMMON.split_whitespace().map(str::to_string).collect();
+        for f in &files {
+            words.extend(read_words(&expanduser(f).to_string_lossy()).iter().cloned());
+        }
+        words.extend(str_list(cfg.get("extra_words")).iter().map(|w| casefold(w)));
+        let allow = str_list(cfg.get("allow")).iter().map(|w| casefold(w)).collect();
+        let min_chars = cfg
+            .get("min_chars")
+            .filter(|v| tks_core::pyval::truthy(v))
+            .and_then(Value::as_u64)
+            .and_then(|n| usize::try_from(n).ok())
+            .unwrap_or(MIN_CHARS);
+        let sources = files.into_iter().filter(|f| expanduser(f).is_file()).collect();
+        Self {
+            words,
+            allow,
+            min_chars,
+            sources,
+        }
+    }
+
+    /// Is `w` (or its stem after one ending: s, es, ed, d, ing, er, ers, ly, 's) a dictionary word, any case?
+    #[must_use]
+    pub fn dictionary_word(&self, w: &str) -> bool {
+        let k = casefold(w);
+        if self.words.contains(&k) {
+            return true;
+        }
+        SUFFIXES.iter().any(|suf| {
+            k.strip_suffix(suf)
+                .is_some_and(|stem| stem.chars().count() >= 3 && self.words.contains(stem))
+        })
+    }
+
+    /// `None` when the alias is specific enough; else the reason (a short rule name and the word).
+    #[must_use]
+    pub fn check(
+        &self,
+        alias: &str,
+        entity_type: Option<&str>,
+        entity_id: Option<&str>,
+        name: Option<&str>,
+    ) -> Option<String> {
+        let a = py_strip(alias);
+        if a.is_empty() {
+            return Some("empty alias".into());
+        }
+        let ak = casefold(a);
+        if a.split(tks_textnorm::is_py_space)
+            .filter(|x| !x.is_empty())
+            .count()
+            >= 2
+            || self.allow.contains(&ak)
+        {
+            return None;
+        }
+        if [entity_id, name]
+            .iter()
+            .flatten()
+            .any(|x| !x.is_empty() && casefold(x) == ak)
+        {
+            return None;
+        }
+        if acronym().is_match(a)
+            || a.chars().any(char::is_numeric)
+            || inner_cap().is_match(a)
+            || a.chars().any(|c| "-_@.".contains(c))
+        {
+            return None;
+        }
+        if entity_type == Some("Person") && a.chars().next().is_some_and(char::is_uppercase) {
+            return None;
+        }
+        if a.chars().count() < self.min_chars {
+            return Some(format!(
+                "too_short: {} has fewer than {} characters and no qualifier",
+                py_repr_str(a),
+                self.min_chars
+            ));
+        }
+        if self.dictionary_word(a) {
+            return Some(format!(
+                "common_word: {} is a single dictionary word; add a qualifier (e.g. '{a} <kind>')",
+                py_repr_str(a)
+            ));
+        }
+        None
+    }
+}
+
+/// The guard of the workspace whose corpus is `corpus_dir` (cached per corpus, as `guard_for`); `None` = the default configuration.
+#[must_use]
+pub fn guard_for(corpus_dir: Option<&Path>) -> Arc<Guard> {
+    static CACHE: OnceLock<Mutex<HashMap<Option<PathBuf>, Arc<Guard>>>> = OnceLock::new();
+    let key = corpus_dir.map(Path::to_path_buf);
+    let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Ok(c) = cache.lock()
+        && let Some(g) = c.get(&key)
+    {
+        return Arc::clone(g);
+    }
+    let g = Arc::new(Guard::from_config(&config(corpus_dir)));
+    if let Ok(mut c) = cache.lock() {
+        c.insert(key, Arc::clone(&g));
+    }
+    g
+}
+
+fn entity_name(store: &dyn Store, eid: &str) -> Result<Option<String>> {
+    Ok(store
+        .query(
+            "SELECT name FROM entities WHERE entity_id=? ORDER BY 1",
+            &[json!(eid)],
+        )?
+        .first()
+        .and_then(|r| row_str(r, "name").map(str::to_string)))
+}
+
+/// The guard's reason for refusing `alias` of `entity_id` in this store (`None` = allowed).
+pub fn check_alias(
+    store: &dyn Store,
+    corpus_dir: Option<&Path>,
+    alias: &str,
+    entity_id: Option<&str>,
+) -> Result<Option<String>> {
+    let (etype, name) = match entity_id {
+        Some(e) => (store.entity_type(e)?, entity_name(store, e)?),
+        None => (None, None),
+    };
+    Ok(guard_for(corpus_dir).check(alias, etype.as_deref(), entity_id, name.as_deref()))
+}
+
+/// Where a registry decision is written and who makes it: the log file, the corpus (for the guard configuration).
+#[derive(Debug, Clone, Copy)]
+pub struct Target<'a> {
+    pub log_path: &'a Path,
+    pub corpus_dir: Option<&'a Path>,
+}
+
+/// Commitment and staged-fact endpoints bound to `eid` whose written surface is one of `aliases` (casefold) and no longer resolves
+/// to it: unbound. Returns `{commitments: [[rec_id, side]], staged: [[fact_id, side]]}` (what `undo` binds back).
+pub fn unbind_rows(store: &dyn Store, eid: &str, aliases: &[String]) -> Result<Value> {
+    let keys: BTreeSet<String> = aliases.iter().map(|a| casefold(a)).collect();
+    let mut out = Map::new();
+    out.insert("commitments".into(), json!([]));
+    out.insert("staged".into(), json!([]));
+    for (table, idcol, sides, key) in [
+        ("commitments", "rec_id", ["owner", "subject"], "commitments"),
+        ("staged_facts", "fact_id", ["subject", "object"], "staged"),
+    ] {
+        if !store.has_table(table)? {
+            continue;
+        }
+        let mut hit = Vec::new();
+        for side in sides {
+            for r in store.query(
+                &format!("SELECT {idcol} AS id, {side}_surface AS s FROM {table} WHERE {side}_entity_id=? ORDER BY {idcol}"),
+                &[json!(eid)],
+            )? {
+                let (Some(id), Some(s)) = (row_str(&r, "id"), row_str(&r, "s")) else {
+                    continue;
+                };
+                if !s.is_empty()
+                    && keys.contains(&casefold(py_strip(s)))
+                    && store.resolve_entity(s)?.as_deref() != Some(eid)
+                {
+                    store.execute(
+                        &format!("UPDATE {table} SET {side}_entity_id=NULL WHERE {idcol}=?"),
+                        &[json!(id)],
+                    )?;
+                    hit.push(json!([id, side]));
+                }
+            }
+        }
+        out.insert(key.into(), Value::Array(hit));
+    }
+    Ok(Value::Object(out))
+}
+
+/// [`unbind_rows`], then (SF-1) the confirmed facts whose quote names a removed alias that now resolves to another entity follow it
+/// (`facts`, present only when one did).
+fn unbind_all(store: &dyn Store, eid: &str, aliases: &[String]) -> Result<Value> {
+    let mut unbound = unbind_rows(store, eid, aliases)?;
+    let facts = crate::facts::rebind(store, eid, aliases)?;
+    if !facts.is_empty() {
+        unbound["facts"] = Value::Array(facts);
+    }
+    Ok(unbound)
+}
+
+fn rollback_with<T>(store: &dyn Store, v: T) -> Result<T> {
+    store.rollback()?;
+    Ok(v)
+}
+
+/// `alias_guard.remove`: take `aliases` off `entity_id` as one flagged registry event (applied at once). `dry_run`: everything is
+/// computed and rolled back; the answer is `{"dry_run": true, removed, missing, unbound, event}`.
+#[allow(clippy::too_many_arguments)]
+pub fn remove(
+    store: &dyn Store,
+    t: Target<'_>,
+    entity_id: &str,
+    aliases: &[String],
+    reason: &str,
+    basis: &str,
+    dry_run: bool,
+) -> Result<Value> {
+    if py_strip(reason).is_empty() {
+        return Err(err(
+            ErrorCode::InvalidRequest,
+            "alias_remove: a reason is required",
+            json!({"field": "reason"}),
+        ));
+    }
+    if store.entity_type(entity_id)?.is_none() {
+        return Err(err(
+            ErrorCode::NotFound,
+            format!("alias_remove: no entity {}", py_repr_str(entity_id)),
+            json!({"entity_id": entity_id}),
+        ));
+    }
+    let have: BTreeSet<String> = store.aliases_of(entity_id)?.into_iter().collect();
+    let missing: Vec<Value> = aliases
+        .iter()
+        .filter(|a| !have.contains(*a))
+        .map(|a| json!(a))
+        .collect();
+    if !missing.is_empty() {
+        return Err(err(
+            ErrorCode::InvalidRequest,
+            format!(
+                "alias_remove: {} are not aliases of {} (exact spelling)",
+                py_repr(&Value::Array(missing.clone())),
+                py_repr_str(entity_id)
+            ),
+            json!({"missing": missing}),
+        ));
+    }
+    let g = guard_for(t.corpus_dir);
+    let mut reasons = Map::new();
+    for a in aliases {
+        reasons.insert(
+            a.clone(),
+            json!(check_alias(store, t.corpus_dir, a, Some(entity_id))?),
+        );
+    }
+    let rule = json!({"guard": "alias_guard", "reasons": reasons, "word_sources": g.sources});
+    let mut sorted = aliases.to_vec();
+    sorted.sort_dyn();
+    let rid = stable_id(
+        "alias_remove",
+        &[Part::Str(entity_id), Part::Str(&py_json_dumps(&json!(sorted)))],
+        24,
+    )
+    .map_err(|f| fault(&f))?;
+    let mut ev = Map::new();
+    for (k, v) in [
+        ("status", json!("alias_remove")),
+        ("removal_id", json!(rid)),
+        ("entity_id", json!(entity_id)),
+        ("aliases", json!(aliases)),
+        ("reason", json!(py_strip(reason))),
+        ("rule", rule),
+        ("basis", json!(basis)),
+        ("actor", json!(store.actor())),
+        ("decided_at", json!(store.now_iso())),
+        ("flagged", json!(true)),
+    ] {
+        ev.insert(k.into(), v);
+    }
+    store.begin()?;
+    let step = (|| -> Result<(AliasRemoved, Value)> {
+        let res = apply_alias_remove(store, &ev)?;
+        Ok((res, unbind_all(store, entity_id, aliases)?))
+    })();
+    let (res, unbound) = match step {
+        Ok(x) => x,
+        Err(e) => {
+            let _ = store.rollback();
+            return Err(e);
+        }
+    };
+    ev.insert("unbound".into(), unbound.clone());
+    let body = json!({"removed": res.removed, "missing": res.missing, "unbound": unbound});
+    if dry_run {
+        let mut out = Map::new();
+        out.insert("dry_run".into(), json!(true));
+        for (k, v) in body.as_object().into_iter().flatten() {
+            out.insert(k.clone(), v.clone());
+        }
+        out.insert("event".into(), Value::Object(ev));
+        return rollback_with(store, Value::Object(out));
+    }
+    if let Err(e) = append_in(t.log_path, &[Value::Object(ev.clone())], store) {
+        let _ = store.rollback();
+        return Err(e);
+    }
+    store.commit()?;
+    let mut out = Map::new();
+    out.insert("removal_id".into(), json!(rid));
+    out.insert("event".into(), Value::Object(ev));
+    for (k, v) in body.as_object().into_iter().flatten() {
+        out.insert(k.clone(), v.clone());
+    }
+    Ok(Value::Object(out))
+}
+
+/// `[(raw line, event)]` of the `alias_remove` events of the log, oldest first (live ones only unless `include_reverted`).
+pub fn events(log_path: &Path, include_reverted: bool) -> Result<Vec<(String, Map<String, Value>)>> {
+    let evs = read(log_path, false)?;
+    let sel: Vec<&crate::log::Event> = if include_reverted {
+        evs.iter().collect()
+    } else {
+        crate::events::live(&evs)
+    };
+    Ok(sel
+        .into_iter()
+        .filter(|e| e.status() == Some("alias_remove"))
+        .map(|e| (e.raw.clone(), e.ev.clone()))
+        .collect())
+}
+
+/// Restore the aliases and the bindings of one `alias_remove`, append a `revert` of it. `UNDO_BLOCKED` while a later live event
+/// wrote one of these aliases again.
+pub fn undo(store: &dyn Store, log_path: &Path, removal_id: &str) -> Result<Value> {
+    let evs = read(log_path, true)?;
+    let rid = json!(removal_id);
+    let found = find(&evs, "alias_remove", &[("removal_id", &rid)]);
+    let Some(e) = found.last() else {
+        return Err(err(
+            ErrorCode::NotFound,
+            format!("no alias_remove {} in the registry log", py_repr_str(removal_id)),
+            json!({"removal_id": removal_id}),
+        ));
+    };
+    let ev = e.ev.clone();
+    let event_id = e.event_id.clone();
+    let eid = ev
+        .get("entity_id")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
+    // D3F-8 (Q3-3): a catch-up `rebind-facts --removal` writes no registry line; the facts it moved are not in this event, so an
+    // undo of the removal alone would leave them on the entity that took the surface. Its undo file must be undone first.
+    let removed: Vec<String> = ev
+        .get("aliases")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|a| a.as_str().map(str::to_string))
+        .collect();
+    let recorded: Vec<Value> = ev
+        .get("unbound")
+        .and_then(|u| u.get("facts"))
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let stray = crate::facts::unrecorded_naming(store, &eid, &removed, &recorded)?;
+    if !stray.is_empty() {
+        return Err(err(
+            ErrorCode::UndoBlocked,
+            format!(
+                "{} confirmed fact(s) this removal did not record name a removed alias on another entity; a catch-up \
+                 `tks --workspace DIR rebind-facts --removal {removal_id}` moved them: run its `rebind-facts undo FILE` first",
+                stray.len()
+            ),
+            json!({"facts": stray, "removal_id": removal_id}),
+        ));
+    }
+    let rv = in_transaction(store, || {
+        let rv = revert(
+            store,
+            log_path,
+            std::slice::from_ref(&event_id),
+            "entities.alias_remove.undo",
+            &RevertOpts {
+                reason: Some(&format!("undo alias_remove {removal_id}")),
+                ..RevertOpts::default()
+            },
+        )?;
+        let ins = store
+            .dialect()
+            .insert_ignore("entity_aliases", &["entity_id", "alias"]);
+        for a in ev.get("aliases").and_then(Value::as_array).into_iter().flatten() {
+            store.execute(&ins, &[json!(eid), a.clone()])?;
+        }
+        let ub = ev.get("unbound").cloned().unwrap_or(Value::Null);
+        if let Some(f) = ub.get("facts").and_then(Value::as_array) {
+            crate::facts::restore(store, f)?;
+        }
+        for (key, table, idcol) in [
+            ("commitments", "commitments", "rec_id"),
+            ("staged", "staged_facts", "fact_id"),
+        ] {
+            for pair in ub.get(key).and_then(Value::as_array).into_iter().flatten() {
+                let (Some(id), Some(side)) = (pair.get(0), pair.get(1).and_then(Value::as_str)) else {
+                    continue;
+                };
+                if !matches!(side, "owner" | "subject" | "object") {
+                    continue;
+                }
+                store.execute(
+                    &format!(
+                        "UPDATE {table} SET {side}_entity_id=? WHERE {idcol}=? AND {side}_entity_id IS NULL"
+                    ),
+                    &[json!(eid), id.clone()],
+                )?;
+            }
+        }
+        store.execute("DELETE FROM entity_audit WHERE audit_id=?", &[json!(removal_id)])?;
+        Ok(rv)
+    })?;
+    Ok(json!({"removal_id": removal_id, "event_id": event_id,
+              "revert_id": rv.as_ref().and_then(|m| m.get("event_id")).cloned().unwrap_or(Value::Null),
+              "restored": ev.get("aliases").cloned().unwrap_or_else(|| json!([])), "entity_id": eid}))
+}
+
+/// `[(entity_id, type, alias, reason)]` of the existing aliases the guard would refuse (read-only).
+pub fn unspecific(
+    store: &dyn Store,
+    corpus_dir: Option<&Path>,
+    entity_id: Option<&str>,
+) -> Result<Vec<(String, String, String, String)>> {
+    let q = "SELECT a.entity_id, a.alias, e.type_id, e.name FROM entity_aliases a JOIN entities e ON e.entity_id=a.entity_id";
+    let rows = match entity_id {
+        Some(e) => store.query(
+            &format!("{q} WHERE a.entity_id=? ORDER BY a.entity_id, a.alias"),
+            &[json!(e)],
+        )?,
+        None => store.query(&format!("{q} ORDER BY a.entity_id, a.alias"), &[])?,
+    };
+    let g = guard_for(corpus_dir);
+    let mut out = Vec::new();
+    for r in rows {
+        let get = |k: &str| row_str(&r, k).unwrap_or_default().to_string();
+        if let Some(why) = g.check(
+            &get("alias"),
+            row_str(&r, "type_id"),
+            row_str(&r, "entity_id"),
+            row_str(&r, "name"),
+        ) {
+            out.push((get("entity_id"), get("type_id"), get("alias"), why));
+        }
+    }
+    Ok(out)
+}

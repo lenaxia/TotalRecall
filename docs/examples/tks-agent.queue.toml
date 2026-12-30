@@ -1,0 +1,17 @@
+# tks-agent config: the prompts are written to a directory and answered OUTSIDE this process (a person, or an agent session). chmod 600
+# this file. The answerer writes one answer file per prompt file.
+
+workspace = "~/tks-ws"
+
+[transport]
+type = "queue"
+dir = "~/tks-queue"
+timeout_seconds = 7200     # how long one prompt may wait for its answer file (the lease is heartbeated meanwhile)
+poll_seconds = 2
+local = false              # the answerer may be a cloud model: documents with a flag named in [safety] blocked_flags are withheld
+                           # (possible_hr is never one; --allow-hr is a no-op)
+
+[drain]
+workers = 4                # up to 4 prompts wait for answers at the same time
+lease_seconds = 3600
+

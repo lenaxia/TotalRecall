@@ -1,1 +1,0 @@
-yeah so um Priya Sharma continues to own the API Gateway.

@@ -1,0 +1,9 @@
+{
+  "group_id": 12345,
+  "answer": {
+    "action": "alias",
+    "entity_id": "ent_sync-engine"
+  },
+  "basis": "human_stated",
+  "idempotency_key": "idem-2026-12-08-0001"
+}

@@ -1,0 +1,31 @@
+[package]
+name = "tks-commitment-fix"
+description = "Commitment corrections (port of tks/commitment_fix.py): generic repairs of stored commitment rows in a reversible sidecar; plan / apply / undo / reapply, import-review, pack / answer."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-threads = { workspace = true }
+tks-core = { workspace = true }
+tks-store = { workspace = true }
+tks-engine = { workspace = true }
+tks-asks = { workspace = true }
+tks-workspace = { workspace = true }
+tks-tasks = { workspace = true }
+tks-passes = { workspace = true }
+tks-chunker = { workspace = true }
+tks-dates = { workspace = true }
+tks-owner-rule = { workspace = true }
+tks-textnorm = { workspace = true }
+chrono = { workspace = true }
+sha2 = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tks-site = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

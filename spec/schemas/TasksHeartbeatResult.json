@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TasksHeartbeatResult.json",
+  "title": "TasksHeartbeatResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "lease": {
+      "$ref": "Lease.json"
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "lease",
+    "receipt"
+  ],
+  "description": "result of tasks.heartbeat"
+}

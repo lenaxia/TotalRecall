@@ -1,0 +1,274 @@
+[workspace]
+resolver = "3"
+# Explicit list (R-1 integrator): a package adds ITS crate here in the commit that adds the crate, once it builds. A glob would let
+# a half-written crate directory in the shared working tree break every other package's build.
+members = [
+    "crates/tks-core",
+    "crates/tks-site",
+    "crates/tks-textnorm",
+    "crates/tks-dates",
+    "crates/tks-candidates",
+    "crates/tks-chunker",
+    "crates/tks-matcher",
+    "crates/tks-ontology",
+    "crates/tks-owner-rule",
+    "crates/tks-validate",
+    "crates/tks-store",
+    "crates/tks-workspace",
+    "crates/tks-engine",
+    "crates/tks-tasks",
+    "crates/tks-triage",
+    "crates/tks-autopromote",
+    "crates/tks-search",
+    "crates/tks-history",
+    "crates/tks-passes",
+    "crates/tks-l1",
+    "crates/tks-sdk",
+    "crates/tks-http",
+    "crates/tks-mcp",
+    "crates/tks-cli",
+    "crates/tks-passes-cli",
+    "crates/conformance-rs",
+    "crates/tks-pull",
+    "crates/tks-agent",
+    "crates/tks-backup",
+    "crates/tks-asks",
+    "crates/tks-registry",
+    "crates/tks-commitment-fix",
+    "crates/tks-incremental",
+    "crates/tks-review",
+    "crates/tks-recall",
+    "crates/tks-threads",
+    "crates/tks-anchors",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+unicode-normalization = "0.1"
+unicode-general-category = "1"
+caseless = "0.2"
+tks-core = { path = "crates/tks-core" }
+tks-site = { path = "crates/tks-site" }
+tks-textnorm = { path = "crates/tks-textnorm" }
+tks-dates = { path = "crates/tks-dates" }
+tks-candidates = { path = "crates/tks-candidates" }
+regex = "1"
+tks-chunker = { path = "crates/tks-chunker" }
+tks-matcher = { path = "crates/tks-matcher" }
+tks-ontology = { path = "crates/tks-ontology" }
+tks-owner-rule = { path = "crates/tks-owner-rule" }
+tks-validate = { path = "crates/tks-validate" }
+tks-store = { path = "crates/tks-store" }
+tks-recall = { path = "crates/tks-recall" }
+tks-workspace = { path = "crates/tks-workspace" }
+tks-engine = { path = "crates/tks-engine" }
+tks-tasks = { path = "crates/tks-tasks" }
+tks-triage = { path = "crates/tks-triage" }
+tks-autopromote = { path = "crates/tks-autopromote" }
+tks-search = { path = "crates/tks-search" }
+tks-passes = { path = "crates/tks-passes" }
+tks-passes-cli = { path = "crates/tks-passes-cli" }
+tks-l1 = { path = "crates/tks-l1" }
+tks-sdk = { path = "crates/tks-sdk" }
+tks-http = { path = "crates/tks-http" }
+tks-mcp = { path = "crates/tks-mcp" }
+# R-1 port packages (a: items, history; b: asks, commitment-fix; c: registry, review, promote-gate; f: rules; e: agent, pull).
+# Members are the glob above; a declared path that does not exist yet is fine until a crate uses it.
+tks-history = { path = "crates/tks-history" }
+tks-asks = { path = "crates/tks-asks" }
+tks-commitment-fix = { path = "crates/tks-commitment-fix" }
+tks-registry = { path = "crates/tks-registry" }
+tks-incremental = { path = "crates/tks-incremental" }
+tks-review = { path = "crates/tks-review" }
+tks-agent = { path = "crates/tks-agent" }
+tks-pull = { path = "crates/tks-pull" }
+tks-backup = { path = "crates/tks-backup" }
+tks-threads = { path = "crates/tks-threads" }
+tks-anchors = { path = "crates/tks-anchors" }
+httparse = "1"
+subtle = "2"
+signal-hook = "0.4"
+rusqlite = { version = "0.37", features = ["bundled"] }
+tempfile = "3"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+# reasons: error docs are in the crate docs; must_use noise; names mirror the Python reference
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# The shipped binary (`cargo build --profile dist --bin tks`; R-1 integrator, 2026-12-14). Fat LTO and size optimisation everywhere,
+# speed optimisation for the crates on the read and search paths. Measured on the ws3000 replay calls (diff/bench.py, 326 calls, noisy
+# shared host): release (thin LTO, opt 3) 21.3 MB, p50 0.024-0.035 s / p95 0.25-0.32 s; dist 15.7 MB, p50 0.030-0.031 s / p95 0.28-0.29 s,
+# within the run-to-run noise. 2026-12-14 (later): SQLite extensions off (rust/.cargo/config.toml) and opt-level z for the cold crates
+# below: 16.2 -> 15.5 MB at the same latency (ws3000 652 calls, gate-check 428). No panic = "abort": tks-http, tks-sdk and the agent drain catch a panicking operation and keep serving.
+# `release` stays the fast-to-build profile the packages test with.
+# Opt-level per crate, measured 2026-12-14 (diff/bench.py, ws3000 652 + gate-check 428 calls, 3-6 alternating passes, noise ~1%;
+# measured per crate): opt-level 3 kept where s costs reads: tks-engine (+2-4% total, p50 +7% on ws3000),
+# libsqlite3-sys (+20-25%), store/asks/textnorm/regex/rusqlite/serde_json (+4.5% gate-check as a group), the ids/l1/pyjson/chunker/
+# owner-rule/registry/validate/workspace group (ws3000 p50 +4-8%), the dates/matcher/items/sources/commitment-fix/candidates/ontology group
+# (gate-check p95 +4%). s (no measurable gain from 3): tks-search, tks-history, tks-fold, indexmap, hashbrown, unicode-normalization,
+# caseless, memchr, aho-corasick (together +1.3-1.6% total, within noise): 18.8 -> 18.1 MB.
+[profile.dist]
+inherits = "release"
+lto = "fat"
+opt-level = "s"
+
+[profile.dist.package.tks-search]
+opt-level = "s"   # measured: no read gain at opt-level 3 (integrator, 2026-12-14)
+
+[profile.dist.package.tks-history]
+opt-level = "s"   # measured: no read gain at opt-level 3 (integrator, 2026-12-14)
+
+[profile.dist.package.tks-engine]
+opt-level = 3
+
+# SC-1: holds tks-statedump (was "z") since simp-c
+[profile.dist.package.tks-store]
+opt-level = 3
+
+# SC-1: holds tks-ids, tks-pyval and tks-pyjson (all 3 before) since simp-c
+# SD-1: holds tks-numeric (was "s") since simp-d; its code now builds at 3
+[profile.dist.package.tks-core]
+opt-level = 3   # SW-3/SW-4: the one shared JSON value parser and stable sort, called from read paths
+
+[profile.dist.package.tks-asks]
+opt-level = 3
+
+[profile.dist.package.tks-textnorm]
+opt-level = 3
+
+[profile.dist.package.regex]
+opt-level = 3
+
+[profile.dist.package.regex-automata]
+opt-level = 3
+
+[profile.dist.package.libsqlite3-sys]
+opt-level = 3
+
+[profile.dist.package.rusqlite]
+opt-level = 3
+
+[profile.dist.package.serde_json]
+opt-level = 3
+
+# SC-1: holds tks-items (3 before) since simp-c
+[profile.dist.package.tks-dates]
+opt-level = 3
+
+[profile.dist.package.tks-matcher]
+opt-level = 3
+
+[profile.dist.package.tks-commitment-fix]
+opt-level = "s"
+
+[profile.dist.package.tks-candidates]
+opt-level = 3
+
+# SC-1: holds tks-fold (was "s") and tks-rules (was "z") since simp-c; their code now builds at 3
+[profile.dist.package.tks-ontology]
+opt-level = 3
+
+[profile.dist.package.tks-l1]
+opt-level = 3
+
+[profile.dist.package.tks-chunker]
+opt-level = 3
+
+[profile.dist.package.tks-owner-rule]
+opt-level = 3
+
+[profile.dist.package.tks-registry]
+opt-level = "z"   # WP1-1: registry writes; reads and answers unchanged (R-2a bench)
+
+[profile.dist.package.tks-validate]
+opt-level = "z"   # WP1-1: fact validation at ingest; `tks agent answer` CPU unchanged (R-2a bench)
+
+[profile.dist.package.tks-workspace]
+opt-level = 3
+
+[profile.dist.package.indexmap]
+opt-level = "s"   # measured: no read gain at opt-level 3 (integrator, 2026-12-14)
+
+[profile.dist.package.hashbrown]
+opt-level = "s"   # measured: no read gain at opt-level 3 (integrator, 2026-12-14)
+
+[profile.dist.package.unicode-normalization]
+opt-level = "s"   # measured: no read gain at opt-level 3 (integrator, 2026-12-14)
+
+[profile.dist.package.caseless]
+opt-level = "s"   # measured: no read gain at opt-level 3 (integrator, 2026-12-14)
+
+[profile.dist.package.memchr]
+opt-level = "s"   # measured: no read gain at opt-level 3 (integrator, 2026-12-14)
+
+[profile.dist.package.aho-corasick]
+opt-level = "s"   # measured: no read gain at opt-level 3 (integrator, 2026-12-14)
+
+# Cold crates of the shipped binary (Level 2 tooling, backup, lookups; never on a read path): smallest code.
+[profile.dist.package.tks-agent]
+opt-level = "z"
+
+[profile.dist.package.tks-pull]
+opt-level = "z"
+
+[profile.dist.package.tks-backup]
+opt-level = "z"
+
+[profile.dist.package.tks-recall]
+opt-level = "z"
+
+[profile.dist.package.tks-review]
+opt-level = "z"
+
+# SC-1: holds tks-promote-gate (z before) since simp-c
+[profile.dist.package.tks-triage]
+opt-level = "z"
+
+[profile.dist.package.tks-passes-cli]
+opt-level = "z"
+
+[profile.dist.package.tks-autopromote]
+opt-level = "z"
+
+[profile.dist.package.tks-threads]
+opt-level = "z"   # RX-12: the post-pass reads a document once per ingest, never on a read path
+
+[profile.dist.package.tks-passes]
+opt-level = "z"   # RX-12: reconcile and the post-pass sidecars run once per ingested document, never on a read path
+
+[profile.dist.package.tks-tasks]
+opt-level = "z"   # RX-12: prompts, sessions and the work-item plan of an ingest; never on a read path
+[profile.dist.package.tks-anchors]
+opt-level = "z"   # EA: no read path (apply / undo once per run; entities.search reads a cached sidecar); keeps the dist binary under R-2
+[profile.dist.package.tks-mcp]
+opt-level = "z"   # R4-SZ: renders and dispatches; the work is in the read crates (MCP p50/p95 equal, recall-r4 bench)
+[profile.dist.package.tks-http]
+opt-level = "z"   # R4-SZ: the loopback server loop
+[profile.dist.package.tks-cli]
+opt-level = "z"   # R4-SZ: argument parsing and text formatting (cold CLI medians equal, recall-r4 bench)

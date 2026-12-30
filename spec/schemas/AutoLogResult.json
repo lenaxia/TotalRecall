@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/AutoLogResult.json",
+  "title": "AutoLogResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "Decision.json"
+      },
+      "maxItems": 200
+    },
+    "next_cursor": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Cursor"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "decisions",
+    "next_cursor"
+  ],
+  "description": "result of auto.log"
+}

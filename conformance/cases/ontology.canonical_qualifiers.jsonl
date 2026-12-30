@@ -1,0 +1,3 @@
+{"expected":{"result":["a=x=y"]},"function":"ontology.canonical_qualifiers","id":"ontology.canonical_qualifiers-59a80d6b","input":{"qualifiers":{"a":"x=y"}},"notes":"values may contain '='","origin":"authored","tags":["authored","edge"]}
+{"expected":{"result":["a=1","b=2"]},"function":"ontology.canonical_qualifiers","id":"ontology.canonical_qualifiers-9dc82f13","input":{"qualifiers":{"a":"1","b":"2"}},"notes":"sorted k=v strings","origin":"authored","tags":["authored"]}
+{"expected":{"result":[]},"function":"ontology.canonical_qualifiers","id":"ontology.canonical_qualifiers-cdb5fc80","input":{"qualifiers":{}},"notes":"empty","origin":"authored","tags":["authored"]}

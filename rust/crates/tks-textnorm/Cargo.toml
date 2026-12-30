@@ -1,0 +1,17 @@
+[package]
+name = "tks-textnorm"
+description = "TKS text semantics: newlines, whitespace, Unicode keys, quotes, code point offsets (port of tks/textnorm.py); the source-kind test (`kind`, from tks-sources since SP-1)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-site = { workspace = true }
+tks-core = { workspace = true }
+unicode-normalization = { workspace = true }
+unicode-general-category = { workspace = true }
+caseless = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/SourcesListResult.json",
+  "title": "SourcesListResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "$ref": "SourceConfig.json"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "breaker_open",
+              "disabled"
+            ]
+          },
+          "pending_requests": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "last_success_at": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "config",
+          "state",
+          "pending_requests",
+          "last_success_at"
+        ]
+      },
+      "maxItems": 50
+    }
+  },
+  "required": [
+    "sources"
+  ],
+  "description": "result of sources.list"
+}

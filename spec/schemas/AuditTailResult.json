@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/AuditTailResult.json",
+  "title": "AuditTailResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "AuditEvent.json"
+      },
+      "maxItems": 500
+    },
+    "next_seq": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    }
+  },
+  "required": [
+    "events",
+    "next_seq"
+  ],
+  "description": "result of audit.tail"
+}

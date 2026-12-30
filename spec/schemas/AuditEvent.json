@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/AuditEvent.json",
+  "title": "AuditEvent",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "audit_id": {
+      "$ref": "Common.json#/$defs/AuditId"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "at": {
+      "$ref": "Common.json#/$defs/Timestamp"
+    },
+    "type": {
+      "$ref": "Common.json#/$defs/AuditType"
+    },
+    "actor": {
+      "oneOf": [
+        {
+          "$ref": "ActorRef.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "operation": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/OperationId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "idempotency_key": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IdempotencyKey"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "detail": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/DecisionId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "work_item_id": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/WorkItemId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "doc_id": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/DocId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "entity_id": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fact_id": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/FactId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "request_hash": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/Sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "result_count": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/Count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cache_hit": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "error_code": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/ErrorCode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "decision_id",
+        "work_item_id",
+        "doc_id",
+        "entity_id",
+        "fact_id",
+        "request_hash",
+        "result_count",
+        "cache_hit",
+        "error_code"
+      ]
+    }
+  },
+  "required": [
+    "audit_id",
+    "seq",
+    "at",
+    "type",
+    "actor",
+    "operation",
+    "idempotency_key",
+    "summary",
+    "detail"
+  ],
+  "description": "append-only record of any state change; never contains document text or lookup bodies"
+}

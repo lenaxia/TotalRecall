@@ -1,0 +1,10 @@
+{
+  "rule": "trailing_metadata:tail-at-end-of-line-N-belongs-to-item-N+1",
+  "item": "Draft the migration plan",
+  "old_owner": "Sam",
+  "old_due": null,
+  "old_due_raw": null,
+  "owner_dropped": null,
+  "unverified_reason": null,
+  "zz_unknown_property": 1
+}

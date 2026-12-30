@@ -1,0 +1,15 @@
+{
+  "value": 12345,
+  "object": "2026-12-15",
+  "valid_from": "2026-11-05",
+  "role": "current",
+  "confirmed": true,
+  "fact_id": "fct_9d8c7b6a5f4e3d2c1b0a9f8e",
+  "source_doc": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "doc_title": "Planning sync",
+  "doc_date": "2026-11-05",
+  "fidelity": "STT_SUMMARY",
+  "mode": "OBSERVATION",
+  "flags": [],
+  "quote": "Hull block 7 launch now slips to 2026-12-15."
+}

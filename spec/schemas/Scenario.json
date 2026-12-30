@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Scenario.json",
+  "title": "Scenario",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "$ref": "Common.json#/$defs/Slug"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "ScenarioStep.json"
+      },
+      "minItems": 1,
+      "maxItems": 200
+    }
+  },
+  "required": [
+    "name",
+    "description",
+    "steps"
+  ],
+  "description": "ordered, replayable end-to-end transcript"
+}

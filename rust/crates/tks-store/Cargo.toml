@@ -1,0 +1,26 @@
+[package]
+name = "tks-store"
+description = "Storage: the portable Store trait (domain operations over a handful of SQL primitives), the SQLite implementation (rusqlite, bundled), a feature-gated PostgreSQL sketch, forward-only migrations. Also the module statedump (tks/statedump.py), the crate tks-statedump until simp-c (SC-1)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+# The PostgreSQL implementation is a documented stub (`PgStore`): it names every primitive a server connection must supply and
+# refuses to run. It adds no dependency, so the default build stays offline.
+postgres = []
+
+[dependencies]
+tks-core = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-ontology = { workspace = true }
+rusqlite = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

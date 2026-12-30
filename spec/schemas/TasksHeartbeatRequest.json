@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TasksHeartbeatRequest.json",
+  "title": "TasksHeartbeatRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "work_item_id": {
+      "$ref": "Common.json#/$defs/WorkItemId"
+    },
+    "lease_id": {
+      "$ref": "Common.json#/$defs/LeaseId"
+    },
+    "extend_seconds": {
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 3600
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "work_item_id",
+    "lease_id",
+    "idempotency_key"
+  ],
+  "description": "request of tasks.heartbeat"
+}

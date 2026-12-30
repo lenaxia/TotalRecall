@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/FactObject.json",
+  "title": "FactObject",
+  "x-stability": "stable",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "entity"
+        },
+        "entity_id": {
+          "$ref": "Common.json#/$defs/EntityId"
+        }
+      },
+      "required": [
+        "kind",
+        "entity_id"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "value"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "date"
+        },
+        "iso": {
+          "$ref": "Common.json#/$defs/IsoDate"
+        }
+      },
+      "required": [
+        "kind",
+        "iso"
+      ]
+    }
+  ],
+  "description": "object of a confirmed fact"
+}

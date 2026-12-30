@@ -1,0 +1,27 @@
+//! `tks-mcp`: the MCP server of TKS Level 1 over stdio (JSON-RPC 2.0, one message per line), the port of `tks/mcp_server.py` and
+//! `tks/mcp_daily.py`.
+//!
+//! Catalogues (`--tools`): `daily` (the default, 21 task-shaped tools, about 22 KB of `tools/list`), `spec` (one tool per operation plus
+//! `tks_poc_*`), `legacy` (the 17 proof-of-concept tools), `all` (spec + legacy). `tools/list` is byte-identical to the reference's.
+//! Arguments are validated against the tool's input schema (`minischema`); a failure is a JSON-RPC error whose `data` is the spec `Error`
+//! envelope, code -32602 for `INVALID_REQUEST` and unknown tools, -32000 otherwise. A mutating daily or legacy tool called without an
+//! `idempotency_key` gets one derived from the tool name and the arguments (`mcp-` + 40 hex of SHA-256), so the same call twice is one write.
+//! Results: `structuredContent` is the operation result and the text block a short rendering (`render`); a client that negotiates a
+//! protocol older than 2025-06-18 gets the whole result as JSON text instead.
+//!
+//! There is no authentication on stdio: the process that starts the server owns it; open the workspace read-only for an agent that must
+//! not write.
+
+mod catalogue;
+mod minischema;
+mod render;
+mod server;
+
+pub use catalogue::{
+    ArgMap, CATALOGUES, Catalogue, DAILY_TOOLS, KEY_PATTERN, OWNER_TOOLS, RECALL_DESCRIPTION,
+    SEARCH_DESCRIPTION, TOP_LEVEL_REFUSED, Tool, UnknownArgumentHint, advertised, is_daily_family,
+    named_tools, server_info,
+};
+pub use minischema::{Issues, validate};
+pub use render::{External, Renderers, TEXT_CAP, render};
+pub use server::{McpServer, PROTOCOL_VERSIONS, Session, instructions};

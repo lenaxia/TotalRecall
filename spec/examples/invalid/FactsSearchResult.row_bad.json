@@ -1,0 +1,44 @@
+{
+  "query": "sync engine migration",
+  "parsed": {
+    "units": [
+      {
+        "text": "sync engine",
+        "alternatives": [
+          [
+            "sync",
+            "engin"
+          ],
+          [
+            "synceng"
+          ]
+        ]
+      },
+      {
+        "text": "migration",
+        "alternatives": [
+          [
+            "migrat"
+          ]
+        ]
+      }
+    ],
+    "excluded": []
+  },
+  "match": "auto",
+  "relaxed": false,
+  "total": 1,
+  "total_complete": 1,
+  "limit_applied": 20,
+  "offset": 0,
+  "truncated": false,
+  "rows": [
+    {
+      "kind": "fact"
+    }
+  ],
+  "index": {
+    "stamp": "0123456789abcdef",
+    "rows": 1204
+  }
+}

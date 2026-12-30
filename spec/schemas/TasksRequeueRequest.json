@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TasksRequeueRequest.json",
+  "title": "TasksRequeueRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "work_item_id": {
+      "$ref": "Common.json#/$defs/WorkItemId"
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "work_item_id",
+    "idempotency_key"
+  ],
+  "description": "request of tasks.requeue"
+}

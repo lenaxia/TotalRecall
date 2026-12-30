@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DocumentsDiffRequest.json",
+  "title": "DocumentsDiffRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "doc_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "the document id (the spec DocId, or a legacy / caller-supplied id)"
+    },
+    "from_rev": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "to_rev": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "include_rows": {
+      "type": "boolean"
+    },
+    "max_sections": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "offset": {
+      "$ref": "Common.json#/$defs/Count"
+    }
+  },
+  "required": [
+    "doc_id"
+  ],
+  "description": "request of documents.diff"
+}

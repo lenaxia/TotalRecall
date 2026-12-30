@@ -1,0 +1,1464 @@
+{
+ "compare": {
+  "expected": "exact after removing the keys in `ignore_keys` on both sides",
+  "ignore_keys": [
+   "audit_id"
+  ],
+  "semantic": "mandatory for every implementation",
+  "state_after": "tks.statedump canonical logical state (see docs/STATE.md); mandatory"
+ },
+ "derived_from": "docs/INTERFACE.md sections 3.1 and 6 (ontology version 4: `status` and `target_date` rank recency before fidelity) and 9.4b (every known value)",
+ "description": "A date moved by a later, lower-fidelity meeting: the later statement answers (RESOLVED), the design-doc date stays in the history; every known value is listed newest first, staged values included; a slot with only staged facts answers NO_EVIDENCE and still lists them in order; `as_of` before the move answers the old date; a slot held only by DERIVED facts is RESOLVED with the warning `only_derived`.",
+ "kind": "reference-sdk",
+ "name": "poc-recency-first",
+ "reference": {
+  "facade": "tks.api.TKS",
+  "status": "executable"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "clock": "not used: no timestamps are compared",
+  "description": "empty workspace, registry seeded from `seed`, no documents",
+  "seed": {
+   "concepts": {},
+   "persons": {
+    "alex": {
+     "aliases": [
+      "Alex Kim",
+      "Alex"
+     ],
+     "name": "Alex Kim",
+     "type": "Person"
+    },
+    "mei": {
+     "aliases": [
+      "Mei Lin",
+      "Mei"
+     ],
+     "name": "Mei Lin",
+     "type": "Person"
+    },
+    "priya": {
+     "aliases": [
+      "Priya Sharma",
+      "Priya"
+     ],
+     "name": "Priya Sharma",
+     "type": "Person"
+    },
+    "tom": {
+     "aliases": [
+      "Tom Reyes",
+      "Tom"
+     ],
+     "name": "Tom Reyes",
+     "type": "Person"
+    }
+   },
+   "projects": {
+    "courier": {
+     "aliases": [
+      "Courier"
+     ],
+     "name": "Courier",
+     "type": "Project"
+    }
+   },
+   "services": {
+    "billing-svc": {
+     "aliases": [
+      "Billing Service"
+     ],
+     "name": "Billing Service",
+     "type": "Service"
+    },
+    "sync-engine": {
+     "aliases": [
+      "Sync Engine",
+      "sync engine"
+     ],
+     "name": "Sync Engine",
+     "type": "Service"
+    }
+   }
+  },
+  "workspaces": {
+   "a": {
+    "seed": {
+     "projects": {
+      "hull-7": {
+       "aliases": [
+        "Hull Block 7",
+        "hull block 7"
+       ],
+       "name": "Hull Block 7",
+       "type": "Project"
+      }
+     }
+    }
+   }
+  }
+ },
+ "steps": [
+  {
+   "args": {
+    "date": "2026-03-02",
+    "doc_id": "plan",
+    "doc_type": "DESIGN_DOC",
+    "source": "a/plan",
+    "text": "Shipyard plan 2026-03-02.\n\nHull block 7 launch is planned for 2026-09-30.\nKeel laying for hull block 8 is planned for 2026-08-01.\n"
+   },
+   "expected": {
+    "result": {
+     "doc_id": "plan",
+     "meta": {
+      "date": "2026-03-02",
+      "file": "2026-03-02-plan.md",
+      "type": "DESIGN_DOC"
+     },
+     "pending": [],
+     "prompt": "nonempty"
+    }
+   },
+   "n": 1,
+   "notes": "the design doc",
+   "op": "ingest_doc",
+   "semantic": [],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "hull-7",
+       "name": "Hull Block 7",
+       "type_id": "Project"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Hull Block 7",
+       "entity_id": "hull-7"
+      },
+      {
+       "alias": "hull block 7",
+       "entity_id": "hull-7"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "doc_id": "plan",
+    "response": {
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "2026-09-30",
+       "object_kind": "value",
+       "predicate": "target_date",
+       "qualifiers": {},
+       "quote": "Hull block 7 launch is planned for 2026-09-30.",
+       "subject": "hull-7",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-03-02"
+      },
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "2026-08-01",
+       "object_kind": "value",
+       "predicate": "target_date",
+       "qualifiers": {},
+       "quote": "Keel laying for hull block 8 is planned for 2026-08-01.",
+       "subject": "Keel laying for hull block 8",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-03-02"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "doc_id": "plan",
+     "ingested": 1,
+     "pending": [
+      {
+       "id": "Keel laying for hull block 8",
+       "options": [
+        "alias:<entity_id>",
+        "new:<Type>:<entity_id>",
+        "noise"
+       ],
+       "question": "What is 'Keel laying for hull block 8'? (first seen in 2026-03-02-plan.md)",
+       "type": "unknown_entity"
+      }
+     ],
+     "staged": 1
+    }
+   },
+   "n": 2,
+   "notes": "one confirmed fact, one staged (unresolved subject)",
+   "op": "apply_response",
+   "semantic": [
+    [
+     "result.ingested",
+     1
+    ],
+    [
+     "result.staged",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "hull-7",
+       "name": "Hull Block 7",
+       "type_id": "Project"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Hull Block 7",
+       "entity_id": "hull-7"
+      },
+      {
+       "alias": "hull block 7",
+       "entity_id": "hull-7"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "predicate": "target_date",
+    "subject": "hull-7"
+   },
+   "expected": {
+    "result": {
+     "answer": "2026-09-30",
+     "as_of": "2026-03-02",
+     "confirmed": true,
+     "corroboration": 1,
+     "single_source": true,
+     "slot": "hull-7|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "hull-7",
+      "how": "id",
+      "name": "Hull Block 7",
+      "surface": "hull-7"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-03-02",
+       "doc_title": "Shipyard plan 2026-03-02.",
+       "fact_id": "d24852e756e6d4bd23a62cb9",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-09-30",
+       "quote": "Hull block 7 launch is planned for 2026-09-30.",
+       "quote_truncated": false,
+       "role": "current",
+       "source_doc": "2026-03-02-plan.md",
+       "valid_from": "2026-03-02",
+       "value": "2026-09-30"
+      }
+     ],
+     "why": {
+      "edge": false,
+      "fidelity": "DESIGN_DOC",
+      "mode": "FORWARD_DECISION",
+      "shadowed": [],
+      "source": "2026-03-02-plan.md"
+     }
+    }
+   },
+   "n": 3,
+   "notes": "only the design doc so far: its date, one value listed",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.status",
+     "RESOLVED"
+    ],
+    [
+     "result.answer",
+     "2026-09-30"
+    ],
+    [
+     "result.values.0.role",
+     "current"
+    ],
+    [
+     "result.values.1",
+     "<missing>"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "hull-7",
+       "name": "Hull Block 7",
+       "type_id": "Project"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Hull Block 7",
+       "entity_id": "hull-7"
+      },
+      {
+       "alias": "hull block 7",
+       "entity_id": "hull-7"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "date": "2026-11-05",
+    "doc_id": "review",
+    "doc_type": "STT_SUMMARY",
+    "source": "a/review",
+    "text": "Yard review 2026-11-05.\n\nHull block 7 launch now slips to 2026-12-15.\nKeel laying for hull block 8 moved to 2026-09-20.\n"
+   },
+   "expected": {
+    "result": {
+     "doc_id": "review",
+     "meta": {
+      "date": "2026-11-05",
+      "file": "2026-11-05-review.md",
+      "type": "STT_SUMMARY"
+     },
+     "pending": [
+      {
+       "id": "Keel laying for hull block 8",
+       "options": [
+        "alias:<entity_id>",
+        "new:<Type>:<entity_id>",
+        "noise"
+       ],
+       "question": "What is 'Keel laying for hull block 8'? (first seen in 2026-03-02-plan.md)",
+       "type": "unknown_entity"
+      }
+     ],
+     "prompt": "nonempty"
+    }
+   },
+   "n": 4,
+   "notes": "a later meeting summary",
+   "op": "ingest_doc",
+   "semantic": [],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "hull-7",
+       "name": "Hull Block 7",
+       "type_id": "Project"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Hull Block 7",
+       "entity_id": "hull-7"
+      },
+      {
+       "alias": "hull block 7",
+       "entity_id": "hull-7"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "doc_id": "review",
+    "response": {
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "2026-12-15",
+       "object_kind": "value",
+       "predicate": "target_date",
+       "qualifiers": {},
+       "quote": "Hull block 7 launch now slips to 2026-12-15.",
+       "subject": "hull-7",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-11-05"
+      },
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "2026-09-20",
+       "object_kind": "value",
+       "predicate": "target_date",
+       "qualifiers": {},
+       "quote": "Keel laying for hull block 8 moved to 2026-09-20.",
+       "subject": "Keel laying for hull block 8",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-11-05"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "doc_id": "review",
+     "ingested": 1,
+     "pending": [
+      {
+       "id": "Keel laying for hull block 8",
+       "options": [
+        "alias:<entity_id>",
+        "new:<Type>:<entity_id>",
+        "noise"
+       ],
+       "question": "What is 'Keel laying for hull block 8'? (first seen in 2026-03-02-plan.md)",
+       "type": "unknown_entity"
+      }
+     ],
+     "staged": 1
+    }
+   },
+   "n": 5,
+   "notes": "the move, one confirmed and one staged",
+   "op": "apply_response",
+   "semantic": [
+    [
+     "result.ingested",
+     1
+    ],
+    [
+     "result.staged",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "hull-7",
+       "name": "Hull Block 7",
+       "type_id": "Project"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Hull Block 7",
+       "entity_id": "hull-7"
+      },
+      {
+       "alias": "hull block 7",
+       "entity_id": "hull-7"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "predicate": "target_date",
+    "subject": "hull-7"
+   },
+   "expected": {
+    "result": {
+     "answer": "2026-12-15",
+     "as_of": "2026-11-05",
+     "confirmed": true,
+     "corroboration": 1,
+     "single_source": true,
+     "slot": "hull-7|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "hull-7",
+      "how": "id",
+      "name": "Hull Block 7",
+      "surface": "hull-7"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-11-05",
+       "doc_title": "Yard review 2026-11-05.",
+       "fact_id": "9cd7e83cedfc7908663bb6e7",
+       "fidelity": "STT_SUMMARY",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-12-15",
+       "quote": "Hull block 7 launch now slips to 2026-12-15.",
+       "quote_truncated": false,
+       "role": "current",
+       "source_doc": "2026-11-05-review.md",
+       "valid_from": "2026-11-05",
+       "value": "2026-12-15"
+      },
+      {
+       "confirmed": true,
+       "doc_date": "2026-03-02",
+       "doc_title": "Shipyard plan 2026-03-02.",
+       "fact_id": "d24852e756e6d4bd23a62cb9",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-09-30",
+       "quote": "Hull block 7 launch is planned for 2026-09-30.",
+       "quote_truncated": false,
+       "role": "superseded",
+       "source_doc": "2026-03-02-plan.md",
+       "valid_from": "2026-03-02",
+       "value": "2026-09-30"
+      }
+     ],
+     "why": {
+      "edge": false,
+      "fidelity": "STT_SUMMARY",
+      "mode": "FORWARD_DECISION",
+      "shadowed": [
+       {
+        "object": "2026-09-30",
+        "source": "2026-03-02-plan.md",
+        "until": "2026-03-02"
+       }
+      ],
+      "source": "2026-11-05-review.md"
+     }
+    }
+   },
+   "n": 6,
+   "notes": "the later meeting supersedes the older design doc (ontology 4): RESOLVED with the new date, history listed newest first",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.status",
+     "RESOLVED"
+    ],
+    [
+     "result.answer",
+     "2026-12-15"
+    ],
+    [
+     "result.values.0.value",
+     "2026-12-15"
+    ],
+    [
+     "result.values.0.role",
+     "current"
+    ],
+    [
+     "result.values.1.value",
+     "2026-09-30"
+    ],
+    [
+     "result.values.1.role",
+     "superseded"
+    ],
+    [
+     "result.values.1.fidelity",
+     "DESIGN_DOC"
+    ],
+    [
+     "result.values.2",
+     "<missing>"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "hull-7",
+       "name": "Hull Block 7",
+       "type_id": "Project"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Hull Block 7",
+       "entity_id": "hull-7"
+      },
+      {
+       "alias": "hull block 7",
+       "entity_id": "hull-7"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "as_of": "2026-06-01",
+    "predicate": "target_date",
+    "subject": "hull-7"
+   },
+   "expected": {
+    "result": {
+     "answer": "2026-09-30",
+     "as_of": "2026-03-02",
+     "confirmed": true,
+     "corroboration": 1,
+     "single_source": true,
+     "slot": "hull-7|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "hull-7",
+      "how": "id",
+      "name": "Hull Block 7",
+      "surface": "hull-7"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-03-02",
+       "doc_title": "Shipyard plan 2026-03-02.",
+       "fact_id": "d24852e756e6d4bd23a62cb9",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-09-30",
+       "quote": "Hull block 7 launch is planned for 2026-09-30.",
+       "quote_truncated": false,
+       "role": "current",
+       "source_doc": "2026-03-02-plan.md",
+       "valid_from": "2026-03-02",
+       "value": "2026-09-30"
+      }
+     ],
+     "why": {
+      "edge": false,
+      "fidelity": "DESIGN_DOC",
+      "mode": "FORWARD_DECISION",
+      "shadowed": [],
+      "source": "2026-03-02-plan.md"
+     }
+    }
+   },
+   "n": 7,
+   "notes": "as of before the move: the design-doc date",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.answer",
+     "2026-09-30"
+    ],
+    [
+     "result.values.1",
+     "<missing>"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "hull-7",
+       "name": "Hull Block 7",
+       "type_id": "Project"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Hull Block 7",
+       "entity_id": "hull-7"
+      },
+      {
+       "alias": "hull block 7",
+       "entity_id": "hull-7"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "predicate": "target_date",
+    "subject": "Keel laying for hull block 8"
+   },
+   "expected": {
+    "result": {
+     "confirmed": false,
+     "headline": "2 target_date values, newest 2026-09-20 (2026-11-05-review 2026-11-05, unconfirmed)",
+     "note": "no confirmed evidence; unconfirmed (staged) facts exist, see `unconfirmed`",
+     "slot": "Keel laying for hull block 8|target_date",
+     "status": "NO_EVIDENCE",
+     "subject_resolution": {
+      "entity_id": null,
+      "how": "as_given",
+      "name": null,
+      "surface": "Keel laying for hull block 8"
+     },
+     "unconfirmed": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "claim_key": "6446ff1dd7e7b5f1a8a6fbef",
+       "confirmed": false,
+       "date_basis": null,
+       "date_confidence": null,
+       "doc_date": "2026-11-05",
+       "doc_kind": "STT_SUMMARY",
+       "doc_title": "Yard review 2026-11-05.",
+       "fact_id": "ce4413e1693903f53f3ab4e1",
+       "flags": [],
+       "match": "surface",
+       "match_reasons": [
+        "surface equals the query text"
+       ],
+       "match_score": 1.0,
+       "matched_entity": null,
+       "matched_surface": "Keel laying for hull block 8",
+       "object": "2026-09-20",
+       "object_display": "2026-09-20",
+       "object_entity_id": null,
+       "object_name": null,
+       "object_surface": null,
+       "observed_at": "2026-11-05",
+       "predicate": "target_date",
+       "qualifiers": [],
+       "query_resolution": null,
+       "quote": "Keel laying for hull block 8 moved to 2026-09-20.",
+       "quote_truncated": false,
+       "quotes": [
+        "Keel laying for hull block 8 moved to 2026-09-20."
+       ],
+       "reason": "unresolved_endpoint",
+       "source_doc": "2026-11-05-review.md",
+       "source_fidelity": "STT_SUMMARY",
+       "staged_status": "open",
+       "subject": "Keel laying for hull block 8",
+       "subject_entity_id": null,
+       "subject_name": null,
+       "subject_surface": "Keel laying for hull block 8",
+       "supersedes": null,
+       "unresolved_endpoints": [
+        "subject"
+       ],
+       "valid_from": "2026-11-05",
+       "valid_to": null
+      },
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "claim_key": "b1cae0f09c161d406d3dc446",
+       "confirmed": false,
+       "date_basis": null,
+       "date_confidence": null,
+       "doc_date": "2026-03-02",
+       "doc_kind": "DESIGN_DOC",
+       "doc_title": "Shipyard plan 2026-03-02.",
+       "fact_id": "327e5087733cd2379ba70cf3",
+       "flags": [],
+       "match": "surface",
+       "match_reasons": [
+        "surface equals the query text"
+       ],
+       "match_score": 1.0,
+       "matched_entity": null,
+       "matched_surface": "Keel laying for hull block 8",
+       "object": "2026-08-01",
+       "object_display": "2026-08-01",
+       "object_entity_id": null,
+       "object_name": null,
+       "object_surface": null,
+       "observed_at": "2026-03-02",
+       "predicate": "target_date",
+       "qualifiers": [],
+       "query_resolution": null,
+       "quote": "Keel laying for hull block 8 is planned for 2026-08-01.",
+       "quote_truncated": false,
+       "quotes": [
+        "Keel laying for hull block 8 is planned for 2026-08-01."
+       ],
+       "reason": "unresolved_endpoint",
+       "source_doc": "2026-03-02-plan.md",
+       "source_fidelity": "DESIGN_DOC",
+       "staged_status": "open",
+       "subject": "Keel laying for hull block 8",
+       "subject_entity_id": null,
+       "subject_name": null,
+       "subject_surface": "Keel laying for hull block 8",
+       "supersedes": null,
+       "unresolved_endpoints": [
+        "subject"
+       ],
+       "valid_from": "2026-03-02",
+       "valid_to": null
+      }
+     ],
+     "values": [
+      {
+       "confirmed": false,
+       "doc_date": "2026-11-05",
+       "doc_title": "Yard review 2026-11-05.",
+       "fact_id": "ce4413e1693903f53f3ab4e1",
+       "fidelity": "STT_SUMMARY",
+       "flags": [
+        "unconfirmed"
+       ],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-09-20",
+       "quote": "Keel laying for hull block 8 moved to 2026-09-20.",
+       "quote_truncated": false,
+       "role": "unconfirmed",
+       "source_doc": "2026-11-05-review.md",
+       "valid_from": "2026-11-05",
+       "value": "2026-09-20"
+      },
+      {
+       "confirmed": false,
+       "doc_date": "2026-03-02",
+       "doc_title": "Shipyard plan 2026-03-02.",
+       "fact_id": "327e5087733cd2379ba70cf3",
+       "fidelity": "DESIGN_DOC",
+       "flags": [
+        "unconfirmed"
+       ],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-08-01",
+       "quote": "Keel laying for hull block 8 is planned for 2026-08-01.",
+       "quote_truncated": false,
+       "role": "unconfirmed",
+       "source_doc": "2026-03-02-plan.md",
+       "valid_from": "2026-03-02",
+       "value": "2026-08-01"
+      }
+     ]
+    }
+   },
+   "n": 8,
+   "notes": "a slot with only staged facts: NO_EVIDENCE and the values newest first",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.status",
+     "NO_EVIDENCE"
+    ],
+    [
+     "result.confirmed",
+     false
+    ],
+    [
+     "result.values.0.value",
+     "2026-09-20"
+    ],
+    [
+     "result.values.0.role",
+     "unconfirmed"
+    ],
+    [
+     "result.values.1.value",
+     "2026-08-01"
+    ],
+    [
+     "result.values.2",
+     "<missing>"
+    ],
+    [
+     "result.unconfirmed.0.object",
+     "2026-09-20"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "hull-7",
+       "name": "Hull Block 7",
+       "type_id": "Project"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Hull Block 7",
+       "entity_id": "hull-7"
+      },
+      {
+       "alias": "hull block 7",
+       "entity_id": "hull-7"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "predicate": "owns",
+    "subject": "hull-7"
+   },
+   "expected": {
+    "result": {
+     "confirmed": false,
+     "related_rows": [
+      {
+       "complete": false,
+       "confirmed": true,
+       "date": "2026-03-02",
+       "doc_date": "2026-03-02",
+       "doc_id": "plan",
+       "doc_kind": "DESIGN_DOC",
+       "doc_title": "Shipyard plan 2026-03-02.",
+       "flags": [],
+       "id": "d24852e756e6d4bd23a62cb9",
+       "kind": "fact",
+       "matched": {
+        "units": [
+         "Hull Block 7"
+        ],
+        "via_entity": [],
+        "via_registry": []
+       },
+       "object": "2026-09-30",
+       "predicate": "target_date",
+       "quote": "Hull block 7 launch is planned for 2026-09-30.",
+       "quote_truncated": false,
+       "score": 6.2895,
+       "subject": "hull-7",
+       "summary": "hull-7 target_date 2026-09-30",
+       "text": "Hull block 7 launch is planned for 2026-09-30."
+      },
+      {
+       "complete": false,
+       "confirmed": true,
+       "date": "2026-11-05",
+       "doc_date": "2026-11-05",
+       "doc_id": "review",
+       "doc_kind": "STT_SUMMARY",
+       "doc_title": "Yard review 2026-11-05.",
+       "flags": [],
+       "id": "9cd7e83cedfc7908663bb6e7",
+       "kind": "fact",
+       "matched": {
+        "units": [
+         "Hull Block 7"
+        ],
+        "via_entity": [],
+        "via_registry": []
+       },
+       "object": "2026-12-15",
+       "predicate": "target_date",
+       "quote": "Hull block 7 launch now slips to 2026-12-15.",
+       "quote_truncated": false,
+       "score": 6.2602,
+       "subject": "hull-7",
+       "summary": "hull-7 target_date 2026-12-15",
+       "text": "Hull block 7 launch now slips to 2026-12-15."
+      }
+     ],
+     "related_rows_note": "search hits that mention the subject and the predicate word; they are NOT an answer to this slot",
+     "slot": "hull-7|owns",
+     "status": "NO_EVIDENCE",
+     "subject_resolution": {
+      "entity_id": "hull-7",
+      "how": "id",
+      "name": "Hull Block 7",
+      "surface": "hull-7"
+     },
+     "unconfirmed": [],
+     "values": []
+    }
+   },
+   "n": 9,
+   "notes": "retr3: every predicate lists `values`; a slot without a row has an empty list (it was absent before)",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.status",
+     "NO_EVIDENCE"
+    ],
+    [
+     "result.values",
+     []
+    ],
+    [
+     "result.subject_resolution.how",
+     "id"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "hull-7",
+       "name": "Hull Block 7",
+       "type_id": "Project"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Hull Block 7",
+       "entity_id": "hull-7"
+      },
+      {
+       "alias": "hull block 7",
+       "entity_id": "hull-7"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "predicate": "target_date",
+    "subject": "Hull Block 7"
+   },
+   "expected": {
+    "result": {
+     "answer": "2026-12-15",
+     "as_of": "2026-11-05",
+     "confirmed": true,
+     "corroboration": 1,
+     "single_source": true,
+     "slot": "hull-7|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "hull-7",
+      "how": "name",
+      "name": "Hull Block 7",
+      "surface": "Hull Block 7"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-11-05",
+       "doc_title": "Yard review 2026-11-05.",
+       "fact_id": "9cd7e83cedfc7908663bb6e7",
+       "fidelity": "STT_SUMMARY",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-12-15",
+       "quote": "Hull block 7 launch now slips to 2026-12-15.",
+       "quote_truncated": false,
+       "role": "current",
+       "source_doc": "2026-11-05-review.md",
+       "valid_from": "2026-11-05",
+       "value": "2026-12-15"
+      },
+      {
+       "confirmed": true,
+       "doc_date": "2026-03-02",
+       "doc_title": "Shipyard plan 2026-03-02.",
+       "fact_id": "d24852e756e6d4bd23a62cb9",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-09-30",
+       "quote": "Hull block 7 launch is planned for 2026-09-30.",
+       "quote_truncated": false,
+       "role": "superseded",
+       "source_doc": "2026-03-02-plan.md",
+       "valid_from": "2026-03-02",
+       "value": "2026-09-30"
+      }
+     ],
+     "why": {
+      "edge": false,
+      "fidelity": "STT_SUMMARY",
+      "mode": "FORWARD_DECISION",
+      "shadowed": [
+       {
+        "object": "2026-09-30",
+        "source": "2026-03-02-plan.md",
+        "until": "2026-03-02"
+       }
+      ],
+      "source": "2026-11-05-review.md"
+     }
+    }
+   },
+   "n": 10,
+   "notes": "retr3: the subject as a name resolves through the registry; each value carries its verbatim quote",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.subject_resolution.entity_id",
+     "hull-7"
+    ],
+    [
+     "result.subject_resolution.how",
+     "name"
+    ],
+    [
+     "result.status",
+     "RESOLVED"
+    ],
+    [
+     "result.answer",
+     "2026-12-15"
+    ],
+    [
+     "result.values.0.quote",
+     "Hull block 7 launch now slips to 2026-12-15."
+    ],
+    [
+     "result.values.0.quote_truncated",
+     false
+    ],
+    [
+     "result.values.0.source_doc",
+     "2026-11-05-review.md"
+    ],
+    [
+     "result.values.1.quote",
+     "Hull block 7 launch is planned for 2026-09-30."
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "hull-7",
+       "name": "Hull Block 7",
+       "type_id": "Project"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Hull Block 7",
+       "entity_id": "hull-7"
+      },
+      {
+       "alias": "hull block 7",
+       "entity_id": "hull-7"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "compact": true,
+    "predicate": "target_date",
+    "subject": "hull-7"
+   },
+   "expected": {
+    "result": {
+     "answer": "2026-12-15",
+     "as_of": "2026-11-05",
+     "confirmed": true,
+     "corroboration": 1,
+     "single_source": true,
+     "slot": "hull-7|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "hull-7",
+      "how": "id",
+      "name": "Hull Block 7",
+      "surface": "hull-7"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-11-05",
+       "doc_title": "Yard review 2026-11-05.",
+       "fact_id": "9cd7e83cedfc7908663bb6e7",
+       "fidelity": "STT_SUMMARY",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-12-15",
+       "role": "current",
+       "source_doc": "2026-11-05-review.md",
+       "valid_from": "2026-11-05",
+       "value": "2026-12-15"
+      },
+      {
+       "confirmed": true,
+       "doc_date": "2026-03-02",
+       "doc_title": "Shipyard plan 2026-03-02.",
+       "fact_id": "d24852e756e6d4bd23a62cb9",
+       "fidelity": "DESIGN_DOC",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "2026-09-30",
+       "role": "superseded",
+       "source_doc": "2026-03-02-plan.md",
+       "valid_from": "2026-03-02",
+       "value": "2026-09-30"
+      }
+     ],
+     "why": {
+      "edge": false,
+      "fidelity": "STT_SUMMARY",
+      "mode": "FORWARD_DECISION",
+      "shadowed": [
+       {
+        "object": "2026-09-30",
+        "source": "2026-03-02-plan.md",
+        "until": "2026-03-02"
+       }
+      ],
+      "source": "2026-11-05-review.md"
+     }
+    }
+   },
+   "n": 11,
+   "notes": "retr3: compact drops every quote and nothing else",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.values.0.value",
+     "2026-12-15"
+    ],
+    [
+     "result.values.0.quote",
+     "<missing>"
+    ],
+    [
+     "result.values.0.quote_truncated",
+     "<missing>"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "hull-7",
+       "name": "Hull Block 7",
+       "type_id": "Project"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Hull Block 7",
+       "entity_id": "hull-7"
+      },
+      {
+       "alias": "hull block 7",
+       "entity_id": "hull-7"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "predicate": "owns",
+    "subject": "Hull Block 9"
+   },
+   "expected": {
+    "result": {
+     "confirmed": false,
+     "slot": "Hull Block 9|owns",
+     "status": "NO_EVIDENCE",
+     "subject_resolution": {
+      "entity_id": null,
+      "how": "as_given",
+      "name": null,
+      "surface": "Hull Block 9"
+     },
+     "unconfirmed": [],
+     "values": []
+    }
+   },
+   "n": 12,
+   "notes": "retr3: an unknown surface is used as given; nothing is held and nothing is staged for it, so no related rows either",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.status",
+     "NO_EVIDENCE"
+    ],
+    [
+     "result.subject_resolution.entity_id",
+     null
+    ],
+    [
+     "result.subject_resolution.how",
+     "as_given"
+    ],
+    [
+     "result.values",
+     []
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "hull-7",
+       "name": "Hull Block 7",
+       "type_id": "Project"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Hull Block 7",
+       "entity_id": "hull-7"
+      },
+      {
+       "alias": "hull block 7",
+       "entity_id": "hull-7"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "rebuilt": true
+    }
+   },
+   "n": 13,
+   "notes": "log replay: the same logical state",
+   "op": "rebuild_db",
+   "semantic": [
+    [
+     "result.rebuilt",
+     true
+    ]
+   ],
+   "spec_operation": "workspace.verify",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "hull-7",
+       "name": "Hull Block 7",
+       "type_id": "Project"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Hull Block 7",
+       "entity_id": "hull-7"
+      },
+      {
+       "alias": "hull block 7",
+       "entity_id": "hull-7"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "state_equals_step": 12,
+   "ws": "a"
+  }
+ ]
+}

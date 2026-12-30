@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/FactsSearchRequest.json",
+  "title": "FactsSearchRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "words (any order, stemmed), \"quoted phrases\", -excluded words"
+    },
+    "kind": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "fact",
+            "staged",
+            "commitment",
+            "document"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "staged",
+              "commitment",
+              "document"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "since": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "until": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "doc": {
+      "$ref": "Common.json#/$defs/DocSelector"
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "entity id, alias, name or first name: commitments by owner; owns-facts by subject"
+    },
+    "stated_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "who wrote the sentence (the author of its correspondence block), matched like owner; commitments only"
+    },
+    "status": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "open",
+            "done",
+            "blocked",
+            "planned",
+            "hedged"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done",
+              "blocked",
+              "planned",
+              "hedged"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "unconfirmed": {
+      "type": "boolean"
+    },
+    "predicate": {
+      "$ref": "Common.json#/$defs/Predicate"
+    },
+    "possible_hr": {
+      "type": "boolean"
+    },
+    "match": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "all",
+        "any"
+      ]
+    },
+    "limit": {
+      "$ref": "Common.json#/$defs/Limit"
+    },
+    "offset": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "detail": {
+      "type": "boolean"
+    },
+    "include_weak": {
+      "type": "boolean"
+    },
+    "compact": {
+      "type": "boolean",
+      "description": "retr3: drop the verbatim quotes (`quote`, `quotes`, `quote_truncated`) from every row, and make a search row's `text` its `summary`; for a call that only lists or counts"
+    },
+    "include_history": {
+      "type": "boolean",
+      "description": "docrev: also return rows a newer revision of their document withdrew (their quote is no longer in the current text); default false. They carry revision, older_revision and withdrawn_in_revision (docs/DOCUMENT_REVISIONS.md section 5)"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "description": "ranked token search; the scoring and ordering contract is normative (docs/INTERFACE.md 9.4a)"
+}

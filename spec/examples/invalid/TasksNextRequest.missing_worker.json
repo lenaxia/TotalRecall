@@ -1,0 +1,7 @@
+{
+  "kinds": [
+    "extract_chunk"
+  ],
+  "max_items": 1,
+  "idempotency_key": "idem-2026-12-08-0001"
+}

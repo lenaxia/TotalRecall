@@ -1,0 +1,2099 @@
+{
+ "compare": {
+  "expected": "exact after removing the keys in `ignore_keys` on both sides",
+  "ignore_keys": [
+   "audit_id"
+  ],
+  "semantic": "mandatory for every implementation",
+  "state_after": "tks.statedump canonical logical state (see docs/STATE.md); mandatory"
+ },
+ "derived_from": "spec/openapi.yaml workspace.open + docs/INTERFACE.md section 4.1 (Workspace is the only configuration)",
+ "description": "Two workspaces in ONE process, each with its own registry, database and corpus: answers, dismissals and rebuilds of one never touch the other; the handle is explicit (no environment, no process-global path).",
+ "kind": "reference-sdk",
+ "name": "poc-two-workspaces",
+ "reference": {
+  "facade": "tks.api.TKS",
+  "status": "executable"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "clock": "not used: no timestamps are compared",
+  "description": "empty workspace, registry seeded from `seed`, no documents",
+  "seed": {
+   "concepts": {},
+   "persons": {
+    "alex": {
+     "aliases": [
+      "Alex Kim",
+      "Alex"
+     ],
+     "name": "Alex Kim",
+     "type": "Person"
+    },
+    "mei": {
+     "aliases": [
+      "Mei Lin",
+      "Mei"
+     ],
+     "name": "Mei Lin",
+     "type": "Person"
+    },
+    "priya": {
+     "aliases": [
+      "Priya Sharma",
+      "Priya"
+     ],
+     "name": "Priya Sharma",
+     "type": "Person"
+    },
+    "tom": {
+     "aliases": [
+      "Tom Reyes",
+      "Tom"
+     ],
+     "name": "Tom Reyes",
+     "type": "Person"
+    }
+   },
+   "projects": {
+    "courier": {
+     "aliases": [
+      "Courier"
+     ],
+     "name": "Courier",
+     "type": "Project"
+    }
+   },
+   "services": {
+    "billing-svc": {
+     "aliases": [
+      "Billing Service"
+     ],
+     "name": "Billing Service",
+     "type": "Service"
+    },
+    "sync-engine": {
+     "aliases": [
+      "Sync Engine",
+      "sync engine"
+     ],
+     "name": "Sync Engine",
+     "type": "Service"
+    }
+   }
+  },
+  "workspaces": {
+   "a": {
+    "seed": {
+     "persons": {
+      "ada": {
+       "aliases": [
+        "Ada Fox",
+        "Ada"
+       ],
+       "name": "Ada Fox",
+       "type": "Person"
+      }
+     },
+     "services": {
+      "relay": {
+       "aliases": [
+        "Relay"
+       ],
+       "name": "Relay",
+       "type": "Service"
+      }
+     }
+    }
+   },
+   "b": {
+    "seed": {
+     "persons": {
+      "bo": {
+       "aliases": [
+        "Bo Lin",
+        "Bo"
+       ],
+       "name": "Bo Lin",
+       "type": "Person"
+      }
+     },
+     "services": {
+      "ledger": {
+       "aliases": [
+        "Ledger"
+       ],
+       "name": "Ledger",
+       "type": "Service"
+      }
+     }
+    }
+   }
+  }
+ },
+ "steps": [
+  {
+   "args": {
+    "date": "2026-12-01",
+    "doc_id": "d1",
+    "source": "a/planning",
+    "text": "Planning 2026-12-01.\n\nAda now owns Relay.\n"
+   },
+   "expected": {
+    "result": {
+     "doc_id": "d1",
+     "meta": {
+      "date": "2026-12-01",
+      "file": "2026-12-01-d1.md",
+      "type": "STT_SUMMARY"
+     },
+     "pending": [],
+     "prompt": "nonempty"
+    }
+   },
+   "n": 1,
+   "notes": "a document in workspace a",
+   "op": "ingest_doc",
+   "semantic": [
+    [
+     "result.doc_id",
+     "d1"
+    ]
+   ],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "doc_id": "d1",
+    "response": {
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "relay",
+       "object_kind": "entity",
+       "predicate": "owns",
+       "qualifiers": {},
+       "quote": "Ada now owns Relay.",
+       "subject": "ada",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-12-01"
+      }
+     ],
+     "unresolved_mentions": [
+      "Reley"
+     ]
+    }
+   },
+   "expected": {
+    "result": {
+     "doc_id": "d1",
+     "ingested": 1,
+     "pending": [
+      {
+       "id": "Reley",
+       "options": [
+        "alias:<entity_id>",
+        "new:<Type>:<entity_id>",
+        "noise"
+       ],
+       "question": "What is 'Reley'? (first seen in d1) Possibly 'relay' (possible_variant, 0.64).",
+       "suggestion": {
+        "band": "possible_variant",
+        "doc_count": 1,
+        "entity_id": "relay",
+        "reasons": [
+         "spelling similarity 0.80 [Relay]"
+        ],
+        "score": 0.64
+       },
+       "type": "unknown_entity"
+      }
+     ],
+     "staged": 0
+    }
+   },
+   "n": 2,
+   "notes": "a's fact and an unresolved surface of a",
+   "op": "apply_response",
+   "semantic": [
+    [
+     "result.ingested",
+     1
+    ],
+    [
+     "result.pending.0.id",
+     "Reley"
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "date": "2026-12-02",
+    "doc_id": "d2",
+    "source": "b/planning",
+    "text": "Planning 2026-12-02.\n\nBo now owns Ledger.\n"
+   },
+   "expected": {
+    "result": {
+     "doc_id": "d2",
+     "meta": {
+      "date": "2026-12-02",
+      "file": "2026-12-02-d2.md",
+      "type": "STT_SUMMARY"
+     },
+     "pending": [],
+     "prompt": "nonempty"
+    }
+   },
+   "n": 3,
+   "notes": "a document in workspace b",
+   "op": "ingest_doc",
+   "semantic": [
+    [
+     "result.doc_id",
+     "d2"
+    ]
+   ],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "b"
+  },
+  {
+   "args": {
+    "doc_id": "d2",
+    "response": {
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "ledger",
+       "object_kind": "entity",
+       "predicate": "owns",
+       "qualifiers": {},
+       "quote": "Bo now owns Ledger.",
+       "subject": "bo",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-12-02"
+      }
+     ],
+     "unresolved_mentions": [
+      "Ledgr"
+     ]
+    }
+   },
+   "expected": {
+    "result": {
+     "doc_id": "d2",
+     "ingested": 1,
+     "pending": [
+      {
+       "id": "Ledgr",
+       "options": [
+        "alias:<entity_id>",
+        "new:<Type>:<entity_id>",
+        "noise"
+       ],
+       "question": "What is 'Ledgr'? (first seen in d2) Possibly 'ledger' (likely_variant, 0.85).",
+       "suggestion": {
+        "band": "likely_variant",
+        "doc_count": 1,
+        "entity_id": "ledger",
+        "reasons": [
+         "spelling similarity 0.83 [Ledger]",
+         "sounds alike (phonetic key 'ljr')"
+        ],
+        "score": 0.853
+       },
+       "type": "unknown_entity"
+      }
+     ],
+     "staged": 0
+    }
+   },
+   "n": 4,
+   "notes": "b's fact and an unresolved surface of b",
+   "op": "apply_response",
+   "semantic": [
+    [
+     "result.ingested",
+     1
+    ],
+    [
+     "result.pending.0.id",
+     "Ledgr"
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "b"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "items": [
+      {
+       "id": "Reley",
+       "options": [
+        "alias:<entity_id>",
+        "new:<Type>:<entity_id>",
+        "noise"
+       ],
+       "question": "What is 'Reley'? (first seen in d1) Possibly 'relay' (possible_variant, 0.64).",
+       "suggestion": {
+        "band": "possible_variant",
+        "doc_count": 1,
+        "entity_id": "relay",
+        "reasons": [
+         "spelling similarity 0.80 [Relay]"
+        ],
+        "score": 0.64
+       },
+       "type": "unknown_entity"
+      }
+     ]
+    }
+   },
+   "n": 5,
+   "notes": "a's inbox holds only a's surface",
+   "op": "pending",
+   "semantic": [
+    [
+     "result.items.0.id",
+     "Reley"
+    ],
+    [
+     "result.items.1",
+     "<missing>"
+    ]
+   ],
+   "spec_operation": "clarifications.queue",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "items": [
+      {
+       "id": "Ledgr",
+       "options": [
+        "alias:<entity_id>",
+        "new:<Type>:<entity_id>",
+        "noise"
+       ],
+       "question": "What is 'Ledgr'? (first seen in d2) Possibly 'ledger' (likely_variant, 0.85).",
+       "suggestion": {
+        "band": "likely_variant",
+        "doc_count": 1,
+        "entity_id": "ledger",
+        "reasons": [
+         "spelling similarity 0.83 [Ledger]",
+         "sounds alike (phonetic key 'ljr')"
+        ],
+        "score": 0.853
+       },
+       "type": "unknown_entity"
+      }
+     ]
+    }
+   },
+   "n": 6,
+   "notes": "b's inbox holds only b's surface",
+   "op": "pending",
+   "semantic": [
+    [
+     "result.items.0.id",
+     "Ledgr"
+    ],
+    [
+     "result.items.1",
+     "<missing>"
+    ]
+   ],
+   "spec_operation": "clarifications.queue",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "b"
+  },
+  {
+   "args": {
+    "action": "alias:relay",
+    "surface": "Reley"
+   },
+   "expected": {
+    "result": {
+     "requeue": [
+      "d1"
+     ],
+     "resolved": "Reley"
+    }
+   },
+   "n": 7,
+   "notes": "an answer in a: registry change and a registry-log line of a only",
+   "op": "resolve_clarification",
+   "semantic": [
+    [
+     "result.resolved",
+     "Reley"
+    ]
+   ],
+   "spec_operation": "clarifications.answer",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "items": []
+    }
+   },
+   "n": 8,
+   "notes": "a's inbox is empty",
+   "op": "pending",
+   "semantic": [
+    [
+     "result.items",
+     []
+    ]
+   ],
+   "spec_operation": "clarifications.queue",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "items": [
+      {
+       "id": "Ledgr",
+       "options": [
+        "alias:<entity_id>",
+        "new:<Type>:<entity_id>",
+        "noise"
+       ],
+       "question": "What is 'Ledgr'? (first seen in d2) Possibly 'ledger' (likely_variant, 0.85).",
+       "suggestion": {
+        "band": "likely_variant",
+        "doc_count": 1,
+        "entity_id": "ledger",
+        "reasons": [
+         "spelling similarity 0.83 [Ledger]",
+         "sounds alike (phonetic key 'ljr')"
+        ],
+        "score": 0.853
+       },
+       "type": "unknown_entity"
+      }
+     ]
+    }
+   },
+   "n": 9,
+   "notes": "b's inbox is unchanged",
+   "op": "pending",
+   "semantic": [
+    [
+     "result.items.0.id",
+     "Ledgr"
+    ]
+   ],
+   "spec_operation": "clarifications.queue",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "b"
+  },
+  {
+   "args": {
+    "predicate": "owns",
+    "subject": "relay",
+    "via_object": true
+   },
+   "expected": {
+    "result": {
+     "confirmed": true,
+     "corroborated_only": [],
+     "members": [
+      {
+       "since": "2026-12-01",
+       "source": "2026-12-01-d1.md",
+       "who": "ada"
+      }
+     ],
+     "removed": [],
+     "slot": "?|owns|object=relay",
+     "status": "SET",
+     "subject_resolution": {
+      "entity_id": "relay",
+      "how": "id",
+      "name": "Relay",
+      "surface": "relay"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-12-01",
+       "doc_title": "Planning 2026-12-01.",
+       "fact_id": "afe8dc7fc184afbe2326c882",
+       "fidelity": "STT_SUMMARY",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "relay",
+       "quote": "Ada now owns Relay.",
+       "quote_truncated": false,
+       "role": "current",
+       "source_doc": "2026-12-01-d1.md",
+       "valid_from": "2026-12-01",
+       "value": "ada",
+       "who": "ada"
+      }
+     ]
+    }
+   },
+   "n": 10,
+   "notes": "a answers about its own service",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.status",
+     "SET"
+    ],
+    [
+     "result.members.0.who",
+     "ada"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "predicate": "owns",
+    "subject": "relay",
+    "via_object": true
+   },
+   "expected": {
+    "result": {
+     "confirmed": false,
+     "slot": "?|owns|object=relay",
+     "status": "NO_EVIDENCE",
+     "subject_resolution": {
+      "entity_id": null,
+      "how": "as_given",
+      "name": null,
+      "surface": "relay"
+     },
+     "unconfirmed": [],
+     "values": []
+    }
+   },
+   "n": 11,
+   "notes": "b knows nothing about a's service",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.status",
+     "NO_EVIDENCE"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "b"
+  },
+  {
+   "args": {
+    "claim_of": [
+     "bo",
+     "owns",
+     {},
+     "ledger"
+    ],
+    "reason": "wrong read"
+   },
+   "expected": {
+    "result": {
+     "dismissed": "39eaaa3183e1ebd0dc5a96c9"
+    }
+   },
+   "n": 12,
+   "notes": "a dismissal in b: b's registry log only",
+   "op": "correct",
+   "semantic": [],
+   "spec_operation": "facts.dismiss",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [
+      {
+       "claim_key": "39eaaa3183e1ebd0dc5a96c9",
+       "event_id": "junk-bcc960e83950749ef5794685",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "b"
+  },
+  {
+   "args": {
+    "predicate": "owns",
+    "subject": "ledger",
+    "via_object": true
+   },
+   "expected": {
+    "result": {
+     "confirmed": false,
+     "slot": "?|owns|object=ledger",
+     "status": "NO_EVIDENCE",
+     "subject_resolution": {
+      "entity_id": "ledger",
+      "how": "id",
+      "name": "Ledger",
+      "surface": "ledger"
+     },
+     "unconfirmed": [],
+     "values": []
+    }
+   },
+   "n": 13,
+   "notes": "b: the dismissed claim is no evidence",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.status",
+     "NO_EVIDENCE"
+    ],
+    [
+     "result.members",
+     "<missing>"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [
+      {
+       "claim_key": "39eaaa3183e1ebd0dc5a96c9",
+       "event_id": "junk-bcc960e83950749ef5794685",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "b"
+  },
+  {
+   "args": {
+    "predicate": "owns",
+    "subject": "relay",
+    "via_object": true
+   },
+   "expected": {
+    "result": {
+     "confirmed": true,
+     "corroborated_only": [],
+     "members": [
+      {
+       "since": "2026-12-01",
+       "source": "2026-12-01-d1.md",
+       "who": "ada"
+      }
+     ],
+     "removed": [],
+     "slot": "?|owns|object=relay",
+     "status": "SET",
+     "subject_resolution": {
+      "entity_id": "relay",
+      "how": "id",
+      "name": "Relay",
+      "surface": "relay"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-12-01",
+       "doc_title": "Planning 2026-12-01.",
+       "fact_id": "afe8dc7fc184afbe2326c882",
+       "fidelity": "STT_SUMMARY",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "relay",
+       "quote": "Ada now owns Relay.",
+       "quote_truncated": false,
+       "role": "current",
+       "source_doc": "2026-12-01-d1.md",
+       "valid_from": "2026-12-01",
+       "value": "ada",
+       "who": "ada"
+      }
+     ]
+    }
+   },
+   "n": 14,
+   "notes": "a: unaffected by b's dismissal",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.members.0.who",
+     "ada"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [
+      {
+       "claim_key": "39eaaa3183e1ebd0dc5a96c9",
+       "event_id": "junk-bcc960e83950749ef5794685",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "rebuilt": true
+    }
+   },
+   "n": 15,
+   "notes": "rebuild a from its own log: a's state is unchanged, b is untouched",
+   "op": "rebuild_db",
+   "semantic": [
+    [
+     "result.rebuilt",
+     true
+    ]
+   ],
+   "spec_operation": "workspace.verify",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [
+      {
+       "claim_key": "39eaaa3183e1ebd0dc5a96c9",
+       "event_id": "junk-bcc960e83950749ef5794685",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "state_equals_step": 14,
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "rebuilt": true
+    }
+   },
+   "n": 16,
+   "notes": "rebuild b from its own log: the dismissal survives, a is untouched",
+   "op": "rebuild_db",
+   "semantic": [
+    [
+     "result.rebuilt",
+     true
+    ]
+   ],
+   "spec_operation": "workspace.verify",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [
+      {
+       "entity_id": "relay",
+       "id": "ee442c9c2d414d3e",
+       "kind": null,
+       "status": "alias",
+       "surface": "reley"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      },
+      {
+       "alias": "Reley",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    },
+    "b": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [
+      {
+       "claim_key": "39eaaa3183e1ebd0dc5a96c9",
+       "event_id": "junk-bcc960e83950749ef5794685",
+       "kind": "JUNK",
+       "reason": "wrong read"
+      }
+     ],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "bo",
+       "name": "Bo Lin",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "ledger",
+       "name": "Ledger",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Bo",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Bo Lin",
+       "entity_id": "bo"
+      },
+      {
+       "alias": "Ledger",
+       "entity_id": "ledger"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "state_equals_step": 15,
+   "ws": "b"
+  }
+ ]
+}

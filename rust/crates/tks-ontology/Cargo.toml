@@ -1,0 +1,21 @@
+[package]
+name = "tks-ontology"
+description = "Predicates, assertion modes, fidelity, qualifier rules and slot keys (port of tks/ontology.py); the tables are generated from the spec. Also the modules fold (tks/fold.py, the supersession function) and rules (tks/phrases.py, tks/predicate_rules.py), the crates tks-fold and tks-rules until simp-c (SC-1)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-dates = { workspace = true }
+unicode-general-category = { workspace = true }
+serde_json = { workspace = true }
+tks-candidates = { workspace = true }
+chrono = { workspace = true }
+
+[dev-dependencies]
+
+[lints]
+workspace = true

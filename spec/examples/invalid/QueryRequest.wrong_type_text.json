@@ -1,0 +1,7 @@
+{
+  "text": 12345,
+  "predicate": "owns",
+  "include_unconfirmed": true,
+  "include_weak": false,
+  "limit": 50
+}

@@ -1,0 +1,276 @@
+{
+  "workspace": {
+    "workspace_id": "ws_0123456789abcdef",
+    "name": "personal",
+    "location": {
+      "backend": "sqlite",
+      "path": "/home/user/tks/personal.db"
+    },
+    "policies": {
+      "privacy": {
+        "blocked_flags": [
+          "possible_hr"
+        ],
+        "max_context_chars": 500,
+        "keep_text": true
+      },
+      "auto_promotion": {
+        "enabled": true,
+        "min_confidence_alias": 0.85,
+        "min_confidence_entity": 0.9,
+        "min_agreeing_documents": 2,
+        "consult_sources": true,
+        "max_source_groups": null
+      },
+      "derive": true,
+      "agent_answers": "queue_for_human",
+      "lease": {
+        "default_seconds": 1800,
+        "max_attempts": 3,
+        "independent_review": true
+      },
+      "retention": {
+        "keep_responses_days": 90,
+        "idempotency_days": 7
+      },
+      "sources": [
+        {
+          "name": "people",
+          "kind": "people_directory",
+          "transport": "queue",
+          "ops": [
+            "resolve",
+            "scope"
+          ],
+          "trust": "authoritative",
+          "ttl_seconds": 86400,
+          "enabled": true,
+          "privacy": {
+            "send_context": "surface_only",
+            "allow_flags_exclude": [
+              "possible_hr"
+            ],
+            "max_context_chars": 500
+          }
+        }
+      ]
+    },
+    "spec_version": "1.0.0-draft.1",
+    "storage_schema_version": 1,
+    "ontology_version": 3,
+    "created_at": "2026-12-08T19:14:11Z",
+    "read_only": false
+  },
+  "capabilities": {
+    "spec_version": "1.0.0-draft.1",
+    "supported_majors": [
+      1
+    ],
+    "storage_schema_version": 1,
+    "ontology_version": 5,
+    "operations": [
+      "workspace.capabilities",
+      "documents.put",
+      "tasks.next"
+    ],
+    "work_item_kinds": [
+      {
+        "kind": "extract_chunk",
+        "template_id": "extract_chunk",
+        "template_version": 1,
+        "response_schema": {
+          "id": "ExtractChunkResponse",
+          "version": 1
+        }
+      }
+    ],
+    "predicates": [
+      {
+        "id": "uses",
+        "subject_types": [
+          "Service",
+          "Project",
+          "Team"
+        ],
+        "object_types": [
+          "Service",
+          "Concept"
+        ],
+        "object_kind": "entity",
+        "cardinality": "multi",
+        "recency_first": false,
+        "qualifiers": []
+      },
+      {
+        "id": "owns",
+        "subject_types": [
+          "Person",
+          "Team",
+          "Service"
+        ],
+        "object_types": [
+          "Service",
+          "Project"
+        ],
+        "object_kind": "entity",
+        "cardinality": "multi",
+        "recency_first": false,
+        "qualifiers": [
+          "region"
+        ]
+      },
+      {
+        "id": "reports_to",
+        "subject_types": [
+          "Person",
+          "Team"
+        ],
+        "object_types": [
+          "Person",
+          "Team"
+        ],
+        "object_kind": "entity",
+        "cardinality": "single",
+        "recency_first": false,
+        "qualifiers": []
+      },
+      {
+        "id": "member_of",
+        "subject_types": [
+          "Person",
+          "Team"
+        ],
+        "object_types": [
+          "Project",
+          "Team"
+        ],
+        "object_kind": "entity",
+        "cardinality": "multi",
+        "recency_first": false,
+        "qualifiers": []
+      },
+      {
+        "id": "status",
+        "subject_types": [
+          "Person",
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_types": [],
+        "object_kind": "value",
+        "cardinality": "single",
+        "recency_first": true,
+        "qualifiers": []
+      },
+      {
+        "id": "target_date",
+        "subject_types": [
+          "Person",
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_types": [],
+        "object_kind": "value",
+        "cardinality": "single",
+        "recency_first": true,
+        "qualifiers": [
+          "milestone"
+        ]
+      },
+      {
+        "id": "replaces",
+        "subject_types": [
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_types": [
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_kind": "entity",
+        "cardinality": "multi",
+        "recency_first": false,
+        "qualifiers": []
+      },
+      {
+        "id": "part_of",
+        "subject_types": [
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_types": [
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_kind": "entity",
+        "cardinality": "multi",
+        "recency_first": false,
+        "qualifiers": []
+      },
+      {
+        "id": "depends_on",
+        "subject_types": [
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_types": [
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_kind": "entity",
+        "cardinality": "multi",
+        "recency_first": false,
+        "qualifiers": []
+      },
+      {
+        "id": "related_to",
+        "subject_types": [
+          "Person",
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_types": [
+          "Person",
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_kind": "entity",
+        "cardinality": "multi",
+        "recency_first": false,
+        "qualifiers": []
+      }
+    ],
+    "limits": {
+      "max_request_bytes": 2097152,
+      "max_response_bytes": 4194304,
+      "max_text_bytes": 1048576,
+      "max_lease_seconds": 3600,
+      "max_page_size": 200
+    },
+    "backends": [
+      "sqlite",
+      "postgres"
+    ]
+  },
+  "zz_unknown_property": 1
+}

@@ -1,0 +1,217 @@
+{
+ "prog": "tks.alias_guard",
+ "usage": "usage: tks.alias_guard [-h] [--workspace WORKSPACE]\n                       {check,remove,undo,list} ...\n",
+ "help": "usage: tks.alias_guard [-h] [--workspace WORKSPACE]\n                       {check,remove,undo,list} ...\n\nAlias quality: a single common word is not an alias without a qualifier (graph\ntask; docs/DECISIONS.md G-5).\n\npositional arguments:\n  {check,remove,undo,list}\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --workspace WORKSPACE\n",
+ "allow_abbrev": true,
+ "actions": [
+  {
+   "flags": [
+    "-h",
+    "--help"
+   ],
+   "dest": "help",
+   "kind": "help",
+   "nargs": 0,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--workspace"
+   ],
+   "dest": "workspace",
+   "kind": "store",
+   "nargs": null,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [],
+   "dest": "cmd",
+   "kind": "subparsers",
+   "nargs": "A...",
+   "type": null,
+   "choices": [
+    "check",
+    "remove",
+    "undo",
+    "list"
+   ],
+   "default": null,
+   "required": true,
+   "metavar": null,
+   "parsers": {
+    "check": {
+     "prog": "tks.alias_guard check",
+     "usage": "usage: tks.alias_guard check [-h] [--entity ENTITY]\n",
+     "help": "usage: tks.alias_guard check [-h] [--entity ENTITY]\n\noptional arguments:\n  -h, --help       show this help message and exit\n  --entity ENTITY\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--entity"
+       ],
+       "dest": "entity",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "remove": {
+     "prog": "tks.alias_guard remove",
+     "usage": "usage: tks.alias_guard remove [-h] --entity ENTITY --alias ALIAS --reason\n                              REASON [--dry-run]\n",
+     "help": "usage: tks.alias_guard remove [-h] --entity ENTITY --alias ALIAS --reason\n                              REASON [--dry-run]\n\noptional arguments:\n  -h, --help       show this help message and exit\n  --entity ENTITY\n  --alias ALIAS\n  --reason REASON\n  --dry-run\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--entity"
+       ],
+       "dest": "entity",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--alias"
+       ],
+       "dest": "alias",
+       "kind": "append",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--reason"
+       ],
+       "dest": "reason",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--dry-run"
+       ],
+       "dest": "dry_run",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "undo": {
+     "prog": "tks.alias_guard undo",
+     "usage": "usage: tks.alias_guard undo [-h] removal_id\n",
+     "help": "usage: tks.alias_guard undo [-h] removal_id\n\npositional arguments:\n  removal_id\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "removal_id",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      }
+     ]
+    },
+    "list": {
+     "prog": "tks.alias_guard list",
+     "usage": "usage: tks.alias_guard list [-h]\n",
+     "help": "usage: tks.alias_guard list [-h]\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

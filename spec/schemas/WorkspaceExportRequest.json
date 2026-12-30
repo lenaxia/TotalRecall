@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/WorkspaceExportRequest.json",
+  "title": "WorkspaceExportRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "scope": {
+      "type": "string",
+      "enum": [
+        "all",
+        "registry",
+        "facts",
+        "documents"
+      ]
+    },
+    "include_text": {
+      "type": "boolean"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "cursor": {
+      "$ref": "Common.json#/$defs/Cursor"
+    }
+  },
+  "required": [
+    "scope"
+  ],
+  "description": "request of workspace.export"
+}

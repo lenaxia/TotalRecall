@@ -1,0 +1,13 @@
+{
+  "term_id": "trm_abcdef0123456789",
+  "term_norm": "sync engine",
+  "surface": "Sync Engine",
+  "kind_guess": "service",
+  "definition": "the service that replicates data between regions",
+  "definition_form": "explicit",
+  "expansion": null,
+  "quote": "The Sync Engine is the service that replicates data between regions.",
+  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "chunk_id": "chk_00aa11bb22cc33dd",
+  "zz_unknown_property": 1
+}

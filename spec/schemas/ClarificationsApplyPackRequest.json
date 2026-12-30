@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ClarificationsApplyPackRequest.json",
+  "title": "ClarificationsApplyPackRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "index": {
+      "type": "array",
+      "items": {
+        "$ref": "PackIndexEntry.json"
+      },
+      "minItems": 1,
+      "maxItems": 200
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "choice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "other": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "maxItems": 200
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "index",
+    "answers",
+    "idempotency_key"
+  ],
+  "description": "request of clarifications.apply_pack"
+}

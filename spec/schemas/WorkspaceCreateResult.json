@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/WorkspaceCreateResult.json",
+  "title": "WorkspaceCreateResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "workspace": {
+      "$ref": "Workspace.json"
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "workspace",
+    "receipt"
+  ],
+  "description": "result of workspace.create"
+}

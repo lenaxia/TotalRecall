@@ -1,0 +1,17 @@
+{
+  "code": "WORKER_LIMIT",
+  "message": "worker 'agent-a' already holds 10 leases",
+  "retryable": true,
+  "retry_after_seconds": 30,
+  "issues": [],
+  "docs": null,
+  "details": {
+    "work_item_id": null,
+    "lease_id": null,
+    "state": null,
+    "expired_at": null,
+    "held": 10,
+    "path": null,
+    "current_step": null
+  }
+}

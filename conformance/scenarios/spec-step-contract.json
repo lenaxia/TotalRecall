@@ -1,0 +1,537 @@
+{
+ "derived_from": "spec/examples/scenarios/step-contract.json",
+ "description": "The step contract: identity token, refusals of a stale or misdirected answer (no attempt counted), the empty-answer proof, reopening one step (redo), guide versions, the commitments quality report.",
+ "kind": "spec-contract",
+ "name": "spec-step-contract",
+ "reference": {
+  "status": "unsupported-by-reference"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "description": "a fresh workspace at the spec's initial state (see the scenario's first step); registry and documents exactly as the steps create them"
+ },
+ "source_sha256": "5eaf4b7642d430be2e7dd9bb3c095230e3666576d79d324fbaab6140f445eaa8",
+ "steps": [
+  {
+   "caller": "agent-a",
+   "expected_error": null,
+   "expected_response": {
+    "empty_reason": null,
+    "items": [
+     {
+      "answered": null,
+      "attempts": 0,
+      "created_at": "2026-12-08T19:14:11Z",
+      "depends_on": [
+       "wi_c0c0c0c0c0c0c0c0"
+      ],
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "guide_changed": false,
+      "guide_version": "2.ab12cd",
+      "inputs": {
+       "chunk_id": "chk_00aa11bb22cc33dd",
+       "chunk_label": "c001",
+       "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+       "kind": "extract_chunk",
+       "revision": 1
+      },
+      "kind": "extract_chunk",
+      "lease": {
+       "acquired_at": "2026-12-08T19:14:11Z",
+       "expires_at": "2026-12-08T19:44:11Z",
+       "extensions": 0,
+       "heartbeat_at": null,
+       "lease_id": "lse_2222222222222222",
+       "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+       "worker_id": "agent-a"
+      },
+      "max_attempts": 3,
+      "priority": 50,
+      "prompt": {
+       "chars": 32,
+       "estimated_tokens": 9,
+       "text": "You are a knowledge extractor...",
+       "untrusted_spans": [
+        [
+         0,
+         0
+        ]
+       ]
+      },
+      "response_schema": {
+       "id": "ExtractChunkResponse",
+       "version": 1
+      },
+      "state": "leased",
+      "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "step_token": "3fa91c07",
+      "template_id": "extract_chunk",
+      "template_version": 1,
+      "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+     }
+    ],
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000014",
+     "idempotency_key": "scn-0020-0000",
+     "replayed": false
+    }
+   },
+   "n": 1,
+   "note": "the worker holds guide 2.ab12cd: the prompt is compact and relies on it; a different held version would set guide_changed",
+   "operation": "tasks.next",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": "poc-work-item-leases#4",
+    "gaps": [
+     "G03",
+     "G17"
+    ],
+    "reason": "one agent per document, cursor in files",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "guide_version": "2.ab12cd",
+    "idempotency_key": "scn-0020-0000",
+    "kinds": [
+     "extract_chunk"
+    ],
+    "worker": {
+     "id": "agent-a",
+     "kind": "agent",
+     "model": null
+    }
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "agent-a",
+   "expected_error": null,
+   "expected_response": {
+    "accepted": false,
+    "attempts_left": 2,
+    "attempts_used": 1,
+    "effects": null,
+    "issues": [
+     {
+      "code": "EMPTY_OBJECT",
+      "fix": {
+       "action": "replace",
+       "allowed_values": null,
+       "instruction": "Reply with the answer object (facts, records, entities, new_terms, unresolved_mentions) or, when the chunk holds nothing to add, with the coverage proof (nothing_missing + paragraphs_checked).",
+       "suggested_value": null
+      },
+      "message": "`{}` is not an answer for extract_chunk c001",
+      "path": "",
+      "severity": "error"
+     }
+    ],
+    "next_work_item_ids": [],
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000015",
+     "idempotency_key": "scn-0021-0000",
+     "replayed": false
+    },
+    "state": "leased",
+    "warnings": [],
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "n": 2,
+   "note": null,
+   "operation": "tasks.submit",
+   "reference": {
+    "closest_poc_op": "apply_response",
+    "covered_by": "poc-extract-and-ask#2",
+    "gaps": [
+     "G03",
+     "G11",
+     "G15"
+    ],
+    "reason": "validation raises instead of returning issues[]; no work item/lease",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0021-0000",
+    "lease_id": "lse_2222222222222222",
+    "response": {},
+    "step_token": "3fa91c07",
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "agent-a",
+   "expected_error": null,
+   "expected_response": {
+    "accepted": false,
+    "attempts_left": 1,
+    "attempts_used": 2,
+    "effects": null,
+    "issues": [
+     {
+      "code": "EMPTY_ANSWER",
+      "fix": {
+       "action": "add",
+       "allowed_values": null,
+       "instruction": "Add nothing_missing=true and paragraphs_checked: the number of paragraphs (blocks separated by blank lines) you read in this chunk (it has 3).",
+       "suggested_value": "nothing_missing=true, paragraphs_checked=3"
+      },
+      "message": "empty answer for extract_chunk c001 not accepted: no coverage proof",
+      "path": "",
+      "severity": "error"
+     }
+    ],
+    "next_work_item_ids": [],
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000016",
+     "idempotency_key": "scn-0022-0000",
+     "replayed": false
+    },
+    "state": "leased",
+    "warnings": [],
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "n": 3,
+   "note": "a chained or misdirected submit looks exactly like an empty answer, so it proves nothing",
+   "operation": "tasks.submit",
+   "reference": {
+    "closest_poc_op": "apply_response",
+    "covered_by": "poc-extract-and-ask#2",
+    "gaps": [
+     "G03",
+     "G11",
+     "G15"
+    ],
+    "reason": "validation raises instead of returning issues[]; no work item/lease",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0022-0000",
+    "lease_id": "lse_2222222222222222",
+    "response": {
+     "entities": [],
+     "facts": [],
+     "new_terms": [],
+     "records": [],
+     "unresolved_mentions": []
+    },
+    "step_token": "3fa91c07",
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "agent-a",
+   "expected_error": {
+    "code": "STEP_TOKEN_MISMATCH",
+    "details": null,
+    "docs": null,
+    "issues": [],
+    "message": "step_token 00000000 is not the current token 3fa91c07; nothing was stored",
+    "retry_after_seconds": null,
+    "retryable": false
+   },
+   "expected_response": null,
+   "n": 4,
+   "note": "a token from an older step: refused without counting an attempt",
+   "operation": "tasks.submit",
+   "reference": {
+    "closest_poc_op": "apply_response",
+    "covered_by": "poc-extract-and-ask#2",
+    "gaps": [
+     "G03",
+     "G11",
+     "G15"
+    ],
+    "reason": "validation raises instead of returning issues[]; no work item/lease",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0023-0000",
+    "lease_id": "lse_2222222222222222",
+    "response": {
+     "entities": [],
+     "facts": [],
+     "new_terms": [],
+     "nothing_missing": true,
+     "paragraphs_checked": 3,
+     "records": [],
+     "unresolved_mentions": []
+    },
+    "step_token": "00000000",
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "agent-a",
+   "expected_error": {
+    "code": "STEP_MISMATCH",
+    "details": null,
+    "docs": null,
+    "issues": [],
+    "message": "this answer is for step extract_chunk:c009 but the item is extract_chunk:c001",
+    "retry_after_seconds": null,
+    "retryable": false
+   },
+   "expected_response": null,
+   "n": 5,
+   "note": "the answer names a different chunk than the leased item",
+   "operation": "tasks.submit",
+   "reference": {
+    "closest_poc_op": "apply_response",
+    "covered_by": "poc-extract-and-ask#2",
+    "gaps": [
+     "G03",
+     "G11",
+     "G15"
+    ],
+    "reason": "validation raises instead of returning issues[]; no work item/lease",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0024-0000",
+    "lease_id": "lse_2222222222222222",
+    "response": {
+     "entities": [],
+     "facts": [],
+     "new_terms": [],
+     "nothing_missing": true,
+     "paragraphs_checked": 3,
+     "records": [],
+     "step": "extract_chunk:c009",
+     "unresolved_mentions": []
+    },
+    "step_token": "3fa91c07",
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "agent-a",
+   "expected_error": null,
+   "expected_response": {
+    "accepted": true,
+    "attempts_left": 0,
+    "attempts_used": 3,
+    "effects": {
+     "clarifications_opened": 0,
+     "entities_proposed": 0,
+     "facts_staged": 0,
+     "facts_stored": 0,
+     "owners_unverified": 0,
+     "records_stored": 0,
+     "terms_recorded": 0
+    },
+    "issues": [],
+    "next_work_item_ids": [
+     "wi_f2f2f2f2f2f2f2f2"
+    ],
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000019",
+     "idempotency_key": "scn-0025-0000",
+     "replayed": false
+    },
+    "state": "submitted",
+    "warnings": [],
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "n": 6,
+   "note": "empty answer with the coverage proof is accepted; the step records guide_version and answered_at",
+   "operation": "tasks.submit",
+   "reference": {
+    "closest_poc_op": "apply_response",
+    "covered_by": "poc-extract-and-ask#2",
+    "gaps": [
+     "G03",
+     "G11",
+     "G15"
+    ],
+    "reason": "validation raises instead of returning issues[]; no work item/lease",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "guide_version": "2.ab12cd",
+    "idempotency_key": "scn-0025-0000",
+    "lease_id": "lse_2222222222222222",
+    "response": {
+     "entities": [],
+     "facts": [],
+     "new_terms": [],
+     "nothing_missing": true,
+     "paragraphs_checked": 3,
+     "records": [],
+     "step": "extract_chunk:c001",
+     "unresolved_mentions": []
+    },
+    "step_token": "3fa91c07",
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "dependents": [
+     "wi_f2f2f2f2f2f2f2f2"
+    ],
+    "moved_response_id": "rsp_00112233aabbccdd",
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_000000000000001a",
+     "idempotency_key": "scn-0026-0000",
+     "replayed": false
+    },
+    "reconcile_stale": true,
+    "state": "pending",
+    "step_token": "9c01ab52",
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "n": 7,
+   "note": "only this step reopens; later answers stay and the reconcile output is marked stale",
+   "operation": "tasks.redo",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G03"
+    ],
+    "reason": "`passes redo` is a CLI over the step state files (old answer kept in redo/); no work-item operation",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-0026-0000",
+    "reason": "the empty answer missed the last paragraph",
+    "work_item_id": "wi_e1e1e1e1e1e1e1e1"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "attention": [],
+    "documents": [
+     {
+      "chunks_total": 1,
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "extract_done": 0,
+      "leased": 0,
+      "needs_attention": 0,
+      "pending": 1,
+      "reconcile_stale": true,
+      "reopened": 1,
+      "review_done": 0,
+      "stage": "extracted"
+     }
+    ]
+   },
+   "n": 8,
+   "note": null,
+   "operation": "tasks.status",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": "poc-work-item-leases#10",
+    "gaps": [
+     "G03"
+    ],
+    "reason": "no work items",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "current_version": "2.ab12cd",
+    "documents": [
+     {
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "older": [
+       {
+        "guide_version": "1.0f3a2b",
+        "steps": 1
+       }
+      ],
+      "unrecorded": 0,
+      "versions": [
+       {
+        "guide_version": "1.0f3a2b",
+        "steps": 1
+       },
+       {
+        "guide_version": "2.ab12cd",
+        "steps": 2
+       }
+      ]
+     }
+    ]
+   },
+   "n": 9,
+   "note": null,
+   "operation": "tasks.stale_guide",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G03"
+    ],
+    "reason": "`passes stale-guide` is a CLI listing; guide versions are stored per step in the state files",
+    "status": "unsupported-by-reference"
+   },
+   "request": {},
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "as_of": "2026-12-08",
+    "groups": [],
+    "quality": {
+     "owners_fixed_by_layout": 5,
+     "owners_unverified": 3,
+     "records": 40,
+     "unresolved_owner": 2,
+     "without_owner": 6
+    },
+    "report": "quality"
+   },
+   "n": 10,
+   "note": null,
+   "operation": "commitments.report",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G34",
+     "G16"
+    ],
+    "reason": "CLI printer only",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "report": "quality"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  }
+ ]
+}

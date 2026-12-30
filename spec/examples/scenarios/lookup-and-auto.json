@@ -1,0 +1,437 @@
+{
+  "name": "lookup-and-auto",
+  "description": "Enrich a clarification group through a source (queued lookup executed by a wrapper), let auto-promotion act, review and revert it.",
+  "steps": [
+    {
+      "n": 1,
+      "operation": "clarifications.enrich",
+      "caller": "jvalden",
+      "request": {
+        "limit": 10,
+        "idempotency_key": "scn-0013-0000"
+      },
+      "response": {
+        "work_item_ids": [
+          "wi_1357913579abcdef"
+        ],
+        "served_from_cache": 0,
+        "blocked_by_privacy": 0,
+        "no_source": 0,
+        "receipt": {
+          "idempotency_key": "scn-0013-0000",
+          "replayed": false,
+          "audit_id": "aud_000000000000000d",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 2,
+      "operation": "tasks.next",
+      "caller": "wrapper-1",
+      "request": {
+        "worker": {
+          "id": "wrapper-1",
+          "kind": "script",
+          "model": null
+        },
+        "kinds": [
+          "lookup"
+        ],
+        "idempotency_key": "scn-0014-0000"
+      },
+      "response": {
+        "items": [
+          {
+            "work_item_id": "wi_1357913579abcdef",
+            "kind": "lookup",
+            "state": "leased",
+            "template_id": "lookup",
+            "template_version": 1,
+            "response_schema": {
+              "id": "LookupResponse",
+              "version": 1
+            },
+            "inputs": {
+              "kind": "lookup",
+              "source": "people",
+              "request_id": "lkq_7766554433221100",
+              "request": {
+                "v": 1,
+                "op": "resolve",
+                "query": {
+                  "surface": "Priya N",
+                  "type_guess": "Person"
+                }
+              }
+            },
+            "prompt": null,
+            "priority": 50,
+            "attempts": 0,
+            "max_attempts": 3,
+            "depends_on": [],
+            "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+            "created_at": "2026-12-08T19:14:11Z",
+            "lease": {
+              "lease_id": "lse_fedcba9876543210",
+              "work_item_id": "wi_1357913579abcdef",
+              "worker_id": "wrapper-1",
+              "acquired_at": "2026-12-08T19:14:11Z",
+              "expires_at": "2026-12-08T19:44:11Z",
+              "heartbeat_at": null,
+              "extensions": 0
+            },
+            "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "step_token": "3fa91c07",
+            "guide_version": null,
+            "guide_changed": false,
+            "answered": null
+          }
+        ],
+        "empty_reason": null,
+        "receipt": {
+          "idempotency_key": "scn-0014-0000",
+          "replayed": false,
+          "audit_id": "aud_000000000000000e",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "the core does no I/O: a wrapper reads the privacy-filtered request, queries the directory and submits the answer"
+    },
+    {
+      "n": 3,
+      "operation": "tasks.submit",
+      "caller": "wrapper-1",
+      "request": {
+        "work_item_id": "wi_1357913579abcdef",
+        "lease_id": "lse_fedcba9876543210",
+        "response": {
+          "v": 1,
+          "op": "resolve",
+          "candidates": [
+            {
+              "id": "pnair",
+              "name": "Priya Nair",
+              "type": "person",
+              "aliases": [
+                "Priya"
+              ],
+              "attributes": {
+                "team": "platform"
+              },
+              "url": "https://directory.example/pnair",
+              "as_of": "2026-12-01",
+              "quote": null,
+              "score": 0.9
+            }
+          ],
+          "complete": false
+        },
+        "idempotency_key": "scn-0015-0000"
+      },
+      "response": {
+        "work_item_id": "wi_1357913579abcdef",
+        "accepted": true,
+        "state": "submitted",
+        "attempts_used": 1,
+        "attempts_left": 2,
+        "issues": [],
+        "warnings": [],
+        "effects": {
+          "facts_stored": 0,
+          "facts_staged": 0,
+          "records_stored": 0,
+          "entities_proposed": 0,
+          "terms_recorded": 0,
+          "clarifications_opened": 0,
+          "owners_unverified": 0
+        },
+        "next_work_item_ids": [],
+        "receipt": {
+          "idempotency_key": "scn-0015-0000",
+          "replayed": false,
+          "audit_id": "aud_000000000000000f",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 4,
+      "operation": "auto.run",
+      "caller": "jvalden",
+      "request": {
+        "dry_run": true,
+        "idempotency_key": "scn-0016-0000"
+      },
+      "response": {
+        "dry_run": true,
+        "evaluated": 3,
+        "decisions": [
+          {
+            "decision_id": "dec_0102030405060708",
+            "action": "alias",
+            "state": "active",
+            "surfaces": [
+              "Sink Enjin"
+            ],
+            "entity_id": "ent_sync-engine",
+            "provenance": {
+              "actor_kind": "auto",
+              "actor_id": null,
+              "basis": "rule_match",
+              "rule": "explicit_definition_two_docs",
+              "confidence": 0.93,
+              "evidence": [
+                {
+                  "kind": "quote",
+                  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+                  "chunk_id": "chk_00aa11bb22cc33dd",
+                  "quote": "Priya now owns the sync engine.",
+                  "span": [
+                    120,
+                    152
+                  ],
+                  "source": null,
+                  "ext_id": null,
+                  "url": null,
+                  "pattern": null
+                }
+              ],
+              "decided_at": "2026-12-08T19:14:11Z",
+              "reversible": true,
+              "reverted_by": null
+            },
+            "effects": {
+              "aliases_added": [
+                "Sink Enjin"
+              ],
+              "entity_created": null,
+              "facts_promoted": 2,
+              "commitments_bound": 1,
+              "documents_to_requeue": [
+                "doc_5f1c0a9e3b7d42a8c6e1f034"
+              ]
+            }
+          }
+        ],
+        "skipped": [
+          {
+            "surface": "Atlas",
+            "reason": "conflicting_expansion"
+          }
+        ],
+        "receipt": {
+          "idempotency_key": "scn-0016-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000010",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "dry run first: nothing changes, the user sees what would be bound"
+    },
+    {
+      "n": 5,
+      "operation": "auto.run",
+      "caller": "jvalden",
+      "request": {
+        "dry_run": false,
+        "idempotency_key": "scn-0017-0000"
+      },
+      "response": {
+        "dry_run": false,
+        "evaluated": 3,
+        "decisions": [
+          {
+            "decision_id": "dec_0102030405060708",
+            "action": "alias",
+            "state": "active",
+            "surfaces": [
+              "Sink Enjin"
+            ],
+            "entity_id": "ent_sync-engine",
+            "provenance": {
+              "actor_kind": "auto",
+              "actor_id": null,
+              "basis": "rule_match",
+              "rule": "explicit_definition_two_docs",
+              "confidence": 0.93,
+              "evidence": [
+                {
+                  "kind": "quote",
+                  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+                  "chunk_id": "chk_00aa11bb22cc33dd",
+                  "quote": "Priya now owns the sync engine.",
+                  "span": [
+                    120,
+                    152
+                  ],
+                  "source": null,
+                  "ext_id": null,
+                  "url": null,
+                  "pattern": null
+                }
+              ],
+              "decided_at": "2026-12-08T19:14:11Z",
+              "reversible": true,
+              "reverted_by": null
+            },
+            "effects": {
+              "aliases_added": [
+                "Sink Enjin"
+              ],
+              "entity_created": null,
+              "facts_promoted": 2,
+              "commitments_bound": 1,
+              "documents_to_requeue": [
+                "doc_5f1c0a9e3b7d42a8c6e1f034"
+              ]
+            }
+          }
+        ],
+        "skipped": [
+          {
+            "surface": "Atlas",
+            "reason": "conflicting_expansion"
+          }
+        ],
+        "receipt": {
+          "idempotency_key": "scn-0017-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000011",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 6,
+      "operation": "auto.log",
+      "caller": "jvalden",
+      "request": {
+        "state": "auto",
+        "limit": 10
+      },
+      "response": {
+        "decisions": [
+          {
+            "decision_id": "dec_0102030405060708",
+            "action": "alias",
+            "state": "active",
+            "surfaces": [
+              "Sink Enjin"
+            ],
+            "entity_id": "ent_sync-engine",
+            "provenance": {
+              "actor_kind": "auto",
+              "actor_id": null,
+              "basis": "rule_match",
+              "rule": "explicit_definition_two_docs",
+              "confidence": 0.93,
+              "evidence": [
+                {
+                  "kind": "quote",
+                  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+                  "chunk_id": "chk_00aa11bb22cc33dd",
+                  "quote": "Priya now owns the sync engine.",
+                  "span": [
+                    120,
+                    152
+                  ],
+                  "source": null,
+                  "ext_id": null,
+                  "url": null,
+                  "pattern": null
+                }
+              ],
+              "decided_at": "2026-12-08T19:14:11Z",
+              "reversible": true,
+              "reverted_by": null
+            },
+            "effects": {
+              "aliases_added": [
+                "Sink Enjin"
+              ],
+              "entity_created": null,
+              "facts_promoted": 2,
+              "commitments_bound": 1,
+              "documents_to_requeue": [
+                "doc_5f1c0a9e3b7d42a8c6e1f034"
+              ]
+            }
+          }
+        ],
+        "next_cursor": null
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 7,
+      "operation": "auto.revert",
+      "caller": "jvalden",
+      "request": {
+        "decision_id": "dec_0102030405060708",
+        "reason": "wrong entity",
+        "idempotency_key": "scn-0018-0000"
+      },
+      "response": {
+        "decision": {
+          "decision_id": "dec_0102030405060708",
+          "action": "revert",
+          "state": "active",
+          "reverts": "dec_0102030405060708",
+          "reason": "wrong entity",
+          "provenance": {
+            "actor_kind": "human",
+            "actor_id": "jvalden",
+            "basis": "human_stated",
+            "rule": null,
+            "confidence": null,
+            "evidence": [],
+            "decided_at": "2026-12-08T19:14:11Z",
+            "reversible": true,
+            "reverted_by": null
+          },
+          "effects": {
+            "aliases_added": [
+              "Sink Enjin"
+            ],
+            "entity_created": null,
+            "facts_promoted": 2,
+            "commitments_bound": 1,
+            "documents_to_requeue": [
+              "doc_5f1c0a9e3b7d42a8c6e1f034"
+            ]
+          }
+        },
+        "reverted": "dec_0102030405060708",
+        "effects": {
+          "aliases_added": [
+            "Sink Enjin"
+          ],
+          "entity_created": null,
+          "facts_promoted": 2,
+          "commitments_bound": 1,
+          "documents_to_requeue": [
+            "doc_5f1c0a9e3b7d42a8c6e1f034"
+          ]
+        },
+        "receipt": {
+          "idempotency_key": "scn-0018-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000012",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    }
+  ]
+}

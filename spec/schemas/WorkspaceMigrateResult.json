@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/WorkspaceMigrateResult.json",
+  "title": "WorkspaceMigrateResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "from_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "to_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "applied": {
+      "type": "boolean"
+    },
+    "backup_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "applied": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "description",
+          "applied"
+        ]
+      },
+      "maxItems": 100
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "from_version",
+    "to_version",
+    "applied",
+    "backup_ref",
+    "steps",
+    "receipt"
+  ],
+  "description": "result of workspace.migrate"
+}

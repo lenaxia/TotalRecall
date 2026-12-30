@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ClarificationsApplyPackResult.json",
+  "title": "ClarificationsApplyPackResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "applied": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "skipped": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "unanswered": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "error": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "id",
+          "error"
+        ]
+      },
+      "maxItems": 200
+    },
+    "facts_promoted": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "owners_bound": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "applied",
+    "skipped",
+    "unanswered",
+    "errors",
+    "facts_promoted",
+    "owners_bound",
+    "receipt"
+  ],
+  "description": "result of clarifications.apply_pack"
+}

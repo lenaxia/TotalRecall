@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ModelAnswer.json",
+  "title": "ModelAnswer",
+  "x-stability": "stable",
+  "type": "object",
+  "maxProperties": 20,
+  "x-reason": "a model's answer is validated by the core against the schema the work item names (response_schema); a bad answer must come back as in-band issues[] with fix hints, not as a rejected request",
+  "description": "the answer to a work item or lookup; open object by design (see x-reason)"
+}

@@ -1,0 +1,8 @@
+{
+  "entity_id": "ent_sync-engine",
+  "score": 7,
+  "band": "likely_variant",
+  "reasons": [
+    "one token differs by 2 characters"
+  ]
+}

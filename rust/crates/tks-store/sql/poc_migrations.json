@@ -1,0 +1,26 @@
+[
+ [
+  1,
+  "baseline: guarded columns of the early proof of concept (clarification suggestions, fact dates, staged flags, entity definitions)"
+ ],
+ [
+  2,
+  "eager schema: commitments (with due_basis, due_confidence, due_end, flags), staged_entities, term_evidence, entity_external_refs and their indexes exist in every database"
+ ],
+ [
+  3,
+  "commitments.stated_by, commitments.stated_at: the author and the date of the correspondence block a record's quote sits in (NULL when not set)"
+ ],
+ [
+  4,
+  "document revisions: documents, document_revisions, revision_chunks, row_revisions (new tables; no existing table changes)"
+ ],
+ [
+  5,
+  "facts.doc_id, staged_facts.doc_id: the document id of the row (joins documents.doc_id and commitments.source_doc); source_doc keeps the file name it was read from, which is part of the fact id (NULL until set at write time or by backfill_doc_ids)"
+ ],
+ [
+  6,
+  "commitments.project_entity_id, commitments.project_basis: the project a record is about, named by its own words, its list's lead-in, its section heading or its document's title (tks.record_project); NULL when none is named"
+ ]
+]

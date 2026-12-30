@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/QueryEntity.json",
+  "title": "QueryEntity",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "entity": {
+      "$ref": "EntitySummary.json"
+    },
+    "how": {
+      "type": "string",
+      "enum": [
+        "id",
+        "name",
+        "alias",
+        "first_name",
+        "likely_variant",
+        "possible_variant"
+      ]
+    },
+    "score": {
+      "$ref": "Common.json#/$defs/Confidence"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "maxItems": 10
+    },
+    "provenance_note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 300
+    }
+  },
+  "required": [
+    "entity",
+    "how",
+    "score",
+    "reasons",
+    "provenance_note"
+  ],
+  "description": "how a query text was resolved to one entity"
+}

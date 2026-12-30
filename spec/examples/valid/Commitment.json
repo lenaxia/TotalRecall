@@ -1,0 +1,41 @@
+{
+  "commitment_id": "cmt_1122334455667788",
+  "kind": "action",
+  "text": "Priya will migrate the sync engine to the new queue by 14 December.",
+  "owner": {
+    "surface": "Priya",
+    "entity_id": "ent_priya",
+    "type_guess": "Person"
+  },
+  "subject": {
+    "surface": "Sink Enjin",
+    "entity_id": null,
+    "type_guess": "Service"
+  },
+  "due": "2026-12-14",
+  "due_end": null,
+  "due_raw": "by the 14th",
+  "due_confidence": "high",
+  "date_basis": {
+    "iso": "2026-12-14",
+    "confidence": "high",
+    "basis": "weekday matches the document anchor",
+    "direction": "future",
+    "direction_source": "extractor",
+    "raw": "Monday 14th",
+    "llm_iso": null,
+    "end": null,
+    "precision": "day",
+    "period": null,
+    "time_resolution": null
+  },
+  "status": "open",
+  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "revision": 1,
+  "observed_at": "2026-12-01",
+  "quote": "Priya will migrate the sync engine to the new queue by the 14th.",
+  "extractor": "extract_chunk@1",
+  "flags": [],
+  "owner_fixed_by": null,
+  "owner_provenance": null
+}

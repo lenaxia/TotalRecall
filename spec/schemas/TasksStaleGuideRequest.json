@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TasksStaleGuideRequest.json",
+  "title": "TasksStaleGuideRequest",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "min_version": {
+      "$ref": "Common.json#/$defs/GuideVersion"
+    }
+  },
+  "description": "request of tasks.stale_guide"
+}

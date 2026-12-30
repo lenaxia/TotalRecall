@@ -1,0 +1,11 @@
+{
+  "text": 12345,
+  "chars": 94,
+  "estimated_tokens": 26,
+  "untrusted_spans": [
+    [
+      58,
+      94
+    ]
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Receipt.json",
+  "title": "Receipt",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "replayed": {
+      "type": "boolean"
+    },
+    "audit_id": {
+      "$ref": "Common.json#/$defs/AuditId"
+    },
+    "at": {
+      "$ref": "Common.json#/$defs/Timestamp"
+    }
+  },
+  "required": [
+    "idempotency_key",
+    "replayed",
+    "audit_id",
+    "at"
+  ],
+  "description": "returned by every mutating operation"
+}

@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/CommitmentsQueryResult.json",
+  "title": "CommitmentsQueryResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "commitments": {
+      "type": "array",
+      "items": {
+        "$ref": "CommitmentRow.json"
+      },
+      "maxItems": 200
+    },
+    "next_cursor": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Cursor"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "total": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "groups": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "count": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "confirmed": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "unconfirmed": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "by_status": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "Common.json#/$defs/Count"
+            },
+            "x-reason": "keys are record statuses"
+          },
+          "by_kind": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "Common.json#/$defs/Count"
+            },
+            "x-reason": "keys are record kinds"
+          },
+          "due_min": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "due_max": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rec_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "count",
+          "confirmed",
+          "unconfirmed",
+          "by_status",
+          "by_kind",
+          "due_min",
+          "due_max",
+          "rec_ids"
+        ],
+        "description": "one group of a group_by answer; key is an entity id, '~<normalised surface>' for an unresolved surface, a document id, or '(none)'"
+      },
+      "maxItems": 200
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "confirmed": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "unconfirmed": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "confirmed",
+        "unconfirmed"
+      ]
+    },
+    "limit_applied": {
+      "$ref": "Common.json#/$defs/Limit"
+    },
+    "offset": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "order": {
+      "type": "string",
+      "enum": [
+        "observed",
+        "due",
+        "relevance"
+      ]
+    }
+  },
+  "required": [
+    "commitments",
+    "next_cursor",
+    "total"
+  ],
+  "description": "result of commitments.query"
+}

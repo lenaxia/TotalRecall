@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EntitiesAliasResult.json",
+  "title": "EntitiesAliasResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "entity": {
+      "$ref": "Entity.json"
+    },
+    "alias": {
+      "$ref": "Alias.json"
+    },
+    "decision": {
+      "$ref": "Decision.json"
+    },
+    "facts_promoted": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "entity",
+    "alias",
+    "decision",
+    "facts_promoted",
+    "receipt"
+  ],
+  "description": "result of entities.alias"
+}

@@ -1,0 +1,8 @@
+{
+  "predicate": "reports_to",
+  "subject_type": "Person",
+  "object_type": "Team",
+  "cardinality": "single",
+  "recency_first": false,
+  "ontology_version": 5
+}

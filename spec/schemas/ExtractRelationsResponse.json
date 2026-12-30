@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ExtractRelationsResponse.json",
+  "title": "ExtractRelationsResponse",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "facts": {
+      "type": "array",
+      "items": {
+        "$ref": "RelationCandidate.json"
+      },
+      "maxItems": 200
+    },
+    "items_checked": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "no_relations": {
+      "type": "boolean"
+    },
+    "step_token": {
+      "$ref": "Common.json#/$defs/StepToken"
+    },
+    "step": {
+      "$ref": "Common.json#/$defs/StepKey"
+    }
+  },
+  "required": [
+    "facts",
+    "items_checked"
+  ],
+  "description": "expected answer of an extract_relations work item (the relations step, one per chunk after the review): ONLY relations, plus the coverage proof items_checked (blank-line-separated blocks read; table chunks: data rows, within a tolerance of max(1, n/4)). An answer without a relation needs no_relations = true; `{}` is never valid (EMPTY_OBJECT); a wrong count is COVERAGE_PROOF_MISMATCH. step_token/step, when present, must name the leased item"
+}

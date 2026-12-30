@@ -1,0 +1,19 @@
+{
+  "documents_reconciled": "many",
+  "facts_stored": 3,
+  "facts_staged": 1,
+  "records_stored": 2,
+  "records_merged": 0,
+  "derived_facts": 1,
+  "clarifications_opened": 1,
+  "owners_unverified": 0,
+  "owners_fixed_by_layout": 0,
+  "auto_decisions": [],
+  "issues": [],
+  "receipt": {
+    "idempotency_key": "idem-2026-12-08-0001",
+    "replayed": false,
+    "audit_id": "aud_0011223344556677",
+    "at": "2026-12-08T19:14:11Z"
+  }
+}

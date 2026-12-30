@@ -1,0 +1,31 @@
+[package]
+name = "tks-recall"
+description = "Question-shaped retrieval over the read operations (tks_recall, tks recall), with its recall.* read sources in one table (READ_SOURCES, recall.about among them), and the lean MCP search rows."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-site = { workspace = true }
+tks-core = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-sdk = { workspace = true }
+tks-engine = { workspace = true }
+tks-ontology = { workspace = true }
+tks-search = { workspace = true }
+tks-store = { workspace = true }
+tks-dates = { workspace = true }
+tks-threads = { workspace = true }
+tks-asks = { workspace = true }
+tks-pull = { workspace = true }
+chrono = { workspace = true }
+serde_json = { workspace = true }
+regex = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tks-workspace = { workspace = true }
+
+[lints]
+workspace = true

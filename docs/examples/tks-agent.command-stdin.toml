@@ -1,0 +1,14 @@
+# tks-agent config: any local program that reads the prompt on stdin and prints a JSON answer on stdout (a cron job, an llm wrapper).
+# chmod 600 this file.
+
+workspace = "~/tks-ws"
+
+[transport]
+type = "command"
+argv = ["/usr/local/bin/ask-local-model", "--json"]
+prompt_via = "stdin"
+timeout_seconds = 600
+max_output_bytes = 1000000
+env_pass = ["HOME"]
+env = { MODEL_NAME = "my-local-model" }
+local = true               # true ONLY if the program never sends the text off this machine: then possible_hr documents are processed too

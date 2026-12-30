@@ -1,0 +1,10 @@
+{
+  "facts": [
+    {
+      "subject": "TRAMS",
+      "predicate": "replaces",
+      "object": "Queue Monitor Service",
+      "quote": "Deprecate the Queue Monitor Service (QMS) in favor of TRAMS."
+    }
+  ]
+}

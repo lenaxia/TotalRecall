@@ -1,0 +1,25 @@
+{
+  "entity": {
+    "entity_id": "ent_sync-engine",
+    "name": "Sync Engine",
+    "type": "Service"
+  },
+  "depth": "many",
+  "nodes": [
+    {
+      "entity_id": "ent_sync-engine",
+      "name": "Sync Engine",
+      "type": "Service",
+      "distance": 0
+    }
+  ],
+  "edges": [],
+  "counts": {
+    "nodes": 1,
+    "edges": 0,
+    "confirmed": 0,
+    "staged": 0,
+    "co_mentions": 0
+  },
+  "truncated": false
+}

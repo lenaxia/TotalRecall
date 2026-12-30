@@ -1,0 +1,10 @@
+{"term": "as written", "kind_guess": "person|team|service|project|concept|place|date_term|unknown",
+ "definition": "short definition, or null", "definition_form": "explicit|inferred",
+ "expansion": "full form of an abbreviation/acronym, or null", "quote": "verbatim span containing the term, or null"}
+- definition_form is REQUIRED. "explicit" ONLY when the document's own words define the term ("X is ...",
+  "X (short for Y)", a glossary row, an appositive): then `definition` and a verbatim `quote` that CONTAINS the term
+  are required. "inferred" when you deduce the meaning from how the term is used (quote optional).
+- expansion is REQUIRED as a key: give the full form ONLY when the text itself spells the abbreviation or acronym
+  out (it must appear in the text); otherwise null. Never guess an expansion.
+- Never report a person, team, service or project from the known-entity list; report what the document
+  introduces or uses in a way a reader needs explained (names, acronyms, codenames, jargon, date terms).

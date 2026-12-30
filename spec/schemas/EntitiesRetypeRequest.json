@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EntitiesRetypeRequest.json",
+  "title": "EntitiesRetypeRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "entity_id": {
+      "$ref": "Common.json#/$defs/EntityId"
+    },
+    "new_type": {
+      "$ref": "Common.json#/$defs/EntityType"
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "entity_id",
+    "new_type",
+    "idempotency_key"
+  ],
+  "description": "request of entities.retype"
+}

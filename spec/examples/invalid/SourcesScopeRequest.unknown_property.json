@@ -1,0 +1,9 @@
+{
+  "scope": {
+    "kind": "team_of",
+    "anchor": "pnair",
+    "depth": 1
+  },
+  "idempotency_key": "idem-2026-12-08-0001",
+  "zz_unknown_property": 1
+}

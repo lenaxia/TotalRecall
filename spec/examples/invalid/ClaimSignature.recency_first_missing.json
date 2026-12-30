@@ -1,0 +1,7 @@
+{
+  "predicate": "status",
+  "subject_type": "Team",
+  "object_type": null,
+  "cardinality": "single",
+  "ontology_version": 5
+}

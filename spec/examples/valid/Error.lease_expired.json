@@ -1,0 +1,17 @@
+{
+  "code": "LEASE_EXPIRED",
+  "message": "the lease lapsed at 2026-12-08T19:44:11Z; the item is back in the pool",
+  "retryable": false,
+  "retry_after_seconds": null,
+  "issues": [],
+  "docs": null,
+  "details": {
+    "work_item_id": "wi_1357913579abcdef",
+    "lease_id": "lse_fedcba9876543210",
+    "state": "pending",
+    "expired_at": "2026-12-08T19:44:11Z",
+    "held": null,
+    "path": null,
+    "current_step": null
+  }
+}

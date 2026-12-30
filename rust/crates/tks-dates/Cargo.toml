@@ -1,0 +1,22 @@
+[package]
+name = "tks-dates"
+description = "Date resolution (port of tks/dates.py): anchors, year choice, resolve, resolve_field. M1 skeleton: helpers done, parsing not yet. Also the module items (tks/items.py, tks/date_clause.py, the history cue patterns), the crate tks-items until simp-c (SC-1)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-site = { workspace = true }
+tks-core = { workspace = true }
+tks-textnorm = { workspace = true }
+chrono = { workspace = true }
+regex = { workspace = true }
+unicode-general-category = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

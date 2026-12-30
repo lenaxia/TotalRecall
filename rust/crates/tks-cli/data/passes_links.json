@@ -1,0 +1,251 @@
+{
+ "prog": "tks passes_links",
+ "usage": "usage: tks passes_links [-h] [--workspace WORKSPACE]\n                        {plan,status,next,submit,show} ...\n",
+ "help": "usage: tks passes_links [-h] [--workspace WORKSPACE]\n                        {plan,status,next,submit,show} ...\n\nThe links step (graph, ontology 5): ask a model for `replaces` / `part_of` /\n`depends_on` / `related_to` where the text states them.\n\npositional arguments:\n  {plan,status,next,submit,show}\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --workspace WORKSPACE\n",
+ "allow_abbrev": true,
+ "actions": [
+  {
+   "flags": [
+    "-h",
+    "--help"
+   ],
+   "dest": "help",
+   "kind": "help",
+   "nargs": 0,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--workspace"
+   ],
+   "dest": "workspace",
+   "kind": "store",
+   "nargs": null,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [],
+   "dest": "cmd",
+   "kind": "subparsers",
+   "nargs": "A...",
+   "type": null,
+   "choices": [
+    "plan",
+    "status",
+    "next",
+    "submit",
+    "show"
+   ],
+   "default": null,
+   "required": true,
+   "metavar": null,
+   "parsers": {
+    "plan": {
+     "prog": "tks passes_links plan",
+     "usage": "usage: tks passes_links plan [-h] [--docs [DOCS ...]]\n                             [--allow-flag ALLOW_FLAG]\n",
+     "help": "usage: tks passes_links plan [-h] [--docs [DOCS ...]]\n                             [--allow-flag ALLOW_FLAG]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --docs [DOCS ...]\n  --allow-flag ALLOW_FLAG\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--docs"
+       ],
+       "dest": "docs",
+       "kind": "store",
+       "nargs": "*",
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--allow-flag"
+       ],
+       "dest": "allow_flag",
+       "kind": "append",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": [],
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "status": {
+     "prog": "tks passes_links status",
+     "usage": "usage: tks passes_links status [-h]\n",
+     "help": "usage: tks passes_links status [-h]\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "next": {
+     "prog": "tks passes_links next",
+     "usage": "usage: tks passes_links next [-h] --worker WORKER [--n N] --out OUT\n",
+     "help": "usage: tks passes_links next [-h] --worker WORKER [--n N] --out OUT\n\noptional arguments:\n  -h, --help       show this help message and exit\n  --worker WORKER\n  --n N\n  --out OUT\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--worker"
+       ],
+       "dest": "worker",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--n"
+       ],
+       "dest": "n",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 5,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--out"
+       ],
+       "dest": "out",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      }
+     ]
+    },
+    "submit": {
+     "prog": "tks passes_links submit",
+     "usage": "usage: tks passes_links submit [-h] dir\n",
+     "help": "usage: tks passes_links submit [-h] dir\n\npositional arguments:\n  dir\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "dir",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      }
+     ]
+    },
+    "show": {
+     "prog": "tks passes_links show",
+     "usage": "usage: tks passes_links show [-h] work_item_id\n",
+     "help": "usage: tks passes_links show [-h] work_item_id\n\npositional arguments:\n  work_item_id\n\noptional arguments:\n  -h, --help    show this help message and exit\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "work_item_id",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

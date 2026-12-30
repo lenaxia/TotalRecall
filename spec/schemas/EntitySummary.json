@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EntitySummary.json",
+  "title": "EntitySummary",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "entity_id": {
+      "$ref": "Common.json#/$defs/EntityId"
+    },
+    "type": {
+      "$ref": "Common.json#/$defs/EntityType"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "definition": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "entity_id",
+    "type",
+    "name",
+    "definition"
+  ],
+  "description": "entity reference with enough text to show a person"
+}

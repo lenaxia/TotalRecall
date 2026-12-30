@@ -1,0 +1,37 @@
+{
+  "external_key": "notes/2026-12-01-planning.md",
+  "current_revision": 2,
+  "older": {
+    "revision": 1,
+    "date": "2026-12-01"
+  },
+  "newer": {
+    "revision": 2,
+    "date": "2026-12-08"
+  },
+  "text": {
+    "sections": [
+      {
+        "status": "changed",
+        "heading": "Plan",
+        "changed": [
+          {
+            "old": "Target: 2027-01-15.",
+            "new": "Target: 2027-02-01."
+          }
+        ],
+        "added": [],
+        "removed": []
+      }
+    ],
+    "counts": {
+      "changed": 1,
+      "added": 0,
+      "removed": 0,
+      "unchanged": 3
+    },
+    "total": 1,
+    "offset": 0,
+    "truncated": false
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "documents": {
+    "active": 12,
+    "deleted": 1
+  },
+  "chunks": 40,
+  "entities": {
+    "Person": 9,
+    "Team": 2,
+    "Service": 6,
+    "Project": 4,
+    "Concept": 3
+  },
+  "facts": {
+    "confirmed": 120,
+    "dismissed": 3
+  },
+  "staged_facts": {
+    "open": 14,
+    "promoted": 40,
+    "rejected": 0
+  },
+  "commitments": 55,
+  "clarifications_open": 7,
+  "contested_slots": 1,
+  "work_items": {
+    "pending": 4,
+    "blocked": 0,
+    "leased": 1,
+    "submitted": 80,
+    "needs_attention": 0,
+    "cancelled": 0,
+    "superseded": 2
+  },
+  "decisions": 31,
+  "audit_events": 410
+}

@@ -1,0 +1,9 @@
+{
+  "subject": "Priya",
+  "predicate": "owns",
+  "object": "sync engine migration",
+  "quote": "Priya is leading the sync engine migration.",
+  "subject_type_guess": "Person",
+  "object_type_guess": "unknown",
+  "zz_unknown_property": 1
+}

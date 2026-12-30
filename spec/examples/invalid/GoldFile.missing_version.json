@@ -1,0 +1,22 @@
+{
+  "facts": [
+    {
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "subject": "ent_priya",
+      "predicate": "owns",
+      "object": "ent_sync-engine",
+      "assertion_mode": "FORWARD_DECISION",
+      "supersedes_slot": true,
+      "optional": false
+    }
+  ],
+  "commitments": [
+    {
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "kind": "action",
+      "text_contains": "migrate the sync engine",
+      "owner": "ent_priya",
+      "optional": false
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ClarificationsAnswerRequest.json",
+  "title": "ClarificationsAnswerRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "group_id": {
+      "$ref": "Common.json#/$defs/ClarificationGroupId"
+    },
+    "answer": {
+      "$ref": "GroupAnswer.json"
+    },
+    "basis": {
+      "type": "string",
+      "enum": [
+        "human_stated",
+        "source_record",
+        "agent_suggestion"
+      ]
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "group_id",
+    "answer",
+    "basis",
+    "idempotency_key"
+  ],
+  "description": "request of clarifications.answer"
+}

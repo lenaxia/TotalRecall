@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Error.json",
+  "title": "Error",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "$ref": "Common.json#/$defs/ErrorCode"
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "retry_after_seconds": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 86400
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "ValidationIssue.json"
+      },
+      "maxItems": 200
+    },
+    "docs": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 2000,
+      "format": "uri"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "$ref": "ErrorDetails.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "retryable",
+    "retry_after_seconds",
+    "issues",
+    "docs",
+    "details"
+  ],
+  "description": "the one error envelope used by SDK, HTTP and MCP"
+}

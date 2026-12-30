@@ -1,0 +1,512 @@
+{
+  "name": "lease-attempts",
+  "description": "Lease lifecycle and attempts: a lapsed lease counts as an attempt, an error release counts, a rejected answer counts; at max_attempts the item is needs_attention (dead) until a person requeues it; cannot_do goes straight to needs_attention.",
+  "steps": [
+    {
+      "n": 1,
+      "operation": "tasks.next",
+      "caller": "agent-a",
+      "request": {
+        "worker": {
+          "id": "agent-a",
+          "kind": "agent",
+          "model": null
+        },
+        "kinds": [
+          "extract_chunk"
+        ],
+        "lease_seconds": 30,
+        "idempotency_key": "scn-0027-0000"
+      },
+      "response": {
+        "items": [
+          {
+            "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+            "kind": "extract_chunk",
+            "state": "leased",
+            "template_id": "extract_chunk",
+            "template_version": 1,
+            "response_schema": {
+              "id": "ExtractChunkResponse",
+              "version": 1
+            },
+            "inputs": {
+              "kind": "extract_chunk",
+              "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+              "revision": 1,
+              "chunk_id": "chk_00aa11bb22cc33dd",
+              "chunk_label": "c001"
+            },
+            "prompt": {
+              "text": "You are a knowledge extractor...",
+              "chars": 32,
+              "estimated_tokens": 9,
+              "untrusted_spans": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            },
+            "priority": 50,
+            "attempts": 0,
+            "max_attempts": 3,
+            "depends_on": [],
+            "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+            "created_at": "2026-12-08T19:14:11Z",
+            "lease": {
+              "lease_id": "lse_aaaaaaaaaaaaaaaa",
+              "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+              "worker_id": "agent-a",
+              "acquired_at": "2026-12-08T19:14:11Z",
+              "expires_at": "2026-12-08T19:44:11Z",
+              "heartbeat_at": null,
+              "extensions": 0
+            },
+            "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "step_token": "3fa91c07",
+            "guide_version": null,
+            "guide_changed": false,
+            "answered": null
+          }
+        ],
+        "empty_reason": null,
+        "receipt": {
+          "idempotency_key": "scn-0027-0000",
+          "replayed": false,
+          "audit_id": "aud_000000000000001b",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "lease_seconds is clamped to 30..3600"
+    },
+    {
+      "n": 2,
+      "operation": "tasks.heartbeat",
+      "caller": "agent-a",
+      "request": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "lease_id": "lse_aaaaaaaaaaaaaaaa",
+        "idempotency_key": "scn-0028-0000"
+      },
+      "response": null,
+      "error": {
+        "code": "LEASE_EXPIRED",
+        "message": "the lease lapsed at 2026-12-08T19:44:11Z; the item is back in the pool",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "issues": [],
+        "docs": null,
+        "details": {
+          "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+          "lease_id": "lse_aaaaaaaaaaaaaaaa",
+          "state": "pending",
+          "expired_at": "2026-12-08T19:44:11Z",
+          "held": null,
+          "path": null,
+          "current_step": null
+        }
+      },
+      "note": "the lapse was settled by the first operation after expiry: attempts 0 -> 1, state pending"
+    },
+    {
+      "n": 3,
+      "operation": "tasks.next",
+      "caller": "agent-b",
+      "request": {
+        "worker": {
+          "id": "agent-b",
+          "kind": "agent",
+          "model": null
+        },
+        "kinds": [
+          "extract_chunk"
+        ],
+        "idempotency_key": "scn-0029-0000"
+      },
+      "response": {
+        "items": [
+          {
+            "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+            "kind": "extract_chunk",
+            "state": "leased",
+            "template_id": "extract_chunk",
+            "template_version": 1,
+            "response_schema": {
+              "id": "ExtractChunkResponse",
+              "version": 1
+            },
+            "inputs": {
+              "kind": "extract_chunk",
+              "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+              "revision": 1,
+              "chunk_id": "chk_00aa11bb22cc33dd",
+              "chunk_label": "c001"
+            },
+            "prompt": {
+              "text": "You are a knowledge extractor...",
+              "chars": 32,
+              "estimated_tokens": 9,
+              "untrusted_spans": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            },
+            "priority": 50,
+            "attempts": 1,
+            "max_attempts": 3,
+            "depends_on": [],
+            "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+            "created_at": "2026-12-08T19:14:11Z",
+            "lease": {
+              "lease_id": "lse_bbbbbbbbbbbbbbbb",
+              "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+              "worker_id": "agent-b",
+              "acquired_at": "2026-12-08T19:14:11Z",
+              "expires_at": "2026-12-08T19:44:11Z",
+              "heartbeat_at": null,
+              "extensions": 0
+            },
+            "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "step_token": "3fa91c07",
+            "guide_version": null,
+            "guide_changed": false,
+            "answered": null
+          }
+        ],
+        "empty_reason": null,
+        "receipt": {
+          "idempotency_key": "scn-0029-0000",
+          "replayed": false,
+          "audit_id": "aud_000000000000001d",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 4,
+      "operation": "tasks.release",
+      "caller": "agent-b",
+      "request": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "lease_id": "lse_bbbbbbbbbbbbbbbb",
+        "reason": "error",
+        "note": "model timeout",
+        "idempotency_key": "scn-0030-0000"
+      },
+      "response": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "state": "pending",
+        "attempts": 2,
+        "receipt": {
+          "idempotency_key": "scn-0030-0000",
+          "replayed": false,
+          "audit_id": "aud_000000000000001e",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "reason error: back to the pool, counted"
+    },
+    {
+      "n": 5,
+      "operation": "tasks.next",
+      "caller": "agent-a",
+      "request": {
+        "worker": {
+          "id": "agent-a",
+          "kind": "agent",
+          "model": null
+        },
+        "kinds": [
+          "extract_chunk"
+        ],
+        "idempotency_key": "scn-0031-0000"
+      },
+      "response": {
+        "items": [
+          {
+            "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+            "kind": "extract_chunk",
+            "state": "leased",
+            "template_id": "extract_chunk",
+            "template_version": 1,
+            "response_schema": {
+              "id": "ExtractChunkResponse",
+              "version": 1
+            },
+            "inputs": {
+              "kind": "extract_chunk",
+              "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+              "revision": 1,
+              "chunk_id": "chk_00aa11bb22cc33dd",
+              "chunk_label": "c001"
+            },
+            "prompt": {
+              "text": "You are a knowledge extractor...",
+              "chars": 32,
+              "estimated_tokens": 9,
+              "untrusted_spans": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            },
+            "priority": 50,
+            "attempts": 2,
+            "max_attempts": 3,
+            "depends_on": [],
+            "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+            "created_at": "2026-12-08T19:14:11Z",
+            "lease": {
+              "lease_id": "lse_cccccccccccccccc",
+              "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+              "worker_id": "agent-a",
+              "acquired_at": "2026-12-08T19:14:11Z",
+              "expires_at": "2026-12-08T19:44:11Z",
+              "heartbeat_at": null,
+              "extensions": 0
+            },
+            "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "step_token": "3fa91c07",
+            "guide_version": null,
+            "guide_changed": false,
+            "answered": null
+          }
+        ],
+        "empty_reason": null,
+        "receipt": {
+          "idempotency_key": "scn-0031-0000",
+          "replayed": false,
+          "audit_id": "aud_000000000000001f",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 6,
+      "operation": "tasks.submit",
+      "caller": "agent-a",
+      "request": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "lease_id": "lse_cccccccccccccccc",
+        "response": {
+          "facts": [
+            {
+              "predicate": "likes"
+            }
+          ]
+        },
+        "idempotency_key": "scn-0032-0000"
+      },
+      "response": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "accepted": false,
+        "state": "needs_attention",
+        "attempts_used": 3,
+        "attempts_left": 0,
+        "issues": [
+          {
+            "path": "/facts/0/predicate",
+            "code": "UNKNOWN_PREDICATE",
+            "severity": "error",
+            "message": "predicate 'likes' is not in the ontology",
+            "fix": {
+              "action": "choose",
+              "allowed_values": [
+                "uses",
+                "owns",
+                "reports_to",
+                "member_of",
+                "status",
+                "target_date",
+                "replaces",
+                "part_of",
+                "depends_on",
+                "related_to"
+              ],
+              "suggested_value": "owns",
+              "instruction": "Use one of the allowed predicates."
+            }
+          }
+        ],
+        "warnings": [],
+        "effects": null,
+        "next_work_item_ids": [],
+        "receipt": {
+          "idempotency_key": "scn-0032-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000020",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "the third counted attempt: the lease is released (attempts_exhausted) and the item is dead until a person requeues it"
+    },
+    {
+      "n": 7,
+      "operation": "tasks.status",
+      "caller": "jvalden",
+      "request": {
+        "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034"
+      },
+      "response": {
+        "documents": [
+          {
+            "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+            "stage": "categorized",
+            "chunks_total": 1,
+            "extract_done": 0,
+            "review_done": 0,
+            "pending": 0,
+            "leased": 0,
+            "needs_attention": 1,
+            "reconcile_stale": false,
+            "reopened": 0
+          }
+        ],
+        "attention": [
+          {
+            "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+            "kind": "extract_chunk",
+            "reason": "3 of 3 attempts used or released by the worker"
+          }
+        ]
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 8,
+      "operation": "tasks.requeue",
+      "caller": "jvalden",
+      "request": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "idempotency_key": "scn-0033-0000"
+      },
+      "response": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "state": "pending",
+        "attempts": 0,
+        "receipt": {
+          "idempotency_key": "scn-0033-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000021",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "a person returns the dead item to the pool with a fresh attempt count"
+    },
+    {
+      "n": 9,
+      "operation": "tasks.next",
+      "caller": "agent-b",
+      "request": {
+        "worker": {
+          "id": "agent-b",
+          "kind": "agent",
+          "model": null
+        },
+        "kinds": [
+          "extract_chunk"
+        ],
+        "idempotency_key": "scn-0034-0000"
+      },
+      "response": {
+        "items": [
+          {
+            "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+            "kind": "extract_chunk",
+            "state": "leased",
+            "template_id": "extract_chunk",
+            "template_version": 1,
+            "response_schema": {
+              "id": "ExtractChunkResponse",
+              "version": 1
+            },
+            "inputs": {
+              "kind": "extract_chunk",
+              "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+              "revision": 1,
+              "chunk_id": "chk_00aa11bb22cc33dd",
+              "chunk_label": "c001"
+            },
+            "prompt": {
+              "text": "You are a knowledge extractor...",
+              "chars": 32,
+              "estimated_tokens": 9,
+              "untrusted_spans": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            },
+            "priority": 50,
+            "attempts": 0,
+            "max_attempts": 3,
+            "depends_on": [],
+            "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+            "created_at": "2026-12-08T19:14:11Z",
+            "lease": {
+              "lease_id": "lse_dddddddddddddddd",
+              "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+              "worker_id": "agent-b",
+              "acquired_at": "2026-12-08T19:14:11Z",
+              "expires_at": "2026-12-08T19:44:11Z",
+              "heartbeat_at": null,
+              "extensions": 0
+            },
+            "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "step_token": "3fa91c07",
+            "guide_version": null,
+            "guide_changed": false,
+            "answered": null
+          }
+        ],
+        "empty_reason": null,
+        "receipt": {
+          "idempotency_key": "scn-0034-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000022",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 10,
+      "operation": "tasks.release",
+      "caller": "agent-b",
+      "request": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "lease_id": "lse_dddddddddddddddd",
+        "reason": "cannot_do",
+        "idempotency_key": "scn-0035-0000"
+      },
+      "response": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "state": "needs_attention",
+        "attempts": 0,
+        "receipt": {
+          "idempotency_key": "scn-0035-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000023",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "cannot_do / too_large / privacy_block: the worker cannot or may not do it, a human decides (attempts unchanged)"
+    }
+  ]
+}

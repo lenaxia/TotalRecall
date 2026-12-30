@@ -1,194 +1,68 @@
-# TKS PoC — Temporal Knowledge System, minimal proof
+# TotalRecall (TKS): a temporal knowledge store for one person
 
-**Docs**: [docs/DESIGN.md](docs/DESIGN.md) — full system design (all 16 sections, amended
-by everything the PoC taught) · [docs/DECISIONS.md](docs/DECISIONS.md) — decision log with
-rationale and the live evidence behind each · [docs/ROADMAP.md](docs/ROADMAP.md) — the gate
-(real 50-doc run), pre-run hardening, and the deferred list.
+TKS reads the documents you work with (meeting summaries, mail threads, tickets, chat threads, design documents) and keeps what they
+say as **facts** (who owns what, status, target dates, dependencies), **commitments** (actions, decisions, risks with owner, due date
+and who asked) and an **entity registry** (people, services, projects, teams, concepts and their aliases). Every row keeps its verbatim
+quote and the document revision it came from. Answers are computed when you ask: the newest eligible statement of a slot wins,
+contested values are shown with both sides, and every answer carries its source sentence.
 
-Measures the one number that decides go/tune/pivot: **corrections per 100 extracted facts**.
+Search finds a sentence; it does not know whether a later document replaced it, which version of a design doc said it, or who it asks
+to do what. TKS answers "who owns X now", "what was the plan on 1 November", "how often did this date slip" and "what did people ask
+me to do this week", with the quote behind each answer.
 
-Zero dependencies (Python 3.12 stdlib + sqlite3). Extraction is LLM-only at ingest (§2);
-everything downstream (fold, queries, review) is deterministic.
+A language model is used only at ingest, through prompts TKS renders and validates; everything after an accepted answer is
+deterministic code. The model is pluggable (`tks agent` transports: a command, an HTTP endpoint, a file queue).
+
+## Build
+
+Rust 1.89 or later, no other system dependency (SQLite is bundled).
+
+```bash
+cd rust
+cargo build --release          # target/release/tks
+cargo test --workspace         # unit, class and conformance tests
+```
 
 ## Run
 
 ```bash
-python3 -m unittest discover -s tests      # fold property tests + store contract (16 tests)
-rm -f out/tks.db*
-python3 -m tks.seed                        # entities + aliases from corpus/seed.json
-python3 -m tks.extract prompts            # one prompt per corpus doc -> out/prompts/
-#   ... run each prompt through any LLM, save raw responses to out/responses/<doc_id>.json ...
-#   (or: TKS_MODEL=gpt-4o-mini OPENAI_API_KEY=... python3 -m tks.extract run)
-# batch mode (multiple docs per LLM call):
-#   python3 -m tks.extract prompts --batch 4   -> out/<corpus>/prompts/batch-XX.txt
-#   save combined {"<doc_id>": {"facts": [...]}} to out/<corpus>/responses/batch-XX.json
-# corpus selection: TKS_CORPUS=<dir> TKS_DB=<name.db> (defaults: corpus, tks.db)
-python3 -m tks.extract apply               # validate + ingest -> out/extractions.json
-python3 -m tks.ask --all                   # seed golden set: 12 questions
-python3 -m tks.review auto                 # corrections/100 vs corpus/ground_truth.json
-python3 -m tks.review checklist            # human-marking checklist (use with YOUR real docs)
-python3 -m tks.ask --subject ingest-service --predicate owns            # single query
-python3 -m tks.ask --object graviton --predicate uses                  # object-directed
+tks --workspace ~/tks-ws init                                   # an empty workspace
+tks agent --workspace ~/tks-ws add notes.md                     # one document
+tks agent --config ~/tks-ws/tks-agent.toml run                  # extract it with the configured model transport
+tks --workspace ~/tks-ws recall "who owns the billing migration?"
+tks --workspace ~/tks-ws asks                                   # what people asked you to do, overdue first
+tks --workspace ~/tks-ws entity "Billing Service"               # relations, open actions, decisions, timeline
+tks --workspace ~/tks-ws history slips --since 2030-01-01       # every target-date change in a window
+tks mcp --workspace ~/tks-ws                                    # stdio MCP server with the daily tools
+tks serve --workspace ~/tks-ws                                  # HTTP API (spec/openapi.yaml), bound to 127.0.0.1
 ```
 
-## Phase 2 — core semantics completed (corpus-core: 4/4 golden, 0.0/100)
+`tks` with no argument lists every command. Example model-transport configurations are in `docs/examples/`.
 
-Built on top of the PoC core, all property/unit tested (24 tests):
+## Daily ingest and sources
 
-- **Multi-cardinality set fold** (`member_of` multi): live set = time-aware latest
-  effective event per member; `retracts: true` removals; HEDGED/CONDITIONAL removals
-  gate out (remove nothing); re-join after retraction restores membership. Answer
-  shape: SET with members + removed list.
-- **Cross-slot decomposition** (partial invalidation): regional split facts carry
-  qualifiers (`owns {region}`); apply rewrites `supersedes: SLOT` + qualifiers into a
-  cross-slot edge on the unqualified slot; the fold closes it (`DECOMPOSED`, with
-  pointers), as-of folds before the edge still resolve the old owner. via_object
-  answers prefer the decomposition STRUCTURE over any single winner.
-- **JUNK / claim-keyed dismissals**: append-only `events` table; dismissed claims are
-  excluded from truth (winners, sides, corroboration) but kept for history — and any
-  re-extraction of the same claim auto-inherits the dismissal.
-- **Corrections digest (feed-forward, proven live)**: corpus failures -> digest rules
-  (corpus/digest.json) injected into extraction prompts. The c2 regional-split failure
-  (qualifiers flattened) was measured, written into the digest, and the re-extraction
-  emitted correct qualifiers on the first retry. The loop is mechanical, not aspirational.
+`tks daily` runs an unattended ingest: it locks the workspace, backs it up, lists new items of every configured source, fetches the
+ones an agent (or you) takes, adds and extracts them, and writes a short digest. Sources are configured in
+`<workspace>/config/pull_sources.json`. TKS reads a **drop folder** of exported documents itself; every other source (a mailbox, a
+ticket queue, a chat workspace) is a **source adapter**, an external command speaking the small JSON-lines protocol of
+[spec/source-adapter.md](spec/source-adapter.md). Write an adapter for your systems in any language and name it in the
+configuration; see [docs/sop/daily.md](docs/sop/daily.md) for the run procedure.
 
-Phase-2 findings:
-1. **Extractor qualifier-blindness is real**: the prompt showed `"qualifiers": {}` but
-   never said when to use them — the model flattened a regional split. Fixed by digest,
-   not by hope. v1 needs qualifier documentation per predicate from day one.
-2. **Implicit fuzzy ER exists despite the strict-glossary prompt**: "Sink Enjin" was
-   silently matched to sync-engine. Here the match was RIGHT; the risk is when it's
-   wrong. v1 must confidence-gate fuzzy matches into soft links (§8.3), not silent binds.
+Organisation-specific words (your mail domain, your document tools, the word your team writes before a ticket number, the shapes of
+your infrastructure identifiers) come from an optional **site profile**, a JSON file named by `TKS_SITE`
+(`rust/crates/tks-site`). Without one only the generic rules apply.
 
-## Phase 3 — correctness gates closed (33 tests, 4/4 golden)
+## Layout
 
-The three self-found defects from the capability review, fixed and live-proven:
-
-1. **Soft-contested degradation** (invariant 7 completed): ineligible evidence that
-   DIFFERS from the winner no longer ships as a clean RESOLVED — the answer carries
-   `warning.soft_contested` with the conflicting evidence listed.
-2. **Soft links for fuzzy binds** (§8.3 implemented): the extractor must declare
-   `subject_via`/`object_via` ("glossary"|"fuzzy") + `match_confidence` + the original
-   `fuzzy_surface`. Confidence < 0.6 -> OMIT enforced at validation. Fuzzy binds land in
-   a `soft_links` table and every answer built on one carries a `loose_match` badge:
-   `"answer": "priya", "loose_match": [{"surface": "Sink Enjin", "confidence": 0.9}]`.
-   Silent binds are structurally impossible now.
-3. **Omissions ledger**: `unresolved_mentions` per doc -> `unresolved_mentions` table ->
-   `python3 -m tks.review harvest` ranks surfaces for glossary promotion (the
-   vocabulary-bootstrap feed the AMI leg motivated).
-
-Live finding #2 (captured and closed in the same session): **qualifier hallucination** —
-the model invented `{"scope": "migration"}`; the typed-signature gate rejected it
-(fail-loud, fact dropped), a digest rule was authored, and the retry emitted a clean
-unqualified fact. Gate + digest loop closed a *new* error class end-to-end.
-
-## Phase 4 — the clarification queue (where the user answers)
-
-The missing human touch point, now built and live-proven (Project Hydra demo):
-
-- **Unresolvable surfaces** no longer vanish: each becomes a *clarification* with
-  context (doc, frequency). **Fuzzy binds < 0.8 confidence** are queued for confirmation
-  (>= 0.8 auto-bind with the `loose_match` badge).
-- Surfaces: `clarify list` / `clarify export answers.json` (the user edits this file) /
-  `clarify apply` / `clarify resolve "X" alias:<id>|new:<Type>:<id>|noise` / `clarify requeue`.
-- Three answers, three registry actions: **alias** (append to glossary), **new entity**
-  (create with type), **noise** (ignore-list, injected into prompts so the extractor
-  stops asking). Every resolution names its docs (`clarify requeue`) for re-extraction.
-- **Registry events are replayable**: resolutions append to `registry_log.jsonl`; seed
-  replays it, so DB rebuilds keep user background (invariant #2 held — a flaw the demo
-  itself caught: the first rebuild lost Hydra, because registry state wasn't yet
-  re-playable. Fixed, not papered over.)
-
-Live demo: unknown "Project Hydra" -> both facts OMITTED + queued -> user answers
-new:Project -> glossary updated -> re-extraction recovered all facts INCLUDING
-"kickoff next Monday" -> target_date 2026-10-12, which pass one had lost entirely.
-
-## Phase 5 — SDK + MCP surface (the KB becomes a tool agents can call)
-
-Three layers, one code path (`tks/api.py` — the TKS facade; CLI/MCP/HTTP all wrap it):
-
-- **SDK**: `TKS.open(db, corpus)` -> `ingest_doc` / `apply_response` / `ask` /
-  `pending` / `resolve_clarification` / `correct` / `harvest` / `stats`.
-- **MCP server** (`python3 -m tks.mcp_server`, zero-dependency stdio JSON-RPC):
-  `tks_ask` · `tks_ingest` · `tks_apply` · `tks_pending` · `tks_resolve` ·
-  `tks_correct` · `tks_harvest` · `tks_stats`. Wire-tested: initialize, tools/list,
-  tool calls round-trip cleanly.
-- **Clarifications surface IN-BAND, not just as a file**: ingest/apply responses carry
-  newly opened questions; `tks_pending` returns the whole inbox with human-phrased
-  questions and options. Contested slots appear as `adjudicate` items with both sides
-  and their claim_keys, so "junk the wrong side" is one `tks_correct` call. An agent
-  in chat can relay the question, hear the answer, and resolve it — no file editing.
-
-Wire example (corpus-gen): `tks_pending` -> *"Conflicting truth for courier|status|:
-at risk (transcript) vs on track (summary). Which is right?"* with both claim_keys;
-`tks_ask courier status` -> CONTESTED with provenance while unresolved.
-
-## Results across corpora
-
-| corpus | docs | facts | validation errors | corrections/100 | golden set |
-|---|---|---|---|---|---|
-| synthetic-12 (hand-authored) | 12 | 21 | 0 | 9.5 | 12/12 |
-| corpus-gen (generated, GT'd, STT-garbled) | 22 | 23 | 0 | **4.3** | 14/14 |
-| corpus-real (QMSum/AMI raw transcripts) | 10 | 0 | 0 | n/a (no GT) | n/a |
-| corpus-core (phase-2 semantics) | 6 | 9 | 0 | 0.0 | 4/4 |
-
-- **corpus-gen (the scored leg): 4.3/100 → GO band.** The one correction is a genuine
-  mode judgment ("status is done as of today" OBSERVATION vs GT FORWARD_DECISION —
-  arguable); the 2 misses are the OMIT rule dropping a CONDITIONAL claim (known recall
-  cost) — and 2 apparent corrections turned out to be *ground-truth authoring bugs*
-  (transposed `owns`), which the harness surfaced both times they occurred.
-- **corpus-real (the robustness leg): zero yield, zero garbage.** Raw AMI transcripts
-  with a personal-scale glossary + 5-predicate ontology extract nothing — every candidate
-  surface (wood, titanium, chip sets, named humans) is unresolvable, so the OMIT rule
-  abstains honestly instead of inventing junk. **This is the cold-start finding, quantified:
-  ontology/glossary bootstrap dominates real-world yield.** Mike's real corpus will do
-  better than AMI's 2001 product meetings (his summaries are structured, entities are his
-  actual projects/people), but expect meaningful extraction only after the glossary and
-  predicate set cover the corpus vocabulary — exactly the glossary-accumulation loop the
-  design predicts.
-
-## Decision thresholds
-
-| corrections/100 | verdict |
+| path | what |
 |---|---|
-| < 5  | GO — proceed to v1 (linker, digests, capture path) |
-| 5–15 | TUNE — corrections digest / glossary / prompt, re-measure |
-| > 15 | PIVOT — input-quality problem; fix upstream capture, don't build the rest |
+| `rust/` | the implementation: a Cargo workspace whose `tks` binary is the CLI, the HTTP and MCP servers, the agent and the daily run |
+| `spec/` | the normative interface: JSON schemas, OpenAPI, MCP tools, errors, DDL, the source-adapter protocol ([spec/README.md](spec/README.md)) |
+| `conformance/` | language-neutral function cases and scenarios the implementation is checked against ([conformance/README.md](conformance/README.md)) |
+| `docs/` | the design overview ([docs/DESIGN.md](docs/DESIGN.md)), design notes, the daily-run procedure, example configurations |
 
-**Small-sample caveat:** at PoC scale (21 facts) a single error swings ~5 points. The
-number matters on YOUR 50 real docs, not this synthetic corpus.
+## Privacy
 
-## Synthetic corpus result (12 docs, glm-5.3-flash via relay)
-
-- 21 facts ingested, 0 validation errors (schema/ontology/quote checks all held)
-- golden questions: **12/12 pass** — supersession edges, the restatement trap (§5),
-  as-of folds, fidelity ordering, same-day CONTESTED, ONLY_EVIDENCE (hedged/conditional),
-  garbled-entity glossary resolution ("Data Plex" → dataplex), relative dates, honest
-  NO_EVIDENCE.
-- corrections: 2/21 = **9.5/100** → TUNE band:
-  1. `d06`: spurious fact — "Falcon beta targets..." misread "beta" as a status claim
-  2. `d08`: "remains in development **per the spec**" classified OBSERVATION, should be
-     BACKGROUND_RESTATEMENT — the error class §5 exists to catch (harmless here because
-     a later FORWARD_DECISION owned the slot; exactly the case where it would NOT be
-     harmless is the corrections-digest's first entry)
-
-## Portability contract
-
-One schema, two engines. SQLite today (PoC), Postgres at prod scale. Rules held in code:
-TEXT ISO timestamps (app-supplied), app-generated ids, no jsonb (aliases are a child
-table), no booleans, no engine-specific SQL outside `tks/dialect.py` (one function:
-`facts_live_between`). `tests/test_store.py` must pass unchanged against Postgres — that
-suite IS the portability contract. Migration later = bulk copy + view rebuild.
-
-## Deliberately faked (do not gold-plate)
-
-No Outlook ingest · no summary→meeting linker · no fuzzy ER · no multi-cardinality ·
-no JUNK/claim-key dismissal events · no digests/UI/recall. `supersedes: "SLOT"` is a
-slot-level edge marker, not a fact-to-fact edge — upgrade path documented in the design.
-
-## Design invariants honored
-
-Facts append-only (INSERT OR IGNORE on content-hash id) · truth computed, never stored
-(fold runs at query time) · mode gates eligibility before dates · UNKNOWN time never
-wins · contested differing values shown, never coin-flipped · provenance (source, mode,
-fidelity, span) on every answer.
+The repository holds code, the spec and synthetic tests only. A workspace holds your documents and its database; keep it out of any
+repository (`.gitignore` refuses `*.db` and workspace directories). Documents are screened by exclusion rules (`config/excludes.toml`)
+and known secret shapes are redacted before anything is stored.

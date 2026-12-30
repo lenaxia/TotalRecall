@@ -1,0 +1,9 @@
+{
+  "rule": "owns:table_owner_column",
+  "rule_version": 2,
+  "extractor": "derive-1",
+  "derived_from": [
+    "cmt_1122334455667788"
+  ],
+  "zz_unknown_property": 1
+}

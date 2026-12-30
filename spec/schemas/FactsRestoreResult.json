@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/FactsRestoreResult.json",
+  "title": "FactsRestoreResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "$ref": "Decision.json"
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "decision",
+    "receipt"
+  ],
+  "description": "result of facts.restore"
+}

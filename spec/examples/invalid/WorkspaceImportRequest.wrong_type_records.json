@@ -1,0 +1,6 @@
+{
+  "records": "not-a-list",
+  "mode": "merge",
+  "dry_run": true,
+  "idempotency_key": "idem-2026-12-08-0001"
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ReviewReject.json",
+  "title": "ReviewReject",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 6,
+      "pattern": "^[RrFf][0-9]{1,4}$"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    }
+  },
+  "required": [
+    "id",
+    "reason"
+  ],
+  "description": "XF-7: the independent reviewer rejects a listed record or fact as a whole (a duplicate, not stated, a misreading)"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "status",
+  "subject_types": [
+    "Person",
+    "Team",
+    "Service",
+    "Project",
+    "Concept"
+  ],
+  "object_types": [],
+  "object_kind": "value",
+  "cardinality": "single",
+  "qualifiers": []
+}

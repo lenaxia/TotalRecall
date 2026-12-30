@@ -1,0 +1,16 @@
+{
+  "id": "status",
+  "subject_types": [
+    "Person",
+    "Team",
+    "Service",
+    "Project",
+    "Concept"
+  ],
+  "object_types": [],
+  "object_kind": "value",
+  "cardinality": "single",
+  "recency_first": true,
+  "qualifiers": [],
+  "zz_unknown_property": 1
+}

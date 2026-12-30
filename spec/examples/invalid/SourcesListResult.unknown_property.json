@@ -1,0 +1,29 @@
+{
+  "sources": [
+    {
+      "config": {
+        "name": "people",
+        "kind": "people_directory",
+        "transport": "queue",
+        "ops": [
+          "resolve",
+          "scope"
+        ],
+        "trust": "authoritative",
+        "ttl_seconds": 86400,
+        "enabled": true,
+        "privacy": {
+          "send_context": "surface_only",
+          "allow_flags_exclude": [
+            "possible_hr"
+          ],
+          "max_context_chars": 500
+        }
+      },
+      "state": "ok",
+      "pending_requests": 0,
+      "last_success_at": null
+    }
+  ],
+  "zz_unknown_property": 1
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/FactsTimelineRequest.json",
+  "title": "FactsTimelineRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "docs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "per_doc": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "include_unconfirmed": {
+      "type": "boolean"
+    },
+    "since": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "until": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "compact": {
+      "type": "boolean",
+      "description": "retr3: drop the verbatim quotes (`quote`, `quotes`, `quote_truncated`) from every row, and make a search row's `text` its `summary`; for a call that only lists or counts"
+    },
+    "as_of": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "history": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "description": "request of facts.timeline"
+}

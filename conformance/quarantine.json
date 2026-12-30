@@ -1,0 +1,99 @@
+{
+ "quarantined": {
+  "chunker.chunk_document-90a250d3": {
+   "function": "chunker.chunk_document",
+   "kind": "undefined-input-domain",
+   "reason": "chunk_document is defined on newline-normalised text (tks/textnorm.py module doc 1); with raw CRLF the POC counts \\r as a character in offsets. A port must normalise first and may reject or normalise CRLF input."
+  },
+  "dates.resolve-a5869eac": {
+   "function": "dates.resolve",
+   "kind": "python-regex-quirk",
+   "reason": "A year token outside 0001..9999 is not recognised by the date regexes and the rest of the string is resolved against the anchor instead of being refused. Pins an accident of the POC's regexes; the port may refuse the date (decision pending in docs/SPEC_GAPS.md G37 area)."
+  },
+  "dates.resolve-dbd7c6eb": {
+   "function": "dates.resolve",
+   "kind": "python-regex-quirk",
+   "reason": "A year token outside 0001..9999 is not recognised by the date regexes and the rest of the string is resolved against the anchor instead of being refused. Pins an accident of the POC's regexes; the port may refuse the date (decision pending in docs/SPEC_GAPS.md G37 area)."
+  },
+  "numeric.q3-09457fab": {
+   "function": "numeric.q3",
+   "kind": "python-duck-typing",
+   "reason": "q3 accepts bool and numeric strings because tks.numeric._dec coerces them; JSON-typed ports take numbers only."
+  },
+  "numeric.q3-822b0e5d": {
+   "function": "numeric.q3",
+   "kind": "python-duck-typing",
+   "reason": "q3 accepts bool and numeric strings because tks.numeric._dec coerces them; JSON-typed ports take numbers only."
+  },
+  "numeric.q3-ce245ed2": {
+   "function": "numeric.q3",
+   "kind": "python-duck-typing",
+   "reason": "q3 accepts bool and numeric strings because tks.numeric._dec coerces them; JSON-typed ports take numbers only."
+  },
+  "pull.hr_screen-1709f4ed": {
+   "function": "pull.hr_screen",
+   "kind": "retired-by-decision",
+   "reason": "DECISIONS HR-0 removed the possible_hr keyword screen and WP2-3 deleted its Rust code (make_doc hr_screen / parse_hr_keywords): no document is screened for HR terms, so the product has no such function. The reference keeps it (Python is frozen)."
+  },
+  "pull.hr_screen-4e17b748": {
+   "function": "pull.hr_screen",
+   "kind": "retired-by-decision",
+   "reason": "DECISIONS HR-0 removed the possible_hr keyword screen and WP2-3 deleted its Rust code (make_doc hr_screen / parse_hr_keywords): no document is screened for HR terms, so the product has no such function. The reference keeps it (Python is frozen)."
+  },
+  "pull.hr_screen-6598bdef": {
+   "function": "pull.hr_screen",
+   "kind": "retired-by-decision",
+   "reason": "DECISIONS HR-0 removed the possible_hr keyword screen and WP2-3 deleted its Rust code (make_doc hr_screen / parse_hr_keywords): no document is screened for HR terms, so the product has no such function. The reference keeps it (Python is frozen)."
+  },
+  "pull.hr_screen-79c90331": {
+   "function": "pull.hr_screen",
+   "kind": "retired-by-decision",
+   "reason": "DECISIONS HR-0 removed the possible_hr keyword screen and WP2-3 deleted its Rust code (make_doc hr_screen / parse_hr_keywords): no document is screened for HR terms, so the product has no such function. The reference keeps it (Python is frozen)."
+  },
+  "pull.hr_screen-81be56cb": {
+   "function": "pull.hr_screen",
+   "kind": "retired-by-decision",
+   "reason": "DECISIONS HR-0 removed the possible_hr keyword screen and WP2-3 deleted its Rust code (make_doc hr_screen / parse_hr_keywords): no document is screened for HR terms, so the product has no such function. The reference keeps it (Python is frozen)."
+  },
+  "pull.hr_screen-8bc0d40d": {
+   "function": "pull.hr_screen",
+   "kind": "retired-by-decision",
+   "reason": "DECISIONS HR-0 removed the possible_hr keyword screen and WP2-3 deleted its Rust code (make_doc hr_screen / parse_hr_keywords): no document is screened for HR terms, so the product has no such function. The reference keeps it (Python is frozen)."
+  },
+  "pull.hr_screen-b2d8eabc": {
+   "function": "pull.hr_screen",
+   "kind": "retired-by-decision",
+   "reason": "DECISIONS HR-0 removed the possible_hr keyword screen and WP2-3 deleted its Rust code (make_doc hr_screen / parse_hr_keywords): no document is screened for HR terms, so the product has no such function. The reference keeps it (Python is frozen)."
+  },
+  "pull.hr_screen-c336e05b": {
+   "function": "pull.hr_screen",
+   "kind": "retired-by-decision",
+   "reason": "DECISIONS HR-0 removed the possible_hr keyword screen and WP2-3 deleted its Rust code (make_doc hr_screen / parse_hr_keywords): no document is screened for HR terms, so the product has no such function. The reference keeps it (Python is frozen)."
+  },
+  "pull.hr_screen-c8ff10c6": {
+   "function": "pull.hr_screen",
+   "kind": "retired-by-decision",
+   "reason": "DECISIONS HR-0 removed the possible_hr keyword screen and WP2-3 deleted its Rust code (make_doc hr_screen / parse_hr_keywords): no document is screened for HR terms, so the product has no such function. The reference keeps it (Python is frozen)."
+  },
+  "pull.hr_screen-cccc6284": {
+   "function": "pull.hr_screen",
+   "kind": "retired-by-decision",
+   "reason": "DECISIONS HR-0 removed the possible_hr keyword screen and WP2-3 deleted its Rust code (make_doc hr_screen / parse_hr_keywords): no document is screened for HR terms, so the product has no such function. The reference keeps it (Python is frozen)."
+  },
+  "pull.hr_screen-d48dab04": {
+   "function": "pull.hr_screen",
+   "kind": "retired-by-decision",
+   "reason": "DECISIONS HR-0 removed the possible_hr keyword screen and WP2-3 deleted its Rust code (make_doc hr_screen / parse_hr_keywords): no document is screened for HR terms, so the product has no such function. The reference keeps it (Python is frozen)."
+  },
+  "pull.hr_screen-d9c3492b": {
+   "function": "pull.hr_screen",
+   "kind": "retired-by-decision",
+   "reason": "DECISIONS HR-0 removed the possible_hr keyword screen and WP2-3 deleted its Rust code (make_doc hr_screen / parse_hr_keywords): no document is screened for HR terms, so the product has no such function. The reference keeps it (Python is frozen)."
+  },
+  "pull.hr_screen-e3766bf6": {
+   "function": "pull.hr_screen",
+   "kind": "retired-by-decision",
+   "reason": "DECISIONS HR-0 removed the possible_hr keyword screen and WP2-3 deleted its Rust code (make_doc hr_screen / parse_hr_keywords): no document is screened for HR terms, so the product has no such function. The reference keeps it (Python is frozen)."
+  }
+ }
+}

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EntitiesSplitRequest.json",
+  "title": "EntitiesSplitRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "entity_id": {
+      "$ref": "Common.json#/$defs/EntityId"
+    },
+    "new_entity_id": {
+      "$ref": "Common.json#/$defs/EntityId"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "type": {
+      "$ref": "Common.json#/$defs/EntityType"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/Surface"
+      },
+      "minItems": 1,
+      "maxItems": 50,
+      "uniqueItems": true
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "doc": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "quote": {
+            "$ref": "Common.json#/$defs/Quote"
+          }
+        },
+        "required": [
+          "doc",
+          "quote"
+        ],
+        "description": "where the conflation shows"
+      },
+      "maxItems": 20
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "allow_unspecific": {
+      "type": "boolean"
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "entity_id",
+    "new_entity_id",
+    "name",
+    "type",
+    "aliases",
+    "reason",
+    "idempotency_key"
+  ],
+  "description": "request of entities.split"
+}

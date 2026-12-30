@@ -1,0 +1,609 @@
+{
+  "spec_version": "1.0.0-draft.1",
+  "description": "Error registry. `issue: true` codes are also valid ValidationIssue.code values. Every error body is Error.json; validation errors carry issues[] with machine-readable fix hints.",
+  "errors": [
+    {
+      "code": "INVALID_REQUEST",
+      "http_status": 400,
+      "retryable": false,
+      "category": "request",
+      "issue": false,
+      "description": "The request does not satisfy the operation's request schema.",
+      "fix": "Fix the listed `issues[].path` entries; every property is closed (no unknown keys)."
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": false,
+      "description": "A well-formed request is semantically invalid; see issues[]. (Rejected model answers are NOT errors: tasks.submit and sources.answer return accepted=false with issues in-band.)",
+      "fix": "Apply each issue's `fix` and resend."
+    },
+    {
+      "code": "UNAUTHENTICATED",
+      "http_status": 401,
+      "retryable": false,
+      "category": "auth",
+      "issue": false,
+      "description": "Missing or wrong credentials for this server.",
+      "fix": "Send the configured bearer token."
+    },
+    {
+      "code": "FORBIDDEN",
+      "http_status": 403,
+      "retryable": false,
+      "category": "auth",
+      "issue": false,
+      "description": "The caller may not perform this operation.",
+      "fix": "Use a client authorized for this workspace."
+    },
+    {
+      "code": "READ_ONLY",
+      "http_status": 403,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "The workspace is open read-only.",
+      "fix": "Reopen the workspace with read_only=false."
+    },
+    {
+      "code": "NOT_FOUND",
+      "http_status": 404,
+      "retryable": false,
+      "category": "request",
+      "issue": false,
+      "description": "The named object does not exist.",
+      "fix": "List or search first; ids are never guessed."
+    },
+    {
+      "code": "WORKSPACE_EXISTS",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "A workspace already exists at this location.",
+      "fix": "Use workspace.open instead."
+    },
+    {
+      "code": "WORKSPACE_LOCKED",
+      "http_status": 423,
+      "retryable": true,
+      "category": "state",
+      "issue": false,
+      "description": "Another process holds the workspace write lock.",
+      "fix": "Retry after `retry_after_seconds`."
+    },
+    {
+      "code": "IDEMPOTENCY_MISMATCH",
+      "http_status": 409,
+      "retryable": false,
+      "category": "request",
+      "issue": false,
+      "description": "This idempotency key was already used (within the retention window) with a different request.",
+      "fix": "Use a fresh key for a different request; reuse the key only to retry the identical one. A failed call records nothing, so a failed call may be retried with the same key."
+    },
+    {
+      "code": "SCHEMA_TOO_NEW",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "The workspace storage is newer than this binary.",
+      "fix": "Upgrade the software."
+    },
+    {
+      "code": "MIGRATION_REQUIRED",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "The workspace storage is older than this binary supports. A writer must migrate first; a read-only open FAILS with this code too (it cannot migrate, and the read paths need the current columns). details: found, required, fix.",
+      "fix": "Run workspace.migrate (dry_run first); in the reference implementation open the database once for writing (`python3 -m tks.seed`) to apply the forward-only migrations."
+    },
+    {
+      "code": "DOCUMENT_TEXT_CONFLICT",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "documents.put named a revision that already exists with different text, or a revision that is not the next one. details: doc_id, revision, current_revision, path.",
+      "fix": "Omit `revision` (the next revision is created from the text), or put the text as revision current_revision + 1; the same text as an existing revision is a no-op."
+    },
+    {
+      "code": "DOCUMENT_KEY_CONFLICT",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "documents.put named a doc_id that belongs to another external_key, or an external_key that belongs to another doc_id. details: doc_id, path.",
+      "fix": "Omit `doc_id` (it derives from the external_key) or use the doc_id that documents.list shows for this external_key."
+    },
+    {
+      "code": "MIGRATION_FAILED",
+      "http_status": 500,
+      "retryable": false,
+      "category": "internal",
+      "issue": false,
+      "description": "A migration step failed and was rolled back.",
+      "fix": "Inspect the backup_ref and report."
+    },
+    {
+      "code": "UNSUPPORTED_BACKEND",
+      "http_status": 400,
+      "retryable": false,
+      "category": "request",
+      "issue": false,
+      "description": "The storage backend is not available in this build.",
+      "fix": "Choose sqlite or postgres."
+    },
+    {
+      "code": "INVALID_POLICY",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": false,
+      "description": "A workspace policy value is out of range.",
+      "fix": "See issues[]."
+    },
+    {
+      "code": "TOO_LARGE",
+      "http_status": 413,
+      "retryable": false,
+      "category": "limits",
+      "issue": false,
+      "description": "The request or a field exceeds a size limit from workspace.capabilities.",
+      "fix": "Split the payload (documents are chunked by the core; send smaller pages)."
+    },
+    {
+      "code": "RATE_LIMITED",
+      "http_status": 429,
+      "retryable": true,
+      "category": "limits",
+      "issue": false,
+      "description": "Too many requests.",
+      "fix": "Retry after `retry_after_seconds`."
+    },
+    {
+      "code": "UNSUPPORTED",
+      "http_status": 501,
+      "retryable": false,
+      "category": "request",
+      "issue": false,
+      "description": "The source or operation does not support this request.",
+      "fix": "Choose another source or op."
+    },
+    {
+      "code": "PRIVACY_BLOCKED",
+      "http_status": 403,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "Policy forbids sending this request outside (document flags or source privacy).",
+      "fix": "No retry helps; answer the item by hand or change the flag."
+    },
+    {
+      "code": "SOURCE_UNAVAILABLE",
+      "http_status": 503,
+      "retryable": true,
+      "category": "state",
+      "issue": false,
+      "description": "The source's circuit breaker is open or it is disabled.",
+      "fix": "Retry later or use another source."
+    },
+    {
+      "code": "LEASE_EXPIRED",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "The lease lapsed; the item went back to the pool with attempts + 1 (or became needs_attention at max_attempts). details: work_item_id, lease_id, expired_at, state.",
+      "fix": "Discard the answer and call tasks.next for new work; do not resubmit under the old lease."
+    },
+    {
+      "code": "LEASE_MISMATCH",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "This lease does not belong to the caller or the item.",
+      "fix": "Use the lease_id returned by tasks.next."
+    },
+    {
+      "code": "WORK_ITEM_STATE",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "The work item is not in a state that allows this operation (not leased, lease released, or the step is no longer the document's current step). details.state.",
+      "fix": "Read tasks.get for the state; call tasks.next for new work."
+    },
+    {
+      "code": "STEP_MISMATCH",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "The answer names another step (step/stage/chunk) than the work item it was submitted for. Nothing was stored and no attempt was counted.",
+      "fix": "Submit the answer for the item named by work_item_id; call tasks.get for its prompt."
+    },
+    {
+      "code": "STEP_TOKEN_MISMATCH",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "step_token is not the item's current token: a step of this document was accepted or reopened since the item was leased, or the file was written for another step, or the step_token argument and the step_token inside the answer differ. Nothing was stored and no attempt was counted.",
+      "fix": "Call tasks.get for the current step_token and prompt, then answer again."
+    },
+    {
+      "code": "REVIEWER_NOT_INDEPENDENT",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "Policy lease.independent_review: the answerer of this review (actor.id, else the lease holder) answered a categorize or extract step of the same document. Nothing was stored and no attempt was counted; the lease stays. details: work_item_id, doc_id, answerer.",
+      "fix": "Have another session or person answer the review, under its own actor.id."
+    },
+    {
+      "code": "WORKER_LIMIT",
+      "http_status": 429,
+      "retryable": true,
+      "category": "limits",
+      "issue": false,
+      "description": "The worker already holds the maximum number of leases (10; details.held).",
+      "fix": "Submit or release a held item first, or retry after retry_after_seconds."
+    },
+    {
+      "code": "ENTITY_EXISTS",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "An entity with this id or surface already exists.",
+      "fix": "Use entities.get or alias it."
+    },
+    {
+      "code": "SLUG_TAKEN",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "The slug is already used by another entity.",
+      "fix": "Choose another slug."
+    },
+    {
+      "code": "DECISION_CONFLICT",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "The surface is already bound elsewhere or the target is unknown.",
+      "fix": "Inspect with entities.get; undo the earlier decision or choose another target."
+    },
+    {
+      "code": "AGENT_ANSWER_REJECTED",
+      "http_status": 403,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "Policy agent_answers=deny rejects answers based on agent judgment.",
+      "fix": "Ask the user and answer with basis=human_stated."
+    },
+    {
+      "code": "UNDO_BLOCKED",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "Later work depends on this decision.",
+      "fix": "Undo the dependent decisions first (see issues)."
+    },
+    {
+      "code": "ALREADY_REVERTED",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "The decision was already reverted.",
+      "fix": "Nothing to do."
+    },
+    {
+      "code": "ALREADY_DISMISSED",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "The claim is already dismissed.",
+      "fix": "Nothing to do."
+    },
+    {
+      "code": "NOT_DISMISSED",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "The claim is not dismissed.",
+      "fix": "Nothing to do."
+    },
+    {
+      "code": "BAD_DATE",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": false,
+      "description": "A date is not a real calendar date.",
+      "fix": "Use YYYY-MM-DD."
+    },
+    {
+      "code": "IMPORT_REJECTED",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": false,
+      "description": "One or more records failed validation (see rejected[]).",
+      "fix": "Fix the export file."
+    },
+    {
+      "code": "NOT_EMPTY",
+      "http_status": 409,
+      "retryable": false,
+      "category": "state",
+      "issue": false,
+      "description": "replace_empty requires an empty workspace.",
+      "fix": "Use mode=merge or a new workspace."
+    },
+    {
+      "code": "INTERNAL",
+      "http_status": 500,
+      "retryable": true,
+      "category": "internal",
+      "issue": false,
+      "description": "Unexpected failure.",
+      "fix": "Retry once with the same idempotency key, then report."
+    },
+    {
+      "code": "SCHEMA_VIOLATION",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "The payload does not match the expected response schema.",
+      "fix": "Match the schema exactly; no extra keys."
+    },
+    {
+      "code": "JSON_PARSE",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "The answer is not valid JSON.",
+      "fix": "Reply with ONE JSON object and nothing else."
+    },
+    {
+      "code": "BAD_TYPE",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "A field holds the wrong kind of JSON value: not a string, list or object where one is required, or a string that is not valid Unicode text (a lone surrogate). Only the item that holds it is rejected (`rejected[]` names its index); the other items are kept.",
+      "fix": "Send the JSON type the schema names: text fields are strings (or null), list fields are lists of objects, numbers and booleans are not text."
+    },
+    {
+      "code": "QUOTE_NOT_VERBATIM",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "`quote` is not a verbatim substring of the item's text.",
+      "fix": "Copy the quote from the CHUNK TEXT of this item; do not paraphrase."
+    },
+    {
+      "code": "UNKNOWN_PREDICATE",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "The predicate is not in the ontology.",
+      "fix": "Choose one of the allowed predicates."
+    },
+    {
+      "code": "BAD_ENUM_VALUE",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "The value is not one of the allowed values.",
+      "fix": "Choose one of allowed_values."
+    },
+    {
+      "code": "BAD_QUALIFIER",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "The predicate does not allow this qualifier.",
+      "fix": "Remove it or use the allowed qualifier."
+    },
+    {
+      "code": "ENDPOINT_TYPE_CONFLICT",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "An endpoint's entity type is not allowed by the predicate.",
+      "fix": "Report the fact anyway: the core stages it; or pick the predicate that fits the types."
+    },
+    {
+      "code": "ENTITY_ID_MISMATCH",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "entity_id was given but the surface is not that entity's id, name or alias.",
+      "fix": "Set entity_id to null unless the surface equals a listed id, name or alias."
+    },
+    {
+      "code": "DATE_UNRESOLVABLE",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "A date could not be resolved safely.",
+      "fix": "Give the ISO date when a year is written, else raw text and a direction; or time_resolution UNKNOWN."
+    },
+    {
+      "code": "TIME_REQUIRES_DATE",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "time_resolution needs a valid_from date.",
+      "fix": "Provide valid_from.iso or raw, or set time_resolution to UNKNOWN."
+    },
+    {
+      "code": "RETRACTS_NOT_MULTI",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "retracts is only valid on multi-cardinality predicates.",
+      "fix": "Use supersedes_slot for single-cardinality changes."
+    },
+    {
+      "code": "STATUS_VALUE_INVALID",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "The status value is not in the status vocabulary.",
+      "fix": "Choose one of allowed_values."
+    },
+    {
+      "code": "NOISE_SURFACE",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "The surface is a user-declared noise surface.",
+      "fix": "Remove the item."
+    },
+    {
+      "code": "TABLE_ROWS_UNCOVERED",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "Some table rows are neither covered by an item nor listed in no_item.",
+      "fix": "Add an item whose quote lies in the row, or list the row in no_item with a reason."
+    },
+    {
+      "code": "COVERAGE_PROOF_MISMATCH",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "paragraphs_checked/rows_checked does not match the chunk.",
+      "fix": "Re-read the chunk and report the real counts."
+    },
+    {
+      "code": "TERM_DEFINITION_MISSING",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "An explicit term needs a definition and a verbatim quote containing the term.",
+      "fix": "Add them or set definition_form to inferred."
+    },
+    {
+      "code": "EXPANSION_NOT_IN_TEXT",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "The expansion does not appear in the text.",
+      "fix": "Use null unless the text spells it out."
+    },
+    {
+      "code": "CHUNK_LABEL_UNKNOWN",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "The chunk label does not exist in this document.",
+      "fix": "Use labels from the item."
+    },
+    {
+      "code": "RANGE_INVALID",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "A min/max or numeric range is inconsistent.",
+      "fix": "Ensure 0 <= min <= max."
+    },
+    {
+      "code": "DERIVED_FROM_UNKNOWN",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "derived_from names a commitment that is not in this item.",
+      "fix": "Use ids from the item."
+    },
+    {
+      "code": "SCORE_RANGE",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "A score or confidence is outside 0..1.",
+      "fix": "Use a number between 0 and 1."
+    },
+    {
+      "code": "EMPTY_OBJECT",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "`{}` is not an answer.",
+      "fix": "Reply with the answer object of the item (facts, records, entities, new_terms, unresolved_mentions) or, when the chunk holds nothing to add, with the coverage proof."
+    },
+    {
+      "code": "EMPTY_ANSWER",
+      "http_status": 422,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "An answer without any item is accepted only with the coverage proof showing the chunk was read.",
+      "fix": "Add nothing_missing=true and paragraphs_checked (prose chunks) or rows_checked (table chunks: the table's own row numbers)."
+    },
+    {
+      "code": "OWNER_UNVERIFIED",
+      "http_status": 200,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "An owner surface is not supported by the chunk text or the document header (warning): the owner was set to null and the record kept with flag owner_unverified.",
+      "fix": "Name an owner only when the text says so; leave owner null otherwise."
+    },
+    {
+      "code": "DUPLICATE_ITEM",
+      "http_status": 200,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "The item repeats one already stored (warning).",
+      "fix": "Omit duplicates."
+    },
+    {
+      "code": "UNKNOWN_KEYS",
+      "http_status": 200,
+      "retryable": false,
+      "category": "validation",
+      "issue": true,
+      "description": "Unknown keys were ignored (warning).",
+      "fix": "Send only schema keys."
+    }
+  ]
+}

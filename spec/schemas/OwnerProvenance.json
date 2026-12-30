@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/OwnerProvenance.json",
+  "title": "OwnerProvenance",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "rule": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "item": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "old_owner": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Surface"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "old_due": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "old_due_raw": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "owner_dropped": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Surface"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "unverified_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "owner_basis": {
+      "type": "string",
+      "enum": [
+        "correspondence_block_author"
+      ]
+    },
+    "owner_rule": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "owner_rule_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "owner_header": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "owner_block_date": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "owner_block_style": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "owner_block_confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "owner_wording": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "due_basis": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "relative_to_block",
+        null
+      ]
+    },
+    "due_anchor_header": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "owner_components": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/Surface"
+      },
+      "minItems": 2,
+      "maxItems": 10
+    }
+  },
+  "required": [
+    "rule",
+    "item",
+    "old_owner",
+    "old_due",
+    "old_due_raw",
+    "owner_dropped",
+    "unverified_reason"
+  ],
+  "description": "why an owner was changed, removed or inferred after extraction: old values, the layout rule, the dropped surface; for an inferred owner (flag owner_inferred_author) the basis: the header line of the correspondence block whose author it is, the block date, the matched first-person wording, the rule and its version; due_basis relative_to_block: a relative due phrase was resolved against the block date; owner_components (flag owner_composite): the surfaces an owner text such as `A / B` is made of"
+}

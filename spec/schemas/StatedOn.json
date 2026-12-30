@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/StatedOn.json",
+  "title": "StatedOn",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "iso": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "start": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "end": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "precision": {
+      "type": "string",
+      "enum": [
+        "day",
+        "month",
+        "period",
+        "quarter",
+        "half",
+        "year",
+        "before"
+      ]
+    },
+    "confidence": {
+      "$ref": "Common.json#/$defs/DateConfidence"
+    },
+    "basis": {
+      "type": "string",
+      "enum": [
+        "when_column",
+        "leading_date",
+        "as_of",
+        "change_verb",
+        "value_dated_in_document",
+        "replaced_in_sentence"
+      ]
+    },
+    "raw": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 200
+    },
+    "reported_on": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "extracted_valid_from": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "iso",
+    "start",
+    "end",
+    "precision",
+    "confidence",
+    "basis",
+    "raw",
+    "reported_on",
+    "extracted_valid_from"
+  ],
+  "description": "RX-10 (Rust product): the date a value was SET, read from its own table row or sentence or from the document's history of the same value, instead of the document date. iso is the fact's valid_from (a span's middle, kept between its neighbouring rows; precision before = some day before the document); reported_on is the document date; extracted_valid_from is the valid_from the extraction gave, which the fact id keeps hashing"
+}

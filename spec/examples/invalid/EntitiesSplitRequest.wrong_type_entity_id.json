@@ -1,0 +1,11 @@
+{
+  "entity_id": 12345,
+  "new_entity_id": "ent_atlas-api",
+  "name": "Atlas API",
+  "type": "Service",
+  "aliases": [
+    "Atlas API"
+  ],
+  "reason": "the project and the service it changes are two things",
+  "idempotency_key": "idem-2026-12-08-0001"
+}

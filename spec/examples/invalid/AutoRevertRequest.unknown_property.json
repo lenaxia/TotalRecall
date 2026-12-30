@@ -1,0 +1,6 @@
+{
+  "decision_id": "dec_a0b0c0d0e0f00102",
+  "reason": "wrong entity",
+  "idempotency_key": "idem-2026-12-08-0001",
+  "zz_unknown_property": 1
+}

@@ -1,0 +1,22 @@
+[package]
+name = "tks-workspace"
+description = "The Workspace handle (manifest, policies, clock, lock, fingerprint), the registry log and idempotency keys (tks/workspace.py, tks/idempotency.py)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-store = { workspace = true }
+tks-registry = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-dates = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

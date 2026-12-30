@@ -1,0 +1,46 @@
+{
+  "alias": {
+    "entity_id": "ent_sync-engine",
+    "alias": "Sink Enjin",
+    "decision_id": "dec_0102030405060708",
+    "created_at": "2026-12-08T19:14:11Z"
+  },
+  "decision": {
+    "decision_id": "dec_0102030405060708",
+    "action": "alias",
+    "state": "active",
+    "surfaces": [
+      "Sink Enjin"
+    ],
+    "entity_id": "ent_sync-engine",
+    "provenance": {
+      "actor_kind": "human",
+      "actor_id": "jvalden",
+      "basis": "human_stated",
+      "rule": null,
+      "confidence": null,
+      "evidence": [],
+      "decided_at": "2026-12-08T19:14:11Z",
+      "reversible": true,
+      "reverted_by": null
+    },
+    "effects": {
+      "aliases_added": [
+        "Sink Enjin"
+      ],
+      "entity_created": null,
+      "facts_promoted": 2,
+      "commitments_bound": 1,
+      "documents_to_requeue": [
+        "doc_5f1c0a9e3b7d42a8c6e1f034"
+      ]
+    }
+  },
+  "facts_promoted": 2,
+  "receipt": {
+    "idempotency_key": "idem-2026-12-08-0001",
+    "replayed": false,
+    "audit_id": "aud_0011223344556677",
+    "at": "2026-12-08T19:14:11Z"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "related_to",
+  "subject_types": [
+    "Person",
+    "Team",
+    "Service",
+    "Project",
+    "Concept"
+  ],
+  "object_types": [
+    "Person",
+    "Team",
+    "Service",
+    "Project",
+    "Concept"
+  ],
+  "object_kind": "entity",
+  "cardinality": "multi",
+  "recency_first": false,
+  "qualifiers": []
+}

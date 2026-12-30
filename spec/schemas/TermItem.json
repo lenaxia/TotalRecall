@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TermItem.json",
+  "title": "TermItem",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "term": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "kind_guess": {
+      "$ref": "Common.json#/$defs/TermKind"
+    },
+    "definition": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "definition_form": {
+      "$ref": "Common.json#/$defs/DefinitionForm"
+    },
+    "expansion": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "quote": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Quote"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "term",
+    "kind_guess",
+    "definition",
+    "definition_form",
+    "expansion",
+    "quote"
+  ],
+  "description": "a name, acronym, codename or jargon term a document uses. explicit => definition and a quote that contains the term are required (checked by code); expansion only when the text spells the abbreviation out"
+}

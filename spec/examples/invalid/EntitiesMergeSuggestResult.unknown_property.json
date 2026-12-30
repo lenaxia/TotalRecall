@@ -1,0 +1,24 @@
+{
+  "suggestions": [
+    {
+      "a": {
+        "entity_id": "ent_sync-engine",
+        "type": "Service",
+        "name": "Sync Engine",
+        "definition": null
+      },
+      "b": {
+        "entity_id": "ent_sync-enjin",
+        "type": "Service",
+        "name": "Sync Enjin",
+        "definition": null
+      },
+      "score": 0.92,
+      "band": "likely_variant",
+      "reasons": [
+        "one token differs by 1 character"
+      ]
+    }
+  ],
+  "zz_unknown_property": 1
+}

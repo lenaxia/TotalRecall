@@ -1,0 +1,4 @@
+target/
+**/*.rs.bk
+# local results of the conformance runner (the shared results live in ../conformance/results)
+conformance-results/

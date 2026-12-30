@@ -1,0 +1,13 @@
+{
+  "next_cursor": null,
+  "total": 1,
+  "groups": null,
+  "counts": {
+    "confirmed": 0,
+    "unconfirmed": 1
+  },
+  "limit_applied": 50,
+  "offset": 0,
+  "truncated": false,
+  "order": "observed"
+}

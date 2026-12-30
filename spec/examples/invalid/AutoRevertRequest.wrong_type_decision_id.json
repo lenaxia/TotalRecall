@@ -1,0 +1,5 @@
+{
+  "decision_id": 12345,
+  "reason": "wrong entity",
+  "idempotency_key": "idem-2026-12-08-0001"
+}

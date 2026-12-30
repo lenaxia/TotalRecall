@@ -1,0 +1,179 @@
+{
+  "name": "errors-and-idempotency",
+  "description": "Idempotent replay, key reuse with a different request, an expired lease, a read-only workspace.",
+  "steps": [
+    {
+      "n": 1,
+      "operation": "documents.put",
+      "caller": "jvalden",
+      "request": {
+        "external_key": "notes/2026-12-01-planning.md",
+        "text": "Planning sync 2026-12-01.\n\nPriya now owns the sync engine. Sink Enjin is down again.\n\nPriya will migrate the sync engine to the new queue by the 14th.\n",
+        "fidelity": "STT_SUMMARY",
+        "date": "2026-12-01",
+        "idempotency_key": "scn-0019-0000"
+      },
+      "response": {
+        "document": {
+          "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+          "external_key": "notes/2026-12-01-planning.md",
+          "fidelity": "STT_SUMMARY",
+          "category_type": "meeting_notes",
+          "date": "2026-12-01",
+          "created": "2026-12-01",
+          "modified": "2026-12-02",
+          "edit_dates": [
+            "2026-12-01",
+            "2026-12-02"
+          ],
+          "age": "recent",
+          "flags": [],
+          "state": "active",
+          "revision": 1,
+          "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "byte_length": 2048,
+          "title": "Planning sync",
+          "media_type": "text/markdown",
+          "chunk_count": 2,
+          "stage": "extracted",
+          "ingested_at": "2026-12-08T19:14:11Z",
+          "updated_at": "2026-12-08T19:14:11Z"
+        },
+        "created": true,
+        "revision_changed": true,
+        "chunks": 1,
+        "receipt": {
+          "idempotency_key": "scn-0019-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000013",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 2,
+      "operation": "documents.put",
+      "caller": "jvalden",
+      "request": {
+        "external_key": "notes/2026-12-01-planning.md",
+        "text": "Planning sync 2026-12-01.\n\nPriya now owns the sync engine. Sink Enjin is down again.\n\nPriya will migrate the sync engine to the new queue by the 14th.\n",
+        "fidelity": "STT_SUMMARY",
+        "date": "2026-12-01",
+        "idempotency_key": "scn-0019-0000"
+      },
+      "response": {
+        "document": {
+          "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+          "external_key": "notes/2026-12-01-planning.md",
+          "fidelity": "STT_SUMMARY",
+          "category_type": "meeting_notes",
+          "date": "2026-12-01",
+          "created": "2026-12-01",
+          "modified": "2026-12-02",
+          "edit_dates": [
+            "2026-12-01",
+            "2026-12-02"
+          ],
+          "age": "recent",
+          "flags": [],
+          "state": "active",
+          "revision": 1,
+          "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "byte_length": 2048,
+          "title": "Planning sync",
+          "media_type": "text/markdown",
+          "chunk_count": 2,
+          "stage": "extracted",
+          "ingested_at": "2026-12-08T19:14:11Z",
+          "updated_at": "2026-12-08T19:14:11Z"
+        },
+        "created": true,
+        "revision_changed": true,
+        "chunks": 1,
+        "receipt": {
+          "idempotency_key": "scn-0019-0000",
+          "replayed": true,
+          "audit_id": "aud_0000000000000013",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "same key + same request: the original result, receipt.replayed=true, no second audit event"
+    },
+    {
+      "n": 3,
+      "operation": "documents.put",
+      "caller": "jvalden",
+      "request": {
+        "external_key": "notes/2026-12-01-planning.md",
+        "text": "different text",
+        "fidelity": "STT_SUMMARY",
+        "date": "2026-12-01",
+        "idempotency_key": "scn-0019-0000"
+      },
+      "response": null,
+      "error": {
+        "code": "IDEMPOTENCY_MISMATCH",
+        "message": "this idempotency key was already used with a different request",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "issues": [],
+        "docs": null,
+        "details": null
+      },
+      "note": "key reuse with a different body is an error, never a silent overwrite"
+    },
+    {
+      "n": 4,
+      "operation": "tasks.heartbeat",
+      "caller": "agent-a",
+      "request": {
+        "work_item_id": "wi_1357913579abcdef",
+        "lease_id": "lse_fedcba9876543210",
+        "idempotency_key": "scn-9001-0000"
+      },
+      "response": null,
+      "error": {
+        "code": "LEASE_EXPIRED",
+        "message": "the lease lapsed at 2026-12-08T19:44:11Z; the item is back in the pool",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "issues": [],
+        "docs": null,
+        "details": {
+          "work_item_id": "wi_1357913579abcdef",
+          "lease_id": "lse_fedcba9876543210",
+          "state": "pending",
+          "expired_at": "2026-12-08T19:44:11Z",
+          "held": null,
+          "path": null,
+          "current_step": null
+        }
+      },
+      "note": "the worker discards its answer and calls tasks.next"
+    },
+    {
+      "n": 5,
+      "operation": "documents.delete",
+      "caller": "jvalden",
+      "request": {
+        "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+        "reason": "wrong file",
+        "idempotency_key": "scn-9002-0000"
+      },
+      "response": null,
+      "error": {
+        "code": "READ_ONLY",
+        "message": "the workspace is open read-only",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "issues": [],
+        "docs": null,
+        "details": null
+      },
+      "note": "mutations fail on a read-only workspace"
+    }
+  ]
+}

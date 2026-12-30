@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/LooseLink.json",
+  "title": "LooseLink",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "surface": {
+      "$ref": "Common.json#/$defs/Surface"
+    },
+    "entity_id": {
+      "$ref": "Common.json#/$defs/EntityId"
+    },
+    "confidence": {
+      "$ref": "Common.json#/$defs/Confidence"
+    }
+  },
+  "required": [
+    "surface",
+    "entity_id",
+    "confidence"
+  ],
+  "description": "a fuzzy bind that was accepted but is flagged; answers built on it carry it"
+}

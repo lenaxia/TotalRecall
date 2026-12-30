@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/WorkspaceVerifyResult.json",
+  "title": "WorkspaceVerifyResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "$ref": "Common.json#/$defs/VerifyCheck"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "warn"
+            ]
+          },
+          "count": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "name",
+          "status",
+          "count",
+          "detail"
+        ]
+      },
+      "maxItems": 6
+    }
+  },
+  "required": [
+    "ok",
+    "checks"
+  ],
+  "description": "result of workspace.verify"
+}

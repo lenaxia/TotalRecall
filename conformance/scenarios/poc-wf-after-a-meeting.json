@@ -1,0 +1,7088 @@
+{
+ "compare": {
+  "expected": "exact after removing the keys in `ignore_keys` on both sides",
+  "ignore_keys": [
+   "audit_id"
+  ],
+  "semantic": "mandatory for every implementation",
+  "state_after": "tks.statedump canonical logical state (see docs/STATE.md); mandatory"
+ },
+ "derived_from": "README `Daily use` (add -> extract -> apply -> ask) and docs/OPERATING.md: a meeting summary added, extracted through the work-item protocol, reconciled, then read through every daily surface",
+ "description": "After a meeting: documents.put of the summary, the work items served by hand, tasks.reconcile, then ask / query / search / entity page / commitments / my asks; a second meeting changes the owner and the date; a rebuild from the registry log keeps the state.",
+ "kind": "reference-sdk",
+ "name": "poc-wf-after-a-meeting",
+ "reference": {
+  "facade": "tks.api.TKS",
+  "status": "executable"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "clock": "not used: no timestamps are compared",
+  "description": "empty workspace, registry seeded from `seed`, no documents",
+  "policies": {
+   "poc": {
+    "owner": "mira"
+   }
+  },
+  "seed": {
+   "concepts": {},
+   "persons": {
+    "alex": {
+     "aliases": [
+      "Alex Kim",
+      "Alex"
+     ],
+     "name": "Alex Kim",
+     "type": "Person"
+    },
+    "mei": {
+     "aliases": [
+      "Mei Lin",
+      "Mei"
+     ],
+     "name": "Mei Lin",
+     "type": "Person"
+    },
+    "priya": {
+     "aliases": [
+      "Priya Sharma",
+      "Priya"
+     ],
+     "name": "Priya Sharma",
+     "type": "Person"
+    },
+    "tom": {
+     "aliases": [
+      "Tom Reyes",
+      "Tom"
+     ],
+     "name": "Tom Reyes",
+     "type": "Person"
+    }
+   },
+   "projects": {
+    "courier": {
+     "aliases": [
+      "Courier"
+     ],
+     "name": "Courier",
+     "type": "Project"
+    }
+   },
+   "services": {
+    "billing-svc": {
+     "aliases": [
+      "Billing Service"
+     ],
+     "name": "Billing Service",
+     "type": "Service"
+    },
+    "sync-engine": {
+     "aliases": [
+      "Sync Engine",
+      "sync engine"
+     ],
+     "name": "Sync Engine",
+     "type": "Service"
+    }
+   }
+  },
+  "start_time": "2026-12-09T09:00:00Z",
+  "workspaces": {
+   "a": {
+    "seed": {
+     "concepts": {},
+     "persons": {
+      "iris": {
+       "aliases": [
+        "Iris",
+        "Moll, Iris"
+       ],
+       "name": "Iris Moll",
+       "type": "Person"
+      },
+      "mira": {
+       "aliases": [
+        "Mira",
+        "mkahn",
+        "Kahn, Mira"
+       ],
+       "name": "Mira Kahn",
+       "type": "Person"
+      },
+      "tobi": {
+       "aliases": [
+        "Tobi",
+        "Rask, Tobi"
+       ],
+       "name": "Tobi Rask",
+       "type": "Person"
+      }
+     },
+     "projects": {
+      "kelp": {
+       "aliases": [
+        "KF"
+       ],
+       "name": "Kelp Farm",
+       "type": "Project"
+      },
+      "reef": {
+       "aliases": [],
+       "name": "Reef Survey",
+       "type": "Project"
+      }
+     },
+     "services": {
+      "drip": {
+       "aliases": [
+        "DRC"
+       ],
+       "name": "Drip Controller",
+       "type": "Service"
+      }
+     }
+    }
+   }
+  }
+ },
+ "steps": [
+  {
+   "args": {
+    "args": {
+     "date": "2026-10-01",
+     "external_key": "mtg/kelp-1",
+     "fidelity": "STT_SUMMARY",
+     "text": "Source: meeting-summary\nSubject: Kelp weekly\nDate: 2026-10-01\n\nKelp Farm launch target is 2026-11-15.\n\nIris Moll owns Kelp Farm.\n\nDecision: we will use copper nets for Kelp Farm.\n\nMira Kahn will send the Kelp Farm budget by 2026-10-10.\n"
+    },
+    "operation": "documents.put"
+   },
+   "expected": {
+    "result": {
+     "chunks": 0,
+     "created": true,
+     "document": {
+      "date": "2026-10-01",
+      "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+      "external_key": "mtg/kelp-1",
+      "fidelity": "STT_SUMMARY",
+      "flags": [],
+      "possible_hr": false,
+      "revision": 1,
+      "state": "active",
+      "title": null
+     },
+     "revision_changed": false
+    }
+   },
+   "n": 1,
+   "notes": "add the meeting summary",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.created",
+     true
+    ],
+    [
+     "result.document.revision",
+     1
+    ]
+   ],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "by_kind": {
+      "categorize_document": 1,
+      "clarify_group": 0,
+      "derive": 0,
+      "extract_chunk": 0,
+      "extract_links": 0,
+      "extract_relations": 0,
+      "lookup": 0,
+      "review_chunk": 0
+     },
+     "created": 1,
+     "existing": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-6169f79e7b02",
+      "replayed": false
+     },
+     "work_item_ids": [
+      "wi_71ea6a3a84eed243"
+     ]
+    }
+   },
+   "n": 2,
+   "notes": "plan the first meeting",
+   "op": "plan",
+   "semantic": [
+    [
+     "result.created",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.plan",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_19907a48f8da6db9",
+        "work_item_id": "wi_71ea6a3a84eed243",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "460eae53def85c1d07742d80c6a379c39b04abf1509274516296d138c7af1ad4",
+       "step_token": "c6dbcd16",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_71ea6a3a84eed243"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 3,
+   "notes": "the categorize step",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "categorize_document"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 3,
+    "response": {
+     "category": "notes",
+     "category_type": "meeting_notes",
+     "expected_item_kinds": [],
+     "key_terms": [],
+     "purpose": "Synthetic.",
+     "reading_notes": "Short.",
+     "suggested_chunking": [],
+     "topics": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 0,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [
+      "wi_3d029b07f81f02e7"
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-f673960d1b2a",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_71ea6a3a84eed243"
+    }
+   },
+   "n": 4,
+   "notes": "the categorize answer",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+       "inputs": {
+        "chunk": "c001",
+        "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+        "kind": "extract_chunk",
+        "scope": "12",
+        "stage": "pass2",
+        "step": "pass2:c001"
+       },
+       "kind": "extract_chunk",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_e44d14c4ec99afee",
+        "work_item_id": "wi_3d029b07f81f02e7",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 50,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "ExtractChunkResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "891b872ff0fda7540ed1379688d19a6d63c89d0f36c1a262de64d81196bb2b36",
+       "step_token": "eee99fd1",
+       "template_id": "extract_chunk",
+       "template_version": 1,
+       "work_item_id": "wi_3d029b07f81f02e7"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 5,
+   "notes": "the extract step of chunk c001",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "extract_chunk"
+    ],
+    [
+     "result.items.0.inputs.chunk",
+     "c001"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 5,
+    "response": {
+     "entities": [],
+     "facts": [
+      {
+       "assertion_mode": "OBSERVATION",
+       "object": "2026-11-15",
+       "predicate": "target_date",
+       "qualifiers": {},
+       "quote": "Kelp Farm launch target is 2026-11-15.",
+       "retracts": false,
+       "subject": "Kelp Farm",
+       "supersedes_slot": false,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-10-01"
+      },
+      {
+       "assertion_mode": "OBSERVATION",
+       "object": "Kelp Farm",
+       "predicate": "owns",
+       "qualifiers": {},
+       "quote": "Iris Moll owns Kelp Farm.",
+       "retracts": false,
+       "subject": "Iris Moll",
+       "supersedes_slot": false,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-10-01"
+      }
+     ],
+     "new_terms": [],
+     "records": [
+      {
+       "due": null,
+       "kind": "decision",
+       "owner": null,
+       "quote": "Decision: we will use copper nets for Kelp Farm.",
+       "status": "done",
+       "subject": "Kelp Farm",
+       "text": "use copper nets"
+      },
+      {
+       "due": "2026-10-10",
+       "kind": "action",
+       "owner": "Mira Kahn",
+       "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+       "status": "open",
+       "subject": "Kelp Farm",
+       "text": "send the Kelp Farm budget"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 2,
+      "records_stored": 2,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-7df03346e0bc",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_3d029b07f81f02e7"
+    }
+   },
+   "n": 6,
+   "notes": "the extract answer (facts and records with verbatim quotes)",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {},
+    "operation": "tasks.reconcile"
+   },
+   "expected": {
+    "result": {
+     "auto_decisions": [],
+     "clarifications_opened": 0,
+     "complete": true,
+     "derived_facts": 0,
+     "documents_reconciled": 1,
+     "facts_staged": 2,
+     "facts_stored": 2,
+     "issues": [],
+     "owners_fixed_by_layout": 0,
+     "owners_unverified": 0,
+     "records_merged": 0,
+     "records_stored": 2
+    }
+   },
+   "n": 7,
+   "notes": "apply: merge, store facts and records",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.documents_reconciled",
+     1
+    ],
+    [
+     "result.complete",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.reconcile",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "predicate": "owns",
+    "subject": "kelp",
+    "via_object": true
+   },
+   "expected": {
+    "result": {
+     "confirmed": true,
+     "corroborated_only": [],
+     "members": [
+      {
+       "since": "2026-10-01",
+       "source": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+       "who": "iris"
+      }
+     ],
+     "removed": [],
+     "slot": "?|owns|object=kelp",
+     "status": "SET",
+     "subject_resolution": {
+      "entity_id": "kelp",
+      "how": "id",
+      "name": "Kelp Farm",
+      "surface": "kelp"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-10-01",
+       "doc_title": "Kelp weekly",
+       "fact_id": "1d6c481acfa3cc5d172a7852",
+       "fidelity": "STT_SUMMARY",
+       "flags": [],
+       "mode": "OBSERVATION",
+       "object": "kelp",
+       "quote": "Iris Moll owns Kelp Farm.",
+       "quote_truncated": false,
+       "role": "current",
+       "source_doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+       "valid_from": "2026-10-01",
+       "value": "iris",
+       "who": "iris"
+      }
+     ]
+    }
+   },
+   "n": 8,
+   "notes": "who owns the Kelp Farm: Iris",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.members.0.who",
+     "iris"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "predicate": "target_date",
+    "subject": "kelp"
+   },
+   "expected": {
+    "result": {
+     "answer": "2026-11-15",
+     "as_of": "2026-10-01",
+     "confirmed": true,
+     "corroboration": 1,
+     "single_source": true,
+     "slot": "kelp|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "kelp",
+      "how": "id",
+      "name": "Kelp Farm",
+      "surface": "kelp"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-10-01",
+       "doc_title": "Kelp weekly",
+       "fact_id": "282117859e0c40cfb9cce85b",
+       "fidelity": "STT_SUMMARY",
+       "flags": [],
+       "mode": "OBSERVATION",
+       "object": "2026-11-15",
+       "quote": "Kelp Farm launch target is 2026-11-15.",
+       "quote_truncated": false,
+       "role": "current",
+       "source_doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+       "valid_from": "2026-10-01",
+       "value": "2026-11-15"
+      }
+     ],
+     "why": {
+      "edge": false,
+      "fidelity": "STT_SUMMARY",
+      "mode": "OBSERVATION",
+      "shadowed": [],
+      "source": "doc_cec3faa3fca94cfcaa7b3fdd.md"
+     }
+    }
+   },
+   "n": 9,
+   "notes": "the launch target",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.answer",
+     "2026-11-15"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "date": "2026-10-15",
+     "external_key": "mtg/kelp-2",
+     "fidelity": "STT_SUMMARY",
+     "text": "Source: meeting-summary\nSubject: Kelp weekly\nDate: 2026-10-15\n\nKelp Farm launch slips to 2026-12-01.\n\nTobi Rask now owns Kelp Farm.\n\nDecision reversed: we will use steel nets for Kelp Farm instead of copper nets.\n\nTobi Rask will order steel nets by 2026-10-30.\n"
+    },
+    "operation": "documents.put"
+   },
+   "expected": {
+    "result": {
+     "chunks": 0,
+     "created": true,
+     "document": {
+      "date": "2026-10-15",
+      "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "external_key": "mtg/kelp-2",
+      "fidelity": "STT_SUMMARY",
+      "flags": [],
+      "possible_hr": false,
+      "revision": 1,
+      "state": "active",
+      "title": null
+     },
+     "revision_changed": false
+    }
+   },
+   "n": 10,
+   "notes": "the next meeting",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "by_kind": {
+      "categorize_document": 1,
+      "clarify_group": 0,
+      "derive": 0,
+      "extract_chunk": 0,
+      "extract_links": 0,
+      "extract_relations": 0,
+      "lookup": 0,
+      "review_chunk": 0
+     },
+     "created": 1,
+     "existing": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-6169f79e7b02",
+      "replayed": false
+     },
+     "work_item_ids": [
+      "wi_dced8a414135615b"
+     ]
+    }
+   },
+   "n": 11,
+   "notes": "plan the second meeting",
+   "op": "plan",
+   "semantic": [
+    [
+     "result.created",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.plan",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_44d99d700183bf6b",
+        "work_item_id": "wi_dced8a414135615b",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "d757643662b18f90e9921ea6be320a828fd1638f36f42412f3645f65a9427367",
+       "step_token": "29a8f1b2",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_dced8a414135615b"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 12,
+   "notes": "the categorize step",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "categorize_document"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 12,
+    "response": {
+     "category": "notes",
+     "category_type": "meeting_notes",
+     "expected_item_kinds": [],
+     "key_terms": [],
+     "purpose": "Synthetic.",
+     "reading_notes": "Short.",
+     "suggested_chunking": [],
+     "topics": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 0,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [
+      "wi_ce6c72b8d7bc3908"
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-b85287c6987b",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_dced8a414135615b"
+    }
+   },
+   "n": 13,
+   "notes": "the categorize answer",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "inputs": {
+        "chunk": "c001",
+        "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+        "kind": "extract_chunk",
+        "scope": "12",
+        "stage": "pass2",
+        "step": "pass2:c001"
+       },
+       "kind": "extract_chunk",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_32c56101c998c138",
+        "work_item_id": "wi_ce6c72b8d7bc3908",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 50,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "ExtractChunkResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "8f23f79a40f742ad15e7e3efaf11998dfac4baad85326a62df8f5f9e57659dfb",
+       "step_token": "57897da8",
+       "template_id": "extract_chunk",
+       "template_version": 1,
+       "work_item_id": "wi_ce6c72b8d7bc3908"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 14,
+   "notes": "the extract step of chunk c001",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "extract_chunk"
+    ],
+    [
+     "result.items.0.inputs.chunk",
+     "c001"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 14,
+    "response": {
+     "entities": [],
+     "facts": [
+      {
+       "assertion_mode": "OBSERVATION",
+       "object": "2026-12-01",
+       "predicate": "target_date",
+       "qualifiers": {},
+       "quote": "Kelp Farm launch slips to 2026-12-01.",
+       "retracts": false,
+       "subject": "Kelp Farm",
+       "supersedes_slot": true,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-10-15"
+      },
+      {
+       "assertion_mode": "OBSERVATION",
+       "object": "Kelp Farm",
+       "predicate": "owns",
+       "qualifiers": {},
+       "quote": "Tobi Rask now owns Kelp Farm.",
+       "retracts": false,
+       "subject": "Tobi Rask",
+       "supersedes_slot": true,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-10-15"
+      }
+     ],
+     "new_terms": [],
+     "records": [
+      {
+       "due": null,
+       "kind": "decision",
+       "owner": null,
+       "quote": "Decision reversed: we will use steel nets for Kelp Farm instead of copper nets.",
+       "status": "done",
+       "subject": "Kelp Farm",
+       "text": "use steel nets instead of copper nets"
+      },
+      {
+       "due": "2026-10-30",
+       "kind": "action",
+       "owner": "Tobi Rask",
+       "quote": "Tobi Rask will order steel nets by 2026-10-30.",
+       "status": "open",
+       "subject": "Kelp Farm",
+       "text": "order steel nets"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 2,
+      "records_stored": 2,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-c1520c111266",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_ce6c72b8d7bc3908"
+    }
+   },
+   "n": 15,
+   "notes": "the extract answer (facts and records with verbatim quotes)",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {},
+    "operation": "tasks.reconcile"
+   },
+   "expected": {
+    "result": {
+     "auto_decisions": [],
+     "clarifications_opened": 0,
+     "complete": true,
+     "derived_facts": 0,
+     "documents_reconciled": 1,
+     "facts_staged": 1,
+     "facts_stored": 2,
+     "issues": [],
+     "owners_fixed_by_layout": 0,
+     "owners_unverified": 0,
+     "records_merged": 0,
+     "records_stored": 2
+    }
+   },
+   "n": 16,
+   "notes": "apply the second meeting",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.documents_reconciled",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.reconcile",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-0e158a17bf336fcf880f9300",
+       "confidence": 900,
+       "decision_id": "d2-00000008-70b02ad27b988afd07030ad0",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask now owns Kelp Farm.",
+         "term": "Tobi Rask"
+        },
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will order steel nets by 2026-10-30.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "8ee124d9f895f427335c0157"
+        ],
+        "records": [
+         "2eb6b74b05d45cfb"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "predicate": "owns",
+    "subject": "kelp",
+    "via_object": true
+   },
+   "expected": {
+    "result": {
+     "confirmed": true,
+     "corroborated_only": [],
+     "members": [
+      {
+       "since": "2026-10-15",
+       "source": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+       "who": "tobi"
+      },
+      {
+       "since": "2026-10-01",
+       "source": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+       "who": "iris"
+      }
+     ],
+     "removed": [],
+     "slot": "?|owns|object=kelp",
+     "status": "SET",
+     "subject_resolution": {
+      "entity_id": "kelp",
+      "how": "id",
+      "name": "Kelp Farm",
+      "surface": "kelp"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-10-15",
+       "doc_title": "Kelp weekly",
+       "fact_id": "8ee124d9f895f427335c0157",
+       "fidelity": "STT_SUMMARY",
+       "flags": [],
+       "mode": "OBSERVATION",
+       "object": "kelp",
+       "quote": "Tobi Rask now owns Kelp Farm.",
+       "quote_truncated": false,
+       "role": "current",
+       "source_doc": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+       "valid_from": "2026-10-15",
+       "value": "tobi",
+       "who": "tobi"
+      },
+      {
+       "confirmed": true,
+       "doc_date": "2026-10-01",
+       "doc_title": "Kelp weekly",
+       "fact_id": "1d6c481acfa3cc5d172a7852",
+       "fidelity": "STT_SUMMARY",
+       "flags": [],
+       "mode": "OBSERVATION",
+       "object": "kelp",
+       "quote": "Iris Moll owns Kelp Farm.",
+       "quote_truncated": false,
+       "role": "current",
+       "source_doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+       "valid_from": "2026-10-01",
+       "value": "iris",
+       "who": "iris"
+      }
+     ]
+    }
+   },
+   "n": 17,
+   "notes": "the owner changed: Tobi",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.members.0.who",
+     "tobi"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-0e158a17bf336fcf880f9300",
+       "confidence": 900,
+       "decision_id": "d2-00000008-70b02ad27b988afd07030ad0",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask now owns Kelp Farm.",
+         "term": "Tobi Rask"
+        },
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will order steel nets by 2026-10-30.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "8ee124d9f895f427335c0157"
+        ],
+        "records": [
+         "2eb6b74b05d45cfb"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "predicate": "target_date",
+    "subject": "kelp"
+   },
+   "expected": {
+    "result": {
+     "answer": "2026-12-01",
+     "as_of": "2026-10-15",
+     "confirmed": true,
+     "corroboration": 1,
+     "single_source": true,
+     "slot": "kelp|target_date",
+     "status": "RESOLVED",
+     "subject_resolution": {
+      "entity_id": "kelp",
+      "how": "id",
+      "name": "Kelp Farm",
+      "surface": "kelp"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-10-15",
+       "doc_title": "Kelp weekly",
+       "fact_id": "aab38f941313619bf7b621b4",
+       "fidelity": "STT_SUMMARY",
+       "flags": [],
+       "mode": "OBSERVATION",
+       "object": "2026-12-01",
+       "quote": "Kelp Farm launch slips to 2026-12-01.",
+       "quote_truncated": false,
+       "role": "current",
+       "source_doc": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+       "valid_from": "2026-10-15",
+       "value": "2026-12-01"
+      },
+      {
+       "confirmed": true,
+       "doc_date": "2026-10-01",
+       "doc_title": "Kelp weekly",
+       "fact_id": "282117859e0c40cfb9cce85b",
+       "fidelity": "STT_SUMMARY",
+       "flags": [],
+       "mode": "OBSERVATION",
+       "object": "2026-11-15",
+       "quote": "Kelp Farm launch target is 2026-11-15.",
+       "quote_truncated": false,
+       "role": "superseded",
+       "source_doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+       "valid_from": "2026-10-01",
+       "value": "2026-11-15"
+      }
+     ],
+     "why": {
+      "edge": false,
+      "fidelity": "STT_SUMMARY",
+      "mode": "OBSERVATION",
+      "shadowed": [
+       {
+        "object": "2026-11-15",
+        "source": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+        "until": "2026-10-01"
+       }
+      ],
+      "source": "doc_dd39dcb6b1c5bdfab7a6fea2.md"
+     }
+    }
+   },
+   "n": 18,
+   "notes": "the date slipped",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.answer",
+     "2026-12-01"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-0e158a17bf336fcf880f9300",
+       "confidence": 900,
+       "decision_id": "d2-00000008-70b02ad27b988afd07030ad0",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask now owns Kelp Farm.",
+         "term": "Tobi Rask"
+        },
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will order steel nets by 2026-10-30.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "8ee124d9f895f427335c0157"
+        ],
+        "records": [
+         "2eb6b74b05d45cfb"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "text": "kelp",
+     "view": "slips"
+    },
+    "operation": "facts.history"
+   },
+   "expected": {
+    "result": {
+     "as_of": null,
+     "changes": [
+      {
+       "changed_on": "2026-10-15",
+       "confirmed": true,
+       "delta_days": 16,
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "doc_title": "Kelp weekly",
+       "fact_id": "aab38f941313619bf7b621b4",
+       "new": "2026-12-01",
+       "old": "2026-11-15",
+       "old_since": "2026-10-01",
+       "quote": "Kelp Farm launch slips to 2026-12-01.",
+       "stated_on": "2026-10-15",
+       "subject": "kelp",
+       "subject_name": "Kelp Farm"
+      }
+     ],
+     "counts": {
+      "days_total": 16,
+      "earlier": 0,
+      "later": 1,
+      "subjects": 1
+     },
+     "offset": 0,
+     "predicate": "target_date",
+     "since": null,
+     "subject": {
+      "entity_id": "kelp",
+      "name": "Kelp Farm"
+     },
+     "total": 1,
+     "truncated": false,
+     "until": null,
+     "view": "slips"
+    }
+   },
+   "n": 19,
+   "notes": "the slip, with its quote",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.changes.0.old",
+     "2026-11-15"
+    ],
+    [
+     "result.changes.0.new",
+     "2026-12-01"
+    ]
+   ],
+   "spec_operation": "facts.history",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-0e158a17bf336fcf880f9300",
+       "confidence": 900,
+       "decision_id": "d2-00000008-70b02ad27b988afd07030ad0",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask now owns Kelp Farm.",
+         "term": "Tobi Rask"
+        },
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will order steel nets by 2026-10-30.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "8ee124d9f895f427335c0157"
+        ],
+        "records": [
+         "2eb6b74b05d45cfb"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "text": "steel nets"
+    },
+    "operation": "facts.search"
+   },
+   "expected": {
+    "result": {
+     "limit_applied": 20,
+     "match": "auto",
+     "offset": 0,
+     "parsed": {
+      "excluded": [],
+      "units": [
+       {
+        "alternatives": [
+         [
+          "steel"
+         ]
+        ],
+        "text": "steel"
+       },
+       {
+        "alternatives": [
+         [
+          "net"
+         ]
+        ],
+        "text": "nets"
+       }
+      ]
+     },
+     "query": "steel nets",
+     "relaxed": false,
+     "rows": [
+      {
+       "complete": true,
+       "confirmed": true,
+       "date": "2026-10-15",
+       "doc_date": "2026-10-15",
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "doc_kind": "STT_SUMMARY",
+       "doc_title": "Kelp weekly",
+       "due": null,
+       "flags": [],
+       "id": "205f25d156378217",
+       "kind": "commitment",
+       "matched": {
+        "units": [
+         "nets",
+         "steel"
+        ],
+        "via_entity": [],
+        "via_registry": []
+       },
+       "owner_entity_id": null,
+       "owner_surface": null,
+       "quote": "Decision reversed: we will use steel nets for Kelp Farm instead of copper nets.",
+       "quote_truncated": false,
+       "record_kind": "decision",
+       "score": 4.0464,
+       "status": "done",
+       "summary": "use steel nets instead of copper nets",
+       "text": "use steel nets instead of copper nets"
+      },
+      {
+       "complete": true,
+       "confirmed": true,
+       "date": "2026-10-15",
+       "doc_date": "2026-10-15",
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "doc_kind": "STT_SUMMARY",
+       "doc_title": "Kelp weekly",
+       "due": "2026-10-30",
+       "flags": [
+        "auto"
+       ],
+       "id": "2eb6b74b05d45cfb",
+       "kind": "commitment",
+       "matched": {
+        "units": [
+         "nets",
+         "steel"
+        ],
+        "via_entity": [],
+        "via_registry": []
+       },
+       "owner_entity_id": "tobi",
+       "owner_surface": "Tobi Rask",
+       "quote": "Tobi Rask will order steel nets by 2026-10-30.",
+       "quote_truncated": false,
+       "record_kind": "action",
+       "score": 3.2187,
+       "status": "open",
+       "summary": "order steel nets",
+       "text": "order steel nets"
+      },
+      {
+       "complete": false,
+       "confirmed": true,
+       "date": "2026-10-01",
+       "doc_date": "2026-10-01",
+       "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+       "doc_kind": "STT_SUMMARY",
+       "doc_title": "Kelp weekly",
+       "due": null,
+       "flags": [
+        "auto"
+       ],
+       "id": "210e91de893069d7",
+       "kind": "commitment",
+       "matched": {
+        "units": [
+         "nets"
+        ],
+        "via_entity": [],
+        "via_registry": []
+       },
+       "owner_entity_id": null,
+       "owner_surface": null,
+       "quote": "Decision: we will use copper nets for Kelp Farm.",
+       "quote_truncated": false,
+       "record_kind": "decision",
+       "score": 1.8649,
+       "status": "done",
+       "summary": "use copper nets",
+       "text": "use copper nets"
+      }
+     ],
+     "total": 3,
+     "total_complete": 2,
+     "truncated": false
+    }
+   },
+   "n": 20,
+   "notes": "search finds the reversed decision",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "facts.search",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-0e158a17bf336fcf880f9300",
+       "confidence": 900,
+       "decision_id": "d2-00000008-70b02ad27b988afd07030ad0",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask now owns Kelp Farm.",
+         "term": "Tobi Rask"
+        },
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will order steel nets by 2026-10-30.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "8ee124d9f895f427335c0157"
+        ],
+        "records": [
+         "2eb6b74b05d45cfb"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "entity_id": "kelp"
+    },
+    "operation": "entities.get"
+   },
+   "expected": {
+    "result": {
+     "actions": [],
+     "actions_as_of": "2026-10-15",
+     "actions_possibly_stale": {
+      "count": 0,
+      "rows": []
+     },
+     "counts": {
+      "actions": 0,
+      "actions_possibly_stale": 0,
+      "decisions": 2,
+      "documents": 2,
+      "records": 4,
+      "related": 1,
+      "relations": 2,
+      "relations_confirmed": 2,
+      "risks": 0,
+      "timeline": 2
+     },
+     "decision_records": [
+      {
+       "doc_date": "2026-10-15",
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "kind": "decision",
+       "observed_at": "2026-10-15",
+       "quote": "Decision reversed: we will use steel nets for Kelp Farm instead of copper nets.",
+       "rec_id": "205f25d156378217",
+       "roles": [
+        "subject",
+        "mention"
+       ],
+       "status": "done",
+       "text": "use steel nets instead of copper nets"
+      },
+      {
+       "doc_date": "2026-10-01",
+       "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+       "kind": "decision",
+       "observed_at": "2026-10-01",
+       "quote": "Decision: we will use copper nets for Kelp Farm.",
+       "rec_id": "210e91de893069d7",
+       "roles": [
+        "subject",
+        "mention"
+       ],
+       "status": "done",
+       "text": "use copper nets"
+      }
+     ],
+     "decisions": [
+      "a2-02efa44f27121864d410b4ea",
+      "d2-00000004-efa652f24b7bbb52b5815266"
+     ],
+     "doc_titles": {
+      "doc_cec3faa3fca94cfcaa7b3fdd": "Kelp weekly",
+      "doc_dd39dcb6b1c5bdfab7a6fea2": "Kelp weekly"
+     },
+     "documents": [
+      {
+       "date": "2026-10-15",
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "gist": [
+        {
+         "due": "2026-10-30",
+         "kind": "action",
+         "owner": "tobi",
+         "quote": "Tobi Rask will order steel nets by 2026-10-30.",
+         "rec_id": "2eb6b74b05d45cfb",
+         "roles": [
+          "subject"
+         ],
+         "status": "open",
+         "text": "order steel nets"
+        }
+       ],
+       "kind": "STT_SUMMARY",
+       "possible_hr": false,
+       "records": 2,
+       "roles": {
+        "fact": 2,
+        "mention": 1,
+        "subject": 2
+       },
+       "score": 4.472,
+       "title": "Kelp weekly"
+      },
+      {
+       "date": "2026-10-01",
+       "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+       "gist": [
+        {
+         "due": "2026-10-10",
+         "kind": "action",
+         "owner": "mira",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "rec_id": "3bb9d963733c6f81",
+         "roles": [
+          "subject",
+          "mention"
+         ],
+         "status": "open",
+         "text": "send the Kelp Farm budget"
+        }
+       ],
+       "kind": "STT_SUMMARY",
+       "possible_hr": false,
+       "records": 2,
+       "roles": {
+        "fact": 2,
+        "mention": 2,
+        "subject": 2
+       },
+       "score": 4.082,
+       "title": "Kelp weekly"
+      }
+     ],
+     "entity": {
+      "aliases": [
+       "Kelp Farm",
+       "KF"
+      ],
+      "definition": null,
+      "entity_id": "kelp",
+      "external_refs": [],
+      "name": "Kelp Farm",
+      "type": "Project"
+     },
+     "fact_counts": {
+      "as_object": 2,
+      "as_subject": 2
+     },
+     "related": [
+      {
+       "doc_ids": [
+        "doc_cec3faa3fca94cfcaa7b3fdd"
+       ],
+       "docs": 1,
+       "entity_id": "mira",
+       "fact": false,
+       "layer": "co_mention",
+       "name": "Mira Kahn",
+       "newest_date": "2026-10-01",
+       "newest_doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+       "rank": 1.0,
+       "score": 0.6348,
+       "type": "Person",
+       "weight": 0.8978
+      }
+     ],
+     "relations": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-10-15",
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "fact_id": "8ee124d9f895f427335c0157",
+       "mode": "OBSERVATION",
+       "other": "tobi",
+       "other_name": "Tobi Rask",
+       "predicate": "owns",
+       "quote": "Tobi Rask now owns Kelp Farm.",
+       "relation": "owned_by",
+       "role": "current",
+       "valid_from": "2026-10-15",
+       "weight": 1.0
+      },
+      {
+       "confirmed": true,
+       "doc_date": "2026-10-01",
+       "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+       "fact_id": "1d6c481acfa3cc5d172a7852",
+       "mode": "OBSERVATION",
+       "other": "iris",
+       "other_name": "Iris Moll",
+       "predicate": "owns",
+       "quote": "Iris Moll owns Kelp Farm.",
+       "relation": "owned_by",
+       "role": "current",
+       "valid_from": "2026-10-01",
+       "weight": 1.0
+      }
+     ],
+     "resolution": {
+      "how": "id",
+      "surface": "kelp"
+     },
+     "risks": [],
+     "timeline": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-10-15",
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "fact_id": "aab38f941313619bf7b621b4",
+       "mode": "OBSERVATION",
+       "predicate": "target_date",
+       "quote": "Kelp Farm launch slips to 2026-12-01.",
+       "role": "current",
+       "valid_from": "2026-10-15",
+       "value": "2026-12-01"
+      },
+      {
+       "confirmed": true,
+       "doc_date": "2026-10-01",
+       "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+       "fact_id": "282117859e0c40cfb9cce85b",
+       "mode": "OBSERVATION",
+       "predicate": "target_date",
+       "quote": "Kelp Farm launch target is 2026-11-15.",
+       "role": "superseded",
+       "valid_from": "2026-10-01",
+       "value": "2026-11-15"
+      }
+     ],
+     "truncated": []
+    }
+   },
+   "n": 21,
+   "notes": "the entity page",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "entities.get",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-0e158a17bf336fcf880f9300",
+       "confidence": 900,
+       "decision_id": "d2-00000008-70b02ad27b988afd07030ad0",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask now owns Kelp Farm.",
+         "term": "Tobi Rask"
+        },
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will order steel nets by 2026-10-30.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "8ee124d9f895f427335c0157"
+        ],
+        "records": [
+         "2eb6b74b05d45cfb"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "owner": "tobi"
+    },
+    "operation": "commitments.query"
+   },
+   "expected": {
+    "result": {
+     "commitments": [
+      {
+       "confirmed": true,
+       "date_basis": null,
+       "doc_date": "2026-10-15",
+       "doc_kind": "STT_SUMMARY",
+       "doc_title": "Kelp weekly",
+       "due": "2026-10-30",
+       "due_confidence": null,
+       "due_display": "2026-10-30",
+       "due_end": null,
+       "due_raw": null,
+       "kind": "action",
+       "observed_at": "2026-10-15",
+       "owner_confirmed": true,
+       "owner_entity_id": "tobi",
+       "owner_name": "Tobi Rask",
+       "owner_suggestion": null,
+       "owner_surface": "Tobi Rask",
+       "project_basis": "subject",
+       "project_entity_id": "kelp",
+       "project_name": "Kelp Farm",
+       "provenance": "auto (confidence 0.90, 2 docs)",
+       "quote": "Tobi Rask will order steel nets by 2026-10-30.",
+       "quote_truncated": false,
+       "rec_id": "2eb6b74b05d45cfb",
+       "source_doc": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "status": "open",
+       "subject_confirmed": true,
+       "subject_entity_id": "kelp",
+       "subject_name": "Kelp Farm",
+       "subject_suggestion": null,
+       "subject_surface": "Kelp Farm",
+       "text": "order steel nets",
+       "unresolved_endpoints": []
+      }
+     ],
+     "counts": {
+      "confirmed": 1,
+      "unconfirmed": 0
+     },
+     "groups": null,
+     "limit_applied": 50,
+     "next_cursor": null,
+     "offset": 0,
+     "order": "observed",
+     "total": 1,
+     "truncated": false
+    }
+   },
+   "n": 22,
+   "notes": "Tobi's actions",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.total",
+     1
+    ]
+   ],
+   "spec_operation": "commitments.query",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-0e158a17bf336fcf880f9300",
+       "confidence": 900,
+       "decision_id": "d2-00000008-70b02ad27b988afd07030ad0",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask now owns Kelp Farm.",
+         "term": "Tobi Rask"
+        },
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will order steel nets by 2026-10-30.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "8ee124d9f895f427335c0157"
+        ],
+        "records": [
+         "2eb6b74b05d45cfb"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "as_of": "2026-10-20",
+     "include_own": true
+    },
+    "operation": "commitments.asks"
+   },
+   "expected": {
+    "result": {
+     "as_of": "2026-10-20",
+     "asks": [
+      {
+       "asked_by": null,
+       "band": "overdue",
+       "copies": [],
+       "days": -10,
+       "due": "2026-10-10",
+       "due_confidence": null,
+       "due_display": "2026-10-10",
+       "due_end": null,
+       "kind": "action",
+       "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+       "rec_id": "3bb9d963733c6f81",
+       "role": "own",
+       "source": {
+        "date": "2026-10-01",
+        "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+        "title": "Kelp weekly"
+       },
+       "status": "open",
+       "text": "send the Kelp Farm budget"
+      }
+     ],
+     "collapsed": 0,
+     "counts": {
+      "done": 0,
+      "due_soon": 0,
+      "overdue": 1,
+      "stale": 0,
+      "undated": 0,
+      "upcoming": 0
+     },
+     "next_cursor": null,
+     "offset": 0,
+     "own": 1,
+     "person": "mira",
+     "total": 1,
+     "truncated": false
+    }
+   },
+   "n": 23,
+   "notes": "the owner's own action, overdue",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.asks.0.role",
+     "own"
+    ],
+    [
+     "result.asks.0.band",
+     "overdue"
+    ]
+   ],
+   "spec_operation": "commitments.asks",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-0e158a17bf336fcf880f9300",
+       "confidence": 900,
+       "decision_id": "d2-00000008-70b02ad27b988afd07030ad0",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask now owns Kelp Farm.",
+         "term": "Tobi Rask"
+        },
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will order steel nets by 2026-10-30.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "8ee124d9f895f427335c0157"
+        ],
+        "records": [
+         "2eb6b74b05d45cfb"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "rebuilt": true
+    }
+   },
+   "n": 24,
+   "notes": "log replay: the same logical state",
+   "op": "rebuild_db",
+   "semantic": [
+    [
+     "result.rebuilt",
+     true
+    ]
+   ],
+   "spec_operation": "workspace.verify",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-02efa44f27121864d410b4ea",
+       "confidence": 900,
+       "decision_id": "d2-00000004-efa652f24b7bbb52b5815266",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Kelp Farm launch target is 2026-11-15.",
+         "term": "Kelp Farm"
+        },
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "282117859e0c40cfb9cce85b",
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": [
+         "210e91de893069d7",
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-7bb949e1f13656ee2c11f604",
+       "confidence": 900,
+       "decision_id": "d2-00000005-ce2ce2b5fc476d1c2d3c57b9",
+       "detail": "{\"members\": [\"Mira Kahn\"]}",
+       "entity_id": "mira",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Mira Kahn will send the Kelp Farm budget by 2026-10-10.",
+         "term": "Mira Kahn"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Mira Kahn' is a plural / possessive / hyphen / handle form of mira",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Mira Kahn",
+       "surface_key": "mira kahn",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3bb9d963733c6f81"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-65c02a1bc6f899fb695f66b2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-b0ae890c354002db830f5c0d",
+       "detail": "{\"members\": [\"Iris Moll\"]}",
+       "entity_id": "iris",
+       "evidence_json": [
+        {
+         "doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Iris Moll owns Kelp Farm.",
+         "term": "Iris Moll"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Iris Moll' is a plural / possessive / hyphen / handle form of iris",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Iris Moll",
+       "surface_key": "iris moll",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "1d6c481acfa3cc5d172a7852"
+        ],
+        "records": []
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-0e158a17bf336fcf880f9300",
+       "confidence": 900,
+       "decision_id": "d2-00000008-70b02ad27b988afd07030ad0",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask now owns Kelp Farm.",
+         "term": "Tobi Rask"
+        },
+        {
+         "doc": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will order steel nets by 2026-10-30.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [
+         "8ee124d9f895f427335c0157"
+        ],
+        "records": [
+         "2eb6b74b05d45cfb"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "iris",
+       "id": "0d94d18f6856d88a",
+       "kind": null,
+       "status": "auto",
+       "surface": "iris moll"
+      },
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "mira",
+       "id": "635ec3459a29399a",
+       "kind": null,
+       "status": "auto",
+       "surface": "mira kahn"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Iris Moll",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira Kahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "state_equals_step": 23,
+   "ws": "a"
+  }
+ ]
+}

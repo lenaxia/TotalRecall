@@ -1,0 +1,8 @@
+{
+  "predicate": "uses",
+  "subject_type": "Service",
+  "object_type": "Service",
+  "cardinality": "multi",
+  "recency_first": false,
+  "ontology_version": 5
+}

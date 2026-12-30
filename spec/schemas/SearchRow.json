@@ -1,0 +1,355 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/SearchRow.json",
+  "title": "SearchRow",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "fact",
+        "staged",
+        "commitment",
+        "document"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "doc_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/DocId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "doc_title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "doc_date": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "doc_kind": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "date": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 2000
+    },
+    "quote": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "quote_truncated": {
+      "type": "boolean"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "older_revision": {
+      "type": "boolean"
+    },
+    "withdrawn_in_revision": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 2000
+    },
+    "confirmed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "unconfirmed",
+          "derived",
+          "held",
+          "stale",
+          "auto",
+          "owner_unverified",
+          "owner_inferred_author",
+          "owner_tbd",
+          "owner_composite",
+          "due_resolved_postpass",
+          "due_period",
+          "possible_hr"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 12,
+      "uniqueItems": true
+    },
+    "matched": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxItems": 30
+        },
+        "via_registry": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxItems": 30
+        },
+        "via_entity": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxItems": 30
+        }
+      },
+      "required": [
+        "units",
+        "via_registry",
+        "via_entity"
+      ]
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "predicate": {
+      "$ref": "Common.json#/$defs/Predicate"
+    },
+    "object": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "record_kind": {
+      "$ref": "Common.json#/$defs/RecordKind"
+    },
+    "status": {
+      "$ref": "Common.json#/$defs/RecordStatus"
+    },
+    "due": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "owner_entity_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/EntityId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "owner_surface": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "stated_by": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Surface"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "stated_at": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "facts": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "staged": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "commitments": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "facts",
+        "staged",
+        "commitments"
+      ]
+    },
+    "fact_row": {
+      "$ref": "FactRow.json"
+    },
+    "commitment_row": {
+      "$ref": "CommitmentRow.json"
+    },
+    "also": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "staged",
+              "commitment",
+              "document"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "doc_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "date": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "doc_id",
+          "date",
+          "summary"
+        ]
+      },
+      "maxItems": 20
+    },
+    "also_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "doc_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "minItems": 1,
+      "maxItems": 1000
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "score",
+    "complete",
+    "doc_id",
+    "doc_title",
+    "doc_date",
+    "doc_kind",
+    "date",
+    "text",
+    "quote",
+    "summary",
+    "confirmed",
+    "flags",
+    "matched"
+  ],
+  "description": "one ranked hit. kind fact|staged|commitment|document; complete = every query unit matched; matched.via_registry lists the units that matched only through an alias of the registry, via_entity those that matched only the entity names of the row; `also` / `also_count` / `doc_ids`: the later rows with the same normalised text folded into this one (docs/INTERFACE.md 9.4a, 7a)"
+}

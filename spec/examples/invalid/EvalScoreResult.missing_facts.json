@@ -1,0 +1,13 @@
+{
+  "commitments": {
+    "extracted": 4,
+    "matched": 4,
+    "corrections": 0,
+    "missed": 0,
+    "recall": 1.0,
+    "corrections_per_100": 0.0,
+    "extra_items": [],
+    "missed_items": []
+  },
+  "verdict": "tune"
+}

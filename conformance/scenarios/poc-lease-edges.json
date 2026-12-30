@@ -1,0 +1,1964 @@
+{
+ "compare": {
+  "expected": "exact after removing the keys in `ignore_keys` on both sides",
+  "ignore_keys": [
+   "audit_id"
+  ],
+  "semantic": "mandatory for every implementation",
+  "state_after": "tks.statedump canonical logical state (see docs/STATE.md); mandatory"
+ },
+ "derived_from": "docs/INTERFACE.md section 5 (work-item protocol), tks/tasks.py (TTL bounds, heartbeat, release reasons, requeue)",
+ "description": "Edge cases of the lease protocol that poc-work-item-leases does not reach: a heartbeat never shortens a lease, the lease boundary (now == expires_at), the ttl clamp, every release reason (too_large and privacy_block need a human, error counts an attempt, cancelled_by_user cancels), a lease that was released cannot be used again, requeue only from needs_attention / cancelled, and a worker can only hold a bounded number of leases.",
+ "kind": "reference-sdk",
+ "name": "poc-lease-edges",
+ "reference": {
+  "facade": "tks.api.TKS",
+  "status": "executable"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "clock": "not used: no timestamps are compared",
+  "description": "empty workspace, registry seeded from `seed`, no documents",
+  "policies": {
+   "poc": {
+    "passes": {
+     "relations": 1,
+     "review": 1
+    }
+   }
+  },
+  "seed": {
+   "concepts": {},
+   "persons": {
+    "alex": {
+     "aliases": [
+      "Alex Kim",
+      "Alex"
+     ],
+     "name": "Alex Kim",
+     "type": "Person"
+    },
+    "mei": {
+     "aliases": [
+      "Mei Lin",
+      "Mei"
+     ],
+     "name": "Mei Lin",
+     "type": "Person"
+    },
+    "priya": {
+     "aliases": [
+      "Priya Sharma",
+      "Priya"
+     ],
+     "name": "Priya Sharma",
+     "type": "Person"
+    },
+    "tom": {
+     "aliases": [
+      "Tom Reyes",
+      "Tom"
+     ],
+     "name": "Tom Reyes",
+     "type": "Person"
+    }
+   },
+   "projects": {
+    "courier": {
+     "aliases": [
+      "Courier"
+     ],
+     "name": "Courier",
+     "type": "Project"
+    }
+   },
+   "services": {
+    "billing-svc": {
+     "aliases": [
+      "Billing Service"
+     ],
+     "name": "Billing Service",
+     "type": "Service"
+    },
+    "sync-engine": {
+     "aliases": [
+      "Sync Engine",
+      "sync engine"
+     ],
+     "name": "Sync Engine",
+     "type": "Service"
+    }
+   }
+  },
+  "start_time": "2026-12-09T09:00:00Z",
+  "workspaces": {
+   "a": {
+    "seed": {
+     "persons": {
+      "ada": {
+       "aliases": [
+        "Ada Fox",
+        "Ada"
+       ],
+       "name": "Ada Fox",
+       "type": "Person"
+      }
+     },
+     "services": {
+      "relay": {
+       "aliases": [
+        "Relay"
+       ],
+       "name": "Relay",
+       "type": "Service"
+      }
+     }
+    }
+   }
+  }
+ },
+ "steps": [
+  {
+   "args": {
+    "date": "2026-12-01",
+    "doc_id": "d1",
+    "source": "a/planning",
+    "text": "Planning 2026-12-01.\n\nAda now owns Relay.\n"
+   },
+   "expected": {
+    "result": {
+     "doc_id": "d1",
+     "meta": {
+      "date": "2026-12-01",
+      "file": "2026-12-01-d1.md",
+      "type": "STT_SUMMARY"
+     },
+     "pending": [],
+     "prompt": "nonempty"
+    }
+   },
+   "n": 1,
+   "notes": "the document",
+   "op": "ingest_doc",
+   "semantic": [],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "by_kind": {
+      "categorize_document": 1,
+      "clarify_group": 0,
+      "derive": 0,
+      "extract_chunk": 0,
+      "extract_links": 0,
+      "extract_relations": 0,
+      "lookup": 0,
+      "review_chunk": 0
+     },
+     "created": 1,
+     "existing": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-6169f79e7b02",
+      "replayed": false
+     },
+     "work_item_ids": [
+      "wi_21a8b1eb3177a7ae"
+     ]
+    }
+   },
+   "n": 2,
+   "notes": "one work item (categorize)",
+   "op": "plan",
+   "semantic": [
+    [
+     "result.created",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.plan",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "lease_seconds": 1,
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "d1",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "d1",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:00:30Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_1612254c3e7907dc",
+        "work_item_id": "wi_21a8b1eb3177a7ae",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "ae8c9e920f8f179b24fe390dc736d23a84fc5d8818b0dd02bf485cf74326db71",
+       "step_token": "2ee406cc",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_21a8b1eb3177a7ae"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-6f7fe3ddefe1",
+      "replayed": false
+     }
+    }
+   },
+   "n": 3,
+   "notes": "a 1-second ttl is clamped up to the minimum (30 s)",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.state",
+     "leased"
+    ],
+    [
+     "result.items.0.lease.expires_at",
+     "2026-12-09T09:00:30Z"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "extend_seconds": 1,
+    "from_step": 3
+   },
+   "expected": {
+    "result": {
+     "lease": {
+      "acquired_at": "2026-12-09T09:00:00Z",
+      "expires_at": "2026-12-09T09:00:30Z",
+      "extensions": 1,
+      "heartbeat_at": "2026-12-09T09:00:00Z",
+      "lease_id": "lse_1612254c3e7907dc",
+      "work_item_id": "wi_21a8b1eb3177a7ae",
+      "worker_id": "w1"
+     },
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-97387a4301b1",
+      "replayed": false
+     }
+    }
+   },
+   "n": 4,
+   "notes": "a heartbeat with a tiny extension never shortens the lease (max of the old expiry and now + ttl, ttl clamped to 30 s at least)",
+   "op": "heartbeat",
+   "semantic": [
+    [
+     "result.lease.extensions",
+     1
+    ],
+    [
+     "result.lease.expires_at",
+     "2026-12-09T09:00:30Z"
+    ]
+   ],
+   "spec_operation": "tasks.heartbeat",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 3,
+    "reason": "bogus"
+   },
+   "expected": {
+    "error": {
+     "kind": "INVALID_REQUEST",
+     "message": "INVALID_REQUEST: unknown release reason 'bogus'",
+     "python_type": "TksError"
+    }
+   },
+   "n": 5,
+   "notes": "an unknown release reason is INVALID_REQUEST and changes nothing",
+   "op": "release",
+   "semantic": [
+    [
+     "error.kind",
+     "INVALID_REQUEST"
+    ]
+   ],
+   "spec_operation": "tasks.release",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 3,
+    "reason": "too_large"
+   },
+   "expected": {
+    "result": {
+     "attempts": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-18ac42bd3476",
+      "replayed": false
+     },
+     "state": "needs_attention",
+     "work_item_id": "wi_21a8b1eb3177a7ae"
+    }
+   },
+   "n": 6,
+   "notes": "too_large: the worker cannot do it, a human decides",
+   "op": "release",
+   "semantic": [
+    [
+     "result.state",
+     "needs_attention"
+    ]
+   ],
+   "spec_operation": "tasks.release",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 3
+   },
+   "expected": {
+    "error": {
+     "kind": "WORK_ITEM_STATE",
+     "message": "WORK_ITEM_STATE: the lease was released (too_large); the item is needs_attention",
+     "python_type": "TksError"
+    }
+   },
+   "n": 7,
+   "notes": "a released lease cannot be extended",
+   "op": "heartbeat",
+   "semantic": [
+    [
+     "error.kind",
+     "WORK_ITEM_STATE"
+    ]
+   ],
+   "spec_operation": "tasks.heartbeat",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 3,
+    "reason": "error"
+   },
+   "expected": {
+    "error": {
+     "kind": "WORK_ITEM_STATE",
+     "message": "WORK_ITEM_STATE: the lease was released (too_large); the item is needs_attention",
+     "python_type": "TksError"
+    }
+   },
+   "n": 8,
+   "notes": "releasing twice is refused",
+   "op": "release",
+   "semantic": [
+    [
+     "error.kind",
+     "WORK_ITEM_STATE"
+    ]
+   ],
+   "spec_operation": "tasks.release",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w2"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": "nothing_pending",
+     "items": [],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-f1e038365f55",
+      "replayed": false
+     }
+    }
+   },
+   "n": 9,
+   "notes": "a needs_attention item is not served",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items",
+     []
+    ],
+    [
+     "result.empty_reason",
+     "nothing_pending"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 3
+   },
+   "expected": {
+    "result": {
+     "attempts": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-4fe012e78e9d",
+      "replayed": false
+     },
+     "state": "pending",
+     "work_item_id": "wi_21a8b1eb3177a7ae"
+    }
+   },
+   "n": 10,
+   "notes": "a human requeues: pending, attempts 0",
+   "op": "requeue",
+   "semantic": [
+    [
+     "result.state",
+     "pending"
+    ],
+    [
+     "result.attempts",
+     0
+    ]
+   ],
+   "spec_operation": "tasks.requeue",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 3
+   },
+   "expected": {
+    "error": {
+     "kind": "WORK_ITEM_STATE",
+     "message": "WORK_ITEM_STATE: the work item is pending",
+     "python_type": "TksError"
+    }
+   },
+   "n": 11,
+   "notes": "requeue of a pending item is refused",
+   "op": "requeue",
+   "semantic": [
+    [
+     "error.kind",
+     "WORK_ITEM_STATE"
+    ]
+   ],
+   "spec_operation": "tasks.requeue",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "lease_seconds": 100000,
+    "worker": "w2"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "d1",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "d1",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T10:00:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_205eda38bc8fff95",
+        "work_item_id": "wi_21a8b1eb3177a7ae",
+        "worker_id": "w2"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "ae8c9e920f8f179b24fe390dc736d23a84fc5d8818b0dd02bf485cf74326db71",
+       "step_token": "2ee406cc",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_21a8b1eb3177a7ae"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-36ab4b7d5179",
+      "replayed": false
+     }
+    }
+   },
+   "n": 12,
+   "notes": "a huge ttl is clamped to the maximum (3600 s)",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.state",
+     "leased"
+    ],
+    [
+     "result.items.0.lease.expires_at",
+     "2026-12-09T10:00:00Z"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 12,
+    "reason": "error"
+   },
+   "expected": {
+    "result": {
+     "attempts": 1,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-b9445608d3c9",
+      "replayed": false
+     },
+     "state": "pending",
+     "work_item_id": "wi_21a8b1eb3177a7ae"
+    }
+   },
+   "n": 13,
+   "notes": "error: a failed attempt goes back to the pool, counted",
+   "op": "release",
+   "semantic": [
+    [
+     "result.state",
+     "pending"
+    ],
+    [
+     "result.attempts",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.release",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w2"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 1,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "d1",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "d1",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_0035e95193fd80e9",
+        "work_item_id": "wi_21a8b1eb3177a7ae",
+        "worker_id": "w2"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "ae8c9e920f8f179b24fe390dc736d23a84fc5d8818b0dd02bf485cf74326db71",
+       "step_token": "2ee406cc",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_21a8b1eb3177a7ae"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-f1e038365f55",
+      "replayed": false
+     }
+    }
+   },
+   "n": 14,
+   "notes": "served again with attempts 1",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.attempts",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 14,
+    "reason": "privacy_block"
+   },
+   "expected": {
+    "result": {
+     "attempts": 1,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-d0daeb781384",
+      "replayed": false
+     },
+     "state": "needs_attention",
+     "work_item_id": "wi_21a8b1eb3177a7ae"
+    }
+   },
+   "n": 15,
+   "notes": "privacy_block: a human decides",
+   "op": "release",
+   "semantic": [
+    [
+     "result.state",
+     "needs_attention"
+    ]
+   ],
+   "spec_operation": "tasks.release",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 14
+   },
+   "expected": {
+    "result": {
+     "attempts": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-4fe012e78e9d",
+      "replayed": false
+     },
+     "state": "pending",
+     "work_item_id": "wi_21a8b1eb3177a7ae"
+    }
+   },
+   "n": 16,
+   "notes": "requeued again",
+   "op": "requeue",
+   "semantic": [
+    [
+     "result.state",
+     "pending"
+    ]
+   ],
+   "spec_operation": "tasks.requeue",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w3"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "d1",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "d1",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_69bfb11240ec408f",
+        "work_item_id": "wi_21a8b1eb3177a7ae",
+        "worker_id": "w3"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "ae8c9e920f8f179b24fe390dc736d23a84fc5d8818b0dd02bf485cf74326db71",
+       "step_token": "2ee406cc",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_21a8b1eb3177a7ae"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-b39f1edc3221",
+      "replayed": false
+     }
+    }
+   },
+   "n": 17,
+   "notes": "w3 leases it",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.lease.worker_id",
+     "w3"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 17,
+    "reason": "cancelled_by_user"
+   },
+   "expected": {
+    "result": {
+     "attempts": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-826898413de4",
+      "replayed": false
+     },
+     "state": "cancelled",
+     "work_item_id": "wi_21a8b1eb3177a7ae"
+    }
+   },
+   "n": 18,
+   "notes": "cancelled_by_user cancels the item",
+   "op": "release",
+   "semantic": [
+    [
+     "result.state",
+     "cancelled"
+    ]
+   ],
+   "spec_operation": "tasks.release",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w4"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": "nothing_pending",
+     "items": [],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-75e04b085f51",
+      "replayed": false
+     }
+    }
+   },
+   "n": 19,
+   "notes": "a cancelled item is not served",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items",
+     []
+    ],
+    [
+     "result.empty_reason",
+     "nothing_pending"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 17
+   },
+   "expected": {
+    "result": {
+     "attempts": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-4fe012e78e9d",
+      "replayed": false
+     },
+     "state": "pending",
+     "work_item_id": "wi_21a8b1eb3177a7ae"
+    }
+   },
+   "n": 20,
+   "notes": "a cancelled item can be requeued",
+   "op": "requeue",
+   "semantic": [
+    [
+     "result.state",
+     "pending"
+    ]
+   ],
+   "spec_operation": "tasks.requeue",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "lease_seconds": 60,
+    "worker": "w5"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "d1",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "d1",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:01:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_8bc3bab29f0075f4",
+        "work_item_id": "wi_21a8b1eb3177a7ae",
+        "worker_id": "w5"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "ae8c9e920f8f179b24fe390dc736d23a84fc5d8818b0dd02bf485cf74326db71",
+       "step_token": "2ee406cc",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_21a8b1eb3177a7ae"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-5229b27ad336",
+      "replayed": false
+     }
+    }
+   },
+   "n": 21,
+   "notes": "w5 leases it for 60 s",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.lease.worker_id",
+     "w5"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "seconds": 60
+   },
+   "expected": {
+    "result": {
+     "now": "2026-12-09T09:01:00Z"
+    }
+   },
+   "n": 22,
+   "notes": "now equals the expiry of w5's lease",
+   "op": "advance_clock",
+   "semantic": [
+    [
+     "result.now",
+     "2026-12-09T09:01:00Z"
+    ]
+   ],
+   "spec_operation": "workspace.stats",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w6"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 1,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "d1",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "d1",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:01:00Z",
+        "expires_at": "2026-12-09T09:31:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_fee5491c3afccb07",
+        "work_item_id": "wi_21a8b1eb3177a7ae",
+        "worker_id": "w6"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "ae8c9e920f8f179b24fe390dc736d23a84fc5d8818b0dd02bf485cf74326db71",
+       "step_token": "2ee406cc",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_21a8b1eb3177a7ae"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:01:00Z",
+      "idempotency_key": "none-7de6ae882c25",
+      "replayed": false
+     }
+    }
+   },
+   "n": 23,
+   "notes": "the boundary: at now == expires_at the lease has LAPSED (the item is served again, attempts 1)",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.attempts",
+     1
+    ],
+    [
+     "result.items.0.lease.worker_id",
+     "w6"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "attention": [],
+     "documents": [
+      {
+       "chunks_total": 1,
+       "doc_id": "d1",
+       "extract_done": 0,
+       "leased": 1,
+       "needs_attention": 0,
+       "pending": 0,
+       "relations_done": 0,
+       "relations_total": 0,
+       "review_done": 0,
+       "stage": "unplanned"
+      }
+     ]
+    }
+   },
+   "n": 24,
+   "notes": "status after the boundary: one leased item, nothing needs attention",
+   "op": "tasks_status",
+   "semantic": [
+    [
+     "result.documents.0.leased",
+     1
+    ],
+    [
+     "result.documents.0.needs_attention",
+     0
+    ]
+   ],
+   "spec_operation": "tasks.status",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "ada",
+       "name": "Ada Fox",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "relay",
+       "name": "Relay",
+       "type_id": "Service"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "Ada",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Ada Fox",
+       "entity_id": "ada"
+      },
+      {
+       "alias": "Relay",
+       "entity_id": "relay"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/SourceConfig.json",
+  "title": "SourceConfig",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "$ref": "Common.json#/$defs/Slug"
+    },
+    "kind": {
+      "$ref": "Common.json#/$defs/SourceKind"
+    },
+    "transport": {
+      "$ref": "Common.json#/$defs/SourceTransport"
+    },
+    "ops": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/LookupOp"
+      },
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true
+    },
+    "trust": {
+      "$ref": "Common.json#/$defs/Trust"
+    },
+    "ttl_seconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 31536000
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "send_context": {
+          "$ref": "Common.json#/$defs/SendContext"
+        },
+        "allow_flags_exclude": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/DocFlag"
+          },
+          "minItems": 0,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "max_context_chars": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        }
+      },
+      "required": [
+        "send_context",
+        "allow_flags_exclude",
+        "max_context_chars"
+      ]
+    }
+  },
+  "required": [
+    "name",
+    "kind",
+    "transport",
+    "ops",
+    "trust",
+    "ttl_seconds",
+    "enabled",
+    "privacy"
+  ],
+  "description": "one configured outside source; never contains credentials"
+}

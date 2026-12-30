@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/StagedFact.json",
+  "title": "StagedFact",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "staged_fact_id": {
+      "$ref": "Common.json#/$defs/StagedFactId"
+    },
+    "claim_key": {
+      "$ref": "Common.json#/$defs/ClaimKey"
+    },
+    "slot_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 420
+    },
+    "predicate": {
+      "$ref": "Common.json#/$defs/Predicate"
+    },
+    "qualifiers": {
+      "$ref": "Qualifiers.json"
+    },
+    "subject": {
+      "$ref": "Endpoint.json"
+    },
+    "object": {
+      "$ref": "ObjectRef.json"
+    },
+    "valid_from": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "observed_at": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "ingested_at": {
+      "$ref": "Common.json#/$defs/Timestamp"
+    },
+    "assertion_mode": {
+      "$ref": "Common.json#/$defs/AssertionMode"
+    },
+    "time_resolution": {
+      "$ref": "Common.json#/$defs/TimeResolution"
+    },
+    "fidelity": {
+      "$ref": "Common.json#/$defs/Fidelity"
+    },
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "quote": {
+      "$ref": "Common.json#/$defs/Quote"
+    },
+    "extractor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "supersedes": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 410,
+      "pattern": "^(none|slot|slot:[^\\s]{3,400})$",
+      "description": "none | slot (same slot) | slot:<target slot_key> (cross-slot decomposition)"
+    },
+    "date_basis": {
+      "oneOf": [
+        {
+          "$ref": "DateBasis.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "date_confidence": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/DateConfidence"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "$ref": "Common.json#/$defs/StagedStatus"
+    },
+    "reason": {
+      "$ref": "Common.json#/$defs/StagedReason"
+    },
+    "reason_detail": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/StagedFlag"
+      },
+      "minItems": 0,
+      "maxItems": 11,
+      "uniqueItems": true
+    },
+    "queue_only": {
+      "type": "boolean"
+    },
+    "promoted_fact_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/FactId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "staged_fact_id",
+    "claim_key",
+    "slot_key",
+    "predicate",
+    "qualifiers",
+    "subject",
+    "object",
+    "valid_from",
+    "observed_at",
+    "ingested_at",
+    "assertion_mode",
+    "time_resolution",
+    "fidelity",
+    "doc_id",
+    "revision",
+    "quote",
+    "extractor",
+    "supersedes",
+    "date_basis",
+    "date_confidence",
+    "status",
+    "reason",
+    "reason_detail",
+    "flags",
+    "queue_only",
+    "promoted_fact_id"
+  ],
+  "description": "an unconfirmed claim: an endpoint did not resolve, violates the predicate's types, a target_date is unresolved, or it is held on purpose; never read by the fold. queue_only is true when flags include later_closure_possible, stale_context or date_unresolved: `promote` never moves such a fact, only a human decision in the review queue does (rephrased_to_dodge_type also needs a human but stays open as a type conflict)"
+}

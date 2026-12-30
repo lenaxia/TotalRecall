@@ -1,0 +1,5 @@
+{"expected":{"result":""},"function":"pull.one_line","id":"pull.one_line-2936cfa4","input":{"text":null},"layer":"level2","notes":"None","origin":"authored","tags":["area:livews","authored","header","round2"]}
+{"expected":{"result":"a b"},"function":"pull.one_line","id":"pull.one_line-35097a5d","input":{"text":"a\u00a0\u00a0b"},"layer":"level2","notes":"NBSP runs","origin":"authored","tags":["area:livews","authored","header","nbsp","round2","unicode"]}
+{"expected":{"result":"x"},"function":"pull.one_line","id":"pull.one_line-3b5455bf","input":{"text":"  x  "},"layer":"level2","notes":"stripped","origin":"authored","tags":["area:livews","authored","header","round2"]}
+{"expected":{"result":""},"function":"pull.one_line","id":"pull.one_line-6279cd6f","input":{"text":""},"layer":"level2","notes":"empty","origin":"authored","tags":["area:livews","authored","header","round2"]}
+{"expected":{"result":"a b c"},"function":"pull.one_line","id":"pull.one_line-cc2fe2a3","input":{"text":"a\n b\t c"},"layer":"level2","notes":"every whitespace run is one space","origin":"authored","tags":["area:livews","authored","header","round2"]}

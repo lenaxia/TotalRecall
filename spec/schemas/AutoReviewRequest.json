@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/AutoReviewRequest.json",
+  "title": "AutoReviewRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "decision_id": {
+      "$ref": "Common.json#/$defs/DecisionId"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "confirm",
+        "leave"
+      ]
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "decision_id",
+    "verdict",
+    "idempotency_key"
+  ],
+  "description": "request of auto.review"
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/SubmitResult.json",
+  "title": "SubmitResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "work_item_id": {
+      "$ref": "Common.json#/$defs/WorkItemId"
+    },
+    "accepted": {
+      "type": "boolean"
+    },
+    "state": {
+      "$ref": "Common.json#/$defs/WorkItemState"
+    },
+    "attempts_used": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "attempts_left": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "ValidationIssue.json"
+      },
+      "maxItems": 200
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "ValidationIssue.json"
+      },
+      "maxItems": 200
+    },
+    "effects": {
+      "oneOf": [
+        {
+          "$ref": "SubmitEffects.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "next_work_item_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/WorkItemId"
+      },
+      "maxItems": 200
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "work_item_id",
+    "accepted",
+    "state",
+    "attempts_used",
+    "attempts_left",
+    "issues",
+    "warnings",
+    "effects",
+    "next_work_item_ids",
+    "receipt"
+  ],
+  "description": "outcome of tasks.submit; on accepted=false the lease stays and issues say how to repair the payload"
+}

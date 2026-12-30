@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/SourcesAnswerResult.json",
+  "title": "SourcesAnswerResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "request_id": {
+      "$ref": "Common.json#/$defs/LookupRequestId"
+    },
+    "accepted": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "ValidationIssue.json"
+      },
+      "maxItems": 50
+    },
+    "work_item_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/WorkItemId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "request_id",
+    "accepted",
+    "issues",
+    "work_item_id",
+    "receipt"
+  ],
+  "description": "result of sources.answer"
+}

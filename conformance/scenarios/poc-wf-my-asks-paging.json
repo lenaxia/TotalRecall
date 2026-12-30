@@ -1,0 +1,8171 @@
+{
+ "compare": {
+  "expected": "exact after removing the keys in `ignore_keys` on both sides",
+  "ignore_keys": [
+   "audit_id"
+  ],
+  "semantic": "mandatory for every implementation",
+  "state_after": "tks.statedump canonical logical state (see docs/STATE.md); mandatory"
+ },
+ "derived_from": "docs/DECISIONS.md AS-4..AS-7, HY-3, SJ-9, SJ-10: what people asked the owner, paged with a cursor",
+ "description": "my_asks with cursor paging: correspondence of several kinds (mail, ticket, list address, thread, meeting) addressed to the owner; limit 1 pages through every ask by its cursor to the end; the byte budget truncates; a bad cursor is INVALID_REQUEST.",
+ "kind": "reference-sdk",
+ "name": "poc-wf-my-asks-paging",
+ "reference": {
+  "facade": "tks.api.TKS",
+  "status": "executable"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "clock": "not used: no timestamps are compared",
+  "description": "empty workspace, registry seeded from `seed`, no documents",
+  "policies": {
+   "poc": {
+    "owner": "mira"
+   }
+  },
+  "seed": {
+   "concepts": {},
+   "persons": {
+    "alex": {
+     "aliases": [
+      "Alex Kim",
+      "Alex"
+     ],
+     "name": "Alex Kim",
+     "type": "Person"
+    },
+    "mei": {
+     "aliases": [
+      "Mei Lin",
+      "Mei"
+     ],
+     "name": "Mei Lin",
+     "type": "Person"
+    },
+    "priya": {
+     "aliases": [
+      "Priya Sharma",
+      "Priya"
+     ],
+     "name": "Priya Sharma",
+     "type": "Person"
+    },
+    "tom": {
+     "aliases": [
+      "Tom Reyes",
+      "Tom"
+     ],
+     "name": "Tom Reyes",
+     "type": "Person"
+    }
+   },
+   "projects": {
+    "courier": {
+     "aliases": [
+      "Courier"
+     ],
+     "name": "Courier",
+     "type": "Project"
+    }
+   },
+   "services": {
+    "billing-svc": {
+     "aliases": [
+      "Billing Service"
+     ],
+     "name": "Billing Service",
+     "type": "Service"
+    },
+    "sync-engine": {
+     "aliases": [
+      "Sync Engine",
+      "sync engine"
+     ],
+     "name": "Sync Engine",
+     "type": "Service"
+    }
+   }
+  },
+  "start_time": "2026-12-09T09:00:00Z",
+  "workspaces": {
+   "a": {
+    "seed": {
+     "concepts": {},
+     "persons": {
+      "iris": {
+       "aliases": [
+        "Iris",
+        "Moll, Iris"
+       ],
+       "name": "Iris Moll",
+       "type": "Person"
+      },
+      "mira": {
+       "aliases": [
+        "Mira",
+        "mkahn",
+        "Kahn, Mira"
+       ],
+       "name": "Mira Kahn",
+       "type": "Person"
+      },
+      "tobi": {
+       "aliases": [
+        "Tobi",
+        "Rask, Tobi"
+       ],
+       "name": "Tobi Rask",
+       "type": "Person"
+      }
+     },
+     "projects": {
+      "kelp": {
+       "aliases": [
+        "KF"
+       ],
+       "name": "Kelp Farm",
+       "type": "Project"
+      },
+      "reef": {
+       "aliases": [],
+       "name": "Reef Survey",
+       "type": "Project"
+      }
+     },
+     "services": {
+      "drip": {
+       "aliases": [
+        "DRC"
+       ],
+       "name": "Drip Controller",
+       "type": "Service"
+      }
+     }
+    }
+   }
+  }
+ },
+ "steps": [
+  {
+   "args": {
+    "args": {
+     "date": "2026-11-03",
+     "external_key": "mail/contract",
+     "fidelity": "RAW_TRANSCRIPT",
+     "text": "Source: email\nSubject: Net contract\nFrom: Rask, Tobi\nTo: Kahn, Mira\nDate: 2026-11-03\n\n--- Rask, Tobi @ 2026-11-03T10:00:00Z\nHi Mira,\n\nPlease review the Kelp Farm net contract by 11/20.\n\nAlso, could you approve the Drip Controller spare parts order by Friday?\n\nThanks, Tobi\n"
+    },
+    "operation": "documents.put"
+   },
+   "expected": {
+    "result": {
+     "chunks": 0,
+     "created": true,
+     "document": {
+      "date": "2026-11-03",
+      "doc_id": "doc_54a38d3c606a78f2fc861150",
+      "external_key": "mail/contract",
+      "fidelity": "RAW_TRANSCRIPT",
+      "flags": [],
+      "possible_hr": false,
+      "revision": 1,
+      "state": "active",
+      "title": null
+     },
+     "revision_changed": false
+    }
+   },
+   "n": 1,
+   "notes": "add mail/contract",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "by_kind": {
+      "categorize_document": 1,
+      "clarify_group": 0,
+      "derive": 0,
+      "extract_chunk": 0,
+      "extract_links": 0,
+      "extract_relations": 0,
+      "lookup": 0,
+      "review_chunk": 0
+     },
+     "created": 1,
+     "existing": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-6169f79e7b02",
+      "replayed": false
+     },
+     "work_item_ids": [
+      "wi_5db62fce4ae56384"
+     ]
+    }
+   },
+   "n": 2,
+   "notes": "plan mail/contract",
+   "op": "plan",
+   "semantic": [
+    [
+     "result.created",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.plan",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_54a38d3c606a78f2fc861150",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "doc_54a38d3c606a78f2fc861150",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_4ebea61e3171d29c",
+        "work_item_id": "wi_5db62fce4ae56384",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "c93f288bf899e867e7aa02c78e91b8d78e752fa37402f5cd6703beadec18d14e",
+       "step_token": "e0fb4ca3",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_5db62fce4ae56384"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 3,
+   "notes": "the categorize step",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "categorize_document"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 3,
+    "response": {
+     "category": "notes",
+     "category_type": "meeting_notes",
+     "expected_item_kinds": [],
+     "key_terms": [],
+     "purpose": "Synthetic.",
+     "reading_notes": "Short.",
+     "suggested_chunking": [],
+     "topics": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 0,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [
+      "wi_5c2eb09c327fc568"
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-cd86bb895074",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_5db62fce4ae56384"
+    }
+   },
+   "n": 4,
+   "notes": "the categorize answer",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_54a38d3c606a78f2fc861150",
+       "inputs": {
+        "chunk": "c001",
+        "doc_id": "doc_54a38d3c606a78f2fc861150",
+        "kind": "extract_chunk",
+        "scope": "12",
+        "stage": "pass2",
+        "step": "pass2:c001"
+       },
+       "kind": "extract_chunk",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_f130f6a33553f278",
+        "work_item_id": "wi_5c2eb09c327fc568",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 50,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "ExtractChunkResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "bd9d4faa271cb5c4057c2f5e6e32f48283cab9309ffead67fabc907987f9da5c",
+       "step_token": "57522076",
+       "template_id": "extract_chunk",
+       "template_version": 1,
+       "work_item_id": "wi_5c2eb09c327fc568"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 5,
+   "notes": "the extract step of chunk c001",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "extract_chunk"
+    ],
+    [
+     "result.items.0.inputs.chunk",
+     "c001"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 5,
+    "response": {
+     "entities": [],
+     "facts": [],
+     "new_terms": [],
+     "records": [
+      {
+       "date_direction": "future",
+       "due": null,
+       "due_raw": "11/20",
+       "kind": "action",
+       "owner": null,
+       "quote": "Please review the Kelp Farm net contract by 11/20.",
+       "status": "open",
+       "subject": "Kelp Farm",
+       "text": "review the Kelp Farm net contract"
+      },
+      {
+       "date_direction": "future",
+       "due": null,
+       "due_raw": "Friday",
+       "kind": "action",
+       "owner": null,
+       "quote": "Also, could you approve the Drip Controller spare parts order by Friday?",
+       "status": "open",
+       "subject": "Drip Controller",
+       "text": "approve the Drip Controller spare parts order"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 2,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-ddb2a208ea4c",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_5c2eb09c327fc568"
+    }
+   },
+   "n": 6,
+   "notes": "the extract answer (facts and records with verbatim quotes)",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "date": "2026-11-04",
+     "external_key": "mail/dive",
+     "fidelity": "RAW_TRANSCRIPT",
+     "text": "Source: email\nSubject: Dive plan\nFrom: Moll, Iris\nTo: Kahn, Mira\nDate: 2026-11-04\n\n--- Moll, Iris @ 2026-11-04T10:00:00Z\nHi team lead,\n\nPlease sign off the Reef Survey dive plan by 2026-11-25.\n\nIris\n"
+    },
+    "operation": "documents.put"
+   },
+   "expected": {
+    "result": {
+     "chunks": 0,
+     "created": true,
+     "document": {
+      "date": "2026-11-04",
+      "doc_id": "doc_725ff88c039717c2824ebfb3",
+      "external_key": "mail/dive",
+      "fidelity": "RAW_TRANSCRIPT",
+      "flags": [],
+      "possible_hr": false,
+      "revision": 1,
+      "state": "active",
+      "title": null
+     },
+     "revision_changed": false
+    }
+   },
+   "n": 7,
+   "notes": "add mail/dive",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "by_kind": {
+      "categorize_document": 1,
+      "clarify_group": 0,
+      "derive": 0,
+      "extract_chunk": 0,
+      "extract_links": 0,
+      "extract_relations": 0,
+      "lookup": 0,
+      "review_chunk": 0
+     },
+     "created": 1,
+     "existing": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-6169f79e7b02",
+      "replayed": false
+     },
+     "work_item_ids": [
+      "wi_38c7d16c2ffd24a9"
+     ]
+    }
+   },
+   "n": 8,
+   "notes": "plan mail/dive",
+   "op": "plan",
+   "semantic": [
+    [
+     "result.created",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.plan",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_725ff88c039717c2824ebfb3",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "doc_725ff88c039717c2824ebfb3",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_9a746cb49276d352",
+        "work_item_id": "wi_38c7d16c2ffd24a9",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "026e83d60bd941fef34fd602fb3e73c5c4573fdbfd5e4219b06feb4152127b52",
+       "step_token": "0377d6fe",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_38c7d16c2ffd24a9"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 9,
+   "notes": "the categorize step",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "categorize_document"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 9,
+    "response": {
+     "category": "notes",
+     "category_type": "meeting_notes",
+     "expected_item_kinds": [],
+     "key_terms": [],
+     "purpose": "Synthetic.",
+     "reading_notes": "Short.",
+     "suggested_chunking": [],
+     "topics": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 0,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [
+      "wi_e7fef0c4bb979067"
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-db1e496561ed",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_38c7d16c2ffd24a9"
+    }
+   },
+   "n": 10,
+   "notes": "the categorize answer",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_725ff88c039717c2824ebfb3",
+       "inputs": {
+        "chunk": "c001",
+        "doc_id": "doc_725ff88c039717c2824ebfb3",
+        "kind": "extract_chunk",
+        "scope": "12",
+        "stage": "pass2",
+        "step": "pass2:c001"
+       },
+       "kind": "extract_chunk",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_338663620cefb611",
+        "work_item_id": "wi_e7fef0c4bb979067",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 50,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "ExtractChunkResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "a86443da0c57ed0b66482475fd53863751b6657543bd2e18d6890ef06af0b04c",
+       "step_token": "93d29192",
+       "template_id": "extract_chunk",
+       "template_version": 1,
+       "work_item_id": "wi_e7fef0c4bb979067"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 11,
+   "notes": "the extract step of chunk c001",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "extract_chunk"
+    ],
+    [
+     "result.items.0.inputs.chunk",
+     "c001"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 11,
+    "response": {
+     "entities": [],
+     "facts": [],
+     "new_terms": [],
+     "records": [
+      {
+       "due": "2026-11-25",
+       "kind": "action",
+       "owner": null,
+       "quote": "Please sign off the Reef Survey dive plan by 2026-11-25.",
+       "status": "open",
+       "subject": "Reef Survey",
+       "text": "sign off the Reef Survey dive plan"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 1,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-80f7fbd6b8e0",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_e7fef0c4bb979067"
+    }
+   },
+   "n": 12,
+   "notes": "the extract answer (facts and records with verbatim quotes)",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "date": "2026-11-07",
+     "external_key": "tkt/pump",
+     "fidelity": "RAW_TRANSCRIPT",
+     "text": "Source: ticket\nSubject: Pump alarm\nAssignee: Mira Kahn\nRequester: Tobi Rask\nDate: 2026-11-07\n\nHello Mira,\n\nPlease check the pump alarm log by 11/21.\n"
+    },
+    "operation": "documents.put"
+   },
+   "expected": {
+    "result": {
+     "chunks": 0,
+     "created": true,
+     "document": {
+      "date": "2026-11-07",
+      "doc_id": "doc_78ed266a28823782602ad1c9",
+      "external_key": "tkt/pump",
+      "fidelity": "RAW_TRANSCRIPT",
+      "flags": [],
+      "possible_hr": false,
+      "revision": 1,
+      "state": "active",
+      "title": null
+     },
+     "revision_changed": false
+    }
+   },
+   "n": 13,
+   "notes": "add tkt/pump",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "by_kind": {
+      "categorize_document": 1,
+      "clarify_group": 0,
+      "derive": 0,
+      "extract_chunk": 0,
+      "extract_links": 0,
+      "extract_relations": 0,
+      "lookup": 0,
+      "review_chunk": 0
+     },
+     "created": 1,
+     "existing": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-6169f79e7b02",
+      "replayed": false
+     },
+     "work_item_ids": [
+      "wi_e60cf1b1e0ec3953"
+     ]
+    }
+   },
+   "n": 14,
+   "notes": "plan tkt/pump",
+   "op": "plan",
+   "semantic": [
+    [
+     "result.created",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.plan",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_78ed266a28823782602ad1c9",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "doc_78ed266a28823782602ad1c9",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_48f256cb5ecd7c80",
+        "work_item_id": "wi_e60cf1b1e0ec3953",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "6e3e591070da1e99585a2565747e7cc06eb7964d78744b2125bf3f091771e937",
+       "step_token": "72e43c5e",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_e60cf1b1e0ec3953"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 15,
+   "notes": "the categorize step",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "categorize_document"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 15,
+    "response": {
+     "category": "notes",
+     "category_type": "meeting_notes",
+     "expected_item_kinds": [],
+     "key_terms": [],
+     "purpose": "Synthetic.",
+     "reading_notes": "Short.",
+     "suggested_chunking": [],
+     "topics": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 0,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [
+      "wi_30f7a075d3fae996"
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-a15b2f3bf71f",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_e60cf1b1e0ec3953"
+    }
+   },
+   "n": 16,
+   "notes": "the categorize answer",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_78ed266a28823782602ad1c9",
+       "inputs": {
+        "chunk": "c001",
+        "doc_id": "doc_78ed266a28823782602ad1c9",
+        "kind": "extract_chunk",
+        "scope": "12",
+        "stage": "pass2",
+        "step": "pass2:c001"
+       },
+       "kind": "extract_chunk",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_1e8cb30b7bc37c22",
+        "work_item_id": "wi_30f7a075d3fae996",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 50,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "ExtractChunkResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "0beb544dc50f6bc81174f37aeae3b541628f18178f3c65bc07d6349ea27faa78",
+       "step_token": "fde9b5eb",
+       "template_id": "extract_chunk",
+       "template_version": 1,
+       "work_item_id": "wi_30f7a075d3fae996"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 17,
+   "notes": "the extract step of chunk c001",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "extract_chunk"
+    ],
+    [
+     "result.items.0.inputs.chunk",
+     "c001"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 17,
+    "response": {
+     "entities": [],
+     "facts": [],
+     "new_terms": [],
+     "records": [
+      {
+       "date_direction": "future",
+       "due": null,
+       "due_raw": "11/21",
+       "kind": "action",
+       "owner": null,
+       "quote": "Please check the pump alarm log by 11/21.",
+       "status": "open",
+       "subject": null,
+       "text": "check the pump alarm log"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 1,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-19161fef2788",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_30f7a075d3fae996"
+    }
+   },
+   "n": 18,
+   "notes": "the extract answer (facts and records with verbatim quotes)",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "date": "2026-11-08",
+     "external_key": "mail/list",
+     "fidelity": "RAW_TRANSCRIPT",
+     "text": "Source: email\nSubject: Timesheets\nFrom: Rask, Tobi\nTo: kelp-leads@example.invalid\nCc: Kahn, Mira\nDate: 2026-11-08\n\nHi all,\n\nPlease submit your timesheets by 11/14.\n\nTobi\n"
+    },
+    "operation": "documents.put"
+   },
+   "expected": {
+    "result": {
+     "chunks": 0,
+     "created": true,
+     "document": {
+      "date": "2026-11-08",
+      "doc_id": "doc_3d5630dbf68616a2984c021d",
+      "external_key": "mail/list",
+      "fidelity": "RAW_TRANSCRIPT",
+      "flags": [],
+      "possible_hr": false,
+      "revision": 1,
+      "state": "active",
+      "title": null
+     },
+     "revision_changed": false
+    }
+   },
+   "n": 19,
+   "notes": "add mail/list",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "by_kind": {
+      "categorize_document": 1,
+      "clarify_group": 0,
+      "derive": 0,
+      "extract_chunk": 0,
+      "extract_links": 0,
+      "extract_relations": 0,
+      "lookup": 0,
+      "review_chunk": 0
+     },
+     "created": 1,
+     "existing": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-6169f79e7b02",
+      "replayed": false
+     },
+     "work_item_ids": [
+      "wi_d3485f5d1f8f4807"
+     ]
+    }
+   },
+   "n": 20,
+   "notes": "plan mail/list",
+   "op": "plan",
+   "semantic": [
+    [
+     "result.created",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.plan",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_3d5630dbf68616a2984c021d",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "doc_3d5630dbf68616a2984c021d",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_5b174d287c1161ae",
+        "work_item_id": "wi_d3485f5d1f8f4807",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "ba58602bfd058c10ebad81a7da90dbebb594b15f5da5407a2b4bfefd7f2c195c",
+       "step_token": "4b34cdca",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_d3485f5d1f8f4807"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 21,
+   "notes": "the categorize step",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "categorize_document"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 21,
+    "response": {
+     "category": "notes",
+     "category_type": "meeting_notes",
+     "expected_item_kinds": [],
+     "key_terms": [],
+     "purpose": "Synthetic.",
+     "reading_notes": "Short.",
+     "suggested_chunking": [],
+     "topics": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 0,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [
+      "wi_b88161c6c38e244c"
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-104e7e49f34b",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_d3485f5d1f8f4807"
+    }
+   },
+   "n": 22,
+   "notes": "the categorize answer",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_3d5630dbf68616a2984c021d",
+       "inputs": {
+        "chunk": "c001",
+        "doc_id": "doc_3d5630dbf68616a2984c021d",
+        "kind": "extract_chunk",
+        "scope": "12",
+        "stage": "pass2",
+        "step": "pass2:c001"
+       },
+       "kind": "extract_chunk",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_823a733918879e1c",
+        "work_item_id": "wi_b88161c6c38e244c",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 50,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "ExtractChunkResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "79a213358c7e03ab2b53ec9f12813138c60523c3eb5092ae1c50f10523f8b1f4",
+       "step_token": "559b3f0e",
+       "template_id": "extract_chunk",
+       "template_version": 1,
+       "work_item_id": "wi_b88161c6c38e244c"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 23,
+   "notes": "the extract step of chunk c001",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "extract_chunk"
+    ],
+    [
+     "result.items.0.inputs.chunk",
+     "c001"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 23,
+    "response": {
+     "entities": [],
+     "facts": [],
+     "new_terms": [],
+     "records": [
+      {
+       "date_direction": "future",
+       "due": null,
+       "due_raw": "11/14",
+       "kind": "action",
+       "owner": null,
+       "quote": "Please submit your timesheets by 11/14.",
+       "status": "open",
+       "subject": null,
+       "text": "submit timesheets"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 1,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-9017faa3b281",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_b88161c6c38e244c"
+    }
+   },
+   "n": 24,
+   "notes": "the extract answer (facts and records with verbatim quotes)",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "date": "2026-11-09",
+     "external_key": "mail/thread",
+     "fidelity": "RAW_TRANSCRIPT",
+     "text": "Source: email\nSubject: Re: Invoice\nFrom: Kahn, Mira\nTo: Rask, Tobi\nDate: 2026-11-09\n\n--- Rask, Tobi @ 2026-11-08T09:00:00Z\nHi Mira,\n\nCan you approve the boat invoice by 11/12?\n\nTobi\n\n--- Kahn, Mira @ 2026-11-09T10:00:00Z\nSure. Please send me the signed copy first.\n\nAlso @Iris can you check the dive logs?\n\nWe should discuss the budget with Mira next week.\n"
+    },
+    "operation": "documents.put"
+   },
+   "expected": {
+    "result": {
+     "chunks": 0,
+     "created": true,
+     "document": {
+      "date": "2026-11-09",
+      "doc_id": "doc_3cfc6ff6c82d00d77337c138",
+      "external_key": "mail/thread",
+      "fidelity": "RAW_TRANSCRIPT",
+      "flags": [],
+      "possible_hr": false,
+      "revision": 1,
+      "state": "active",
+      "title": null
+     },
+     "revision_changed": false
+    }
+   },
+   "n": 25,
+   "notes": "add mail/thread",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "by_kind": {
+      "categorize_document": 1,
+      "clarify_group": 0,
+      "derive": 0,
+      "extract_chunk": 0,
+      "extract_links": 0,
+      "extract_relations": 0,
+      "lookup": 0,
+      "review_chunk": 0
+     },
+     "created": 1,
+     "existing": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-6169f79e7b02",
+      "replayed": false
+     },
+     "work_item_ids": [
+      "wi_9f0fd78313ac6244"
+     ]
+    }
+   },
+   "n": 26,
+   "notes": "plan mail/thread",
+   "op": "plan",
+   "semantic": [
+    [
+     "result.created",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.plan",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_3cfc6ff6c82d00d77337c138",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "doc_3cfc6ff6c82d00d77337c138",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_c6b01ba84bed9ca2",
+        "work_item_id": "wi_9f0fd78313ac6244",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "494b2533fc3934bce58e235d025a0076970466700669cdb0d2a97022296bd2ba",
+       "step_token": "54625689",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_9f0fd78313ac6244"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 27,
+   "notes": "the categorize step",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "categorize_document"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 27,
+    "response": {
+     "category": "notes",
+     "category_type": "meeting_notes",
+     "expected_item_kinds": [],
+     "key_terms": [],
+     "purpose": "Synthetic.",
+     "reading_notes": "Short.",
+     "suggested_chunking": [],
+     "topics": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 0,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [
+      "wi_9ee600b4f0e888e5"
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-203be431429c",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_9f0fd78313ac6244"
+    }
+   },
+   "n": 28,
+   "notes": "the categorize answer",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_3cfc6ff6c82d00d77337c138",
+       "inputs": {
+        "chunk": "c001",
+        "doc_id": "doc_3cfc6ff6c82d00d77337c138",
+        "kind": "extract_chunk",
+        "scope": "12",
+        "stage": "pass2",
+        "step": "pass2:c001"
+       },
+       "kind": "extract_chunk",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_e7a58ac580b0c0a1",
+        "work_item_id": "wi_9ee600b4f0e888e5",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 50,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "ExtractChunkResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "e287fc08d73079736c3732810517d3e9e1a06ebfa07918412616dfdeab5cfb0b",
+       "step_token": "edff4703",
+       "template_id": "extract_chunk",
+       "template_version": 1,
+       "work_item_id": "wi_9ee600b4f0e888e5"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 29,
+   "notes": "the extract step of chunk c001",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "extract_chunk"
+    ],
+    [
+     "result.items.0.inputs.chunk",
+     "c001"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 29,
+    "response": {
+     "entities": [],
+     "facts": [],
+     "new_terms": [],
+     "records": [
+      {
+       "date_direction": "future",
+       "due": null,
+       "due_raw": "11/12",
+       "kind": "action",
+       "owner": null,
+       "quote": "Can you approve the boat invoice by 11/12?",
+       "status": "open",
+       "subject": null,
+       "text": "approve the boat invoice"
+      },
+      {
+       "due": null,
+       "kind": "action",
+       "owner": null,
+       "quote": "Please send me the signed copy first.",
+       "status": "open",
+       "subject": null,
+       "text": "send the signed copy"
+      },
+      {
+       "due": null,
+       "kind": "action",
+       "owner": null,
+       "quote": "Also @Iris can you check the dive logs?",
+       "status": "open",
+       "subject": null,
+       "text": "check the dive logs"
+      },
+      {
+       "date_direction": "future",
+       "due": null,
+       "due_raw": "next week",
+       "kind": "action",
+       "owner": null,
+       "quote": "We should discuss the budget with Mira next week.",
+       "status": "open",
+       "subject": null,
+       "text": "discuss the budget with Mira"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 4,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-2bf96b3cb184",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_9ee600b4f0e888e5"
+    }
+   },
+   "n": 30,
+   "notes": "the extract answer (facts and records with verbatim quotes)",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "date": "2026-11-11",
+     "external_key": "mtg/joint",
+     "fidelity": "STT_SUMMARY",
+     "text": "Source: meeting-summary\nSubject: Reef sync\nDate: 2026-11-11\n\nMira Kahn and Iris Moll to review the dive schedule by 11/20.\n\nTobi Rask will share the plan with Mira Kahn.\n\nMira Kahn's team will update the reef map.\n\nMira, please confirm the boat booking.\n"
+    },
+    "operation": "documents.put"
+   },
+   "expected": {
+    "result": {
+     "chunks": 0,
+     "created": true,
+     "document": {
+      "date": "2026-11-11",
+      "doc_id": "doc_a3f53dbefdf4b04d96a30c93",
+      "external_key": "mtg/joint",
+      "fidelity": "STT_SUMMARY",
+      "flags": [],
+      "possible_hr": false,
+      "revision": 1,
+      "state": "active",
+      "title": null
+     },
+     "revision_changed": false
+    }
+   },
+   "n": 31,
+   "notes": "add mtg/joint",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "by_kind": {
+      "categorize_document": 1,
+      "clarify_group": 0,
+      "derive": 0,
+      "extract_chunk": 0,
+      "extract_links": 0,
+      "extract_relations": 0,
+      "lookup": 0,
+      "review_chunk": 0
+     },
+     "created": 1,
+     "existing": 0,
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-6169f79e7b02",
+      "replayed": false
+     },
+     "work_item_ids": [
+      "wi_b632befccb629e96"
+     ]
+    }
+   },
+   "n": 32,
+   "notes": "plan mtg/joint",
+   "op": "plan",
+   "semantic": [
+    [
+     "result.created",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.plan",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_a3f53dbefdf4b04d96a30c93",
+       "inputs": {
+        "chunk": null,
+        "doc_id": "doc_a3f53dbefdf4b04d96a30c93",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+       },
+       "kind": "categorize_document",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_b06d09dce8e52e76",
+        "work_item_id": "wi_b632befccb629e96",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 60,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "67ed5ecdb9f8b1bd544fab0117c6f6373902f699ec3957b68ab892529f82251e",
+       "step_token": "474b7568",
+       "template_id": "categorize_document",
+       "template_version": 1,
+       "work_item_id": "wi_b632befccb629e96"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 33,
+   "notes": "the categorize step",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "categorize_document"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 33,
+    "response": {
+     "category": "notes",
+     "category_type": "meeting_notes",
+     "expected_item_kinds": [],
+     "key_terms": [],
+     "purpose": "Synthetic.",
+     "reading_notes": "Short.",
+     "suggested_chunking": [],
+     "topics": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 0,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [
+      "wi_21d5e742e7c1b92d"
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-f2acce023551",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_b632befccb629e96"
+    }
+   },
+   "n": 34,
+   "notes": "the categorize answer",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "worker": "w1"
+   },
+   "expected": {
+    "result": {
+     "empty_reason": null,
+     "items": [
+      {
+       "attempts": 0,
+       "created_at": "2026-12-09T09:00:00Z",
+       "depends_on": [],
+       "doc_id": "doc_a3f53dbefdf4b04d96a30c93",
+       "inputs": {
+        "chunk": "c001",
+        "doc_id": "doc_a3f53dbefdf4b04d96a30c93",
+        "kind": "extract_chunk",
+        "scope": "12",
+        "stage": "pass2",
+        "step": "pass2:c001"
+       },
+       "kind": "extract_chunk",
+       "lease": {
+        "acquired_at": "2026-12-09T09:00:00Z",
+        "expires_at": "2026-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_efd7cfe572717c92",
+        "work_item_id": "wi_21d5e742e7c1b92d",
+        "worker_id": "w1"
+       },
+       "max_attempts": 3,
+       "priority": 50,
+       "prompt": "nonempty",
+       "response_schema": {
+        "id": "ExtractChunkResponse",
+        "version": 1
+       },
+       "state": "leased",
+       "state_digest": "58bb6848e2492f7d094cee7bc2d5bd436aa7e7800f51d5e7a8b2382c44ab5071",
+       "step_token": "19c2bbd5",
+       "template_id": "extract_chunk",
+       "template_version": 1,
+       "work_item_id": "wi_21d5e742e7c1b92d"
+      }
+     ],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-57ab0a361fee",
+      "replayed": false
+     }
+    }
+   },
+   "n": 35,
+   "notes": "the extract step of chunk c001",
+   "op": "next",
+   "semantic": [
+    [
+     "result.items.0.kind",
+     "extract_chunk"
+    ],
+    [
+     "result.items.0.inputs.chunk",
+     "c001"
+    ]
+   ],
+   "spec_operation": "tasks.next",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "from_step": 35,
+    "response": {
+     "entities": [],
+     "facts": [],
+     "new_terms": [],
+     "records": [
+      {
+       "date_direction": "future",
+       "due": null,
+       "due_raw": "11/20",
+       "kind": "action",
+       "owner": "Mira Kahn and Iris Moll",
+       "quote": "Mira Kahn and Iris Moll to review the dive schedule by 11/20.",
+       "status": "open",
+       "subject": null,
+       "text": "review the dive schedule"
+      },
+      {
+       "due": null,
+       "kind": "action",
+       "owner": "Tobi Rask",
+       "quote": "Tobi Rask will share the plan with Mira Kahn.",
+       "status": "open",
+       "subject": null,
+       "text": "share the plan with Mira Kahn"
+      },
+      {
+       "due": null,
+       "kind": "action",
+       "owner": "Mira Kahn's team",
+       "quote": "Mira Kahn's team will update the reef map.",
+       "status": "open",
+       "subject": null,
+       "text": "update the reef map"
+      },
+      {
+       "due": null,
+       "kind": "action",
+       "owner": null,
+       "quote": "Mira, please confirm the boat booking.",
+       "status": "done",
+       "subject": null,
+       "text": "confirm the boat booking"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "accepted": true,
+     "attempts_left": 2,
+     "attempts_used": 1,
+     "effects": {
+      "clarifications_opened": 0,
+      "entities_proposed": 0,
+      "facts_staged": 0,
+      "facts_stored": 0,
+      "records_stored": 4,
+      "terms_recorded": 0
+     },
+     "issues": [],
+     "next_work_item_ids": [],
+     "receipt": {
+      "at": "2026-12-09T09:00:00Z",
+      "idempotency_key": "none-1ff9cd40a7f2",
+      "replayed": false
+     },
+     "state": "submitted",
+     "warnings": [],
+     "work_item_id": "wi_21d5e742e7c1b92d"
+    }
+   },
+   "n": 36,
+   "notes": "the extract answer (facts and records with verbatim quotes)",
+   "op": "submit_task",
+   "semantic": [
+    [
+     "result.accepted",
+     true
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "a": {
+     "auto_decisions": [],
+     "clarification_answers": [],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {},
+    "operation": "tasks.reconcile"
+   },
+   "expected": {
+    "result": {
+     "auto_decisions": [],
+     "clarifications_opened": 0,
+     "complete": true,
+     "derived_facts": 0,
+     "documents_reconciled": 6,
+     "facts_staged": 0,
+     "facts_stored": 0,
+     "issues": [],
+     "owners_fixed_by_layout": 0,
+     "owners_unverified": 0,
+     "records_merged": 0,
+     "records_stored": 13
+    }
+   },
+   "n": 37,
+   "notes": "apply every document",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "tasks.reconcile",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-b62f574844019bc9a1a7eb1c",
+       "confidence": 900,
+       "decision_id": "d2-00000005-3d3ed23a67c7627b0ea4958f",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_a3f53dbefdf4b04d96a30c93",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will share the plan with Mira Kahn.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "11e9f0d9f664abfc"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-640b5da4a54989bcfc3057f2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-af499dcd6cad22bfc16652ed",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Also, could you approve the Drip Controller spare parts order by Friday?",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3c1203786ac1cd2a"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-a9298a59fa2bd317467f28f7",
+       "confidence": 900,
+       "decision_id": "d2-00000007-164532e46bc492f4abf34f6c",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please review the Kelp Farm net contract by 11/20.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "49347c59f41ae2b2"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-6b1ba181c046a913de534760",
+       "confidence": 900,
+       "decision_id": "d2-00000008-689bb5f4c0612eb194a601d9",
+       "detail": "{\"members\": [\"Reef Survey\"]}",
+       "entity_id": "reef",
+       "evidence_json": [
+        {
+         "doc": "doc_725ff88c039717c2824ebfb3",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please sign off the Reef Survey dive plan by 2026-11-25.",
+         "term": "Reef Survey"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Reef Survey' is a plural / possessive / hyphen / handle form of reef",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Reef Survey",
+       "surface_key": "reef survey",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "c2139e06d07822e3"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      },
+      {
+       "entity_id": "reef",
+       "id": "8fb71824f4e19018",
+       "kind": null,
+       "status": "auto",
+       "surface": "reef survey"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Reef Survey",
+       "entity_id": "reef"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "as_of": "2026-11-12",
+     "include_done": true,
+     "limit": 2
+    },
+    "operation": "commitments.asks"
+   },
+   "expected": {
+    "result": {
+     "as_of": "2026-11-12",
+     "asks": [
+      {
+       "asked_by": "Rask, Tobi",
+       "band": "due_soon",
+       "copies": [],
+       "days": 2,
+       "due": "2026-11-14",
+       "due_confidence": "medium",
+       "due_display": "2026-11-14",
+       "due_end": null,
+       "kind": "action",
+       "quote": "Please submit your timesheets by 11/14.",
+       "rec_id": "02c81380bca1d683",
+       "role": "addressee",
+       "source": {
+        "date": "2026-11-08",
+        "doc_id": "doc_3d5630dbf68616a2984c021d",
+        "title": "Timesheets"
+       },
+       "status": "open",
+       "text": "submit timesheets"
+      },
+      {
+       "asked_by": "Rask, Tobi",
+       "band": "upcoming",
+       "copies": [],
+       "days": 8,
+       "due": "2026-11-20",
+       "due_confidence": "high",
+       "due_display": "2026-11-20",
+       "due_end": null,
+       "kind": "action",
+       "quote": "Please review the Kelp Farm net contract by 11/20.",
+       "rec_id": "49347c59f41ae2b2",
+       "role": "addressee",
+       "source": {
+        "date": "2026-11-03",
+        "doc_id": "doc_54a38d3c606a78f2fc861150",
+        "title": "Net contract"
+       },
+       "status": "open",
+       "text": "review the Kelp Farm net contract"
+      }
+     ],
+     "collapsed": 0,
+     "counts": {
+      "done": 1,
+      "due_soon": 1,
+      "overdue": 0,
+      "stale": 0,
+      "undated": 2,
+      "upcoming": 3
+     },
+     "next_cursor": "o2",
+     "offset": 0,
+     "own": 0,
+     "person": "mira",
+     "total": 7,
+     "truncated": true
+    }
+   },
+   "n": 38,
+   "notes": "page 1 of the asks",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.total",
+     7
+    ],
+    [
+     "result.asks.2",
+     "<missing>"
+    ],
+    [
+     "result.offset",
+     0
+    ],
+    [
+     "result.truncated",
+     true
+    ]
+   ],
+   "spec_operation": "commitments.asks",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-b62f574844019bc9a1a7eb1c",
+       "confidence": 900,
+       "decision_id": "d2-00000005-3d3ed23a67c7627b0ea4958f",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_a3f53dbefdf4b04d96a30c93",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will share the plan with Mira Kahn.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "11e9f0d9f664abfc"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-640b5da4a54989bcfc3057f2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-af499dcd6cad22bfc16652ed",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Also, could you approve the Drip Controller spare parts order by Friday?",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3c1203786ac1cd2a"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-a9298a59fa2bd317467f28f7",
+       "confidence": 900,
+       "decision_id": "d2-00000007-164532e46bc492f4abf34f6c",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please review the Kelp Farm net contract by 11/20.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "49347c59f41ae2b2"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-6b1ba181c046a913de534760",
+       "confidence": 900,
+       "decision_id": "d2-00000008-689bb5f4c0612eb194a601d9",
+       "detail": "{\"members\": [\"Reef Survey\"]}",
+       "entity_id": "reef",
+       "evidence_json": [
+        {
+         "doc": "doc_725ff88c039717c2824ebfb3",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please sign off the Reef Survey dive plan by 2026-11-25.",
+         "term": "Reef Survey"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Reef Survey' is a plural / possessive / hyphen / handle form of reef",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Reef Survey",
+       "surface_key": "reef survey",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "c2139e06d07822e3"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      },
+      {
+       "entity_id": "reef",
+       "id": "8fb71824f4e19018",
+       "kind": null,
+       "status": "auto",
+       "surface": "reef survey"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Reef Survey",
+       "entity_id": "reef"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "as_of": "2026-11-12",
+     "cursor": {
+      "$step": 38,
+      "path": "next_cursor"
+     },
+     "include_done": true,
+     "limit": 2
+    },
+    "operation": "commitments.asks"
+   },
+   "expected": {
+    "result": {
+     "as_of": "2026-11-12",
+     "asks": [
+      {
+       "asked_by": "Tobi Rask",
+       "band": "upcoming",
+       "copies": [],
+       "days": 9,
+       "due": "2026-11-21",
+       "due_confidence": "medium",
+       "due_display": "2026-11-21",
+       "due_end": null,
+       "kind": "action",
+       "quote": "Please check the pump alarm log by 11/21.",
+       "rec_id": "f3fae44cec7b2713",
+       "role": "addressee",
+       "source": {
+        "date": "2026-11-07",
+        "doc_id": "doc_78ed266a28823782602ad1c9",
+        "title": "Pump alarm"
+       },
+       "status": "open",
+       "text": "check the pump alarm log"
+      },
+      {
+       "asked_by": "Moll, Iris",
+       "band": "upcoming",
+       "copies": [],
+       "days": 13,
+       "due": "2026-11-25",
+       "due_confidence": null,
+       "due_display": "2026-11-25",
+       "due_end": null,
+       "kind": "action",
+       "quote": "Please sign off the Reef Survey dive plan by 2026-11-25.",
+       "rec_id": "c2139e06d07822e3",
+       "role": "addressee",
+       "source": {
+        "date": "2026-11-04",
+        "doc_id": "doc_725ff88c039717c2824ebfb3",
+        "title": "Dive plan"
+       },
+       "status": "open",
+       "text": "sign off the Reef Survey dive plan"
+      }
+     ],
+     "collapsed": 0,
+     "counts": {
+      "done": 1,
+      "due_soon": 1,
+      "overdue": 0,
+      "stale": 0,
+      "undated": 2,
+      "upcoming": 3
+     },
+     "next_cursor": "o4",
+     "offset": 2,
+     "own": 0,
+     "person": "mira",
+     "total": 7,
+     "truncated": true
+    }
+   },
+   "n": 39,
+   "notes": "page 2: the cursor of the page before",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.offset",
+     2
+    ],
+    [
+     "result.total",
+     7
+    ]
+   ],
+   "spec_operation": "commitments.asks",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-b62f574844019bc9a1a7eb1c",
+       "confidence": 900,
+       "decision_id": "d2-00000005-3d3ed23a67c7627b0ea4958f",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_a3f53dbefdf4b04d96a30c93",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will share the plan with Mira Kahn.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "11e9f0d9f664abfc"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-640b5da4a54989bcfc3057f2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-af499dcd6cad22bfc16652ed",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Also, could you approve the Drip Controller spare parts order by Friday?",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3c1203786ac1cd2a"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-a9298a59fa2bd317467f28f7",
+       "confidence": 900,
+       "decision_id": "d2-00000007-164532e46bc492f4abf34f6c",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please review the Kelp Farm net contract by 11/20.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "49347c59f41ae2b2"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-6b1ba181c046a913de534760",
+       "confidence": 900,
+       "decision_id": "d2-00000008-689bb5f4c0612eb194a601d9",
+       "detail": "{\"members\": [\"Reef Survey\"]}",
+       "entity_id": "reef",
+       "evidence_json": [
+        {
+         "doc": "doc_725ff88c039717c2824ebfb3",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please sign off the Reef Survey dive plan by 2026-11-25.",
+         "term": "Reef Survey"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Reef Survey' is a plural / possessive / hyphen / handle form of reef",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Reef Survey",
+       "surface_key": "reef survey",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "c2139e06d07822e3"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      },
+      {
+       "entity_id": "reef",
+       "id": "8fb71824f4e19018",
+       "kind": null,
+       "status": "auto",
+       "surface": "reef survey"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Reef Survey",
+       "entity_id": "reef"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "as_of": "2026-11-12",
+     "cursor": {
+      "$step": 39,
+      "path": "next_cursor"
+     },
+     "include_done": true,
+     "limit": 2
+    },
+    "operation": "commitments.asks"
+   },
+   "expected": {
+    "result": {
+     "as_of": "2026-11-12",
+     "asks": [
+      {
+       "asked_by": null,
+       "band": "undated",
+       "copies": [],
+       "days": null,
+       "due": null,
+       "due_confidence": null,
+       "due_display": null,
+       "due_end": null,
+       "kind": "action",
+       "quote": "We should discuss the budget with Mira next week.",
+       "rec_id": "1819ea3fcf83c552",
+       "role": "addressee",
+       "source": {
+        "date": "2026-11-09",
+        "doc_id": "doc_3cfc6ff6c82d00d77337c138",
+        "title": "Re: Invoice"
+       },
+       "status": "open",
+       "text": "discuss the budget with Mira"
+      },
+      {
+       "asked_by": "Rask, Tobi",
+       "band": "undated",
+       "copies": [],
+       "days": null,
+       "due": null,
+       "due_confidence": null,
+       "due_display": null,
+       "due_end": null,
+       "kind": "action",
+       "quote": "Also, could you approve the Drip Controller spare parts order by Friday?",
+       "rec_id": "3c1203786ac1cd2a",
+       "role": "addressee",
+       "source": {
+        "date": "2026-11-03",
+        "doc_id": "doc_54a38d3c606a78f2fc861150",
+        "title": "Net contract"
+       },
+       "status": "open",
+       "text": "approve the Drip Controller spare parts order"
+      }
+     ],
+     "collapsed": 0,
+     "counts": {
+      "done": 1,
+      "due_soon": 1,
+      "overdue": 0,
+      "stale": 0,
+      "undated": 2,
+      "upcoming": 3
+     },
+     "next_cursor": "o6",
+     "offset": 4,
+     "own": 0,
+     "person": "mira",
+     "total": 7,
+     "truncated": true
+    }
+   },
+   "n": 40,
+   "notes": "page 3: the cursor of the page before",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.offset",
+     4
+    ],
+    [
+     "result.total",
+     7
+    ]
+   ],
+   "spec_operation": "commitments.asks",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-b62f574844019bc9a1a7eb1c",
+       "confidence": 900,
+       "decision_id": "d2-00000005-3d3ed23a67c7627b0ea4958f",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_a3f53dbefdf4b04d96a30c93",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will share the plan with Mira Kahn.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "11e9f0d9f664abfc"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-640b5da4a54989bcfc3057f2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-af499dcd6cad22bfc16652ed",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Also, could you approve the Drip Controller spare parts order by Friday?",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3c1203786ac1cd2a"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-a9298a59fa2bd317467f28f7",
+       "confidence": 900,
+       "decision_id": "d2-00000007-164532e46bc492f4abf34f6c",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please review the Kelp Farm net contract by 11/20.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "49347c59f41ae2b2"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-6b1ba181c046a913de534760",
+       "confidence": 900,
+       "decision_id": "d2-00000008-689bb5f4c0612eb194a601d9",
+       "detail": "{\"members\": [\"Reef Survey\"]}",
+       "entity_id": "reef",
+       "evidence_json": [
+        {
+         "doc": "doc_725ff88c039717c2824ebfb3",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please sign off the Reef Survey dive plan by 2026-11-25.",
+         "term": "Reef Survey"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Reef Survey' is a plural / possessive / hyphen / handle form of reef",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Reef Survey",
+       "surface_key": "reef survey",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "c2139e06d07822e3"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      },
+      {
+       "entity_id": "reef",
+       "id": "8fb71824f4e19018",
+       "kind": null,
+       "status": "auto",
+       "surface": "reef survey"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Reef Survey",
+       "entity_id": "reef"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "as_of": "2026-11-12",
+     "cursor": {
+      "$step": 40,
+      "path": "next_cursor"
+     },
+     "include_done": true,
+     "limit": 2
+    },
+    "operation": "commitments.asks"
+   },
+   "expected": {
+    "result": {
+     "as_of": "2026-11-12",
+     "asks": [
+      {
+       "asked_by": null,
+       "band": "done",
+       "copies": [],
+       "days": null,
+       "due": null,
+       "due_confidence": null,
+       "due_display": null,
+       "due_end": null,
+       "kind": "action",
+       "quote": "Mira, please confirm the boat booking.",
+       "rec_id": "d885c304f9361ada",
+       "role": "addressee",
+       "source": {
+        "date": "2026-11-11",
+        "doc_id": "doc_a3f53dbefdf4b04d96a30c93",
+        "title": "Reef sync"
+       },
+       "status": "done",
+       "text": "confirm the boat booking"
+      }
+     ],
+     "collapsed": 0,
+     "counts": {
+      "done": 1,
+      "due_soon": 1,
+      "overdue": 0,
+      "stale": 0,
+      "undated": 2,
+      "upcoming": 3
+     },
+     "next_cursor": null,
+     "offset": 6,
+     "own": 0,
+     "person": "mira",
+     "total": 7,
+     "truncated": false
+    }
+   },
+   "n": 41,
+   "notes": "page 4: the cursor of the page before",
+   "op": "l1",
+   "semantic": [
+    [
+     "result.offset",
+     6
+    ],
+    [
+     "result.total",
+     7
+    ],
+    [
+     "result.next_cursor",
+     null
+    ],
+    [
+     "result.asks.1",
+     "<missing>"
+    ]
+   ],
+   "spec_operation": "commitments.asks",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-b62f574844019bc9a1a7eb1c",
+       "confidence": 900,
+       "decision_id": "d2-00000005-3d3ed23a67c7627b0ea4958f",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_a3f53dbefdf4b04d96a30c93",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will share the plan with Mira Kahn.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "11e9f0d9f664abfc"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-640b5da4a54989bcfc3057f2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-af499dcd6cad22bfc16652ed",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Also, could you approve the Drip Controller spare parts order by Friday?",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3c1203786ac1cd2a"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-a9298a59fa2bd317467f28f7",
+       "confidence": 900,
+       "decision_id": "d2-00000007-164532e46bc492f4abf34f6c",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please review the Kelp Farm net contract by 11/20.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "49347c59f41ae2b2"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-6b1ba181c046a913de534760",
+       "confidence": 900,
+       "decision_id": "d2-00000008-689bb5f4c0612eb194a601d9",
+       "detail": "{\"members\": [\"Reef Survey\"]}",
+       "entity_id": "reef",
+       "evidence_json": [
+        {
+         "doc": "doc_725ff88c039717c2824ebfb3",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please sign off the Reef Survey dive plan by 2026-11-25.",
+         "term": "Reef Survey"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Reef Survey' is a plural / possessive / hyphen / handle form of reef",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Reef Survey",
+       "surface_key": "reef survey",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "c2139e06d07822e3"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      },
+      {
+       "entity_id": "reef",
+       "id": "8fb71824f4e19018",
+       "kind": null,
+       "status": "auto",
+       "surface": "reef survey"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Reef Survey",
+       "entity_id": "reef"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "as_of": "2026-11-12",
+     "max_bytes": 700
+    },
+    "operation": "commitments.asks"
+   },
+   "expected": {
+    "result": {
+     "as_of": "2026-11-12",
+     "asks": [
+      {
+       "asked_by": "Rask, Tobi",
+       "band": "due_soon",
+       "copies": [],
+       "days": 2,
+       "due": "2026-11-14",
+       "due_confidence": "medium",
+       "due_display": "2026-11-14",
+       "due_end": null,
+       "kind": "action",
+       "quote": "Please submit your timesheets by 11/14.",
+       "rec_id": "02c81380bca1d683",
+       "role": "addressee",
+       "source": {
+        "date": "2026-11-08",
+        "doc_id": "doc_3d5630dbf68616a2984c021d",
+        "title": "Timesheets"
+       },
+       "status": "open",
+       "text": "submit timesheets"
+      }
+     ],
+     "collapsed": 0,
+     "counts": {
+      "done": 1,
+      "due_soon": 1,
+      "overdue": 0,
+      "stale": 0,
+      "undated": 2,
+      "upcoming": 3
+     },
+     "next_cursor": "o1",
+     "offset": 0,
+     "own": 0,
+     "person": "mira",
+     "total": 6,
+     "truncated": true
+    }
+   },
+   "n": 42,
+   "notes": "the byte budget",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "commitments.asks",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-b62f574844019bc9a1a7eb1c",
+       "confidence": 900,
+       "decision_id": "d2-00000005-3d3ed23a67c7627b0ea4958f",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_a3f53dbefdf4b04d96a30c93",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will share the plan with Mira Kahn.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "11e9f0d9f664abfc"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-640b5da4a54989bcfc3057f2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-af499dcd6cad22bfc16652ed",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Also, could you approve the Drip Controller spare parts order by Friday?",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3c1203786ac1cd2a"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-a9298a59fa2bd317467f28f7",
+       "confidence": 900,
+       "decision_id": "d2-00000007-164532e46bc492f4abf34f6c",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please review the Kelp Farm net contract by 11/20.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "49347c59f41ae2b2"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-6b1ba181c046a913de534760",
+       "confidence": 900,
+       "decision_id": "d2-00000008-689bb5f4c0612eb194a601d9",
+       "detail": "{\"members\": [\"Reef Survey\"]}",
+       "entity_id": "reef",
+       "evidence_json": [
+        {
+         "doc": "doc_725ff88c039717c2824ebfb3",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please sign off the Reef Survey dive plan by 2026-11-25.",
+         "term": "Reef Survey"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Reef Survey' is a plural / possessive / hyphen / handle form of reef",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Reef Survey",
+       "surface_key": "reef survey",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "c2139e06d07822e3"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      },
+      {
+       "entity_id": "reef",
+       "id": "8fb71824f4e19018",
+       "kind": null,
+       "status": "auto",
+       "surface": "reef survey"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Reef Survey",
+       "entity_id": "reef"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "cursor": "not-a-cursor"
+    },
+    "operation": "commitments.asks"
+   },
+   "expected": {
+    "error": {
+     "kind": "INVALID_REQUEST",
+     "message": "INVALID_REQUEST: cursor must be a value returned as next_cursor",
+     "python_type": "TksError"
+    }
+   },
+   "n": 43,
+   "notes": "a cursor the server did not issue",
+   "op": "l1",
+   "semantic": [
+    [
+     "error.kind",
+     "INVALID_REQUEST"
+    ]
+   ],
+   "spec_operation": "commitments.asks",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-b62f574844019bc9a1a7eb1c",
+       "confidence": 900,
+       "decision_id": "d2-00000005-3d3ed23a67c7627b0ea4958f",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_a3f53dbefdf4b04d96a30c93",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will share the plan with Mira Kahn.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "11e9f0d9f664abfc"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-640b5da4a54989bcfc3057f2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-af499dcd6cad22bfc16652ed",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Also, could you approve the Drip Controller spare parts order by Friday?",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3c1203786ac1cd2a"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-a9298a59fa2bd317467f28f7",
+       "confidence": 900,
+       "decision_id": "d2-00000007-164532e46bc492f4abf34f6c",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please review the Kelp Farm net contract by 11/20.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "49347c59f41ae2b2"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-6b1ba181c046a913de534760",
+       "confidence": 900,
+       "decision_id": "d2-00000008-689bb5f4c0612eb194a601d9",
+       "detail": "{\"members\": [\"Reef Survey\"]}",
+       "entity_id": "reef",
+       "evidence_json": [
+        {
+         "doc": "doc_725ff88c039717c2824ebfb3",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please sign off the Reef Survey dive plan by 2026-11-25.",
+         "term": "Reef Survey"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Reef Survey' is a plural / possessive / hyphen / handle form of reef",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Reef Survey",
+       "surface_key": "reef survey",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "c2139e06d07822e3"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      },
+      {
+       "entity_id": "reef",
+       "id": "8fb71824f4e19018",
+       "kind": null,
+       "status": "auto",
+       "surface": "reef survey"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Reef Survey",
+       "entity_id": "reef"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  },
+  {
+   "args": {
+    "args": {
+     "for_person": "mira"
+    },
+    "operation": "commitments.query"
+   },
+   "expected": {
+    "result": {
+     "commitments": [
+      {
+       "addressee": "mira",
+       "confirmed": true,
+       "date_basis": null,
+       "doc_date": "2026-11-11",
+       "doc_kind": "STT_SUMMARY",
+       "doc_title": "Reef sync",
+       "due": null,
+       "due_confidence": null,
+       "due_display": null,
+       "due_end": null,
+       "due_raw": null,
+       "kind": "action",
+       "observed_at": "2026-11-11",
+       "owner_confirmed": null,
+       "owner_entity_id": null,
+       "owner_name": null,
+       "owner_suggestion": null,
+       "owner_surface": null,
+       "quote": "Mira, please confirm the boat booking.",
+       "quote_truncated": false,
+       "rec_id": "d885c304f9361ada",
+       "source_doc": "doc_a3f53dbefdf4b04d96a30c93",
+       "status": "done",
+       "subject_confirmed": null,
+       "subject_entity_id": null,
+       "subject_name": null,
+       "subject_suggestion": null,
+       "subject_surface": null,
+       "text": "confirm the boat booking",
+       "unresolved_endpoints": []
+      },
+      {
+       "addressee": "mira",
+       "confirmed": true,
+       "date_basis": null,
+       "doc_date": "2026-11-09",
+       "doc_kind": "RAW_TRANSCRIPT",
+       "doc_title": "Re: Invoice",
+       "due": null,
+       "due_confidence": null,
+       "due_display": null,
+       "due_end": null,
+       "due_raw": "next week",
+       "kind": "action",
+       "observed_at": "2026-11-09",
+       "owner_confirmed": null,
+       "owner_entity_id": null,
+       "owner_name": null,
+       "owner_suggestion": null,
+       "owner_surface": null,
+       "quote": "We should discuss the budget with Mira next week.",
+       "quote_truncated": false,
+       "rec_id": "1819ea3fcf83c552",
+       "source_doc": "doc_3cfc6ff6c82d00d77337c138",
+       "status": "open",
+       "subject_confirmed": null,
+       "subject_entity_id": null,
+       "subject_name": null,
+       "subject_suggestion": null,
+       "subject_surface": null,
+       "text": "discuss the budget with Mira",
+       "unresolved_endpoints": []
+      },
+      {
+       "addressee": "mira",
+       "confirmed": true,
+       "date_basis": {
+        "basis": "doc-anchor:date(2026-11-08);direction=future(extractor)",
+        "confidence": "medium",
+        "direction": "future",
+        "direction_source": "extractor",
+        "iso": "2026-11-14",
+        "raw": "11/14"
+       },
+       "doc_date": "2026-11-08",
+       "doc_kind": "RAW_TRANSCRIPT",
+       "doc_title": "Timesheets",
+       "due": "2026-11-14",
+       "due_confidence": "medium",
+       "due_display": "2026-11-14",
+       "due_end": null,
+       "due_raw": "11/14",
+       "kind": "action",
+       "observed_at": "2026-11-08",
+       "owner_confirmed": null,
+       "owner_entity_id": null,
+       "owner_name": null,
+       "owner_suggestion": null,
+       "owner_surface": null,
+       "quote": "Please submit your timesheets by 11/14.",
+       "quote_truncated": false,
+       "rec_id": "02c81380bca1d683",
+       "source_doc": "doc_3d5630dbf68616a2984c021d",
+       "status": "open",
+       "subject_confirmed": null,
+       "subject_entity_id": null,
+       "subject_name": null,
+       "subject_suggestion": null,
+       "subject_surface": null,
+       "text": "submit timesheets",
+       "unresolved_endpoints": []
+      },
+      {
+       "addressee": "mira",
+       "confirmed": true,
+       "date_basis": {
+        "basis": "doc-anchor:date(2026-11-07);direction=future(extractor)",
+        "confidence": "medium",
+        "direction": "future",
+        "direction_source": "extractor",
+        "iso": "2026-11-21",
+        "raw": "11/21"
+       },
+       "doc_date": "2026-11-07",
+       "doc_kind": "RAW_TRANSCRIPT",
+       "doc_title": "Pump alarm",
+       "due": "2026-11-21",
+       "due_confidence": "medium",
+       "due_display": "2026-11-21",
+       "due_end": null,
+       "due_raw": "11/21",
+       "kind": "action",
+       "observed_at": "2026-11-07",
+       "owner_confirmed": null,
+       "owner_entity_id": null,
+       "owner_name": null,
+       "owner_suggestion": null,
+       "owner_surface": null,
+       "quote": "Please check the pump alarm log by 11/21.",
+       "quote_truncated": false,
+       "rec_id": "f3fae44cec7b2713",
+       "source_doc": "doc_78ed266a28823782602ad1c9",
+       "status": "open",
+       "subject_confirmed": null,
+       "subject_entity_id": null,
+       "subject_name": null,
+       "subject_suggestion": null,
+       "subject_surface": null,
+       "text": "check the pump alarm log",
+       "unresolved_endpoints": []
+      },
+      {
+       "addressee": "mira",
+       "confirmed": true,
+       "date_basis": null,
+       "doc_date": "2026-11-04",
+       "doc_kind": "RAW_TRANSCRIPT",
+       "doc_title": "Dive plan",
+       "due": "2026-11-25",
+       "due_confidence": null,
+       "due_display": "2026-11-25",
+       "due_end": null,
+       "due_raw": null,
+       "kind": "action",
+       "observed_at": "2026-11-04",
+       "owner_confirmed": null,
+       "owner_entity_id": null,
+       "owner_name": null,
+       "owner_suggestion": null,
+       "owner_surface": null,
+       "project_basis": "subject",
+       "project_entity_id": "reef",
+       "project_name": "Reef Survey",
+       "provenance": "auto (confidence 0.90, 1 doc)",
+       "quote": "Please sign off the Reef Survey dive plan by 2026-11-25.",
+       "quote_truncated": false,
+       "rec_id": "c2139e06d07822e3",
+       "source_doc": "doc_725ff88c039717c2824ebfb3",
+       "status": "open",
+       "subject_confirmed": true,
+       "subject_entity_id": "reef",
+       "subject_name": "Reef Survey",
+       "subject_suggestion": null,
+       "subject_surface": "Reef Survey",
+       "text": "sign off the Reef Survey dive plan",
+       "unresolved_endpoints": []
+      },
+      {
+       "addressee": "mira",
+       "confirmed": true,
+       "date_basis": null,
+       "doc_date": "2026-11-03",
+       "doc_kind": "RAW_TRANSCRIPT",
+       "doc_title": "Net contract",
+       "due": null,
+       "due_confidence": null,
+       "due_display": null,
+       "due_end": null,
+       "due_raw": "Friday",
+       "kind": "action",
+       "observed_at": "2026-11-03",
+       "owner_confirmed": null,
+       "owner_entity_id": null,
+       "owner_name": null,
+       "owner_suggestion": null,
+       "owner_surface": null,
+       "project_basis": "body",
+       "project_entity_id": "kelp",
+       "project_name": "Kelp Farm",
+       "provenance": "auto (confidence 0.90, 1 doc)",
+       "quote": "Also, could you approve the Drip Controller spare parts order by Friday?",
+       "quote_truncated": false,
+       "rec_id": "3c1203786ac1cd2a",
+       "source_doc": "doc_54a38d3c606a78f2fc861150",
+       "status": "open",
+       "subject_confirmed": true,
+       "subject_entity_id": "drip",
+       "subject_name": "Drip Controller",
+       "subject_suggestion": null,
+       "subject_surface": "Drip Controller",
+       "text": "approve the Drip Controller spare parts order",
+       "unresolved_endpoints": []
+      },
+      {
+       "addressee": "mira",
+       "confirmed": true,
+       "date_basis": {
+        "basis": "message-anchor:2026-11-03;direction=future(extractor)",
+        "confidence": "high",
+        "direction": "future",
+        "direction_source": "extractor",
+        "iso": "2026-11-20",
+        "raw": "11/20"
+       },
+       "doc_date": "2026-11-03",
+       "doc_kind": "RAW_TRANSCRIPT",
+       "doc_title": "Net contract",
+       "due": "2026-11-20",
+       "due_confidence": "high",
+       "due_display": "2026-11-20",
+       "due_end": null,
+       "due_raw": "11/20",
+       "kind": "action",
+       "observed_at": "2026-11-03",
+       "owner_confirmed": null,
+       "owner_entity_id": null,
+       "owner_name": null,
+       "owner_suggestion": null,
+       "owner_surface": null,
+       "project_basis": "subject",
+       "project_entity_id": "kelp",
+       "project_name": "Kelp Farm",
+       "provenance": "auto (confidence 0.90, 1 doc)",
+       "quote": "Please review the Kelp Farm net contract by 11/20.",
+       "quote_truncated": false,
+       "rec_id": "49347c59f41ae2b2",
+       "source_doc": "doc_54a38d3c606a78f2fc861150",
+       "status": "open",
+       "subject_confirmed": true,
+       "subject_entity_id": "kelp",
+       "subject_name": "Kelp Farm",
+       "subject_suggestion": null,
+       "subject_surface": "Kelp Farm",
+       "text": "review the Kelp Farm net contract",
+       "unresolved_endpoints": []
+      }
+     ],
+     "counts": {
+      "confirmed": 7,
+      "unconfirmed": 0
+     },
+     "groups": null,
+     "limit_applied": 50,
+     "next_cursor": null,
+     "offset": 0,
+     "order": "observed",
+     "total": 7,
+     "truncated": false
+    }
+   },
+   "n": 44,
+   "notes": "the same asks as commitment rows with their addressee",
+   "op": "l1",
+   "semantic": [],
+   "spec_operation": "commitments.query",
+   "state_after": {
+    "a": {
+     "auto_decisions": [
+      {
+       "action": "alias",
+       "audit_id": "a2-b62f574844019bc9a1a7eb1c",
+       "confidence": 900,
+       "decision_id": "d2-00000005-3d3ed23a67c7627b0ea4958f",
+       "detail": "{\"members\": [\"Tobi Rask\"]}",
+       "entity_id": "tobi",
+       "evidence_json": [
+        {
+         "doc": "doc_a3f53dbefdf4b04d96a30c93",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Tobi Rask will share the plan with Mira Kahn.",
+         "term": "Tobi Rask"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Tobi Rask' is a plural / possessive / hyphen / handle form of tobi",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Tobi Rask",
+       "surface_key": "tobi rask",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "11e9f0d9f664abfc"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-640b5da4a54989bcfc3057f2",
+       "confidence": 900,
+       "decision_id": "d2-00000006-af499dcd6cad22bfc16652ed",
+       "detail": "{\"members\": [\"Drip Controller\"]}",
+       "entity_id": "drip",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Also, could you approve the Drip Controller spare parts order by Friday?",
+         "term": "Drip Controller"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Drip Controller' is a plural / possessive / hyphen / handle form of drip",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Drip Controller",
+       "surface_key": "drip controller",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "3c1203786ac1cd2a"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-a9298a59fa2bd317467f28f7",
+       "confidence": 900,
+       "decision_id": "d2-00000007-164532e46bc492f4abf34f6c",
+       "detail": "{\"members\": [\"Kelp Farm\"]}",
+       "entity_id": "kelp",
+       "evidence_json": [
+        {
+         "doc": "doc_54a38d3c606a78f2fc861150",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please review the Kelp Farm net contract by 11/20.",
+         "term": "Kelp Farm"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Kelp Farm' is a plural / possessive / hyphen / handle form of kelp",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Kelp Farm",
+       "surface_key": "kelp farm",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "49347c59f41ae2b2"
+        ]
+       }
+      },
+      {
+       "action": "alias",
+       "audit_id": "a2-6b1ba181c046a913de534760",
+       "confidence": 900,
+       "decision_id": "d2-00000008-689bb5f4c0612eb194a601d9",
+       "detail": "{\"members\": [\"Reef Survey\"]}",
+       "entity_id": "reef",
+       "evidence_json": [
+        {
+         "doc": "doc_725ff88c039717c2824ebfb3",
+         "origin": "document",
+         "pattern": "form_variant_alias",
+         "quote": "Please sign off the Reef Survey dive plan by 2026-11-25.",
+         "term": "Reef Survey"
+        }
+       ],
+       "rule_json": {
+        "backlog": "form_variant_alias",
+        "docs": 1,
+        "pattern": "form_variant_alias",
+        "reason": "'Reef Survey' is a plural / possessive / hyphen / handle form of reef",
+        "threshold": null,
+        "type_guess": "unknown"
+       },
+       "state": "auto",
+       "surface": "Reef Survey",
+       "surface_key": "reef survey",
+       "touched_json": {
+        "entity": null,
+        "facts": [],
+        "records": [
+         "c2139e06d07822e3"
+        ]
+       }
+      }
+     ],
+     "clarification_answers": [
+      {
+       "entity_id": "tobi",
+       "id": "3ceac223c42831e5",
+       "kind": null,
+       "status": "auto",
+       "surface": "tobi rask"
+      },
+      {
+       "entity_id": "drip",
+       "id": "893169548306a654",
+       "kind": null,
+       "status": "auto",
+       "surface": "drip controller"
+      },
+      {
+       "entity_id": "reef",
+       "id": "8fb71824f4e19018",
+       "kind": null,
+       "status": "auto",
+       "surface": "reef survey"
+      },
+      {
+       "entity_id": "kelp",
+       "id": "c809eeceb151a997",
+       "kind": null,
+       "status": "auto",
+       "surface": "kelp farm"
+      }
+     ],
+     "dismissed_claims": [],
+     "entities": [
+      {
+       "definition": null,
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "type_id": "Service"
+      },
+      {
+       "definition": null,
+       "entity_id": "iris",
+       "name": "Iris Moll",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "mira",
+       "name": "Mira Kahn",
+       "type_id": "Person"
+      },
+      {
+       "definition": null,
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "type_id": "Project"
+      },
+      {
+       "definition": null,
+       "entity_id": "tobi",
+       "name": "Tobi Rask",
+       "type_id": "Person"
+      }
+     ],
+     "entity_aliases": [
+      {
+       "alias": "DRC",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Drip Controller",
+       "entity_id": "drip"
+      },
+      {
+       "alias": "Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "Moll, Iris",
+       "entity_id": "iris"
+      },
+      {
+       "alias": "KF",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kelp Farm",
+       "entity_id": "kelp"
+      },
+      {
+       "alias": "Kahn, Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Mira",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "mkahn",
+       "entity_id": "mira"
+      },
+      {
+       "alias": "Reef Survey",
+       "entity_id": "reef"
+      },
+      {
+       "alias": "Rask, Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi",
+       "entity_id": "tobi"
+      },
+      {
+       "alias": "Tobi Rask",
+       "entity_id": "tobi"
+      }
+     ],
+     "external_refs": [],
+     "ignore_surfaces": [],
+     "retypes": []
+    }
+   },
+   "ws": "a"
+  }
+ ]
+}

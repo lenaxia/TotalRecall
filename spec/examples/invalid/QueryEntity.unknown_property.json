@@ -1,0 +1,15 @@
+{
+  "entity": {
+    "entity_id": "ent_sync-engine",
+    "type": "Service",
+    "name": "Sync Engine",
+    "definition": null
+  },
+  "how": "alias",
+  "score": 1.0,
+  "reasons": [
+    "exact after normalisation"
+  ],
+  "provenance_note": null,
+  "zz_unknown_property": 1
+}

@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/WorkItem.json",
+  "title": "WorkItem",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "work_item_id": {
+      "$ref": "Common.json#/$defs/WorkItemId"
+    },
+    "kind": {
+      "$ref": "Common.json#/$defs/WorkItemKind"
+    },
+    "state": {
+      "$ref": "Common.json#/$defs/WorkItemState"
+    },
+    "template_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "template_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "response_schema": {
+      "$ref": "ResponseSchemaRef.json"
+    },
+    "inputs": {
+      "$ref": "WorkItemInputs.json"
+    },
+    "prompt": {
+      "oneOf": [
+        {
+          "$ref": "Prompt.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "attempts": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "max_attempts": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/WorkItemId"
+      },
+      "minItems": 0,
+      "maxItems": 100,
+      "uniqueItems": true
+    },
+    "doc_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/DocId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "created_at": {
+      "$ref": "Common.json#/$defs/Timestamp"
+    },
+    "lease": {
+      "oneOf": [
+        {
+          "$ref": "Lease.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "state_digest": {
+      "$ref": "Common.json#/$defs/Sha256"
+    },
+    "step_token": {
+      "$ref": "Common.json#/$defs/StepToken"
+    },
+    "guide_version": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/GuideVersion"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "guide_changed": {
+      "type": "boolean"
+    },
+    "answered": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "answered_at": {
+          "$ref": "Common.json#/$defs/Timestamp"
+        },
+        "guide_version": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/GuideVersion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "guide_held": {
+          "type": "boolean"
+        },
+        "worker_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "answered_at",
+        "guide_version",
+        "guide_held",
+        "worker_id"
+      ]
+    }
+  },
+  "required": [
+    "work_item_id",
+    "kind",
+    "state",
+    "template_id",
+    "template_version",
+    "response_schema",
+    "inputs",
+    "prompt",
+    "priority",
+    "attempts",
+    "max_attempts",
+    "depends_on",
+    "doc_id",
+    "created_at",
+    "lease",
+    "state_digest",
+    "step_token",
+    "guide_version",
+    "guide_changed",
+    "answered"
+  ],
+  "description": "a unit of model work (attempts counts rejected submissions, lapsed leases and error releases; at max_attempts the state is needs_attention): template + structured inputs + core-rendered prompt + expected response schema. step_token is the identity of the document's current step (changes when any step is accepted or reopened); guide_version is the static guide a compact prompt relies on (null = self-contained prompt); guide_changed is true when the worker's held guide differs; answered records when and under which guide an accepted answer was given"
+}

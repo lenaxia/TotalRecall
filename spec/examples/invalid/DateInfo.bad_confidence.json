@@ -1,0 +1,13 @@
+{
+  "iso": "2026-12-14",
+  "confidence": "certain",
+  "basis": "weekday matches the document anchor",
+  "direction": "future",
+  "direction_source": "extractor",
+  "raw": "Monday 14th",
+  "llm_iso": null,
+  "end": null,
+  "precision": "day",
+  "period": null,
+  "time_resolution": null
+}

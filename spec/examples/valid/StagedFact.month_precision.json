@@ -1,0 +1,54 @@
+{
+  "staged_fact_id": "stg_c0ffee00c0ffee00c0ffee00",
+  "claim_key": "clm_0f1e2d3c4b5a69788796a5b4",
+  "slot_key": "?sink enjin|owns|",
+  "predicate": "target_date",
+  "qualifiers": {},
+  "subject": {
+    "surface": "Sync Engine",
+    "entity_id": "ent_sync-engine",
+    "type_guess": "Service"
+  },
+  "object": {
+    "kind": "date",
+    "iso": "2027-06-01",
+    "raw": "June 2027"
+  },
+  "valid_from": "2026-12-01",
+  "observed_at": "2026-12-01",
+  "ingested_at": "2026-12-08T19:14:11Z",
+  "assertion_mode": "OBSERVATION",
+  "time_resolution": "DEFAULTED_TO_OBSERVED",
+  "fidelity": "STT_SUMMARY",
+  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "revision": 1,
+  "quote": "Sink Enjin belongs to Project Atlas.",
+  "extractor": "extract_chunk@1",
+  "supersedes": "none",
+  "date_basis": {
+    "valid_from": null,
+    "object": {
+      "iso": "2027-06-01",
+      "confidence": "medium",
+      "basis": "explicit-year;period:june",
+      "direction": "future",
+      "direction_source": "extractor",
+      "raw": "June 2027",
+      "llm_iso": null,
+      "end": "2027-06-30",
+      "precision": "month",
+      "period": "june",
+      "time_resolution": "period:june"
+    },
+    "derive": null
+  },
+  "date_confidence": null,
+  "status": "open",
+  "reason": "unresolved_endpoint",
+  "reason_detail": null,
+  "flags": [
+    "date_precision:month"
+  ],
+  "queue_only": false,
+  "promoted_fact_id": null
+}

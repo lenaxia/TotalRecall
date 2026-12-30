@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/CommitmentsReportResult.json",
+  "title": "CommitmentsReportResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "report": {
+      "type": "string",
+      "enum": [
+        "open_actions",
+        "by_owner",
+        "overdue",
+        "promotion_candidates",
+        "quality"
+      ]
+    },
+    "as_of": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "count": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "commitment_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "Common.json#/$defs/CommitmentId"
+            },
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "count",
+          "commitment_ids"
+        ]
+      },
+      "maxItems": 500
+    },
+    "quality": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "records": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "owners_unverified": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "owners_fixed_by_layout": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "without_owner": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "unresolved_owner": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "records",
+        "owners_unverified",
+        "owners_fixed_by_layout",
+        "without_owner",
+        "unresolved_owner"
+      ]
+    }
+  },
+  "required": [
+    "report",
+    "as_of",
+    "groups",
+    "quality"
+  ],
+  "description": "result of commitments.report"
+}

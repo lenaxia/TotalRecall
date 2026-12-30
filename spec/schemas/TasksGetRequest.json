@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TasksGetRequest.json",
+  "title": "TasksGetRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "work_item_id": {
+      "$ref": "Common.json#/$defs/WorkItemId"
+    },
+    "include_prompt": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "work_item_id"
+  ],
+  "description": "request of tasks.get"
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "note": "Default holiday calendar of the anchored relative-date resolver (DECISIONS RX-1). Rules, never years: `MM-DD`, `<1st..5th|last> <weekday> of <month>`, either with `+N` / `-N` days. `through` ends a multi-day period (the first such day on or after `date`). `major` holidays are what `the holidays` / `the holiday week` refer to. A workspace replaces this file with config/holidays.json.",
+  "holidays": [
+    {"name": "New Year's Day", "aliases": ["new year's day", "new years day", "new year's", "new years", "new year", "the new year"], "date": "01-01"},
+    {"name": "Martin Luther King Jr. Day", "aliases": ["martin luther king jr. day", "martin luther king day", "mlk day"], "date": "3rd mon of jan"},
+    {"name": "Presidents' Day", "aliases": ["presidents' day", "presidents day", "president's day"], "date": "3rd mon of feb"},
+    {"name": "Memorial Day", "aliases": ["memorial day"], "date": "last mon of may"},
+    {"name": "Juneteenth", "aliases": ["juneteenth"], "date": "06-19"},
+    {"name": "Independence Day", "aliases": ["independence day", "the fourth of july", "fourth of july"], "date": "07-04"},
+    {"name": "Labor Day", "aliases": ["labor day", "labour day"], "date": "1st mon of sep"},
+    {"name": "Thanksgiving", "aliases": ["thanksgiving day", "thanksgiving"], "date": "4th thu of nov", "major": true},
+    {"name": "Black Friday", "aliases": ["black friday"], "date": "4th thu of nov +1"},
+    {"name": "Christmas", "aliases": ["christmas day", "christmas", "xmas", "winter holidays", "winter break", "year-end holidays", "end-of-year holidays"], "date": "12-25", "through": "01-01", "major": true}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "existing": 0,
+  "by_kind": {
+    "categorize_document": 1,
+    "extract_chunk": 2,
+    "review_chunk": 0,
+    "extract_relations": 0,
+    "extract_links": 0,
+    "lookup": 0,
+    "clarify_group": 0,
+    "derive": 0
+  },
+  "work_item_ids": [
+    "wi_1357913579abcdef",
+    "wi_2468a2468ace0246"
+  ],
+  "receipt": {
+    "idempotency_key": "idem-2026-12-08-0001",
+    "replayed": false,
+    "audit_id": "aud_0011223344556677",
+    "at": "2026-12-08T19:14:11Z"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ClarificationsUndoRequest.json",
+  "title": "ClarificationsUndoRequest",
+  "x-stability": "stable",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "idempotency_key": {
+          "$ref": "Common.json#/$defs/IdempotencyKey"
+        },
+        "actor": {
+          "$ref": "ActorRef.json"
+        }
+      },
+      "required": [
+        "decision_id",
+        "idempotency_key"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "last": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "idempotency_key": {
+          "$ref": "Common.json#/$defs/IdempotencyKey"
+        },
+        "actor": {
+          "$ref": "ActorRef.json"
+        }
+      },
+      "required": [
+        "last",
+        "idempotency_key"
+      ]
+    }
+  ],
+  "description": "one decision, or the last N"
+}

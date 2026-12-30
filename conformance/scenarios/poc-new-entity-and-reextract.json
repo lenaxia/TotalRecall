@@ -1,0 +1,1139 @@
+{
+ "compare": {
+  "expected": "exact after removing the keys in `ignore_keys` on both sides",
+  "ignore_keys": [
+   "audit_id"
+  ],
+  "semantic": "mandatory for every implementation",
+  "state_after": "tks.statedump canonical logical state (see docs/STATE.md); mandatory"
+ },
+ "derived_from": "README Phase 4 (Project Hydra demo) / spec clarifications.answer",
+ "description": "An unknown project makes the fact be OMITTED and a clarification be opened; a new-entity answer is replayable; re-extraction recovers the fact.",
+ "kind": "reference-sdk",
+ "name": "poc-new-entity-and-reextract",
+ "reference": {
+  "facade": "tks.api.TKS",
+  "status": "executable"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "clock": "not used: no timestamps are compared",
+  "description": "empty workspace, registry seeded from `seed`, no documents",
+  "seed": {
+   "concepts": {},
+   "persons": {
+    "alex": {
+     "aliases": [
+      "Alex Kim",
+      "Alex"
+     ],
+     "name": "Alex Kim",
+     "type": "Person"
+    },
+    "mei": {
+     "aliases": [
+      "Mei Lin",
+      "Mei"
+     ],
+     "name": "Mei Lin",
+     "type": "Person"
+    },
+    "priya": {
+     "aliases": [
+      "Priya Sharma",
+      "Priya"
+     ],
+     "name": "Priya Sharma",
+     "type": "Person"
+    },
+    "tom": {
+     "aliases": [
+      "Tom Reyes",
+      "Tom"
+     ],
+     "name": "Tom Reyes",
+     "type": "Person"
+    }
+   },
+   "projects": {
+    "courier": {
+     "aliases": [
+      "Courier"
+     ],
+     "name": "Courier",
+     "type": "Project"
+    }
+   },
+   "services": {
+    "billing-svc": {
+     "aliases": [
+      "Billing Service"
+     ],
+     "name": "Billing Service",
+     "type": "Service"
+    },
+    "sync-engine": {
+     "aliases": [
+      "Sync Engine",
+      "sync engine"
+     ],
+     "name": "Sync Engine",
+     "type": "Service"
+    }
+   }
+  }
+ },
+ "steps": [
+  {
+   "args": {
+    "date": "2026-10-05",
+    "doc_id": "h1",
+    "source": "standup",
+    "text": "Kickoff 2026-10-05.\n\nTom Reyes now owns Project Hydra.\n"
+   },
+   "expected": {
+    "result": {
+     "doc_id": "h1",
+     "meta": {
+      "date": "2026-10-05",
+      "file": "2026-10-05-h1.md",
+      "type": "STT_SUMMARY"
+     },
+     "pending": [],
+     "prompt": "nonempty"
+    }
+   },
+   "n": 1,
+   "notes": "doc",
+   "op": "ingest_doc",
+   "semantic": [],
+   "spec_operation": "documents.put",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "doc_id": "h1",
+    "response": {
+     "facts": [],
+     "unresolved_mentions": [
+      "Project Hydra"
+     ]
+    }
+   },
+   "expected": {
+    "result": {
+     "doc_id": "h1",
+     "ingested": 0,
+     "pending": [
+      {
+       "id": "Project Hydra",
+       "options": [
+        "alias:<entity_id>",
+        "new:<Type>:<entity_id>",
+        "noise"
+       ],
+       "question": "What is 'Project Hydra'? (first seen in h1)",
+       "type": "unknown_entity"
+      }
+     ],
+     "staged": 0
+    }
+   },
+   "n": 2,
+   "notes": "the model omitted the fact and listed the surface",
+   "op": "apply_response",
+   "semantic": [
+    [
+     "result.ingested",
+     0
+    ],
+    [
+     "result.pending.0.type",
+     "unknown_entity"
+    ],
+    [
+     "result.pending.0.id",
+     "Project Hydra"
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "action": "new:Project:project-hydra",
+    "surface": "Project Hydra"
+   },
+   "expected": {
+    "result": {
+     "requeue": [
+      "h1"
+     ],
+     "resolved": "Project Hydra"
+    }
+   },
+   "n": 3,
+   "notes": "new entity answer",
+   "op": "resolve_clarification",
+   "semantic": [
+    [
+     "result.resolved",
+     "Project Hydra"
+    ]
+   ],
+   "spec_operation": "entities.create",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [
+     {
+      "entity_id": "project-hydra",
+      "id": "31832335b8421f7c",
+      "kind": "Project",
+      "status": "new_entity",
+      "surface": "project hydra"
+     }
+    ],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "project-hydra",
+      "name": "Project Hydra",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Project Hydra",
+      "entity_id": "project-hydra"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "doc_id": "h1",
+    "response": {
+     "facts": [
+      {
+       "assertion_mode": "FORWARD_DECISION",
+       "object": "project-hydra",
+       "object_kind": "entity",
+       "predicate": "owns",
+       "qualifiers": {},
+       "quote": "Tom Reyes now owns Project Hydra.",
+       "subject": "tom",
+       "supersedes": null,
+       "time_resolution": "EXPLICIT_DATE",
+       "valid_from": "2026-10-05"
+      }
+     ],
+     "unresolved_mentions": []
+    }
+   },
+   "expected": {
+    "result": {
+     "doc_id": "h1",
+     "ingested": 1,
+     "pending": [],
+     "staged": 0
+    }
+   },
+   "n": 4,
+   "notes": "re-extraction with the glossary updated",
+   "op": "apply_response",
+   "semantic": [
+    [
+     "result.ingested",
+     1
+    ]
+   ],
+   "spec_operation": "tasks.submit",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [
+     {
+      "entity_id": "project-hydra",
+      "id": "31832335b8421f7c",
+      "kind": "Project",
+      "status": "new_entity",
+      "surface": "project hydra"
+     }
+    ],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "project-hydra",
+      "name": "Project Hydra",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Project Hydra",
+      "entity_id": "project-hydra"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {
+    "predicate": "owns",
+    "subject": "project-hydra",
+    "via_object": true
+   },
+   "expected": {
+    "result": {
+     "confirmed": true,
+     "corroborated_only": [],
+     "members": [
+      {
+       "since": "2026-10-05",
+       "source": "2026-10-05-h1.md",
+       "who": "tom"
+      }
+     ],
+     "removed": [],
+     "slot": "?|owns|object=project-hydra",
+     "status": "SET",
+     "subject_resolution": {
+      "entity_id": "project-hydra",
+      "how": "id",
+      "name": "Project Hydra",
+      "surface": "project-hydra"
+     },
+     "unconfirmed": [],
+     "values": [
+      {
+       "confirmed": true,
+       "doc_date": "2026-10-05",
+       "doc_title": "Kickoff 2026-10-05.",
+       "fact_id": "11b97edfcf07e769ea4eb2ee",
+       "fidelity": "STT_SUMMARY",
+       "flags": [],
+       "mode": "FORWARD_DECISION",
+       "object": "project-hydra",
+       "quote": "Tom Reyes now owns Project Hydra.",
+       "quote_truncated": false,
+       "role": "current",
+       "source_doc": "2026-10-05-h1.md",
+       "valid_from": "2026-10-05",
+       "value": "tom",
+       "who": "tom"
+      }
+     ]
+    }
+   },
+   "n": 5,
+   "notes": "who owns it",
+   "op": "ask",
+   "semantic": [
+    [
+     "result.status",
+     "SET"
+    ],
+    [
+     "result.members.0.who",
+     "tom"
+    ]
+   ],
+   "spec_operation": "facts.ask",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [
+     {
+      "entity_id": "project-hydra",
+      "id": "31832335b8421f7c",
+      "kind": "Project",
+      "status": "new_entity",
+      "surface": "project hydra"
+     }
+    ],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "project-hydra",
+      "name": "Project Hydra",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Project Hydra",
+      "entity_id": "project-hydra"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "surfaces": [
+      {
+       "docs": "h1",
+       "n": 1,
+       "surface": "Project Hydra"
+      }
+     ]
+    }
+   },
+   "n": 6,
+   "notes": "the unresolved-mention ledger still lists the surface although it was answered (POC behaviour: harvest ranks the ledger, not open clarifications)",
+   "op": "harvest",
+   "semantic": [
+    [
+     "result.surfaces.0.surface",
+     "Project Hydra"
+    ],
+    [
+     "result.surfaces.0.n",
+     1
+    ]
+   ],
+   "spec_operation": "clarifications.stats",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [
+     {
+      "entity_id": "project-hydra",
+      "id": "31832335b8421f7c",
+      "kind": "Project",
+      "status": "new_entity",
+      "surface": "project hydra"
+     }
+    ],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "project-hydra",
+      "name": "Project Hydra",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Project Hydra",
+      "entity_id": "project-hydra"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   }
+  },
+  {
+   "args": {},
+   "expected": {
+    "result": {
+     "rebuilt": true
+    }
+   },
+   "n": 7,
+   "notes": "log replay recreates the entity and the answered clarification",
+   "op": "rebuild_db",
+   "semantic": [
+    [
+     "result.rebuilt",
+     true
+    ]
+   ],
+   "spec_operation": "workspace.verify",
+   "state_after": {
+    "auto_decisions": [],
+    "clarification_answers": [
+     {
+      "entity_id": "project-hydra",
+      "id": "31832335b8421f7c",
+      "kind": "Project",
+      "status": "new_entity",
+      "surface": "project hydra"
+     }
+    ],
+    "dismissed_claims": [],
+    "entities": [
+     {
+      "definition": null,
+      "entity_id": "alex",
+      "name": "Alex Kim",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "billing-svc",
+      "name": "Billing Service",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "courier",
+      "name": "Courier",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "mei",
+      "name": "Mei Lin",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "priya",
+      "name": "Priya Sharma",
+      "type_id": "Person"
+     },
+     {
+      "definition": null,
+      "entity_id": "project-hydra",
+      "name": "Project Hydra",
+      "type_id": "Project"
+     },
+     {
+      "definition": null,
+      "entity_id": "sync-engine",
+      "name": "Sync Engine",
+      "type_id": "Service"
+     },
+     {
+      "definition": null,
+      "entity_id": "tom",
+      "name": "Tom Reyes",
+      "type_id": "Person"
+     }
+    ],
+    "entity_aliases": [
+     {
+      "alias": "Alex",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Alex Kim",
+      "entity_id": "alex"
+     },
+     {
+      "alias": "Billing Service",
+      "entity_id": "billing-svc"
+     },
+     {
+      "alias": "Courier",
+      "entity_id": "courier"
+     },
+     {
+      "alias": "Mei",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Mei Lin",
+      "entity_id": "mei"
+     },
+     {
+      "alias": "Priya",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Priya Sharma",
+      "entity_id": "priya"
+     },
+     {
+      "alias": "Project Hydra",
+      "entity_id": "project-hydra"
+     },
+     {
+      "alias": "Sync Engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "sync engine",
+      "entity_id": "sync-engine"
+     },
+     {
+      "alias": "Tom",
+      "entity_id": "tom"
+     },
+     {
+      "alias": "Tom Reyes",
+      "entity_id": "tom"
+     }
+    ],
+    "external_refs": [],
+    "ignore_surfaces": [],
+    "retypes": []
+   },
+   "state_equals_step": 6
+  }
+ ]
+}

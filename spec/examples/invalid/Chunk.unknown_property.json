@@ -1,0 +1,30 @@
+{
+  "chunk_id": "chk_00aa11bb22cc33dd",
+  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "revision": 1,
+  "index": 0,
+  "kind": "prose",
+  "start": 0,
+  "end": 812,
+  "own_start": 0,
+  "context_header": "Planning sync > Decisions",
+  "continued": false,
+  "rows": null,
+  "layout_hints": [
+    {
+      "kind": "trailing_metadata",
+      "confidence": 0.9,
+      "evidence": [
+        "Action Items | Owner | Due",
+        "Draft the plan - Priya | Fri"
+      ],
+      "instruction": "The owner and due date at the end of a line belong to the NEXT item line.",
+      "span": [
+        120,
+        380
+      ]
+    }
+  ],
+  "label": "c001",
+  "zz_unknown_property": 1
+}

@@ -1,0 +1,9 @@
+{
+  "predicate": "owns",
+  "subject_type": "Person",
+  "object_type": "Service",
+  "cardinality": "multi",
+  "recency_first": false,
+  "ontology_version": 5,
+  "zz_unknown_property": 1
+}

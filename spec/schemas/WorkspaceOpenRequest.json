@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/WorkspaceOpenRequest.json",
+  "title": "WorkspaceOpenRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "location": {
+      "$ref": "WorkspaceLocation.json"
+    },
+    "read_only": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "location"
+  ],
+  "description": "request of workspace.open"
+}

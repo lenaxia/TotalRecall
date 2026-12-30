@@ -1,0 +1,269 @@
+//! SEC-1: meeting-bridge credentials are replaced by `[REDACTED]` before a document is stored (USER DECISION via the orchestrator,
+//! 2026-12-16: "keep secrets out", redact rather than drop the mail). The meeting id, the time and every other word stay.
+//!
+//! What is redacted (narrow on purpose; each rule has positive and negative tests below):
+//! - the value of a `Passcode:` / `Pass code:` / `Meeting password:` / `Meeting passcode:` / `PIN:` / `Meeting PIN:` label (a colon
+//!   or `=` is required, so "pass code review" or "PIN the ticket" never match);
+//! - the value of a `Password:` / `Pwd:` label, only in a document that carries a conference bridge (a URL of a meeting-bridge host: [`BRIDGE_DOMAINS`] and the site profile's `meeting_bridge_domains`, or
+//!   a "Conference Bridge" / "Join by Telephone" / "dial-in" block); elsewhere a password line is left to the `[secrets]` exclusion;
+//! - the `pwd=`, `passcode=`, `password=` and `tk=` query parameters of meeting-bridge URLs;
+//! - the participant passcode of a one-tap dial string (`,,<meeting id>#,,,,*<passcode>#`): the `*<digits>#` part only, so the
+//!   meeting id before it stays.
+
+use regex::{Captures, Regex};
+use std::sync::OnceLock;
+
+/// The replacement text.
+pub const REDACTED: &str = "[REDACTED]";
+
+struct Rules {
+    label: Regex,
+    password: Regex,
+    bridge: Regex,
+    url: Regex,
+    param: Regex,
+    dial: Regex,
+}
+
+/// The meeting-bridge hosts every profile knows (common public conferencing services, and invented hosts for tests); the site
+/// profile's `meeting_bridge_domains` add the ones an organisation uses.
+pub const BRIDGE_DOMAINS: [&str; 6] = [
+    "zoom.us",
+    "webex.com",
+    "teams.microsoft.com",
+    "meet.google.com",
+    "meet.example.com",
+    "meet.example.org",
+];
+
+fn bridge_alternation() -> String {
+    BRIDGE_DOMAINS
+        .iter()
+        .map(|d| (*d).to_string())
+        .chain(tks_site::site().meeting_bridge_domains.iter().cloned())
+        .map(|d| regex::escape(&d))
+        .collect::<Vec<_>>()
+        .join("|")
+}
+
+fn rules() -> &'static Rules {
+    static R: OnceLock<Rules> = OnceLock::new();
+    tks_site::cached(&R, || {
+        let hosts = bridge_alternation();
+        Rules {
+        // `<label>: <value>` where the value is one token, optionally followed by digit groups ("1234 5678 90")
+        label: Regex::new(
+            r"(?i)\b((?:meeting\s+)?(?:passcode|pass\s+code|meeting\s+password|pin)\s*[:=]\s*)([^\s\[]+(?:[ \t]+\d+)*)",
+        )
+        .unwrap_or_else(|_| unreachable!("constant pattern")),
+        password: Regex::new(r"(?i)\b((?:password|pwd)\s*[:=]\s*)([^\s\[]+)")
+            .unwrap_or_else(|_| unreachable!("constant pattern")),
+        bridge: Regex::new(&format!(
+            r"(?i)(?:{hosts})/|conference bridge|join by telephone|dial-in|dial in number"
+        ))
+        .unwrap_or_else(|_| unreachable!("constant pattern")),
+        url: Regex::new(&format!(r#"(?i)https?://[^\s<>"'\])]*(?:{hosts})[^\s<>"'\])]*"#))
+            .unwrap_or_else(|_| unreachable!("constant pattern")),
+        param: Regex::new(r"(?i)([?&;](?:pwd|passcode|password|tk)=)([^&#\s\[\]]+)")
+            .unwrap_or_else(|_| unreachable!("constant pattern")),
+        dial: Regex::new(r",,\d{6,}#,*\*(\d{4,})#").unwrap_or_else(|_| unreachable!("constant pattern")),
+        }
+    })
+}
+
+/// `text` with every meeting-bridge credential replaced by [`REDACTED`], and how many values were replaced.
+#[must_use]
+pub fn redact_secrets(text: &str) -> (String, usize) {
+    let r = rules();
+    let mut n = 0usize;
+    let mut out = r
+        .url
+        .replace_all(text, |c: &Captures<'_>| {
+            r.param
+                .replace_all(&c[0], |p: &Captures<'_>| {
+                    n += 1;
+                    format!("{}{REDACTED}", &p[1])
+                })
+                .into_owned()
+        })
+        .into_owned();
+    out = r
+        .dial
+        .replace_all(&out, |c: &Captures<'_>| {
+            n += 1;
+            let m = c.get(0).map_or("", |m| m.as_str());
+            let star = m.rfind('*').unwrap_or(0);
+            format!("{}*{REDACTED}#", &m[..star])
+        })
+        .into_owned();
+    let mut labels = |rx: &Regex, s: &str| -> String {
+        rx.replace_all(s, |c: &Captures<'_>| {
+            n += 1;
+            format!("{}{REDACTED}", &c[1])
+        })
+        .into_owned()
+    };
+    out = labels(&r.label, &out);
+    if r.bridge.is_match(text) {
+        out = labels(&r.password, &out);
+    }
+    (out, n)
+}
+
+/// Does `text` hold a credential [`redact_secrets`] would replace?
+#[must_use]
+pub fn has_secrets(text: &str) -> bool {
+    redact_secrets(text).1 > 0
+}
+
+/// The character offsets of `old` mapped into `new`, where `new` is `old` after [`redact_secrets`]: `map[i]` is the offset in `new` of
+/// `old`'s character `i` (`map[len]` = the new length). Every replaced value sits between the same characters in both texts, so the
+/// texts are walked in step: a `[REDACTED]` in `new` that `old` does not have at that point is skipped, and `old` is skipped up to
+/// the character that follows it. An offset inside a replaced value maps to the start of its `[REDACTED]`. `None` when the texts do
+/// not align that way.
+#[must_use]
+pub fn offset_map(old: &str, new: &str) -> Option<Vec<usize>> {
+    let o: Vec<char> = old.chars().collect();
+    let n: Vec<char> = new.chars().collect();
+    let r: Vec<char> = REDACTED.chars().collect();
+    let (mut i, mut j) = (0usize, 0usize);
+    let mut map = Vec::with_capacity(o.len() + 1);
+    while i < o.len() {
+        let red_here = n[j..].starts_with(&r) && !o[i..].starts_with(&r);
+        if !red_here && j < n.len() && o[i] == n[j] {
+            map.push(j);
+            i += 1;
+            j += 1;
+            continue;
+        }
+        if !red_here {
+            return None;
+        }
+        let at = j;
+        j += r.len();
+        // the replaced value ends where `old` reads on as `new` does: up to 24 characters of what follows (to the next
+        // `[REDACTED]`), not its first character only, which a value may itself hold (`PIN: 9182 3346 and ...`; DECISIONS CT-8)
+        let next_red = (j..n.len()).find(|&x| n[x..].starts_with(&r)).unwrap_or(n.len());
+        let w = &n[j..next_red.min(j + 24)];
+        let k = if j == n.len() {
+            o.len()
+        } else if w.is_empty() {
+            return None; // two values replaced with nothing between them: no way to tell where the first one ends
+        } else {
+            (i + 1..=o.len()).find(|&k| o[k..].starts_with(w))?
+        };
+        if k <= i {
+            return None;
+        }
+        map.extend(std::iter::repeat_n(at, k - i));
+        i = k;
+    }
+    (j == n.len()).then(|| {
+        map.push(n.len());
+        map
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const INVITE: &str = "==============Conference Bridge Information============== Join Video Meeting\n\
+        Meeting URL: https://meet.example.com/j/91234500017?pwd=YT7aIaaAs4zbiA5132p9SHpIQLwovB.1\n\
+        Meeting ID: 91234500017\nPasscode: 66634180\n\
+        One tap mobile: US: +1 669 900 6833,,91234500017#,,,,*66634180# or +1 719 359 4580,,91234500017#,,,,*66634180#\n\
+        Join by Telephone\nDial: 888 788 0099 (US toll free)\nMeeting ID: 91234500017\nPasscode: 66634180\n";
+
+    #[test]
+    fn a_bridge_invite_keeps_the_meeting_id_and_loses_every_passcode() {
+        let (out, n) = redact_secrets(INVITE);
+        assert!(!out.contains("66634180") && !out.contains("YT7aIaaA"), "{out}");
+        assert_eq!(n, 5);
+        assert!(out.contains("Meeting ID: 91234500017"));
+        assert!(out.contains("https://meet.example.com/j/91234500017?pwd=[REDACTED]"));
+        assert!(out.contains("+1 669 900 6833,,91234500017#,,,,*[REDACTED]#"));
+        assert!(out.contains("Dial: 888 788 0099 (US toll free)"));
+        let (again, m) = redact_secrets(&out);
+        assert_eq!((again.as_str(), m), (out.as_str(), 0), "idempotent");
+    }
+
+    #[test]
+    fn offsets_follow_the_redaction() {
+        let (new, _) = redact_secrets(INVITE);
+        let map = offset_map(INVITE, &new).expect("aligned");
+        let o: Vec<char> = INVITE.chars().collect();
+        let n: Vec<char> = new.chars().collect();
+        assert_eq!(map.len(), o.len() + 1);
+        assert_eq!(map[o.len()], n.len());
+        // every line start maps to the same line start
+        for (i, c) in o.iter().enumerate() {
+            if i == 0 || o[i - 1] == '\n' {
+                assert_eq!(n[map[i]], *c, "line start {i}");
+                assert!(map[i] == 0 || n[map[i] - 1] == '\n');
+            }
+        }
+        assert!(offset_map("abc", "abd").is_none());
+        assert_eq!(offset_map("same", "same"), Some(vec![0, 1, 2, 3, 4]));
+    }
+
+    #[test]
+    fn two_bridge_forms() {
+        let t = "Join: https://meet.example.org/1234567890?tk=abcDEF123\nMeeting PIN: 1234 5678 90\n\
+                 https://acme.meet.example.com/meet/x?passcode=9876&other=1\nMeeting password: Kx9!pQ";
+        let (out, n) = redact_secrets(t);
+        assert_eq!(n, 4, "{out}");
+        assert!(out.contains("meet.example.org/1234567890?tk=[REDACTED]"));
+        assert!(out.contains("Meeting PIN: [REDACTED]"));
+        assert!(out.contains("?passcode=[REDACTED]&other=1"));
+        assert!(out.contains("Meeting password: [REDACTED]"));
+        assert!(!out.contains("Kx9") && !out.contains("1234 5678"), "{out}");
+    }
+
+    /// class `class_meeting_bridge_hosts_come_from_the_site_profile`: a bridge URL of a host the site profile names is redacted, the
+    /// same URL is left alone without that profile (near miss), and the invented default hosts are always known.
+    #[test]
+    fn class_meeting_bridge_hosts_come_from_the_site_profile() {
+        for (i, host) in ["bridge.example.net", "conf.example.org", "v.example.com"]
+            .iter()
+            .enumerate()
+        {
+            let t = format!("Join: https://{host}/j/44556677{i}8?tk=s3cr3tPa55{i}");
+            let site = tks_site::Site::from_value(
+                &serde_json::json!({"version": 1, "meeting_bridge_domains": [host]}),
+            )
+            .unwrap_or_default();
+            let (out, n) = tks_site::with_site(site, || redact_secrets(&t));
+            assert_eq!(n, 1, "{out}");
+            assert!(out.contains("?tk=[REDACTED]"), "{out}");
+            // near miss: without the profile the host is no bridge and the URL stays as written
+            assert_eq!(redact_secrets(&t), (t.clone(), 0));
+        }
+        let (plain, m) = redact_secrets("Join: https://meet.example.com/j/1?tk=abc");
+        assert_eq!(m, 1, "the invented default hosts are known: {plain}");
+    }
+
+    #[test]
+    fn ordinary_text_is_untouched() {
+        for t in [
+            "Please pass code review before Friday.",
+            "PIN the ticket T1101010301 to the board",
+            "Date: 2026-12-09 ticket Q559822087 RV-330297595",
+            "run pwd and paste the output",
+            "the tk= parameter of https://example.com/x?tk=123 is a tracking id",
+            "Password: hunter22 (no bridge in this mail: the [secrets] exclusion decides)",
+            "Meeting ID: 91234500017",
+            "+1 669 900 6833,,91234500017#",
+        ] {
+            assert_eq!(redact_secrets(t), (t.to_string(), 0), "{t}");
+        }
+    }
+
+    #[test]
+    fn a_password_line_in_a_bridge_mail_is_redacted() {
+        let t = "Join by Telephone\nPassword: hunter22\n";
+        assert_eq!(
+            redact_secrets(t),
+            ("Join by Telephone\nPassword: [REDACTED]\n".to_string(), 1)
+        );
+    }
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Suggestion.json",
+  "title": "Suggestion",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "entity_id": {
+      "$ref": "Common.json#/$defs/EntityId"
+    },
+    "score": {
+      "$ref": "Common.json#/$defs/Confidence"
+    },
+    "band": {
+      "$ref": "Common.json#/$defs/Band"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "maxItems": 10
+    }
+  },
+  "required": [
+    "entity_id",
+    "score",
+    "band",
+    "reasons"
+  ],
+  "description": "a matcher proposal; ranks and pre-fills, never binds"
+}

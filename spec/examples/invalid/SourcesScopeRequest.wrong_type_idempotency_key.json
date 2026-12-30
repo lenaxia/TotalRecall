@@ -1,0 +1,8 @@
+{
+  "scope": {
+    "kind": "team_of",
+    "anchor": "pnair",
+    "depth": 1
+  },
+  "idempotency_key": 12345
+}

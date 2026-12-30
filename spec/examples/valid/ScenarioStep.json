@@ -1,0 +1,13 @@
+{
+  "n": 1,
+  "operation": "documents.put",
+  "caller": "jvalden",
+  "request": {
+    "external_key": "notes/a.md"
+  },
+  "response": {
+    "ok": true
+  },
+  "error": null,
+  "note": "ingest a toy document"
+}

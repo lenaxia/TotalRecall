@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/LookupRequest.json",
+  "title": "LookupRequest",
+  "x-stability": "stable",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "op": {
+          "const": "resolve"
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "surface": {
+              "$ref": "Common.json#/$defs/Surface"
+            },
+            "type_guess": {
+              "$ref": "Common.json#/$defs/TypeGuess"
+            },
+            "context": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "doc": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "scope": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "description": "context allowed to leave under the source's privacy policy"
+            }
+          },
+          "required": [
+            "surface"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "op",
+        "query"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "op": {
+          "const": "scope"
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "$ref": "Common.json#/$defs/ScopeKind"
+            },
+            "anchor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "depth": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "kind",
+            "anchor"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "op",
+        "scope"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "op": {
+          "const": "define"
+        },
+        "term": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "context": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "quote": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "doc": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "description": "context allowed to leave under the source's privacy policy"
+        }
+      },
+      "required": [
+        "v",
+        "op",
+        "term"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "op": {
+          "const": "describe"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "v",
+        "op",
+        "id"
+      ]
+    }
+  ],
+  "description": "privacy-filtered request to an outside source; document flags never travel"
+}

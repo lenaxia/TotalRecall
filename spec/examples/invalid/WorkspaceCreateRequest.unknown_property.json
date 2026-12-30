@@ -1,0 +1,58 @@
+{
+  "name": "personal",
+  "location": {
+    "backend": "sqlite",
+    "path": "/home/user/tks/personal.db"
+  },
+  "policies": {
+    "privacy": {
+      "blocked_flags": [
+        "possible_hr"
+      ],
+      "max_context_chars": 500,
+      "keep_text": true
+    },
+    "auto_promotion": {
+      "enabled": true,
+      "min_confidence_alias": 0.85,
+      "min_confidence_entity": 0.9,
+      "min_agreeing_documents": 2,
+      "consult_sources": true,
+      "max_source_groups": null
+    },
+    "derive": true,
+    "agent_answers": "queue_for_human",
+    "lease": {
+      "default_seconds": 1800,
+      "max_attempts": 3,
+      "independent_review": true
+    },
+    "retention": {
+      "keep_responses_days": 90,
+      "idempotency_days": 7
+    },
+    "sources": [
+      {
+        "name": "people",
+        "kind": "people_directory",
+        "transport": "queue",
+        "ops": [
+          "resolve",
+          "scope"
+        ],
+        "trust": "authoritative",
+        "ttl_seconds": 86400,
+        "enabled": true,
+        "privacy": {
+          "send_context": "surface_only",
+          "allow_flags_exclude": [
+            "possible_hr"
+          ],
+          "max_context_chars": 500
+        }
+      }
+    ]
+  },
+  "idempotency_key": "idem-2026-12-08-0001",
+  "zz_unknown_property": 1
+}

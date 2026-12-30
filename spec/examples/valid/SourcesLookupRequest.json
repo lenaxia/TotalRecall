@@ -1,0 +1,13 @@
+{
+  "source": "people",
+  "request": {
+    "v": 1,
+    "op": "resolve",
+    "query": {
+      "surface": "Priya N",
+      "type_guess": "Person"
+    }
+  },
+  "allow_cached": true,
+  "idempotency_key": "idem-2026-12-08-0001"
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DeriveBasis.json",
+  "title": "DeriveBasis",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "rule": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "rule_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "extractor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "derived_from": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/CommitmentId"
+      },
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "rule",
+    "rule_version",
+    "extractor",
+    "derived_from"
+  ],
+  "description": "which derive rule (and rule-set version) produced a derived fact, from which records; POC keys were rule/version/from"
+}

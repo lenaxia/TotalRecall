@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Endpoint.json",
+  "title": "Endpoint",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "surface": {
+      "$ref": "Common.json#/$defs/Surface"
+    },
+    "entity_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/EntityId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "type_guess": {
+      "$ref": "Common.json#/$defs/TypeGuess"
+    }
+  },
+  "required": [
+    "surface",
+    "entity_id",
+    "type_guess"
+  ],
+  "description": "one end of a claim: the surface exactly as written, plus the entity id ONLY when the surface equals a listed id, name or alias"
+}

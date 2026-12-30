@@ -1,0 +1,12 @@
+{
+  "item_id": "clg_8899aabbccddeeff",
+  "question": "What is 'Sink Enjin'? Possibly ent_sync-engine (likely_variant, 0.90).",
+  "options": [
+    "alias:<entity_id>",
+    "new:<Type>:<slug>",
+    "noise",
+    "merge",
+    "skip"
+  ],
+  "kind": "clarification_group"
+}

@@ -1,0 +1,632 @@
+//! The source-adapter protocol, client side (`tks-source/1`; `spec/source-adapter.md`, schemas in
+//! `spec/schemas/adapter/`). A source the base does not read itself is an external command, the adapter. The daily run starts it
+//! once per request with a subcommand and reads JSON lines from its standard output:
+//!
+//! ```text
+//! <argv...> hello --config DIR
+//!     -> {"type":"hello","protocol":"tks-source/1","adapter":"...","version":"...","sources":[{"name":"...","kinds":["email"],
+//!         "marks":"window"|"per_channel","until":false}]}
+//! <argv...> list --source S --since ISO [--until ISO] --config DIR --known FILE --decided FILE [--marks FILE (a per_channel source)]
+//!     -> {"type":"candidate","key":"...","last":"ISO"|null, ...}*  then exactly one {"type":"summary","dropped":{...},"truncated":b, ...}
+//! <argv...> fetch --source S --key K --config DIR
+//!     -> {"type":"document","meta":{...},"body_html":"..."?}
+//! any  -> {"type":"error","code":"refused"|"excluded"|"not_addressed"|"automated"|"usage"|"failed","message":"..."}
+//!      -> {"type":"log","message":"..."} (ignored; shown on stderr)
+//! ```
+//!
+//! Exit codes: 0 done, 2 refused, 3 usage or protocol, 4 excluded, 6 not addressed, 7 automated; any other is a failure. An error
+//! line wins over the exit code. A request that outlives its timeout is killed and refused. Output after the closing message, a
+//! line that is not one JSON object, an unknown `type`, a missing summary and a hello of another protocol major are protocol errors.
+//! The adapter's environment carries `TKS_SOURCE_PROTOCOL=1`.
+
+use serde_json::{Map, Value, json};
+use std::io::{BufRead, BufReader, Read as _};
+use std::os::unix::process::CommandExt as _;
+use std::path::Path;
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+use crate::fetch::FetchError;
+use crate::pyjson::{py_str, truthy};
+
+/// The protocol name and major version this build speaks.
+pub const PROTOCOL: &str = "tks-source/1";
+/// The environment variable the adapter receives.
+pub const PROTOCOL_ENV: &str = "TKS_SOURCE_PROTOCOL";
+pub const EXIT_OK: i32 = 0;
+pub const EXIT_REFUSED: i32 = 2;
+pub const EXIT_USAGE: i32 = 3;
+pub const EXIT_EXCLUDED: i32 = 4;
+pub const EXIT_NOT_ADDRESSED: i32 = 6;
+pub const EXIT_AUTOMATED: i32 = 7;
+/// The default timeouts (seconds) of the three requests.
+pub const HELLO_TIMEOUT: u64 = 30;
+pub const LIST_TIMEOUT: u64 = 900;
+pub const FETCH_TIMEOUT: u64 = 300;
+/// The most output one request may write (bytes).
+pub const MAX_OUTPUT: usize = 64 * 1024 * 1024;
+/// The most standard error kept of one request (bytes).
+pub const MAX_STDERR: u64 = 1024 * 1024;
+
+/// End every process of the adapter's process group (its own group: `process_group(0)` at spawn).
+fn kill_group(pid: u32) {
+    let _ = Command::new("kill")
+        .args(["-KILL", &format!("-{pid}")])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+}
+
+type R<T> = Result<T, FetchError>;
+
+/// What an adapter says it can do for one source.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Caps {
+    pub name: String,
+    pub kinds: Vec<String>,
+    /// `per_channel`: the listing carries `channels` (each channel's newest handled time) and `held` (channels whose mark must not
+    /// move); the run keeps a mark per channel
+    pub per_channel: bool,
+    /// the listing takes `--until`
+    pub until: bool,
+}
+
+/// An adapter's hello.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Hello {
+    pub adapter: String,
+    pub version: String,
+    pub sources: Vec<Caps>,
+}
+
+impl Hello {
+    /// AP-4: the capabilities of source `name` of kind `kind`: the hello must list the source, and list its kind.
+    pub fn caps_for(&self, name: &str, kind: &str) -> R<&Caps> {
+        let c = self
+            .sources
+            .iter()
+            .find(|c| c.name == name)
+            .ok_or_else(|| protocol(format!("the adapter does not serve {name} (hello)")))?;
+        if !c.kinds.iter().any(|k| k == kind) {
+            return Err(protocol(format!(
+                "the adapter serves {name} as kind(s) [{}], the source is kind {kind}",
+                c.kinds.join(", ")
+            )));
+        }
+        Ok(c)
+    }
+}
+
+/// An external-command adapter.
+#[derive(Debug, Clone)]
+pub struct Adapter {
+    pub argv: Vec<String>,
+    pub hello_timeout: Duration,
+    pub list_timeout: Duration,
+    pub fetch_timeout: Duration,
+    /// the most output one request may write (bytes; [`MAX_OUTPUT`])
+    pub max_output: usize,
+}
+
+fn protocol(m: impl Into<String>) -> FetchError {
+    FetchError::Refused(format!("adapter protocol: {}", m.into()))
+}
+
+impl Adapter {
+    /// The adapter of a source's `adapter` object (`{"type": "command", "argv": [...], "timeout_seconds"?: N}`); `~` in the
+    /// program is expanded.
+    pub fn from_config(cfg: &Value) -> R<Self> {
+        let argv: Vec<String> = cfg
+            .get("argv")
+            .and_then(Value::as_array)
+            .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect())
+            .unwrap_or_default();
+        if argv.is_empty() || argv.len() != cfg["argv"].as_array().map_or(0, Vec::len) {
+            return Err(FetchError::Refused(
+                "a command adapter needs \"argv\": a non-empty list of strings".into(),
+            ));
+        }
+        let mut argv = argv;
+        if let Some(rest) = argv[0].strip_prefix("~/")
+            && let Some(h) = std::env::var_os("HOME")
+        {
+            argv[0] = format!("{}/{rest}", h.to_string_lossy());
+        }
+        let t = |k: &str, d: u64| cfg.get(k).and_then(Value::as_u64).filter(|x| *x > 0).unwrap_or(d);
+        let all = cfg
+            .get("timeout_seconds")
+            .and_then(Value::as_u64)
+            .filter(|x| *x > 0);
+        Ok(Self {
+            argv,
+            hello_timeout: Duration::from_secs(t("hello_timeout_seconds", HELLO_TIMEOUT)),
+            list_timeout: Duration::from_secs(all.unwrap_or_else(|| t("list_timeout_seconds", LIST_TIMEOUT))),
+            fetch_timeout: Duration::from_secs(
+                all.unwrap_or_else(|| t("fetch_timeout_seconds", FETCH_TIMEOUT)),
+            ),
+            max_output: MAX_OUTPUT,
+        })
+    }
+
+    /// One request: the messages the adapter printed, and its exit code.
+    #[allow(clippy::too_many_lines)] // spawn, read, wait, end the group, then read the messages: one sequence
+    fn request(&self, args: &[String], timeout: Duration) -> R<(Vec<Map<String, Value>>, i32)> {
+        let (prog, rest) = self.argv.split_first().ok_or_else(|| protocol("empty command"))?;
+        let mut child = Command::new(prog)
+            .args(rest)
+            .args(args)
+            .process_group(0)
+            .env(PROTOCOL_ENV, "1")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| FetchError::Refused(format!("adapter {prog}: {e}")))?;
+        let out = child.stdout.take().ok_or_else(|| protocol("no stdout"))?;
+        let mut err = child.stderr.take().ok_or_else(|| protocol("no stderr"))?;
+        let pid = child.id();
+        // AP-6: the output is read on its own thread and its result sent here, so an output over the cap ends the request at once
+        let (tx, rx) = std::sync::mpsc::channel::<Result<Vec<String>, String>>();
+        let cap = self.max_output;
+        std::thread::spawn(move || {
+            let mut lines = Vec::new();
+            let mut total = 0usize;
+            let r = (|| {
+                for line in BufReader::new(out).lines() {
+                    let line = line.map_err(|e| e.to_string())?;
+                    total += line.len() + 1;
+                    if total > cap {
+                        return Err(format!("more than {cap} bytes of output"));
+                    }
+                    lines.push(line);
+                }
+                Ok(lines)
+            })();
+            let _ = tx.send(r);
+        });
+        let err_reader = std::thread::spawn(move || {
+            let mut s = String::new();
+            let _ = (&mut err).take(MAX_STDERR).read_to_string(&mut s);
+            s
+        });
+        let end = Instant::now() + timeout;
+        let what = args.first().map_or("", String::as_str).to_string();
+        let mut got: Option<Result<Vec<String>, String>> = None;
+        let status = loop {
+            if got.is_none()
+                && let Ok(r) = rx.try_recv()
+            {
+                if r.is_err() {
+                    kill_group(pid);
+                    let _ = child.wait();
+                    return Err(protocol(r.err().unwrap_or_default()));
+                }
+                got = Some(r);
+            }
+            match child.try_wait() {
+                Ok(Some(st)) => break st,
+                Ok(None) if Instant::now() >= end => {
+                    kill_group(pid);
+                    let _ = child.wait();
+                    return Err(FetchError::Refused(format!(
+                        "adapter {prog} {what}: timed out after {} s",
+                        timeout.as_secs()
+                    )));
+                }
+                Ok(None) => std::thread::sleep(Duration::from_millis(20)),
+                Err(e) => return Err(FetchError::Refused(format!("adapter {prog}: {e}"))),
+            }
+        };
+        // AP-7: a process the adapter left behind may hold its output open: wait for the end of the output up to the timeout,
+        // then end the adapter's whole process group
+        let got = if let Some(r) = got {
+            r
+        } else {
+            let wait = end
+                .saturating_duration_since(Instant::now())
+                .max(Duration::from_millis(500));
+            let Ok(r) = rx.recv_timeout(wait) else {
+                kill_group(pid);
+                return Err(FetchError::Refused(format!(
+                    "adapter {prog} {what}: exited but its output stayed open (a process it started holds it)"
+                )));
+            };
+            r
+        };
+        let lines = got.map_err(protocol)?;
+        kill_group(pid);
+        let stderr = err_reader.join().unwrap_or_default();
+        let mut msgs = Vec::new();
+        for (i, l) in lines.iter().enumerate() {
+            if l.trim().is_empty() {
+                continue;
+            }
+            let Ok(Value::Object(m)) = tks_core::json::parse_str(l) else {
+                return Err(protocol(format!("line {} is not one JSON object", i + 1)));
+            };
+            match m.get("type").and_then(Value::as_str) {
+                Some("log") => eprintln!("adapter: {}", m.get("message").map_or_else(String::new, py_str)),
+                Some("hello" | "candidate" | "summary" | "document" | "error") => msgs.push(m),
+                t => return Err(protocol(format!("line {}: unknown type {t:?}", i + 1))),
+            }
+        }
+        let code = status.code().unwrap_or(-1);
+        if let Some(e) = msgs
+            .iter()
+            .find(|m| m.get("type").and_then(Value::as_str) == Some("error"))
+        {
+            return Err(error_of(e));
+        }
+        match code {
+            EXIT_OK => Ok((msgs, code)),
+            EXIT_REFUSED => Err(FetchError::Refused(tail(&stderr, "refused"))),
+            EXIT_USAGE => Err(protocol(tail(&stderr, "usage error"))),
+            EXIT_EXCLUDED => Err(FetchError::Excluded(tail(&stderr, "excluded"))),
+            EXIT_NOT_ADDRESSED => Err(FetchError::NotAddressed(tail(&stderr, "not addressed"))),
+            EXIT_AUTOMATED => Err(FetchError::Automated(tail(&stderr, "automated"))),
+            c => Err(FetchError::Refused(format!(
+                "adapter exited {c}: {}",
+                tail(&stderr, "failed")
+            ))),
+        }
+    }
+
+    /// `hello`: the adapter's protocol, name and per-source capabilities for the sources of `config_dir`.
+    pub fn hello(&self, config_dir: &Path) -> R<Hello> {
+        let args = [
+            "hello".to_string(),
+            "--config".into(),
+            config_dir.to_string_lossy().into_owned(),
+        ];
+        let (msgs, _) = self.request(&args, self.hello_timeout)?;
+        let [h] = msgs.as_slice() else {
+            return Err(protocol("hello must print exactly one message"));
+        };
+        if h.get("type").and_then(Value::as_str) != Some("hello") {
+            return Err(protocol("hello must answer a hello message"));
+        }
+        let p = h.get("protocol").and_then(Value::as_str).unwrap_or("");
+        if p != PROTOCOL {
+            return Err(protocol(format!(
+                "the adapter speaks {p:?}; this build speaks {PROTOCOL:?}"
+            )));
+        }
+        let mut sources = Vec::new();
+        for s in h.get("sources").and_then(Value::as_array).into_iter().flatten() {
+            let name = s.get("name").and_then(Value::as_str).unwrap_or("");
+            if !crate::sources::valid_name(name) {
+                return Err(protocol(format!("hello: bad source name {name:?}")));
+            }
+            let marks = s.get("marks").and_then(Value::as_str).unwrap_or("window");
+            if !matches!(marks, "window" | "per_channel") {
+                return Err(protocol(format!(
+                    "hello: {name}: marks must be window or per_channel"
+                )));
+            }
+            sources.push(Caps {
+                name: name.to_string(),
+                kinds: s
+                    .get("kinds")
+                    .and_then(Value::as_array)
+                    .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect())
+                    .unwrap_or_default(),
+                per_channel: marks == "per_channel",
+                until: s.get("until").is_some_and(truthy),
+            });
+        }
+        Ok(Hello {
+            adapter: h.get("adapter").map_or_else(String::new, py_str),
+            version: h.get("version").map_or_else(String::new, py_str),
+            sources,
+        })
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per flag of the request
+    /// `list`: the listing in the shape the daily run keeps (`candidates`, `dropped`, `truncated`, and whatever else the summary
+    /// carries: `channels`, `held`, ...).
+    pub fn list(
+        &self,
+        source: &str,
+        since: &str,
+        until: Option<&str>,
+        config_dir: &Path,
+        known_file: &Path,
+        marks_file: Option<&Path>,
+        decided_file: Option<&Path>,
+    ) -> R<Value> {
+        let mut args = vec![
+            "list".to_string(),
+            "--source".into(),
+            source.into(),
+            "--since".into(),
+            since.into(),
+        ];
+        if let Some(u) = until {
+            args.extend(["--until".into(), u.into()]);
+        }
+        args.extend([
+            "--config".into(),
+            config_dir.to_string_lossy().into_owned(),
+            "--known".into(),
+            known_file.to_string_lossy().into_owned(),
+        ]);
+        if let Some(d) = decided_file {
+            args.extend(["--decided".into(), d.to_string_lossy().into_owned()]);
+        }
+        if let Some(m) = marks_file {
+            args.extend(["--marks".into(), m.to_string_lossy().into_owned()]);
+        }
+        let (msgs, _) = self.request(&args, self.list_timeout)?;
+        let mut cands = Vec::new();
+        let mut summary: Option<Map<String, Value>> = None;
+        for m in msgs {
+            if summary.is_some() {
+                return Err(protocol("output after the summary"));
+            }
+            match m.get("type").and_then(Value::as_str) {
+                Some("candidate") => {
+                    if !m
+                        .get("key")
+                        .is_some_and(|k| k.as_str().is_some_and(|k| !k.is_empty() && !k.contains('\n')))
+                    {
+                        return Err(protocol("a candidate needs a one-line \"key\""));
+                    }
+                    // AP-1: `last` is required: an ISO time, or null for an item without a known last activity
+                    match m.get("last") {
+                        Some(Value::Null) => {}
+                        Some(Value::String(l)) if crate::chatkey::secs_of_iso(l).is_some() => {}
+                        _ => {
+                            return Err(protocol(format!(
+                                "candidate {}: \"last\" must be an ISO time or null",
+                                m.get("key").map_or_else(String::new, py_str)
+                            )));
+                        }
+                    }
+                    let mut c = m;
+                    c.remove("type");
+                    cands.push(Value::Object(c));
+                }
+                Some("summary") => summary = Some(m),
+                t => return Err(protocol(format!("list: unexpected {t:?}"))),
+            }
+        }
+        let mut out = summary.ok_or_else(|| protocol("list ended without a summary"))?;
+        out.remove("type");
+        out.insert("candidates".into(), Value::Array(cands));
+        out.entry("dropped").or_insert_with(|| json!({}));
+        out.entry("truncated").or_insert(json!(false));
+        Ok(Value::Object(out))
+    }
+
+    /// `fetch`: one document's metadata and its HTML body, if any.
+    pub fn fetch(&self, source: &str, key: &str, config_dir: &Path) -> R<(Value, Option<String>)> {
+        let args = vec![
+            "fetch".to_string(),
+            "--source".into(),
+            source.into(),
+            "--key".into(),
+            key.into(),
+            "--config".into(),
+            config_dir.to_string_lossy().into_owned(),
+        ];
+        let (msgs, _) = self.request(&args, self.fetch_timeout)?;
+        let [d] = msgs.as_slice() else {
+            return Err(protocol("fetch must print exactly one message"));
+        };
+        if d.get("type").and_then(Value::as_str) != Some("document") {
+            return Err(protocol("fetch must answer a document message"));
+        }
+        let meta = d
+            .get("meta")
+            .filter(|m| m.is_object())
+            .cloned()
+            .ok_or_else(|| protocol("a document needs a \"meta\" object"))?;
+        let body = match d.get("body_html") {
+            None | Some(Value::Null) => None,
+            Some(Value::String(b)) => Some(b.clone()),
+            Some(_) => return Err(protocol("body_html must be a string")),
+        };
+        Ok((meta, body))
+    }
+}
+
+fn tail(stderr: &str, default: &str) -> String {
+    let t = stderr.trim();
+    if t.is_empty() {
+        return default.to_string();
+    }
+    let last: String = t.lines().last().unwrap_or(t).chars().take(300).collect();
+    last
+}
+
+/// The error codes of the protocol.
+pub const ERROR_CODES: [&str; 6] = [
+    "refused",
+    "excluded",
+    "not_addressed",
+    "automated",
+    "usage",
+    "failed",
+];
+
+fn error_of(e: &Map<String, Value>) -> FetchError {
+    let msg = e.get("message").map_or_else(String::new, py_str);
+    match e.get("code").and_then(Value::as_str) {
+        Some("excluded") => FetchError::Excluded(msg),
+        Some("not_addressed") => FetchError::NotAddressed(msg),
+        Some("automated") => FetchError::Automated(msg),
+        Some("usage") => protocol(msg),
+        Some("refused" | "failed") => FetchError::Refused(msg),
+        // AP-2: an unknown code is a protocol error, never silently a refusal
+        c => protocol(format!(
+            "error code {c:?} is not one of {}: {msg}",
+            ERROR_CODES.join(", ")
+        )),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+
+    /// An adapter script answering `hello`, `list` and `fetch` with the given lines.
+    fn script(dir: &Path, name: &str, hello: &str, list: &str, fetch: &str) -> Adapter {
+        let p = dir.join(name);
+        let body = format!(
+            "#!/bin/sh\ncase \"$1\" in\nhello) cat <<'EOF'\n{hello}\nEOF\n;;\nlist) cat <<'EOF'\n{list}\nEOF\n;;\nfetch) cat <<'EOF'\n{fetch}\nEOF\n;;\nesac\n"
+        );
+        std::fs::write(&p, body).unwrap();
+        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        Adapter::from_config(&json!({"type": "command", "argv": [p], "timeout_seconds": 5})).unwrap()
+    }
+
+    const HELLO: &str = r#"{"type":"hello","protocol":"tks-source/1","adapter":"t","version":"1","sources":[{"name":"notes","kinds":["email"],"marks":"window","until":false}]}"#;
+    const DOC: &str = r#"{"type":"document","meta":{"kind":"email","external_key":"n-1"},"body_html":null}"#;
+    const SUMMARY: &str = r#"{"type":"summary","dropped":{"automated":2},"truncated":false}"#;
+
+    fn list(a: &Adapter, d: &Path) -> R<Value> {
+        a.list(
+            "notes",
+            "2030-01-01",
+            None,
+            d,
+            &d.join("known.json"),
+            None,
+            Some(&d.join("decided.json")),
+        )
+    }
+
+    /// AP-1..AP-4, class `class_adapter_protocol_refuses_malformed_messages`: a good adapter's hello, listing and document are
+    /// read; every malformed answer is a protocol error naming what is wrong, never a silent refusal or an accepted listing.
+    #[test]
+    fn class_adapter_protocol_refuses_malformed_messages() {
+        let t = tempfile::tempdir().unwrap();
+        let d = t.path();
+        let cand = r#"{"type":"candidate","key":"n-1","last":"2030-01-02T10:00:00Z","title":"Notes"}"#;
+        let good = script(
+            d,
+            "good",
+            HELLO,
+            &format!("{cand}\n{{\"type\":\"log\",\"message\":\"x\"}}\n{SUMMARY}"),
+            DOC,
+        );
+        let h = good.hello(d).unwrap();
+        assert!(h.caps_for("notes", "email").is_ok());
+        assert!(
+            h.caps_for("notes", "ticket")
+                .unwrap_err()
+                .to_string()
+                .contains("kind"),
+            "AP-4 kind mismatch"
+        );
+        assert!(h.caps_for("other", "email").is_err());
+        let l = list(&good, d).unwrap();
+        assert_eq!(l["candidates"][0]["key"], "n-1");
+        assert_eq!(l["dropped"]["automated"], 2);
+        let (meta, body) = good.fetch("notes", "n-1", d).unwrap();
+        assert_eq!((meta["external_key"].as_str(), body), (Some("n-1"), None));
+        let bad_lists: [(&str, &str); 9] = [
+            ("not json", "line 1 is not one JSON object"),
+            (r#"{"type":"bogus"}"#, "unknown type"),
+            (cand, "without a summary"),
+            (&format!("{SUMMARY}\n{cand}"), "after the summary"),
+            (r#"{"type":"candidate","last":null}"#, "one-line"),
+            (r#"{"type":"candidate","key":"k"}"#, "\"last\""),
+            (r#"{"type":"candidate","key":"k","last":"yesterday"}"#, "\"last\""),
+            (r#"{"type":"error","code":"oops","message":"m"}"#, "is not one of"),
+            ("[1, 2]", "not one JSON object"),
+        ];
+        for (i, (body, want)) in bad_lists.iter().enumerate() {
+            let a = script(d, &format!("bad{i}"), HELLO, body, DOC);
+            let e = list(&a, d).unwrap_err().to_string();
+            assert!(e.contains(want), "variant {i}: {e}");
+        }
+        // near misses: a null `last` and every known error code are accepted as such
+        let a = script(
+            d,
+            "nulllast",
+            HELLO,
+            &format!("{{\"type\":\"candidate\",\"key\":\"k\",\"last\":null}}\n{SUMMARY}"),
+            DOC,
+        );
+        assert!(list(&a, d).is_ok());
+        for (code, want) in [
+            ("excluded", "Excluded"),
+            ("not_addressed", "NotAddressed"),
+            ("automated", "Automated"),
+            ("refused", "Refused"),
+        ] {
+            let a = script(
+                d,
+                &format!("e-{code}"),
+                HELLO,
+                SUMMARY,
+                &format!("{{\"type\":\"error\",\"code\":\"{code}\",\"message\":\"m\"}}"),
+            );
+            let e = a.fetch("notes", "k", d).unwrap_err();
+            assert!(format!("{e:?}").starts_with(want), "{code}: {e:?}");
+        }
+    }
+
+    /// AP-5, class `class_adapter_protocol_versions_timeouts_and_exit_codes`: a hello of another protocol major is refused; a
+    /// request that outlives its timeout is killed and refused; an exit code without an error line maps to its meaning.
+    #[test]
+    fn class_adapter_protocol_versions_timeouts_and_exit_codes() {
+        let t = tempfile::tempdir().unwrap();
+        let d = t.path();
+        let v2 = script(
+            d,
+            "v2",
+            &HELLO.replace("tks-source/1", "tks-source/2"),
+            SUMMARY,
+            DOC,
+        );
+        assert!(v2.hello(d).unwrap_err().to_string().contains("tks-source/2"));
+        let p = d.join("slow");
+        std::fs::write(&p, "#!/bin/sh\nsleep 30\n").unwrap();
+        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let mut slow = Adapter::from_config(&json!({"type": "command", "argv": [p]})).unwrap();
+        slow.hello_timeout = Duration::from_millis(300);
+        let t0 = Instant::now();
+        assert!(slow.hello(d).unwrap_err().to_string().contains("timed out"));
+        assert!(t0.elapsed() < Duration::from_secs(10));
+        for (code, want) in [
+            (2, "Refused"),
+            (4, "Excluded"),
+            (6, "NotAddressed"),
+            (7, "Automated"),
+            (9, "Refused"),
+        ] {
+            let p = d.join(format!("exit{code}"));
+            std::fs::write(&p, format!("#!/bin/sh\necho reason >&2\nexit {code}\n")).unwrap();
+            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+            let a = Adapter::from_config(&json!({"type": "command", "argv": [p]})).unwrap();
+            let e = a.fetch("notes", "k", d).unwrap_err();
+            assert!(format!("{e:?}").starts_with(want), "exit {code}: {e:?}");
+        }
+        // AP-6: output over the cap ends the request at once with that reason, not at the timeout
+        let p = d.join("flood");
+        std::fs::write(&p, "#!/bin/sh\nwhile :; do echo '{\"type\":\"log\",\"message\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}'; done\n").unwrap();
+        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let mut flood =
+            Adapter::from_config(&json!({"type": "command", "argv": [p], "timeout_seconds": 60})).unwrap();
+        flood.max_output = 100_000;
+        let t0 = Instant::now();
+        let e = flood.fetch("notes", "k", d).unwrap_err().to_string();
+        assert!(e.contains("more than 100000 bytes"), "{e}");
+        assert!(t0.elapsed() < Duration::from_secs(20), "{:?}", t0.elapsed());
+        // AP-7: a process the adapter started keeps its output open after it exits: bounded by the timeout, then the whole group ends
+        let p = d.join("orphan");
+        std::fs::write(&p, format!("#!/bin/sh\n(sleep 60) &\necho '{DOC}'\n")).unwrap();
+        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let mut orphan = Adapter::from_config(&json!({"type": "command", "argv": [p]})).unwrap();
+        orphan.fetch_timeout = Duration::from_secs(2);
+        let t0 = Instant::now();
+        let e = orphan.fetch("notes", "k", d).unwrap_err().to_string();
+        assert!(e.contains("output stayed open"), "{e}");
+        assert!(t0.elapsed() < Duration::from_secs(15), "{:?}", t0.elapsed());
+        assert!(Adapter::from_config(&json!({"type": "command", "argv": []})).is_err());
+        assert!(Adapter::from_config(&json!({"type": "command", "argv": ["x", 1]})).is_err());
+    }
+}

@@ -1,0 +1,405 @@
+{
+  "name": "step-contract",
+  "description": "The step contract: identity token, refusals of a stale or misdirected answer (no attempt counted), the empty-answer proof, reopening one step (redo), guide versions, the commitments quality report.",
+  "steps": [
+    {
+      "n": 1,
+      "operation": "tasks.next",
+      "caller": "agent-a",
+      "request": {
+        "worker": {
+          "id": "agent-a",
+          "kind": "agent",
+          "model": null
+        },
+        "kinds": [
+          "extract_chunk"
+        ],
+        "guide_version": "2.ab12cd",
+        "idempotency_key": "scn-0020-0000"
+      },
+      "response": {
+        "items": [
+          {
+            "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+            "kind": "extract_chunk",
+            "state": "leased",
+            "template_id": "extract_chunk",
+            "template_version": 1,
+            "response_schema": {
+              "id": "ExtractChunkResponse",
+              "version": 1
+            },
+            "inputs": {
+              "kind": "extract_chunk",
+              "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+              "revision": 1,
+              "chunk_id": "chk_00aa11bb22cc33dd",
+              "chunk_label": "c001"
+            },
+            "prompt": {
+              "text": "You are a knowledge extractor...",
+              "chars": 32,
+              "estimated_tokens": 9,
+              "untrusted_spans": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            },
+            "priority": 50,
+            "attempts": 0,
+            "max_attempts": 3,
+            "depends_on": [
+              "wi_c0c0c0c0c0c0c0c0"
+            ],
+            "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+            "created_at": "2026-12-08T19:14:11Z",
+            "lease": {
+              "lease_id": "lse_2222222222222222",
+              "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+              "worker_id": "agent-a",
+              "acquired_at": "2026-12-08T19:14:11Z",
+              "expires_at": "2026-12-08T19:44:11Z",
+              "heartbeat_at": null,
+              "extensions": 0
+            },
+            "state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "step_token": "3fa91c07",
+            "guide_version": "2.ab12cd",
+            "guide_changed": false,
+            "answered": null
+          }
+        ],
+        "empty_reason": null,
+        "receipt": {
+          "idempotency_key": "scn-0020-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000014",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "the worker holds guide 2.ab12cd: the prompt is compact and relies on it; a different held version would set guide_changed"
+    },
+    {
+      "n": 2,
+      "operation": "tasks.submit",
+      "caller": "agent-a",
+      "request": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "lease_id": "lse_2222222222222222",
+        "response": {},
+        "step_token": "3fa91c07",
+        "idempotency_key": "scn-0021-0000"
+      },
+      "response": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "accepted": false,
+        "state": "leased",
+        "attempts_used": 1,
+        "attempts_left": 2,
+        "issues": [
+          {
+            "path": "",
+            "code": "EMPTY_OBJECT",
+            "severity": "error",
+            "message": "`{}` is not an answer for extract_chunk c001",
+            "fix": {
+              "action": "replace",
+              "allowed_values": null,
+              "suggested_value": null,
+              "instruction": "Reply with the answer object (facts, records, entities, new_terms, unresolved_mentions) or, when the chunk holds nothing to add, with the coverage proof (nothing_missing + paragraphs_checked)."
+            }
+          }
+        ],
+        "warnings": [],
+        "effects": null,
+        "next_work_item_ids": [],
+        "receipt": {
+          "idempotency_key": "scn-0021-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000015",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 3,
+      "operation": "tasks.submit",
+      "caller": "agent-a",
+      "request": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "lease_id": "lse_2222222222222222",
+        "response": {
+          "facts": [],
+          "records": [],
+          "entities": [],
+          "new_terms": [],
+          "unresolved_mentions": []
+        },
+        "step_token": "3fa91c07",
+        "idempotency_key": "scn-0022-0000"
+      },
+      "response": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "accepted": false,
+        "state": "leased",
+        "attempts_used": 2,
+        "attempts_left": 1,
+        "issues": [
+          {
+            "path": "",
+            "code": "EMPTY_ANSWER",
+            "severity": "error",
+            "message": "empty answer for extract_chunk c001 not accepted: no coverage proof",
+            "fix": {
+              "action": "add",
+              "allowed_values": null,
+              "suggested_value": "nothing_missing=true, paragraphs_checked=3",
+              "instruction": "Add nothing_missing=true and paragraphs_checked: the number of paragraphs (blocks separated by blank lines) you read in this chunk (it has 3)."
+            }
+          }
+        ],
+        "warnings": [],
+        "effects": null,
+        "next_work_item_ids": [],
+        "receipt": {
+          "idempotency_key": "scn-0022-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000016",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "a chained or misdirected submit looks exactly like an empty answer, so it proves nothing"
+    },
+    {
+      "n": 4,
+      "operation": "tasks.submit",
+      "caller": "agent-a",
+      "request": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "lease_id": "lse_2222222222222222",
+        "response": {
+          "facts": [],
+          "records": [],
+          "entities": [],
+          "new_terms": [],
+          "unresolved_mentions": [],
+          "nothing_missing": true,
+          "paragraphs_checked": 3
+        },
+        "step_token": "00000000",
+        "idempotency_key": "scn-0023-0000"
+      },
+      "response": null,
+      "error": {
+        "code": "STEP_TOKEN_MISMATCH",
+        "message": "step_token 00000000 is not the current token 3fa91c07; nothing was stored",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "issues": [],
+        "docs": null,
+        "details": null
+      },
+      "note": "a token from an older step: refused without counting an attempt"
+    },
+    {
+      "n": 5,
+      "operation": "tasks.submit",
+      "caller": "agent-a",
+      "request": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "lease_id": "lse_2222222222222222",
+        "response": {
+          "facts": [],
+          "records": [],
+          "entities": [],
+          "new_terms": [],
+          "unresolved_mentions": [],
+          "nothing_missing": true,
+          "paragraphs_checked": 3,
+          "step": "extract_chunk:c009"
+        },
+        "step_token": "3fa91c07",
+        "idempotency_key": "scn-0024-0000"
+      },
+      "response": null,
+      "error": {
+        "code": "STEP_MISMATCH",
+        "message": "this answer is for step extract_chunk:c009 but the item is extract_chunk:c001",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "issues": [],
+        "docs": null,
+        "details": null
+      },
+      "note": "the answer names a different chunk than the leased item"
+    },
+    {
+      "n": 6,
+      "operation": "tasks.submit",
+      "caller": "agent-a",
+      "request": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "lease_id": "lse_2222222222222222",
+        "step_token": "3fa91c07",
+        "guide_version": "2.ab12cd",
+        "response": {
+          "facts": [],
+          "records": [],
+          "entities": [],
+          "new_terms": [],
+          "unresolved_mentions": [],
+          "nothing_missing": true,
+          "paragraphs_checked": 3,
+          "step": "extract_chunk:c001"
+        },
+        "idempotency_key": "scn-0025-0000"
+      },
+      "response": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "accepted": true,
+        "state": "submitted",
+        "attempts_used": 3,
+        "attempts_left": 0,
+        "issues": [],
+        "warnings": [],
+        "effects": {
+          "facts_stored": 0,
+          "facts_staged": 0,
+          "records_stored": 0,
+          "entities_proposed": 0,
+          "terms_recorded": 0,
+          "clarifications_opened": 0,
+          "owners_unverified": 0
+        },
+        "next_work_item_ids": [
+          "wi_f2f2f2f2f2f2f2f2"
+        ],
+        "receipt": {
+          "idempotency_key": "scn-0025-0000",
+          "replayed": false,
+          "audit_id": "aud_0000000000000019",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "empty answer with the coverage proof is accepted; the step records guide_version and answered_at"
+    },
+    {
+      "n": 7,
+      "operation": "tasks.redo",
+      "caller": "jvalden",
+      "request": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "reason": "the empty answer missed the last paragraph",
+        "idempotency_key": "scn-0026-0000"
+      },
+      "response": {
+        "work_item_id": "wi_e1e1e1e1e1e1e1e1",
+        "state": "pending",
+        "moved_response_id": "rsp_00112233aabbccdd",
+        "dependents": [
+          "wi_f2f2f2f2f2f2f2f2"
+        ],
+        "reconcile_stale": true,
+        "step_token": "9c01ab52",
+        "receipt": {
+          "idempotency_key": "scn-0026-0000",
+          "replayed": false,
+          "audit_id": "aud_000000000000001a",
+          "at": "2026-12-08T19:14:11Z"
+        }
+      },
+      "error": null,
+      "note": "only this step reopens; later answers stay and the reconcile output is marked stale"
+    },
+    {
+      "n": 8,
+      "operation": "tasks.status",
+      "caller": "jvalden",
+      "request": {
+        "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034"
+      },
+      "response": {
+        "documents": [
+          {
+            "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+            "stage": "extracted",
+            "chunks_total": 1,
+            "extract_done": 0,
+            "review_done": 0,
+            "pending": 1,
+            "leased": 0,
+            "needs_attention": 0,
+            "reconcile_stale": true,
+            "reopened": 1
+          }
+        ],
+        "attention": []
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 9,
+      "operation": "tasks.stale_guide",
+      "caller": "jvalden",
+      "request": {},
+      "response": {
+        "current_version": "2.ab12cd",
+        "documents": [
+          {
+            "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+            "versions": [
+              {
+                "guide_version": "1.0f3a2b",
+                "steps": 1
+              },
+              {
+                "guide_version": "2.ab12cd",
+                "steps": 2
+              }
+            ],
+            "older": [
+              {
+                "guide_version": "1.0f3a2b",
+                "steps": 1
+              }
+            ],
+            "unrecorded": 0
+          }
+        ]
+      },
+      "error": null,
+      "note": null
+    },
+    {
+      "n": 10,
+      "operation": "commitments.report",
+      "caller": "jvalden",
+      "request": {
+        "report": "quality"
+      },
+      "response": {
+        "report": "quality",
+        "as_of": "2026-12-08",
+        "groups": [],
+        "quality": {
+          "records": 40,
+          "owners_unverified": 3,
+          "owners_fixed_by_layout": 5,
+          "without_owner": 6,
+          "unresolved_owner": 2
+        }
+      },
+      "error": null,
+      "note": null
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ManifestEntry.json",
+  "title": "ManifestEntry",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "external_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "fidelity": {
+      "$ref": "Common.json#/$defs/Fidelity"
+    },
+    "category_type": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/CategoryType"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "date": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "created": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "modified": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "edit_dates": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/IsoDate"
+      },
+      "maxItems": 366
+    },
+    "age": {
+      "$ref": "Common.json#/$defs/DocAge"
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/DocFlag"
+      },
+      "minItems": 0,
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "state": {
+      "$ref": "Common.json#/$defs/DocState"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "content_sha256": {
+      "$ref": "Common.json#/$defs/Sha256"
+    },
+    "byte_length": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1048576
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "source_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "possible_hr": {
+      "type": "boolean"
+    },
+    "date_basis": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "commitments_stated_by": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "facts": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "staged": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "commitments": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "facts",
+        "staged",
+        "commitments"
+      ]
+    }
+  },
+  "required": [
+    "doc_id",
+    "external_key",
+    "fidelity",
+    "category_type",
+    "date",
+    "created",
+    "modified",
+    "edit_dates",
+    "age",
+    "flags",
+    "state",
+    "revision",
+    "content_sha256",
+    "byte_length"
+  ],
+  "description": "list-sized projection of a Document; title, source_type, possible_hr and counts (facts / staged facts / commitments extracted from it) are what a caller needs to find a document without knowing its id"
+}

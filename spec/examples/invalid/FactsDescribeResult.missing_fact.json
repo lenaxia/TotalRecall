@@ -1,0 +1,17 @@
+{
+  "staged_fact": null,
+  "claim": {
+    "claim_key": "clm_0f1e2d3c4b5a69788796a5b4",
+    "dismissed": false,
+    "corroborating_fact_ids": [],
+    "signature": {
+      "predicate": "owns",
+      "subject_type": "Person",
+      "object_type": "Service",
+      "cardinality": "multi",
+      "recency_first": false,
+      "ontology_version": 2
+    }
+  },
+  "decisions": []
+}

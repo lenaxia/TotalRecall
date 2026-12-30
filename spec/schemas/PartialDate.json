@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/PartialDate.json",
+  "title": "PartialDate",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "iso": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "raw": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "direction": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/DateDirection"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "iso",
+    "raw",
+    "direction"
+  ],
+  "description": "a date the model reports: ISO when a year is written, else the raw text and a direction; code resolves the year"
+}

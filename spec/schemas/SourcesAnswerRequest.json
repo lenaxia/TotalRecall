@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/SourcesAnswerRequest.json",
+  "title": "SourcesAnswerRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "request_id": {
+      "$ref": "Common.json#/$defs/LookupRequestId"
+    },
+    "response": {
+      "$ref": "ModelAnswer.json"
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "request_id",
+    "response",
+    "idempotency_key"
+  ],
+  "description": "request of sources.answer"
+}

@@ -1,0 +1,59 @@
+{
+  "item_id": 12345,
+  "question": "What is 'Sink Enjin'? Possibly ent_sync-engine (likely_variant, 0.90).",
+  "options": [
+    "alias:<entity_id>",
+    "new:<Type>:<slug>",
+    "noise",
+    "merge",
+    "skip"
+  ],
+  "kind": "clarification_group",
+  "group": {
+    "group_id": "clg_8899aabbccddeeff",
+    "members": [
+      {
+        "surface": "Sink Enjin",
+        "doc_count": 3
+      },
+      {
+        "surface": "Sync Enjin",
+        "doc_count": 1
+      }
+    ],
+    "type_guess": "Service",
+    "kind": "service",
+    "impact": {
+      "facts_unblocked": 4,
+      "commitments_unblocked": 1,
+      "documents": 3
+    },
+    "suggestions": [
+      {
+        "entity_id": "ent_sync-engine",
+        "score": 0.9,
+        "band": "likely_variant",
+        "reasons": [
+          "one token differs by 2 characters"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "kind": "quote",
+        "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+        "chunk_id": "chk_00aa11bb22cc33dd",
+        "quote": "Sink Enjin is down again.",
+        "span": null,
+        "source": null,
+        "ext_id": null,
+        "url": null,
+        "pattern": null
+      }
+    ],
+    "definition_hint": null,
+    "external": [],
+    "state": "open",
+    "auto_decision_id": null
+  }
+}

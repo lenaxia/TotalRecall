@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/FactsHistoryRequest.json",
+  "title": "FactsHistoryRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "view": {
+      "type": "string",
+      "enum": [
+        "slot",
+        "slips",
+        "owners",
+        "decisions"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "predicate": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "as_of": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "since": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "until": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "doc": {
+      "$ref": "Common.json#/$defs/DocSelector"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "only_changed": {
+      "type": "boolean"
+    },
+    "include_unconfirmed": {
+      "type": "boolean"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500
+    },
+    "offset": {
+      "$ref": "Common.json#/$defs/Count"
+    }
+  },
+  "description": "request of facts.history"
+}

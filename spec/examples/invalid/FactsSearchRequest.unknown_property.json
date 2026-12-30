@@ -1,0 +1,11 @@
+{
+  "text": "sync engine migration",
+  "kind": [
+    "fact",
+    "commitment"
+  ],
+  "since": "2026-11-01",
+  "match": "auto",
+  "limit": 20,
+  "zz_unknown_property": 1
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DocumentsGetResult.json",
+  "title": "DocumentsGetResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "document": {
+      "$ref": "Document.json"
+    },
+    "text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 0,
+      "maxLength": 1048576
+    },
+    "chunks": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "Chunk.json"
+      },
+      "maxItems": 5000
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "document",
+    "text",
+    "chunks"
+  ],
+  "description": "result of documents.get"
+}

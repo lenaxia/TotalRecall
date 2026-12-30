@@ -1,0 +1,597 @@
+{
+ "prog": "tks.cli.commitments",
+ "usage": "usage: tks.cli.commitments [-h] {prompts,apply,report,eval,check,fix} ...\n",
+ "help": "usage: tks.cli.commitments [-h] {prompts,apply,report,eval,check,fix} ...\n\npositional arguments:\n  {prompts,apply,report,eval,check,fix}\n    fix                 corrections of stored commitment rows\n                        (tks.commitment_fix)\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+ "allow_abbrev": true,
+ "actions": [
+  {
+   "flags": [
+    "-h",
+    "--help"
+   ],
+   "dest": "help",
+   "kind": "help",
+   "nargs": 0,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [],
+   "dest": "cmd",
+   "kind": "subparsers",
+   "nargs": "A...",
+   "type": null,
+   "choices": [
+    "prompts",
+    "apply",
+    "report",
+    "eval",
+    "check",
+    "fix"
+   ],
+   "default": null,
+   "required": true,
+   "metavar": null,
+   "parsers": {
+    "prompts": {
+     "prog": "tks.cli.commitments prompts",
+     "usage": "usage: tks.cli.commitments prompts [-h] [--batch BATCH]\n",
+     "help": "usage: tks.cli.commitments prompts [-h] [--batch BATCH]\n\noptional arguments:\n  -h, --help     show this help message and exit\n  --batch BATCH\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--batch"
+       ],
+       "dest": "batch",
+       "kind": "store",
+       "nargs": null,
+       "type": "int",
+       "choices": null,
+       "default": 4,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "apply": {
+     "prog": "tks.cli.commitments apply",
+     "usage": "usage: tks.cli.commitments apply [-h]\n",
+     "help": "usage: tks.cli.commitments apply [-h]\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "report": {
+     "prog": "tks.cli.commitments report",
+     "usage": "usage: tks.cli.commitments report [-h] [--all]\n",
+     "help": "usage: tks.cli.commitments report [-h] [--all]\n\noptional arguments:\n  -h, --help  show this help message and exit\n  --all       include generic surfaces\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--all"
+       ],
+       "dest": "all",
+       "kind": "store_true",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": false,
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "eval": {
+     "prog": "tks.cli.commitments eval",
+     "usage": "usage: tks.cli.commitments eval [-h] [--due-mode {strict,stated_ok}]\n                                [--owner-mode {strict,author_ok}]\n                                gold\n",
+     "help": "usage: tks.cli.commitments eval [-h] [--due-mode {strict,stated_ok}]\n                                [--owner-mode {strict,author_ok}]\n                                gold\n\npositional arguments:\n  gold\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --due-mode {strict,stated_ok}\n                        strict: the record's due equals the gold due\n                        (default); stated_ok: also when the gold due is the\n                        date the sentence was written (stated_at)\n  --owner-mode {strict,author_ok}\n                        strict: the record's owner must match the gold owner\n                        (default); author_ok: the owner OR stated_by matches\n                        (surface match key)\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "gold",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--due-mode"
+       ],
+       "dest": "due_mode",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": [
+        "strict",
+        "stated_ok"
+       ],
+       "default": "strict",
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [
+        "--owner-mode"
+       ],
+       "dest": "owner_mode",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": [
+        "strict",
+        "author_ok"
+       ],
+       "default": "strict",
+       "required": false,
+       "metavar": null
+      }
+     ]
+    },
+    "check": {
+     "prog": "tks.cli.commitments check",
+     "usage": "usage: tks.cli.commitments check [-h] path\n",
+     "help": "usage: tks.cli.commitments check [-h] path\n\npositional arguments:\n  path\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "path",
+       "kind": "store",
+       "nargs": null,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": true,
+       "metavar": null
+      }
+     ]
+    },
+    "fix": {
+     "prog": "tks.cli.commitments fix",
+     "usage": "usage: tks.cli.commitments fix [-h]\n                               {plan,apply,undo,import-review,status,reapply}\n                               ...\n",
+     "help": "usage: tks.cli.commitments fix [-h]\n                               {plan,apply,undo,import-review,status,reapply}\n                               ...\n\npositional arguments:\n  {plan,apply,undo,import-review,status,reapply}\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+     "allow_abbrev": true,
+     "actions": [
+      {
+       "flags": [
+        "-h",
+        "--help"
+       ],
+       "dest": "help",
+       "kind": "help",
+       "nargs": 0,
+       "type": null,
+       "choices": null,
+       "default": null,
+       "required": false,
+       "metavar": null
+      },
+      {
+       "flags": [],
+       "dest": "fix_cmd",
+       "kind": "subparsers",
+       "nargs": "A...",
+       "type": null,
+       "choices": [
+        "plan",
+        "apply",
+        "undo",
+        "import-review",
+        "status",
+        "reapply"
+       ],
+       "default": null,
+       "required": true,
+       "metavar": null,
+       "parsers": {
+        "plan": {
+         "prog": "tks.cli.commitments fix plan",
+         "usage": "usage: tks.cli.commitments fix plan [-h] [--rules RULES] [--doc DOC]\n                                    [--out OUT]\n",
+         "help": "usage: tks.cli.commitments fix plan [-h] [--rules RULES] [--doc DOC]\n                                    [--out OUT]\n\noptional arguments:\n  -h, --help     show this help message and exit\n  --rules RULES\n  --doc DOC\n  --out OUT\n",
+         "allow_abbrev": true,
+         "actions": [
+          {
+           "flags": [
+            "-h",
+            "--help"
+           ],
+           "dest": "help",
+           "kind": "help",
+           "nargs": 0,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--rules"
+           ],
+           "dest": "rules",
+           "kind": "store",
+           "nargs": null,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--doc"
+           ],
+           "dest": "doc",
+           "kind": "append",
+           "nargs": null,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--out"
+           ],
+           "dest": "out",
+           "kind": "store",
+           "nargs": null,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          }
+         ]
+        },
+        "apply": {
+         "prog": "tks.cli.commitments fix apply",
+         "usage": "usage: tks.cli.commitments fix apply [-h] --undo-file UNDO_FILE [--plan PLAN]\n                                     [--rules RULES] [--doc DOC]\n                                     [--changed-ids CHANGED_IDS]\n",
+         "help": "usage: tks.cli.commitments fix apply [-h] --undo-file UNDO_FILE [--plan PLAN]\n                                     [--rules RULES] [--doc DOC]\n                                     [--changed-ids CHANGED_IDS]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --undo-file UNDO_FILE\n  --plan PLAN\n  --rules RULES\n  --doc DOC\n  --changed-ids CHANGED_IDS\n",
+         "allow_abbrev": true,
+         "actions": [
+          {
+           "flags": [
+            "-h",
+            "--help"
+           ],
+           "dest": "help",
+           "kind": "help",
+           "nargs": 0,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--undo-file"
+           ],
+           "dest": "undo_file",
+           "kind": "store",
+           "nargs": null,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": true,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--plan"
+           ],
+           "dest": "plan",
+           "kind": "store",
+           "nargs": null,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--rules"
+           ],
+           "dest": "rules",
+           "kind": "store",
+           "nargs": null,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--doc"
+           ],
+           "dest": "doc",
+           "kind": "append",
+           "nargs": null,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--changed-ids"
+           ],
+           "dest": "changed_ids",
+           "kind": "store",
+           "nargs": null,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          }
+         ]
+        },
+        "undo": {
+         "prog": "tks.cli.commitments fix undo",
+         "usage": "usage: tks.cli.commitments fix undo [-h] [--run RUN] [undo_file]\n",
+         "help": "usage: tks.cli.commitments fix undo [-h] [--run RUN] [undo_file]\n\npositional arguments:\n  undo_file\n\noptional arguments:\n  -h, --help  show this help message and exit\n  --run RUN   undo every undo file of a daily run, newest first: its fix files\n              (postpass/cfix-undo-N.json ... cfix-undo.json), then its prune files\n              (postpass/prune-undo-N.json ... prune-undo.json); RUN is the run\n              directory or a run id under <workspace>/.tks-agent/runs\n",
+         "allow_abbrev": true,
+         "actions": [
+          {
+           "flags": [
+            "-h",
+            "--help"
+           ],
+           "dest": "help",
+           "kind": "help",
+           "nargs": 0,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--run"
+           ],
+           "dest": "run",
+           "kind": "store",
+           "nargs": null,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [],
+           "dest": "undo_file",
+           "kind": "store",
+           "nargs": "?",
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          }
+         ]
+        },
+        "import-review": {
+         "prog": "tks.cli.commitments fix import-review",
+         "usage": "usage: tks.cli.commitments fix import-review [-h] [--undo-file UNDO_FILE]\n                                             [--source SOURCE] [--dry-run]\n                                             [--changed-ids CHANGED_IDS]\n                                             path\n",
+         "help": "usage: tks.cli.commitments fix import-review [-h] [--undo-file UNDO_FILE]\n                                             [--source SOURCE] [--dry-run]\n                                             [--changed-ids CHANGED_IDS]\n                                             path\n\npositional arguments:\n  path\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --undo-file UNDO_FILE\n  --source SOURCE\n  --dry-run\n  --changed-ids CHANGED_IDS\n",
+         "allow_abbrev": true,
+         "actions": [
+          {
+           "flags": [
+            "-h",
+            "--help"
+           ],
+           "dest": "help",
+           "kind": "help",
+           "nargs": 0,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [],
+           "dest": "path",
+           "kind": "store",
+           "nargs": null,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": true,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--undo-file"
+           ],
+           "dest": "undo_file",
+           "kind": "store",
+           "nargs": null,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--source"
+           ],
+           "dest": "source",
+           "kind": "store",
+           "nargs": null,
+           "type": null,
+           "choices": null,
+           "default": "review",
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--dry-run"
+           ],
+           "dest": "dry_run",
+           "kind": "store_true",
+           "nargs": 0,
+           "type": null,
+           "choices": null,
+           "default": false,
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--changed-ids"
+           ],
+           "dest": "changed_ids",
+           "kind": "store",
+           "nargs": null,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          }
+         ]
+        },
+        "status": {
+         "prog": "tks.cli.commitments fix status",
+         "usage": "usage: tks.cli.commitments fix status [-h]\n",
+         "help": "usage: tks.cli.commitments fix status [-h]\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+         "allow_abbrev": true,
+         "actions": [
+          {
+           "flags": [
+            "-h",
+            "--help"
+           ],
+           "dest": "help",
+           "kind": "help",
+           "nargs": 0,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          }
+         ]
+        },
+        "reapply": {
+         "prog": "tks.cli.commitments fix reapply",
+         "usage": "usage: tks.cli.commitments fix reapply [-h]\n",
+         "help": "usage: tks.cli.commitments fix reapply [-h]\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+         "allow_abbrev": true,
+         "actions": [
+          {
+           "flags": [
+            "-h",
+            "--help"
+           ],
+           "dest": "help",
+           "kind": "help",
+           "nargs": 0,
+           "type": null,
+           "choices": null,
+           "default": null,
+           "required": false,
+           "metavar": null
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Lease.json",
+  "title": "Lease",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "lease_id": {
+      "$ref": "Common.json#/$defs/LeaseId"
+    },
+    "work_item_id": {
+      "$ref": "Common.json#/$defs/WorkItemId"
+    },
+    "worker_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "acquired_at": {
+      "$ref": "Common.json#/$defs/Timestamp"
+    },
+    "expires_at": {
+      "$ref": "Common.json#/$defs/Timestamp"
+    },
+    "heartbeat_at": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "extensions": {
+      "$ref": "Common.json#/$defs/Count"
+    }
+  },
+  "required": [
+    "lease_id",
+    "work_item_id",
+    "worker_id",
+    "acquired_at",
+    "expires_at",
+    "heartbeat_at",
+    "extensions"
+  ],
+  "description": "time-limited exclusive claim on a work item; a lease that lapses without heartbeat counts as an attempt (attempts + 1; needs_attention at max_attempts)"
+}

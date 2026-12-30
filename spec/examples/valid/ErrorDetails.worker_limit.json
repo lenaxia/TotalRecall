@@ -1,0 +1,9 @@
+{
+  "work_item_id": null,
+  "lease_id": null,
+  "state": null,
+  "expired_at": null,
+  "held": 10,
+  "path": null,
+  "current_step": null
+}

@@ -1,0 +1,23 @@
+[package]
+name = "tks-backup"
+description = "Workspace maintenance in Rust: `tks check` (tools/tks_ws.py check) and `tks backup | verify | restore | backups` (tools/backup_workspace.py): consistent, verifiable backups with the reference's backup.json."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-store = { workspace = true }
+tks-workspace = { workspace = true }
+tks-pull = { workspace = true }
+rusqlite = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tks-sdk = { workspace = true }
+
+[lints]
+workspace = true

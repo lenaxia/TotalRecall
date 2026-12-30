@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DocumentsFlagRequest.json",
+  "title": "DocumentsFlagRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "add": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/DocFlag"
+      },
+      "minItems": 0,
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "remove": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/DocFlag"
+      },
+      "minItems": 0,
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "doc_id",
+    "idempotency_key"
+  ],
+  "description": "request of documents.flag"
+}

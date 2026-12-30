@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ErrorDetails.json",
+  "title": "ErrorDetails",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "work_item_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/WorkItemId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lease_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/LeaseId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "state": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/WorkItemState"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expired_at": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "held": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "path": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/JsonPointer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "current_step": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/StepKey"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "work_item_id",
+    "lease_id",
+    "state",
+    "expired_at",
+    "held",
+    "path",
+    "current_step"
+  ],
+  "description": "typed context of an error (never document text); a field is null when it does not apply"
+}

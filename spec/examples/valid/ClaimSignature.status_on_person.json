@@ -1,0 +1,8 @@
+{
+  "predicate": "status",
+  "subject_type": "Person",
+  "object_type": null,
+  "cardinality": "single",
+  "recency_first": true,
+  "ontology_version": 5
+}

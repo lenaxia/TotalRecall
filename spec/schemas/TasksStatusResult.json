@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TasksStatusResult.json",
+  "title": "TasksStatusResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "doc_id": {
+            "$ref": "Common.json#/$defs/DocId"
+          },
+          "stage": {
+            "$ref": "Common.json#/$defs/DocStage"
+          },
+          "chunks_total": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "extract_done": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "review_done": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "relations_total": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "relations_done": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "pending": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "leased": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "needs_attention": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "reconcile_stale": {
+            "type": "boolean"
+          },
+          "reopened": {
+            "$ref": "Common.json#/$defs/Count"
+          }
+        },
+        "required": [
+          "doc_id",
+          "stage",
+          "chunks_total",
+          "extract_done",
+          "review_done",
+          "pending",
+          "leased",
+          "needs_attention",
+          "reconcile_stale",
+          "reopened"
+        ]
+      },
+      "maxItems": 10000
+    },
+    "attention": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "work_item_id": {
+            "$ref": "Common.json#/$defs/WorkItemId"
+          },
+          "kind": {
+            "$ref": "Common.json#/$defs/WorkItemKind"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "work_item_id",
+          "kind",
+          "reason"
+        ]
+      },
+      "maxItems": 200
+    }
+  },
+  "required": [
+    "documents",
+    "attention"
+  ],
+  "description": "result of tasks.status"
+}

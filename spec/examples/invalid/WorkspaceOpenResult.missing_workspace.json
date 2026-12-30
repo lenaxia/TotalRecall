@@ -1,0 +1,213 @@
+{
+  "capabilities": {
+    "spec_version": "1.0.0-draft.1",
+    "supported_majors": [
+      1
+    ],
+    "storage_schema_version": 1,
+    "ontology_version": 5,
+    "operations": [
+      "workspace.capabilities",
+      "documents.put",
+      "tasks.next"
+    ],
+    "work_item_kinds": [
+      {
+        "kind": "extract_chunk",
+        "template_id": "extract_chunk",
+        "template_version": 1,
+        "response_schema": {
+          "id": "ExtractChunkResponse",
+          "version": 1
+        }
+      }
+    ],
+    "predicates": [
+      {
+        "id": "uses",
+        "subject_types": [
+          "Service",
+          "Project",
+          "Team"
+        ],
+        "object_types": [
+          "Service",
+          "Concept"
+        ],
+        "object_kind": "entity",
+        "cardinality": "multi",
+        "recency_first": false,
+        "qualifiers": []
+      },
+      {
+        "id": "owns",
+        "subject_types": [
+          "Person",
+          "Team",
+          "Service"
+        ],
+        "object_types": [
+          "Service",
+          "Project"
+        ],
+        "object_kind": "entity",
+        "cardinality": "multi",
+        "recency_first": false,
+        "qualifiers": [
+          "region"
+        ]
+      },
+      {
+        "id": "reports_to",
+        "subject_types": [
+          "Person",
+          "Team"
+        ],
+        "object_types": [
+          "Person",
+          "Team"
+        ],
+        "object_kind": "entity",
+        "cardinality": "single",
+        "recency_first": false,
+        "qualifiers": []
+      },
+      {
+        "id": "member_of",
+        "subject_types": [
+          "Person",
+          "Team"
+        ],
+        "object_types": [
+          "Project",
+          "Team"
+        ],
+        "object_kind": "entity",
+        "cardinality": "multi",
+        "recency_first": false,
+        "qualifiers": []
+      },
+      {
+        "id": "status",
+        "subject_types": [
+          "Person",
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_types": [],
+        "object_kind": "value",
+        "cardinality": "single",
+        "recency_first": true,
+        "qualifiers": []
+      },
+      {
+        "id": "target_date",
+        "subject_types": [
+          "Person",
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_types": [],
+        "object_kind": "value",
+        "cardinality": "single",
+        "recency_first": true,
+        "qualifiers": [
+          "milestone"
+        ]
+      },
+      {
+        "id": "replaces",
+        "subject_types": [
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_types": [
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_kind": "entity",
+        "cardinality": "multi",
+        "recency_first": false,
+        "qualifiers": []
+      },
+      {
+        "id": "part_of",
+        "subject_types": [
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_types": [
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_kind": "entity",
+        "cardinality": "multi",
+        "recency_first": false,
+        "qualifiers": []
+      },
+      {
+        "id": "depends_on",
+        "subject_types": [
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_types": [
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_kind": "entity",
+        "cardinality": "multi",
+        "recency_first": false,
+        "qualifiers": []
+      },
+      {
+        "id": "related_to",
+        "subject_types": [
+          "Person",
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_types": [
+          "Person",
+          "Team",
+          "Service",
+          "Project",
+          "Concept"
+        ],
+        "object_kind": "entity",
+        "cardinality": "multi",
+        "recency_first": false,
+        "qualifiers": []
+      }
+    ],
+    "limits": {
+      "max_request_bytes": 2097152,
+      "max_response_bytes": 4194304,
+      "max_text_bytes": 1048576,
+      "max_lease_seconds": 3600,
+      "max_page_size": 200
+    },
+    "backends": [
+      "sqlite",
+      "postgres"
+    ]
+  }
+}

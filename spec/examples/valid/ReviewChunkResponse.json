@@ -1,0 +1,32 @@
+{
+  "facts": [],
+  "records": [
+    {
+      "kind": "action",
+      "text": "Priya will migrate the sync engine to the new queue by 14 December.",
+      "owner": {
+        "surface": "Priya",
+        "entity_id": "ent_priya",
+        "type_guess": "Person"
+      },
+      "subject": {
+        "surface": "Sink Enjin",
+        "entity_id": null,
+        "type_guess": "Service"
+      },
+      "due": {
+        "iso": null,
+        "raw": "the 14th",
+        "direction": "future"
+      },
+      "status": "open",
+      "quote": "Priya will migrate the sync engine to the new queue by the 14th."
+    }
+  ],
+  "entities": [],
+  "new_terms": [],
+  "unresolved_mentions": [],
+  "paragraphs_checked": 4,
+  "rows_checked": [],
+  "no_item": []
+}

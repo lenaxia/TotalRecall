@@ -1,0 +1,25 @@
+{
+  "current_version": "2.ab12cd",
+  "documents": [
+    {
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "versions": [
+        {
+          "guide_version": "1.0f3a2b",
+          "steps": 3
+        },
+        {
+          "guide_version": "2.ab12cd",
+          "steps": 2
+        }
+      ],
+      "older": [
+        {
+          "guide_version": "1.0f3a2b",
+          "steps": 3
+        }
+      ],
+      "unrecorded": 0
+    }
+  ]
+}

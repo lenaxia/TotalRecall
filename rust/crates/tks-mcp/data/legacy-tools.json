@@ -1,0 +1,686 @@
+{
+ "server_info": {
+  "name": "tks",
+  "version": "0.7.0"
+ },
+ "tools": [
+  {
+   "name": "tks_ask",
+   "description": "Query grounded, temporal knowledge. Returns an answer shape (RESOLVED/CONTESTED/DECOMPOSED/SET/ONLY_EVIDENCE/NO_EVIDENCE, or AMBIGUOUS_SUBJECT with candidates) with provenance. The subject may be an entity id or a surface (name, alias, login, 'Last, First'); `subject_resolution` says how it was resolved. `values` lists every known fact of the slot, newest first, each with the verbatim `quote` (cite it), document id/title/date, fidelity and role (staged rows included); with nothing held or staged, `related_rows` holds up to 5 search hits (never an answer).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "subject": {
+      "type": "string",
+      "description": "an entity id, or a surface: name, alias, login, 'Last, First'. An ambiguous surface returns status AMBIGUOUS_SUBJECT with the candidates"
+     },
+     "predicate": {
+      "type": "string"
+     },
+     "as_of": {
+      "type": "string",
+      "description": "YYYY-MM-DD, folds truth as of this date"
+     },
+     "via_object": {
+      "type": "boolean",
+      "description": "query slots where subject-of-answer is unknown: 'who owns X' -> subject=X, via_object=true. Set predicates (uses, owns, member_of) answer a SET either way: without via_object the OBJECTS of the subject ('what does S use'), with it the SUBJECTS ('who uses X')"
+     },
+     "include_unconfirmed": {
+      "type": "boolean",
+      "default": true,
+      "description": "also return staged (unconfirmed) facts for the slot under `unconfirmed`, each with confirmed:false; they never change the answer status. false = confirmed facts only"
+     },
+     "include_weak": {
+      "type": "boolean",
+      "default": false,
+      "description": "also admit possible_variant (0.60-0.85) surface matches for unconfirmed rows"
+     },
+     "doc": {
+      "type": [
+       "string",
+       "array"
+      ],
+      "items": {
+       "type": "string"
+      },
+      "description": "fold only facts stated in this document: an id, title words, or a list of them (union)"
+     },
+     "include_history": {
+      "type": "boolean",
+      "default": false,
+      "description": "also return rows a newer document revision withdrew (their quote is gone from the current text); they carry revision / older_revision / withdrawn_in_revision"
+     },
+     "compact": {
+      "type": "boolean",
+      "default": false,
+      "description": "drop the verbatim quotes from every row (list / count only)"
+     }
+    },
+    "required": [
+     "subject",
+     "predicate"
+    ]
+   }
+  },
+  {
+   "name": "tks_query",
+   "description": "Everything known about an entity (name, alias, first name), an unresolved surface, or a free-text phrase: facts and commitments. Confirmed rows carry confirmed:true; staged facts come back confirmed:false with staged_status, reason, flags, endpoint surfaces, quote and match (alias|likely_variant|entity|surface|quote) + match_score. Commitments with an unresolved owner/subject carry owner_confirmed:false and the matcher's suggestion.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "predicate": {
+      "type": "string"
+     },
+     "doc": {
+      "type": [
+       "string",
+       "array"
+      ],
+      "items": {
+       "type": "string"
+      },
+      "description": "only rows from this document: an id, title words, or a list of them (union)"
+     },
+     "include": {
+      "type": "string",
+      "default": "doc",
+      "description": "'doc' (default) adds doc_title / doc_date / doc_kind to every row; '' = bare rows"
+     },
+     "include_unconfirmed": {
+      "type": "boolean",
+      "default": true,
+      "description": "false = clean-only view (confirmed facts; fully resolved commitments)"
+     },
+     "include_weak": {
+      "type": "boolean",
+      "default": false,
+      "description": "also admit possible_variant matches (0.60-0.85)"
+     },
+     "include_history": {
+      "type": "boolean",
+      "default": false,
+      "description": "also return rows a newer document revision withdrew (their quote is gone from the current text); they carry revision / older_revision / withdrawn_in_revision"
+     },
+     "compact": {
+      "type": "boolean",
+      "default": false,
+      "description": "drop the verbatim quotes from every row (list / count only)"
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  },
+  {
+   "name": "tks_search",
+   "description": "Ranked token search over facts, staged facts, commitments and document titles. Words match in any order after stemming (\"migrations\" finds \"migrating\"); \"quoted words\" are a phrase; -word excludes; a name matches its registry aliases only. If no row has every word, the best rows with some words are returned (relaxed: true). Rows carry score, kind, doc id/title/date, the quote and flags (unconfirmed, derived, held, stale, ...). Use this when tks_query finds nothing or the question is about a topic, not an entity.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "fact",
+        "staged",
+        "commitment",
+        "document"
+       ]
+      }
+     },
+     "since": {
+      "type": "string",
+      "description": "YYYY-MM-DD, row date >= since"
+     },
+     "until": {
+      "type": "string",
+      "description": "YYYY-MM-DD, row date <= until"
+     },
+     "doc": {
+      "type": [
+       "string",
+       "array"
+      ],
+      "items": {
+       "type": "string"
+      },
+      "description": "document id, title words, or a list of them (union)"
+     },
+     "owner": {
+      "type": "string",
+      "description": "entity id, alias, name or first name"
+     },
+     "stated_by": {
+      "type": "string",
+      "description": "who WROTE the sentence (author of its correspondence block), matched like owner; separate from owner"
+     },
+     "status": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "commitment status: open planned done blocked hedged"
+     },
+     "unconfirmed": {
+      "type": "boolean"
+     },
+     "predicate": {
+      "type": "string"
+     },
+     "match": {
+      "type": "string",
+      "enum": [
+       "auto",
+       "all",
+       "any"
+      ],
+      "default": "auto"
+     },
+     "limit": {
+      "type": "integer",
+      "default": 20,
+      "maximum": 200
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "detail": {
+      "type": "boolean",
+      "description": "attach the full retrieval row under `row`"
+     },
+     "include_history": {
+      "type": "boolean",
+      "default": false,
+      "description": "also return rows a newer document revision withdrew (their quote is gone from the current text); they carry revision / older_revision / withdrawn_in_revision"
+     },
+     "compact": {
+      "type": "boolean",
+      "description": "drop the verbatim quotes from every row (list / count only)"
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  },
+  {
+   "name": "tks_documents",
+   "description": "Find documents (meetings, emails, tickets, notes) by title words, date range, kind (STT_SUMMARY, RAW_TRANSCRIPT, DESIGN_DOC, ...) or source type; each item has doc_id, title, date, kind, revision, possible_hr (shown, never filtered unless asked) and counts of facts / staged / commitments. Then pass doc_id as `doc` to tks_commitments / tks_query / tks_search: 'follow-ups of the Nov 10 check-in' = tks_documents + tks_commitments(doc).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "date_from": {
+      "type": "string"
+     },
+     "date_to": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "source_type": {
+      "type": "string"
+     },
+     "possible_hr": {
+      "type": "boolean"
+     },
+     "with_rows": {
+      "type": "boolean"
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     },
+     "offset": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  {
+   "name": "tks_commitments",
+   "description": "Commitment records (actions, decisions, risks, blockers, milestones, events) with server-side filters: owner, kind, status, due_after / due_before window, overdue + as_of, doc (id or title words), unresolved_owner, stated_by (who wrote the sentence), text; group_by=doc|owner|entity returns counts instead of rows. Rows carry doc_title/doc_date/doc_kind and the verbatim `quote` (cite the quote, not the summary `text`).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "status": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "owner": {
+      "type": "string"
+     },
+     "stated_by": {
+      "type": "string"
+     },
+     "subject": {
+      "type": "string"
+     },
+     "for_person": {
+      "type": "string",
+      "description": "the records a person has to act on: owner, OR an ask addressed to them as the workspace owner (addressee)"
+     },
+     "unresolved_owner": {
+      "type": "boolean"
+     },
+     "has_owner": {
+      "type": "boolean"
+     },
+     "has_due": {
+      "type": "boolean"
+     },
+     "due_after": {
+      "type": "string"
+     },
+     "due_before": {
+      "type": "string"
+     },
+     "overdue": {
+      "type": "boolean",
+      "description": "not finished and last due day before as_of (as_of required)"
+     },
+     "as_of": {
+      "type": "string"
+     },
+     "since": {
+      "type": "string"
+     },
+     "until": {
+      "type": "string"
+     },
+     "doc": {
+      "type": [
+       "string",
+       "array"
+      ],
+      "items": {
+       "type": "string"
+      },
+      "description": "document id, title words, or a list of them (union)"
+     },
+     "include_unconfirmed": {
+      "type": "boolean",
+      "default": true
+     },
+     "order": {
+      "type": "string",
+      "enum": [
+       "observed",
+       "due",
+       "relevance"
+      ]
+     },
+     "group_by": {
+      "type": "string",
+      "enum": [
+       "doc",
+       "owner",
+       "entity"
+      ]
+     },
+     "with_rows": {
+      "type": "boolean"
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "include_history": {
+      "type": "boolean",
+      "default": false,
+      "description": "also return rows a newer document revision withdrew (their quote is gone from the current text); they carry revision / older_revision / withdrawn_in_revision"
+     },
+     "compact": {
+      "type": "boolean",
+      "description": "drop the verbatim quotes from every row (list / count only)"
+     }
+    }
+   }
+  },
+  {
+   "name": "tks_entity",
+   "description": "The page of one entity (person, team, service, project): identity and aliases, owns / owned-by and other relations (staged ones marked confirmed=false), open actions it owes (soonest due first), decisions, risks / blockers, the timeline of its status / target_date values, and every document that links it (strongest first) with what it says; deduplicated, bounded, each row with its quote. Give entity_id or surface (a name, alias, login or `Last, First`).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "entity_id": {
+      "type": "string"
+     },
+     "surface": {
+      "type": "string"
+     },
+     "as_of": {
+      "type": "string"
+     },
+     "include_unconfirmed": {
+      "type": "boolean",
+      "default": true
+     },
+     "compact": {
+      "type": "boolean"
+     },
+     "limits": {
+      "type": "object",
+      "description": "per-section caps: relations, actions, decisions, risks, timeline, documents"
+     }
+    }
+   }
+  },
+  {
+   "name": "tks_entities",
+   "description": "Find entities by text (id, name, alias, `Last, First`, first name, likely variants); best first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "types": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "limit": {
+      "type": "integer",
+      "default": 10
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  },
+  {
+   "name": "tks_timeline",
+   "description": "How a thing changed over time: every status / target_date value (confirmed and staged, with its fold role: current, superseded, evidence, unconfirmed) and the dated milestone / decision / event records about a surface or entity, grouped by document in date order, superseded dates marked. `headline` summarises the values.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "docs": {
+      "type": "integer",
+      "default": 10
+     },
+     "per_doc": {
+      "type": "integer",
+      "default": 5
+     },
+     "since": {
+      "type": "string"
+     },
+     "until": {
+      "type": "string"
+     },
+     "include_unconfirmed": {
+      "type": "boolean",
+      "default": true
+     },
+     "compact": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  },
+  {
+   "name": "tks_neighbours",
+   "description": "What an entity is connected to: the entities within `depth` hops and the edges that reach them (owns, uses, member_of, reports_to, replaces, part_of, depends_on, related_to and their inverses), computed from the folds; every edge with its quotes and documents and `confirmed` (false = a staged fact). `mentions` adds co-mention suggestions (layer co_mention, never facts). `kinds` filters by predicate or inverse name.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "entity": {
+      "type": "string",
+      "description": "an entity id, name, alias or login"
+     },
+     "depth": {
+      "type": "integer",
+      "default": 1
+     },
+     "kinds": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "include_staged": {
+      "type": "boolean",
+      "default": true
+     },
+     "mentions": {
+      "type": "boolean",
+      "default": false
+     },
+     "as_of": {
+      "type": "string"
+     },
+     "max_nodes": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "entity"
+    ]
+   }
+  },
+  {
+   "name": "tks_path",
+   "description": "How two entities are related: the shortest paths (at most k, at most max_hops) between them, tried over confirmed edges first, then staged ones, then (with mentions) co-mentions; `tier` names which found it, each hop carries its quote. NO_PATH when nothing connects them.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "target": {
+      "type": "string"
+     },
+     "max_hops": {
+      "type": "integer",
+      "default": 3
+     },
+     "include_staged": {
+      "type": "boolean",
+      "default": true
+     },
+     "mentions": {
+      "type": "boolean",
+      "default": false
+     },
+     "k": {
+      "type": "integer",
+      "default": 3
+     },
+     "as_of": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "source",
+     "target"
+    ]
+   }
+  },
+  {
+   "name": "tks_ingest",
+   "description": "Queue a document for fact extraction. Returns the extraction prompt (run it through any LLM, then tks_apply) and any pending questions.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     },
+     "date": {
+      "type": "string"
+     },
+     "doc_type": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+      "description": "optional: without one, a key is derived from the tool name and the arguments"
+     }
+    },
+    "required": [
+     "text",
+     "source",
+     "date"
+    ]
+   }
+  },
+  {
+   "name": "tks_apply",
+   "description": "Ingest the LLM's extraction response for a queued doc.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "doc_id": {
+      "type": "string"
+     },
+     "response": {
+      "type": "object"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+      "description": "optional: without one, a key is derived from the tool name and the arguments"
+     }
+    },
+    "required": [
+     "doc_id",
+     "response"
+    ]
+   }
+  },
+  {
+   "name": "tks_pending",
+   "description": "The inbox: clarifications needed, fuzzy binds to confirm, contested slots to adjudicate. Surface these to the user.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "tks_resolve",
+   "description": "Answer a clarification: 'alias:<entity_id>' | 'new:<Type>:<entity_id>' | 'noise'.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "surface": {
+      "type": "string"
+     },
+     "action": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+      "description": "optional: without one, a key is derived from the tool name and the arguments"
+     }
+    },
+    "required": [
+     "surface",
+     "action"
+    ]
+   }
+  },
+  {
+   "name": "tks_correct",
+   "description": "Mark a claim wrong (claim-keyed; re-extractions inherit).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "claim_key": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+      "description": "optional: without one, a key is derived from the tool name and the arguments"
+     }
+    },
+    "required": [
+     "claim_key",
+     "reason"
+    ]
+   }
+  },
+  {
+   "name": "tks_harvest",
+   "description": "Unresolvable surfaces ranked — glossary candidates.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "tks_stats",
+   "description": "Corpus counts + pending inbox size.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  }
+ ],
+ "operations": {
+  "tks_ask": "facts.ask",
+  "tks_query": "facts.query",
+  "tks_search": "facts.search",
+  "tks_documents": "documents.list",
+  "tks_commitments": "commitments.query",
+  "tks_entity": "entities.get",
+  "tks_entities": "entities.search",
+  "tks_timeline": "facts.timeline",
+  "tks_neighbours": "graph.neighbourhood",
+  "tks_path": "graph.path",
+  "tks_ingest": "poc.ingest_doc",
+  "tks_apply": "poc.apply_response",
+  "tks_pending": "poc.pending",
+  "tks_resolve": "poc.resolve_clarification",
+  "tks_correct": "facts.dismiss",
+  "tks_harvest": "poc.harvest",
+  "tks_stats": "workspace.stats"
+ }
+}

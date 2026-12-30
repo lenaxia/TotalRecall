@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/FactsSearchResult.json",
+  "title": "FactsSearchResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 500
+    },
+    "parsed": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "alternatives": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "maxItems": 20
+                },
+                "minItems": 1,
+                "maxItems": 20
+              }
+            },
+            "required": [
+              "text",
+              "alternatives"
+            ]
+          },
+          "maxItems": 30
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "maxItems": 20
+          },
+          "maxItems": 30
+        }
+      },
+      "required": [
+        "units",
+        "excluded"
+      ]
+    },
+    "match": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "all",
+        "any"
+      ]
+    },
+    "relaxed": {
+      "type": "boolean"
+    },
+    "total": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "total_complete": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "limit_applied": {
+      "$ref": "Common.json#/$defs/Limit"
+    },
+    "offset": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "$ref": "SearchRow.json"
+      },
+      "maxItems": 200
+    },
+    "index": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stamp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "rows": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "stamp",
+        "rows"
+      ]
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "slot_values": {
+      "type": "array",
+      "items": {
+        "$ref": "SlotGroup.json"
+      },
+      "maxItems": 20
+    },
+    "collapsed": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "query",
+    "parsed",
+    "match",
+    "relaxed",
+    "total",
+    "total_complete",
+    "limit_applied",
+    "offset",
+    "truncated",
+    "rows",
+    "index"
+  ],
+  "description": "`slot_values` (ontology version 4; only when a status / target_date slot was hit): every known value of those slots, newest first. rows ordered: (auto) complete rows first; then score descending, kind (fact, staged, commitment, document), id; relaxed = the query has >= 2 units and no row has all of them"
+}

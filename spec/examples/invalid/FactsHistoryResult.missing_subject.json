@@ -1,0 +1,26 @@
+{
+  "predicate": "target_date",
+  "as_of": null,
+  "current": {
+    "value": "2027-07-30",
+    "since": "2026-12-07",
+    "doc_id": "d3",
+    "quote": "QZB90 now lands on July 30.",
+    "last_stated": "2026-12-07",
+    "last_doc_id": "d3",
+    "state": "settled"
+  },
+  "episodes": [],
+  "counts": {
+    "statements": 3,
+    "changes": 2,
+    "restated": 0,
+    "restated_old": 0,
+    "evidence": 0,
+    "unconfirmed": 0,
+    "contested": 0
+  },
+  "total": 3,
+  "offset": 0,
+  "truncated": false
+}

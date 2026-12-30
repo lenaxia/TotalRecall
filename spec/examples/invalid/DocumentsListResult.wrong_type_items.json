@@ -1,0 +1,8 @@
+{
+  "items": "not-a-list",
+  "next_cursor": null,
+  "total": 1,
+  "limit_applied": 50,
+  "offset": 0,
+  "truncated": false
+}

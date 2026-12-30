@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EntitiesSplitResult.json",
+  "title": "EntitiesSplitResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "split_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "event": {
+      "type": "object",
+      "x-reason": "the registry-log event as written (tks.split)"
+    },
+    "moved": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/Surface"
+      },
+      "maxItems": 50
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/Surface"
+      },
+      "maxItems": 50
+    },
+    "created": {
+      "type": "boolean"
+    },
+    "rebound": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "commitments": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "staged": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "commitments",
+        "staged"
+      ]
+    },
+    "rebind_needed": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "moved",
+    "rebound",
+    "receipt"
+  ],
+  "description": "result of entities.split"
+}

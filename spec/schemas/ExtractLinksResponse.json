@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ExtractLinksResponse.json",
+  "title": "ExtractLinksResponse",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "facts": {
+      "type": "array",
+      "items": {
+        "$ref": "RelationCandidate.json"
+      },
+      "maxItems": 200
+    },
+    "sentences_checked": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "no_links": {
+      "type": "boolean"
+    },
+    "step_token": {
+      "$ref": "Common.json#/$defs/StepToken"
+    },
+    "step": {
+      "$ref": "Common.json#/$defs/StepKey"
+    }
+  },
+  "required": [
+    "facts",
+    "sentences_checked"
+  ],
+  "description": "expected answer of an extract_links work item (the links step, graph / ontology 5): ONLY replaces / part_of / depends_on / related_to facts between named things, in the relations step's short format; sentences_checked = the number of candidate sentences the item listed (exact). An answer without a link needs no_links = true"
+}

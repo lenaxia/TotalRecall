@@ -1,0 +1,17 @@
+{
+  "action": "pray",
+  "allowed_values": [
+    "uses",
+    "owns",
+    "reports_to",
+    "member_of",
+    "status",
+    "target_date",
+    "replaces",
+    "part_of",
+    "depends_on",
+    "related_to"
+  ],
+  "suggested_value": "owns",
+  "instruction": "Use one of the allowed predicates; ownership changes use `owns`."
+}

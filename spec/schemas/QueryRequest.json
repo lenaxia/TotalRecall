@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/QueryRequest.json",
+  "title": "QueryRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "predicate": {
+      "$ref": "Common.json#/$defs/Predicate"
+    },
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "as_of": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "doc": {
+      "$ref": "Common.json#/$defs/DocSelector"
+    },
+    "include": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "doc"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "doc"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "include_unconfirmed": {
+      "type": "boolean"
+    },
+    "include_weak": {
+      "type": "boolean"
+    },
+    "limit": {
+      "$ref": "Common.json#/$defs/Limit"
+    },
+    "cursor": {
+      "$ref": "Common.json#/$defs/Cursor"
+    },
+    "compact": {
+      "type": "boolean",
+      "description": "retr3: drop the verbatim quotes (`quote`, `quotes`, `quote_truncated`) from every row, and make a search row's `text` its `summary`; for a call that only lists or counts"
+    },
+    "include_history": {
+      "type": "boolean",
+      "description": "docrev: also return rows a newer revision of their document withdrew (their quote is no longer in the current text); default false. They carry revision, older_revision and withdrawn_in_revision (docs/DOCUMENT_REVISIONS.md section 5)"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "description": "everything known about an entity (name, alias, first name), an unresolved surface or free text; include_unconfirmed defaults to true, include_weak to false"
+}

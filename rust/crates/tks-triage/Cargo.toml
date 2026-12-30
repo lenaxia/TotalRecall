@@ -1,0 +1,32 @@
+[package]
+name = "tks-triage"
+description = "The review queue of clarifications: groups, impact, decisions with audit and undo, packs, markdown round trip, post-apply promotion and re-binding. Port of tks/triage.py. Also the module promote_gate (tks/promote_gate.py, PG-1..PG-5), the crate tks-promote-gate until simp-c (SC-1)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-store = { workspace = true }
+tks-registry = { workspace = true }
+tks-ontology = { workspace = true }
+chrono = { workspace = true }
+tks-workspace = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-candidates = { workspace = true }
+tks-matcher = { workspace = true }
+tks-engine = { workspace = true }
+tks-owner-rule = { workspace = true }
+tks-validate = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+regex = { workspace = true }
+sha2 = { workspace = true }
+tks-dates = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,34 @@
+{
+  "questions": [
+    {
+      "id": "c0",
+      "text": "Sink Enjin (Service, 1 doc(s)). Answering promotes ~1 fact(s).",
+      "choices": [
+        "Alias of Sync Engine (0.90)",
+        "New Service",
+        "Noise / ignore",
+        "Skip"
+      ]
+    }
+  ],
+  "index": [
+    {
+      "id": "c0",
+      "members": [
+        "Sink Enjin"
+      ],
+      "head": "Sink Enjin",
+      "type_guess": "Service",
+      "choices": [
+        {
+          "label": "Alias of Sync Engine (0.90)",
+          "answer": "alias:ent_sync-engine"
+        },
+        {
+          "label": "Skip",
+          "answer": "skip"
+        }
+      ]
+    }
+  ]
+}

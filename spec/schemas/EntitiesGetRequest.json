@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EntitiesGetRequest.json",
+  "title": "EntitiesGetRequest",
+  "x-stability": "stable",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "$ref": "Common.json#/$defs/EntityId"
+        },
+        "as_of": {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        "include_unconfirmed": {
+          "type": "boolean"
+        },
+        "compact": {
+          "type": "boolean",
+          "description": "retr3: drop the verbatim quotes (`quote`, `quotes`, `quote_truncated`) from every row, and make a search row's `text` its `summary`; for a call that only lists or counts"
+        },
+        "doc": {
+          "$ref": "Common.json#/$defs/DocSelector"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "with `doc` (ONE document): what that revision (else the one current on as_of, else the current one) says about the entity or text, and what the current revision says: the revision page (tks.history.revision_page) instead of the entity page"
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "relations": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "actions": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "stale": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "decisions": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "risks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "timeline": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "documents": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "related": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "rows_per_doc": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 10000000
+            }
+          },
+          "description": "per-section caps of the page (defaults 10, 10, 2, 4, 4, 6, 8, 8; a surface page: documents 20, rows_per_doc 5); the default page is cut to 18,000 bytes, explicit limits only to `bytes` when given (EV-9)"
+        }
+      },
+      "required": [
+        "entity_id"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "surface": {
+          "$ref": "Common.json#/$defs/Surface"
+        },
+        "as_of": {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        "include_unconfirmed": {
+          "type": "boolean"
+        },
+        "compact": {
+          "type": "boolean",
+          "description": "retr3: drop the verbatim quotes (`quote`, `quotes`, `quote_truncated`) from every row, and make a search row's `text` its `summary`; for a call that only lists or counts"
+        },
+        "doc": {
+          "$ref": "Common.json#/$defs/DocSelector"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "with `doc` (ONE document): what that revision (else the one current on as_of, else the current one) says about the entity or text, and what the current revision says: the revision page (tks.history.revision_page) instead of the entity page"
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "relations": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "actions": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "stale": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "decisions": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "risks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "timeline": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "documents": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "related": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "rows_per_doc": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 10000000
+            }
+          },
+          "description": "per-section caps of the page (defaults 10, 10, 2, 4, 4, 6, 8, 8; a surface page: documents 20, rows_per_doc 5); the default page is cut to 18,000 bytes, explicit limits only to `bytes` when given (EV-9)"
+        }
+      },
+      "required": [
+        "surface"
+      ]
+    }
+  ],
+  "description": "by id, or by any registered surface form (name, alias, login, `Last, First`); the page options are optional"
+}

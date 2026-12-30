@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ValidationIssue.json",
+  "title": "ValidationIssue",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "path": {
+      "$ref": "Common.json#/$defs/JsonPointer"
+    },
+    "code": {
+      "$ref": "Common.json#/$defs/ErrorCode"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "error",
+        "warning"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "fix": {
+      "$ref": "FixHint.json"
+    }
+  },
+  "required": [
+    "path",
+    "code",
+    "severity",
+    "message",
+    "fix"
+  ],
+  "description": "one problem in a submitted payload; path points into the payload"
+}

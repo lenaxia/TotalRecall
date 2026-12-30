@@ -1,0 +1,23 @@
+[package]
+name = "tks-http"
+description = "The loopback HTTP RPC server of TKS Level 1: `POST /v1/<group>.<verb>` over any `tks_sdk::Api`, spec error envelope, bearer token, limits, graceful shutdown. Port of tks/http_server.py."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-sdk = { workspace = true }
+serde_json = { workspace = true }
+serde = { workspace = true }
+httparse = { workspace = true }
+subtle = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tks-store = { workspace = true }
+tks-workspace = { workspace = true }
+
+[lints]
+workspace = true

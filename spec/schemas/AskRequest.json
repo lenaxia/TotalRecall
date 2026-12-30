@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/AskRequest.json",
+  "title": "AskRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "predicate": {
+      "$ref": "Common.json#/$defs/Predicate"
+    },
+    "qualifiers": {
+      "$ref": "Qualifiers.json"
+    },
+    "as_of": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "via_object": {
+      "type": "boolean"
+    },
+    "include_unconfirmed": {
+      "type": "boolean"
+    },
+    "include_weak": {
+      "type": "boolean"
+    },
+    "compact": {
+      "type": "boolean",
+      "description": "retr3: drop the verbatim quotes (`quote`, `quotes`, `quote_truncated`) from every row, and make a search row's `text` its `summary`; for a call that only lists or counts"
+    },
+    "doc": {
+      "$ref": "Common.json#/$defs/DocSelector"
+    },
+    "include_history": {
+      "type": "boolean",
+      "description": "docrev: also return rows a newer revision of their document withdrew (their quote is no longer in the current text); default false. They carry revision, older_revision and withdrawn_in_revision (docs/DOCUMENT_REVISIONS.md section 5)"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "with a `doc` that names ONE document: fold only what that revision of it states (tks.history.rows_at_revision); with doc + as_of and no revision, the revision current on as_of is used"
+    }
+  },
+  "required": [
+    "subject",
+    "predicate"
+  ],
+  "description": "request of facts.ask"
+}

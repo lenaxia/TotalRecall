@@ -1,1 +1,0 @@
-so basically uh Courier status is on track according to this morning's check-in.

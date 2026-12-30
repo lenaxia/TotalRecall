@@ -1,0 +1,25 @@
+[package]
+name = "tks-passes-cli"
+description = "The multi-pass command line (`tks passes`, port of tks/cli/passes.py) as a library: run on a Workspace with its own output streams; and the argparse-tree parser of the CLIs."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-threads = { workspace = true }
+serde_json = { workspace = true }
+tks-autopromote = { workspace = true }
+tks-chunker = { workspace = true }
+tks-engine = { workspace = true }
+tks-owner-rule = { workspace = true }
+tks-passes = { workspace = true }
+tks-sdk = { workspace = true }
+tks-store = { workspace = true }
+tks-tasks = { workspace = true }
+tks-validate = { workspace = true }
+tks-workspace = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TasksReconcileResult.json",
+  "title": "TasksReconcileResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "documents_reconciled": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "facts_stored": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "facts_staged": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "records_stored": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "records_merged": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "derived_facts": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "clarifications_opened": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "owners_unverified": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "owners_fixed_by_layout": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "auto_decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/DecisionId"
+      },
+      "maxItems": 500
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "ValidationIssue.json"
+      },
+      "maxItems": 200
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "documents_reconciled",
+    "facts_stored",
+    "facts_staged",
+    "records_stored",
+    "records_merged",
+    "derived_facts",
+    "clarifications_opened",
+    "owners_unverified",
+    "owners_fixed_by_layout",
+    "auto_decisions",
+    "issues",
+    "receipt"
+  ],
+  "description": "result of tasks.reconcile"
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EntitiesMergeSuggestResult.json",
+  "title": "EntitiesMergeSuggestResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "$ref": "EntitySummary.json"
+          },
+          "b": {
+            "$ref": "EntitySummary.json"
+          },
+          "score": {
+            "$ref": "Common.json#/$defs/Confidence"
+          },
+          "band": {
+            "$ref": "Common.json#/$defs/Band"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "score",
+          "band",
+          "reasons"
+        ]
+      },
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "suggestions"
+  ],
+  "description": "result of entities.merge_suggest"
+}

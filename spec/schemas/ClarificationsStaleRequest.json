@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ClarificationsStaleRequest.json",
+  "title": "ClarificationsStaleRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "limit": {
+      "$ref": "Common.json#/$defs/Limit"
+    },
+    "cursor": {
+      "$ref": "Common.json#/$defs/Cursor"
+    }
+  },
+  "description": "request of clarifications.stale"
+}

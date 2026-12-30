@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DocumentsRevisionsResult.json",
+  "title": "DocumentsRevisionsResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "external_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "current_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "$ref": "DocumentRevision.json"
+      },
+      "maxItems": 1000
+    }
+  },
+  "required": [
+    "doc_id",
+    "external_key",
+    "current_revision",
+    "revisions"
+  ],
+  "description": "result of documents.revisions"
+}

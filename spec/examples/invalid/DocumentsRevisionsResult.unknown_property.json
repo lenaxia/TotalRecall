@@ -1,0 +1,34 @@
+{
+  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "external_key": "notes/2026-12-01-planning.md",
+  "current_revision": 2,
+  "revisions": [
+    {
+      "revision": 1,
+      "text_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "raw_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "anchor_date": "2026-12-01",
+      "ingested_at": "2026-12-08T19:14:11Z",
+      "supersedes_revision": null,
+      "chars": 31,
+      "current": false
+    },
+    {
+      "revision": 2,
+      "text_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "raw_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "anchor_date": "2026-12-09",
+      "ingested_at": "2026-12-08T19:14:11Z",
+      "supersedes_revision": 1,
+      "chars": 44,
+      "current": true,
+      "chunks": {
+        "new": 0,
+        "changed": 1,
+        "unchanged": 1,
+        "total": 2
+      }
+    }
+  ],
+  "zz_unknown_property": 1
+}

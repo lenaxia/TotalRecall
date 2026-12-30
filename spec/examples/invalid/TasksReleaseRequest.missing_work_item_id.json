@@ -1,0 +1,5 @@
+{
+  "lease_id": "lse_fedcba9876543210",
+  "reason": "too_large",
+  "idempotency_key": "idem-2026-12-08-0001"
+}

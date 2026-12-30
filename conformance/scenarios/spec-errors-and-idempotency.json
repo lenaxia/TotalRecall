@@ -1,0 +1,255 @@
+{
+ "derived_from": "spec/examples/scenarios/errors-and-idempotency.json",
+ "description": "Idempotent replay, key reuse with a different request, an expired lease, a read-only workspace.",
+ "kind": "spec-contract",
+ "name": "spec-errors-and-idempotency",
+ "reference": {
+  "status": "unsupported-by-reference"
+ },
+ "scenario_format": 1,
+ "setup": {
+  "description": "a fresh workspace at the spec's initial state (see the scenario's first step); registry and documents exactly as the steps create them"
+ },
+ "source_sha256": "d957ae8ab31208b8f69c4e70d89505823b61d9eae3cddb81f214ec67ea04d7d7",
+ "steps": [
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "chunks": 1,
+    "created": true,
+    "document": {
+     "age": "recent",
+     "byte_length": 2048,
+     "category_type": "meeting_notes",
+     "chunk_count": 2,
+     "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "created": "2026-12-01",
+     "date": "2026-12-01",
+     "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+     "edit_dates": [
+      "2026-12-01",
+      "2026-12-02"
+     ],
+     "external_key": "notes/2026-12-01-planning.md",
+     "fidelity": "STT_SUMMARY",
+     "flags": [],
+     "ingested_at": "2026-12-08T19:14:11Z",
+     "media_type": "text/markdown",
+     "modified": "2026-12-02",
+     "revision": 1,
+     "stage": "extracted",
+     "state": "active",
+     "title": "Planning sync",
+     "updated_at": "2026-12-08T19:14:11Z"
+    },
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000013",
+     "idempotency_key": "scn-0019-0000",
+     "replayed": false
+    },
+    "revision_changed": true
+   },
+   "n": 1,
+   "note": null,
+   "operation": "documents.put",
+   "reference": {
+    "closest_poc_op": "ingest_doc",
+    "covered_by": "poc-extract-and-ask#1",
+    "gaps": [
+     "G14",
+     "G07",
+     "G05",
+     "G12"
+    ],
+    "reason": "documents are files + manifest.json; no revisions, receipts or idempotency keys; returns a prompt",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "date": "2026-12-01",
+    "external_key": "notes/2026-12-01-planning.md",
+    "fidelity": "STT_SUMMARY",
+    "idempotency_key": "scn-0019-0000",
+    "text": "Planning sync 2026-12-01.\n\nPriya now owns the sync engine. Sink Enjin is down again.\n\nPriya will migrate the sync engine to the new queue by the 14th.\n"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": null,
+   "expected_response": {
+    "chunks": 1,
+    "created": true,
+    "document": {
+     "age": "recent",
+     "byte_length": 2048,
+     "category_type": "meeting_notes",
+     "chunk_count": 2,
+     "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "created": "2026-12-01",
+     "date": "2026-12-01",
+     "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+     "edit_dates": [
+      "2026-12-01",
+      "2026-12-02"
+     ],
+     "external_key": "notes/2026-12-01-planning.md",
+     "fidelity": "STT_SUMMARY",
+     "flags": [],
+     "ingested_at": "2026-12-08T19:14:11Z",
+     "media_type": "text/markdown",
+     "modified": "2026-12-02",
+     "revision": 1,
+     "stage": "extracted",
+     "state": "active",
+     "title": "Planning sync",
+     "updated_at": "2026-12-08T19:14:11Z"
+    },
+    "receipt": {
+     "at": "2026-12-08T19:14:11Z",
+     "audit_id": "aud_0000000000000013",
+     "idempotency_key": "scn-0019-0000",
+     "replayed": true
+    },
+    "revision_changed": true
+   },
+   "n": 2,
+   "note": "same key + same request: the original result, receipt.replayed=true, no second audit event",
+   "operation": "documents.put",
+   "reference": {
+    "closest_poc_op": "ingest_doc",
+    "covered_by": "poc-extract-and-ask#1",
+    "gaps": [
+     "G14",
+     "G07",
+     "G05",
+     "G12"
+    ],
+    "reason": "documents are files + manifest.json; no revisions, receipts or idempotency keys; returns a prompt",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "date": "2026-12-01",
+    "external_key": "notes/2026-12-01-planning.md",
+    "fidelity": "STT_SUMMARY",
+    "idempotency_key": "scn-0019-0000",
+    "text": "Planning sync 2026-12-01.\n\nPriya now owns the sync engine. Sink Enjin is down again.\n\nPriya will migrate the sync engine to the new queue by the 14th.\n"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": {
+    "code": "IDEMPOTENCY_MISMATCH",
+    "details": null,
+    "docs": null,
+    "issues": [],
+    "message": "this idempotency key was already used with a different request",
+    "retry_after_seconds": null,
+    "retryable": false
+   },
+   "expected_response": null,
+   "n": 3,
+   "note": "key reuse with a different body is an error, never a silent overwrite",
+   "operation": "documents.put",
+   "reference": {
+    "closest_poc_op": "ingest_doc",
+    "covered_by": "poc-extract-and-ask#1",
+    "gaps": [
+     "G05",
+     "G07",
+     "G12",
+     "G14"
+    ],
+    "reason": "documents are files + manifest.json; no revisions, receipts or idempotency keys; returns a prompt",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "date": "2026-12-01",
+    "external_key": "notes/2026-12-01-planning.md",
+    "fidelity": "STT_SUMMARY",
+    "idempotency_key": "scn-0019-0000",
+    "text": "different text"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "agent-a",
+   "expected_error": {
+    "code": "LEASE_EXPIRED",
+    "details": {
+     "current_step": null,
+     "expired_at": "2026-12-08T19:44:11Z",
+     "held": null,
+     "lease_id": "lse_fedcba9876543210",
+     "path": null,
+     "state": "pending",
+     "work_item_id": "wi_1357913579abcdef"
+    },
+    "docs": null,
+    "issues": [],
+    "message": "the lease lapsed at 2026-12-08T19:44:11Z; the item is back in the pool",
+    "retry_after_seconds": null,
+    "retryable": false
+   },
+   "expected_response": null,
+   "n": 4,
+   "note": "the worker discards its answer and calls tasks.next",
+   "operation": "tasks.heartbeat",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": "poc-work-item-leases#7",
+    "gaps": [
+     "G03"
+    ],
+    "reason": "no leases",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "idempotency_key": "scn-9001-0000",
+    "lease_id": "lse_fedcba9876543210",
+    "work_item_id": "wi_1357913579abcdef"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  },
+  {
+   "caller": "jvalden",
+   "expected_error": {
+    "code": "READ_ONLY",
+    "details": null,
+    "docs": null,
+    "issues": [],
+    "message": "the workspace is open read-only",
+    "retry_after_seconds": null,
+    "retryable": false
+   },
+   "expected_response": null,
+   "n": 5,
+   "note": "mutations fail on a read-only workspace",
+   "operation": "documents.delete",
+   "reference": {
+    "closest_poc_op": null,
+    "covered_by": null,
+    "gaps": [
+     "G11",
+     "G14",
+     "G22"
+    ],
+    "reason": "no delete; no read-only error code",
+    "status": "unsupported-by-reference"
+   },
+   "request": {
+    "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+    "idempotency_key": "scn-9002-0000",
+    "reason": "wrong file"
+   },
+   "state_after": null,
+   "state_after_note": "defined by the implementation under test via its export; the reference cannot produce it"
+  }
+ ]
+}

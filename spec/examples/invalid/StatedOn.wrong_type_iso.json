@@ -1,0 +1,11 @@
+{
+  "iso": 12345,
+  "start": "2027-09-01",
+  "end": "2027-12-31",
+  "precision": "period",
+  "confidence": "low",
+  "basis": "when_column",
+  "raw": "Late 2027",
+  "reported_on": "2028-06-01",
+  "extracted_valid_from": "2028-06-01"
+}

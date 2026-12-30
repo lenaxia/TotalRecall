@@ -1,0 +1,6 @@
+{
+  "idempotency_key": 12345,
+  "replayed": false,
+  "audit_id": "aud_0011223344556677",
+  "at": "2026-12-08T19:14:11Z"
+}

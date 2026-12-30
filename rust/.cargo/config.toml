@@ -1,0 +1,10 @@
+# Workspace build configuration (R-1 integrator, 2026-12-14).
+[env]
+# The bundled SQLite without the extensions TKS never uses (no FTS, R-tree, dbstat, soundex, loadable extensions; checked against the DDL,
+# every crate and the live / 1k / 3k databases: no virtual table exists). JSON1 and STAT4 stay. Saves 0.56 MB of the shipped binary at the
+# same read latency (diff/bench.py); refusing load_extension also closes a code-loading path.
+# CO-1 (asks-cold, 2026-12-22): SQLITE_TEMP_STORE=2, temporary files in memory unless a connection asks otherwise. The sorter of a large
+# ORDER BY (the commitment reads of `commitments.asks`) spilled to /var/tmp, and on a host whose other users keep the page cache full of
+# dirty pages each spill write waited in the kernel's writeback throttle (balance_dirty_pages): 1.3 s of CPU took 12-28 s. The
+# databases are tens of MB, so an in-memory sort costs at most that much memory.
+LIBSQLITE3_FLAGS = "-DSQLITE_TEMP_STORE=2 -USQLITE_ENABLE_FTS3 -USQLITE_ENABLE_FTS3_PARENTHESIS -USQLITE_ENABLE_FTS5 -USQLITE_ENABLE_RTREE -USQLITE_ENABLE_DBSTAT_VTAB -USQLITE_ENABLE_LOAD_EXTENSION -DSQLITE_OMIT_LOAD_EXTENSION -USQLITE_SOUNDEX"

@@ -1,0 +1,17 @@
+{
+  "split_id": 12345,
+  "moved": [
+    "Atlas API"
+  ],
+  "rebound": {
+    "commitments": 2,
+    "staged": 0
+  },
+  "rebind_needed": true,
+  "receipt": {
+    "idempotency_key": "idem-2026-12-08-0001",
+    "replayed": false,
+    "audit_id": "aud_0011223344556677",
+    "at": "2026-12-08T19:14:11Z"
+  }
+}

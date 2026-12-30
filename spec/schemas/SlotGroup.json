@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/SlotGroup.json",
+  "title": "SlotGroup",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "slot": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 420
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "subject_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "predicate": {
+      "type": "string",
+      "enum": [
+        "status",
+        "target_date"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "RESOLVED",
+        "CONTESTED",
+        "ONLY_EVIDENCE",
+        "DECOMPOSED",
+        "NO_EVIDENCE"
+      ]
+    },
+    "answer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "warning": {
+      "$ref": "AskWarning.json"
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "$ref": "SlotValue.json"
+      },
+      "maxItems": 200
+    }
+  },
+  "required": [
+    "slot",
+    "subject",
+    "subject_name",
+    "predicate",
+    "status",
+    "values"
+  ],
+  "description": "the slot of a recency-first predicate (status, target_date) found by a query or a search, with the fold status over the confirmed facts and EVERY known value, resolved and staged, newest first; `answer` only when RESOLVED"
+}

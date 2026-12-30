@@ -1,0 +1,962 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Common.json",
+  "title": "Common",
+  "description": "shared primitives and closed enums (definitions library)",
+  "$defs": {
+    "Timestamp": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 32,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+      "format": "date-time",
+      "description": "RFC 3339 UTC, always with a trailing Z"
+    },
+    "IsoDate": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date",
+      "description": "ISO 8601 calendar date"
+    },
+    "Sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "lower-case hex SHA-256"
+    },
+    "IdempotencyKey": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+      "description": "caller-chosen key; same key + same request = same result"
+    },
+    "Confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "Count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "Limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "DocSelector": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true
+        }
+      ],
+      "description": "P7-50: a document id (a trailing `.md` is not part of it), words of a title (all words must match), or a LIST of those (ids and title words may be mixed; the union is selected). Text that matches no document selects nothing (never every document)"
+    },
+    "Cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "opaque; pass back unchanged"
+    },
+    "Slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63,
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+    },
+    "Surface": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^\\S(.*\\S)?$",
+      "description": "a name exactly as written in a document; single line, trimmed"
+    },
+    "Quote": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "verbatim span of the source text (whitespace-normalised comparison)"
+    },
+    "ShortText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "LongText": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 20000
+    },
+    "SlotKey": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 400,
+      "description": "subject|predicate|k=v,k=v (canonical, sorted qualifiers)"
+    },
+    "JsonPointer": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 300,
+      "pattern": "^(/[^/]*)*$"
+    },
+    "RegistryEventId": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 80,
+      "pattern": "^[a-z][a-z0-9]*-[0-9a-f]{1,64}$",
+      "description": "a registry-log event: `rev-` + 24 hex (envelope v2), or the writer's own id (`junk-`); docs/DECISIONS.md RE-1"
+    },
+    "WorkspaceId": {
+      "type": "string",
+      "minLength": 19,
+      "maxLength": 19,
+      "pattern": "^ws_[0-9a-f]{16}$",
+      "description": "`ws_` + 16 lower-case hex"
+    },
+    "DocId": {
+      "type": "string",
+      "minLength": 28,
+      "maxLength": 28,
+      "pattern": "^doc_[0-9a-f]{24}$",
+      "description": "`doc_` + 24 lower-case hex"
+    },
+    "ChunkId": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^chk_[0-9a-f]{16}$",
+      "description": "`chk_` + 16 lower-case hex"
+    },
+    "FactId": {
+      "type": "string",
+      "minLength": 28,
+      "maxLength": 28,
+      "pattern": "^fct_[0-9a-f]{24}$",
+      "description": "`fct_` + 24 lower-case hex"
+    },
+    "ClaimKey": {
+      "type": "string",
+      "minLength": 28,
+      "maxLength": 28,
+      "pattern": "^clm_[0-9a-f]{24}$",
+      "description": "`clm_` + 24 lower-case hex"
+    },
+    "StagedFactId": {
+      "type": "string",
+      "minLength": 28,
+      "maxLength": 28,
+      "pattern": "^stg_[0-9a-f]{24}$",
+      "description": "`stg_` + 24 lower-case hex"
+    },
+    "CommitmentId": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^cmt_[0-9a-f]{16}$",
+      "description": "`cmt_` + 16 lower-case hex"
+    },
+    "ClarificationGroupId": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^clg_[0-9a-f]{16}$",
+      "description": "`clg_` + 16 lower-case hex"
+    },
+    "DecisionId": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^dec_[0-9a-f]{16}$",
+      "description": "`dec_` + 16 lower-case hex"
+    },
+    "WorkItemId": {
+      "type": "string",
+      "minLength": 19,
+      "maxLength": 19,
+      "pattern": "^wi_[0-9a-f]{16}$",
+      "description": "`wi_` + 16 lower-case hex"
+    },
+    "LeaseId": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^lse_[0-9a-f]{16}$",
+      "description": "`lse_` + 16 lower-case hex"
+    },
+    "TermId": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^trm_[0-9a-f]{16}$",
+      "description": "`trm_` + 16 lower-case hex"
+    },
+    "AuditId": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^aud_[0-9a-f]{16}$",
+      "description": "`aud_` + 16 lower-case hex"
+    },
+    "LookupRequestId": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^lkq_[0-9a-f]{16}$",
+      "description": "`lkq_` + 16 lower-case hex"
+    },
+    "ExportId": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^exp_[0-9a-f]{16}$",
+      "description": "`exp_` + 16 lower-case hex"
+    },
+    "EntityId": {
+      "type": "string",
+      "minLength": 6,
+      "maxLength": 68,
+      "pattern": "^ent_[a-z0-9][a-z0-9-]{1,63}$",
+      "description": "`ent_` + human slug (the one id class a person chooses)"
+    },
+    "EntityType": {
+      "type": "string",
+      "enum": [
+        "Person",
+        "Team",
+        "Service",
+        "Project",
+        "Concept"
+      ]
+    },
+    "TypeGuess": {
+      "type": "string",
+      "enum": [
+        "Person",
+        "Team",
+        "Service",
+        "Project",
+        "Concept",
+        "unknown"
+      ],
+      "description": "an extractor's type guess"
+    },
+    "Predicate": {
+      "type": "string",
+      "enum": [
+        "uses",
+        "owns",
+        "reports_to",
+        "member_of",
+        "status",
+        "target_date",
+        "replaces",
+        "part_of",
+        "depends_on",
+        "related_to"
+      ]
+    },
+    "ExtractAssertionMode": {
+      "type": "string",
+      "enum": [
+        "FORWARD_DECISION",
+        "OBSERVATION",
+        "BACKGROUND_RESTATEMENT",
+        "HEDGED",
+        "CONDITIONAL"
+      ],
+      "description": "modes a model may emit (removals use retracts=true)"
+    },
+    "AssertionMode": {
+      "type": "string",
+      "enum": [
+        "FORWARD_DECISION",
+        "OBSERVATION",
+        "BACKGROUND_RESTATEMENT",
+        "HEDGED",
+        "CONDITIONAL",
+        "RETRACTION"
+      ]
+    },
+    "TimeResolution": {
+      "type": "string",
+      "enum": [
+        "EXPLICIT_DATE",
+        "RELATIVE_RESOLVED",
+        "DEFAULTED_TO_OBSERVED",
+        "UNKNOWN"
+      ]
+    },
+    "Fidelity": {
+      "type": "string",
+      "enum": [
+        "DESIGN_DOC",
+        "RAW_TRANSCRIPT",
+        "STT_SUMMARY",
+        "DERIVED"
+      ],
+      "description": "how trustworthy the source form is; higher wins absent an explicit supersession edge"
+    },
+    "DateConfidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "DateDirection": {
+      "type": "string",
+      "enum": [
+        "past",
+        "future",
+        "unknown"
+      ]
+    },
+    "DocFlag": {
+      "type": "string",
+      "enum": [
+        "possible_hr",
+        "sensitive",
+        "draft",
+        "generated"
+      ],
+      "x-extensible": true
+    },
+    "DocState": {
+      "type": "string",
+      "enum": [
+        "active",
+        "deleted"
+      ]
+    },
+    "DocAge": {
+      "type": "string",
+      "enum": [
+        "recent",
+        "old",
+        "unknown"
+      ]
+    },
+    "MediaType": {
+      "type": "string",
+      "enum": [
+        "text/plain",
+        "text/markdown",
+        "text/html"
+      ]
+    },
+    "CategoryType": {
+      "type": "string",
+      "enum": [
+        "meeting_notes",
+        "email_thread",
+        "ticket",
+        "design_doc",
+        "plan_or_schedule",
+        "status_report",
+        "chat",
+        "contract",
+        "log_or_alert",
+        "other"
+      ],
+      "x-extensible": true
+    },
+    "ItemKind": {
+      "type": "string",
+      "enum": [
+        "actions",
+        "decisions",
+        "blockers",
+        "milestones",
+        "events",
+        "risks",
+        "ownership",
+        "dependencies",
+        "status_changes",
+        "dates"
+      ]
+    },
+    "RecordKind": {
+      "type": "string",
+      "enum": [
+        "action",
+        "decision",
+        "blocker",
+        "milestone",
+        "event",
+        "risk"
+      ]
+    },
+    "RecordStatus": {
+      "type": "string",
+      "enum": [
+        "open",
+        "done",
+        "blocked",
+        "planned",
+        "hedged"
+      ]
+    },
+    "TermKind": {
+      "type": "string",
+      "enum": [
+        "person",
+        "team",
+        "service",
+        "project",
+        "concept",
+        "place",
+        "date_term",
+        "unknown"
+      ]
+    },
+    "DefinitionForm": {
+      "type": "string",
+      "enum": [
+        "explicit",
+        "inferred"
+      ]
+    },
+    "WorkItemKind": {
+      "type": "string",
+      "enum": [
+        "categorize_document",
+        "extract_chunk",
+        "review_chunk",
+        "extract_relations",
+        "extract_links",
+        "lookup",
+        "clarify_group",
+        "derive"
+      ]
+    },
+    "WorkItemState": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "blocked",
+        "leased",
+        "submitted",
+        "needs_attention",
+        "cancelled",
+        "superseded"
+      ],
+      "description": "pending (available); leased (one worker holds it); submitted (= DONE: an answer was accepted); needs_attention (= DEAD: attempts reached max_attempts, or released as cannot_do/too_large/privacy_block; not served until tasks.requeue); cancelled; blocked and superseded are spec-only (the POC serves only the document's current step)"
+    },
+    "ReleaseReason": {
+      "type": "string",
+      "enum": [
+        "submitted",
+        "expired",
+        "cannot_do",
+        "too_large",
+        "privacy_block",
+        "error",
+        "cancelled_by_user",
+        "attempts_exhausted"
+      ],
+      "description": "why a lease ended (stored; the caller-supplied subset is tasks.release.reason)"
+    },
+    "ChunkKind": {
+      "type": "string",
+      "enum": [
+        "prose",
+        "list",
+        "table",
+        "message",
+        "quote",
+        "heading",
+        "meta"
+      ]
+    },
+    "ProvenanceActorKind": {
+      "type": "string",
+      "enum": [
+        "human",
+        "auto",
+        "source",
+        "derived"
+      ]
+    },
+    "DecisionBasis": {
+      "type": "string",
+      "enum": [
+        "human_stated",
+        "source_record",
+        "agent_suggestion",
+        "rule_match",
+        "derivation"
+      ]
+    },
+    "DecisionAction": {
+      "type": "string",
+      "enum": [
+        "alias",
+        "new_entity",
+        "noise",
+        "merge",
+        "retype",
+        "confirm",
+        "dismiss_claim",
+        "restore_claim",
+        "revert"
+      ]
+    },
+    "DecisionState": {
+      "type": "string",
+      "enum": [
+        "active",
+        "reverted",
+        "contradicted"
+      ]
+    },
+    "ClientKind": {
+      "type": "string",
+      "enum": [
+        "human",
+        "agent",
+        "script",
+        "system"
+      ]
+    },
+    "Backend": {
+      "type": "string",
+      "enum": [
+        "sqlite",
+        "postgres"
+      ]
+    },
+    "QueryMatch": {
+      "type": "string",
+      "enum": [
+        "entity",
+        "alias",
+        "surface",
+        "likely_variant",
+        "possible_variant",
+        "quote"
+      ]
+    },
+    "Band": {
+      "type": "string",
+      "enum": [
+        "likely_variant",
+        "possible_variant",
+        "new_concept"
+      ]
+    },
+    "AnswerStatus": {
+      "type": "string",
+      "enum": [
+        "RESOLVED",
+        "CONTESTED",
+        "DECOMPOSED",
+        "SET",
+        "ONLY_EVIDENCE",
+        "NO_EVIDENCE"
+      ]
+    },
+    "StagedStatus": {
+      "type": "string",
+      "enum": [
+        "open",
+        "promoted",
+        "rejected"
+      ]
+    },
+    "StagedReason": {
+      "type": "string",
+      "enum": [
+        "unresolved_endpoint",
+        "type_conflict",
+        "date_unresolved",
+        "held"
+      ],
+      "description": "why a claim is staged: an endpoint did not resolve, an endpoint type violates the predicate, a target_date could not be resolved to a day, or it is held on purpose (derived; later closure possible / stale context)"
+    },
+    "StagedFlag": {
+      "type": "string",
+      "enum": [
+        "surface_composed",
+        "rephrased_to_dodge_type",
+        "derived",
+        "date_unresolved",
+        "stale_context",
+        "later_closure_possible",
+        "date_precision:month",
+        "date_precision:quarter",
+        "date_precision:half",
+        "date_precision:period",
+        "date_precision:year",
+        "pass:relations",
+        "pass:links"
+      ],
+      "x-extensible": true,
+      "description": "flags on staged facts and retrieval rows; date_precision:<p> marks a month/quarter/half/period/year reference (a span, not a day); flags prefixed `pass:` are internal provenance flags (`pass:relations` = found by the relations step, `pass:links` = by the links step), kept on rows and values, ignorable"
+    },
+    "FactFlag": {
+      "type": "string",
+      "enum": [
+        "derived",
+        "date_precision:month",
+        "date_precision:quarter",
+        "date_precision:half",
+        "date_precision:period",
+        "date_precision:year"
+      ],
+      "x-extensible": true,
+      "description": "flags a confirmed fact keeps from staging (the hold flags cannot occur: held facts are never promoted)"
+    },
+    "ValueFlag": {
+      "type": "string",
+      "enum": [
+        "surface_composed",
+        "rephrased_to_dodge_type",
+        "derived",
+        "date_unresolved",
+        "stale_context",
+        "later_closure_possible",
+        "date_precision:month",
+        "date_precision:quarter",
+        "date_precision:half",
+        "date_precision:period",
+        "date_precision:year",
+        "pass:relations",
+        "pass:links",
+        "unconfirmed"
+      ],
+      "x-extensible": true,
+      "description": "flags on one entry of a SlotGroup / `values` list: the staged flags as stored, `derived` (fidelity DERIVED), `unconfirmed` (a staged fact), `stale_context` (the source document is tagged old); a flag prefixed `pass:` is an internal provenance flag (`pass:relations`), kept as stored"
+    },
+    "ValueRole": {
+      "type": "string",
+      "enum": [
+        "current",
+        "superseded",
+        "contested",
+        "evidence",
+        "unconfirmed",
+        "retraction"
+      ],
+      "description": "what a known value is to the fold of its slot: current (the winner), superseded (shadowed by it), contested (a side of a CONTESTED slot), evidence (restatement, hedged, conditional or unknown time: decides nothing), unconfirmed (a staged fact: never decides), \n          retraction (retr3, a set predicate: the fact that took a member out). For a set predicate `current` is a live member and `superseded` an earlier event of a member"
+    },
+    "DatePrecision": {
+      "type": "string",
+      "enum": [
+        "day",
+        "month",
+        "quarter",
+        "half",
+        "period",
+        "year"
+      ],
+      "description": "granularity of a resolved date; anything but day names a span whose ISO value is its first day (period = early/mid/late/end of a month)"
+    },
+    "LayoutKind": {
+      "type": "string",
+      "enum": [
+        "trailing_metadata",
+        "owner_column_table",
+        "owner_first_list",
+        "heading_owner_sections"
+      ],
+      "x-extensible": true,
+      "description": "layout detectors (open: new detectors may appear)"
+    },
+    "CommitmentFlag": {
+      "type": "string",
+      "enum": [
+        "owner_unverified",
+        "owner_inferred_author",
+        "owner_tbd",
+        "owner_composite",
+        "due_resolved_postpass",
+        "due_period",
+        "status_later_entry",
+        "review_corrected"
+      ],
+      "x-extensible": true,
+      "description": "owner_unverified: the owner surface was not supported by the text (owner null, kept in owner_provenance.owner_dropped); owner_inferred_author: the owner is the AUTHOR of the correspondence block the record's first-person quote sits in, inferred by code (owner_provenance holds the basis); owner_tbd: the owner text was a placeholder (TBD, unassigned, ...): owner null, counted apart from an absent owner; owner_composite: the owner text names several owners (`A / B`, `A and B`, `A, B, C`): kept as written, never merged with one of them, the component surfaces are in owner_provenance.owner_components; due_resolved_postpass: `due` is a day the post-pass resolved for a day-level phrase (tomorrow, by Friday, EOD today) against the block / meeting / document date (date_basis.basis relative_to_block | relative_to_meeting | relative_to_doc); due_period: the text names a PERIOD (next week, Q3, end of month): due stays null and date_basis.period / precision hold it; status_later_entry (XF-5): an action or blocker of a thread took the status of the latest dated entry that reports on the same work item; review_corrected (XF-7): the independent reviewer corrected a field (old and new value kept)"
+    },
+    "OwnerFixedBy": {
+      "type": "string",
+      "enum": [
+        "layout"
+      ],
+      "x-extensible": true
+    },
+    "ProjectBasis": {
+      "type": "string",
+      "enum": [
+        "subject",
+        "own",
+        "lead_in",
+        "section",
+        "document",
+        "body"
+      ],
+      "description": "XF-1: which part of the document named a record's project: its subject (a Project), its own words, its list's lead-in line, a heading above it, the document's title, or the document body (the only project it names)"
+    },
+    "StepToken": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 8,
+      "pattern": "^[0-9a-f]{8}$",
+      "description": "identity of the document's CURRENT step; changes whenever a step is accepted or reopened. On tasks.submit the request argument wins over a step_token inside the answer; when both are given and differ the call is STEP_TOKEN_MISMATCH"
+    },
+    "StepKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z_]+(:c\\d{3,4})?$",
+      "description": "`<kind>` or `<kind>:<chunk label>`, e.g. extract_chunk:c003"
+    },
+    "GuideVersion": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 40,
+      "pattern": "^\\d+\\.[0-9a-f]{6}$",
+      "description": "`<guide revision>.<6 hex of the guide body hash>`"
+    },
+    "SourceKind": {
+      "type": "string",
+      "enum": [
+        "people_directory",
+        "org_tree",
+        "wiki",
+        "tracker",
+        "glossary",
+        "other"
+      ]
+    },
+    "SourceTransport": {
+      "type": "string",
+      "enum": [
+        "queue",
+        "file",
+        "exec",
+        "module",
+        "llm"
+      ]
+    },
+    "Trust": {
+      "type": "string",
+      "enum": [
+        "authoritative",
+        "advisory",
+        "weak"
+      ]
+    },
+    "SendContext": {
+      "type": "string",
+      "enum": [
+        "none",
+        "surface_only",
+        "quote"
+      ]
+    },
+    "LookupOp": {
+      "type": "string",
+      "enum": [
+        "resolve",
+        "scope",
+        "define",
+        "describe"
+      ]
+    },
+    "ScopeKind": {
+      "type": "string",
+      "enum": [
+        "org_of",
+        "team_of",
+        "group",
+        "project",
+        "custom"
+      ]
+    },
+    "ReviewKind": {
+      "type": "string",
+      "enum": [
+        "clarification_group",
+        "contested_slot",
+        "type_conflict",
+        "auto_review",
+        "stale_decision",
+        "held_fact"
+      ]
+    },
+    "GroupKind": {
+      "type": "string",
+      "enum": [
+        "any",
+        "person",
+        "service",
+        "project",
+        "team",
+        "concept",
+        "unknown",
+        "commitment",
+        "all"
+      ]
+    },
+    "AutoState": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "confirmed",
+        "reverted",
+        "auto_contradicted",
+        "contradicted"
+      ]
+    },
+    "RecordType": {
+      "type": "string",
+      "enum": [
+        "workspace",
+        "document",
+        "entity",
+        "decision",
+        "fact",
+        "staged_fact",
+        "commitment",
+        "term_evidence",
+        "external_ref",
+        "audit_event"
+      ]
+    },
+    "DocStage": {
+      "type": "string",
+      "enum": [
+        "unplanned",
+        "categorized",
+        "extracted",
+        "reviewed",
+        "reconciled"
+      ]
+    },
+    "AuditType": {
+      "type": "string",
+      "enum": [
+        "workspace_created",
+        "workspace_migrated",
+        "document_put",
+        "document_deleted",
+        "document_flagged",
+        "work_item_planned",
+        "work_item_leased",
+        "work_item_submitted",
+        "work_item_rejected",
+        "work_item_released",
+        "work_item_reopened",
+        "lease_expired",
+        "reconcile_run",
+        "decision_applied",
+        "decision_reverted",
+        "claim_dismissed",
+        "claim_restored",
+        "entity_created",
+        "entity_retyped",
+        "auto_run",
+        "source_lookup",
+        "source_answer",
+        "export",
+        "import"
+      ],
+      "x-extensible": true
+    },
+    "OperationId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 60,
+      "pattern": "^[a-z_]+\\.[a-z_]+$"
+    },
+    "ErrorCode": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 48,
+      "pattern": "^[A-Z][A-Z0-9_]{2,47}$",
+      "description": "member of spec/errors.json"
+    },
+    "StaleReason": {
+      "type": "string",
+      "enum": [
+        "alias_added_elsewhere",
+        "entity_retyped",
+        "surface_gone",
+        "source_changed",
+        "evidence_contradicted"
+      ]
+    },
+    "Attributes": {
+      "type": "object",
+      "maxProperties": 50,
+      "x-reason": "source-defined attributes; scalar or list-of-scalar values only",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 500
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "maxItems": 50
+          }
+        ]
+      }
+    },
+    "ChunkLabel": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 5,
+      "pattern": "^c\\d{3,4}$",
+      "description": "short per-document label shown to models; the core maps it to a chunk_id"
+    },
+    "VerifyCheck": {
+      "type": "string",
+      "enum": [
+        "ids_rehash",
+        "event_replay",
+        "foreign_keys",
+        "orphan_rows",
+        "invariants",
+        "storage_version"
+      ]
+    },
+    "ResponseId": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^rsp_[0-9a-f]{16}$",
+      "description": "`rsp_` + 16 hex: one stored submission"
+    }
+  }
+}

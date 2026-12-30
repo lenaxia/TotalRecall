@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EntitiesAliasRemoveResult.json",
+  "title": "EntitiesAliasRemoveResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "removal_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "event": {
+      "type": "object",
+      "x-reason": "the registry-log event as written (tks.alias_guard)"
+    },
+    "removed": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/Surface"
+      },
+      "maxItems": 50
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/Surface"
+      },
+      "maxItems": 50
+    },
+    "unbound": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "commitments": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "maxItems": 1000
+        },
+        "staged": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "commitments",
+        "staged"
+      ]
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "removed",
+    "missing",
+    "unbound",
+    "receipt"
+  ],
+  "description": "result of entities.alias_remove"
+}

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/FactsDescribeResult.json",
+  "title": "FactsDescribeResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "fact": {
+      "oneOf": [
+        {
+          "$ref": "Fact.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "staged_fact": {
+      "oneOf": [
+        {
+          "$ref": "StagedFact.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claim_key": {
+          "$ref": "Common.json#/$defs/ClaimKey"
+        },
+        "dismissed": {
+          "type": "boolean"
+        },
+        "corroborating_fact_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/FactId"
+          },
+          "maxItems": 100
+        },
+        "signature": {
+          "oneOf": [
+            {
+              "$ref": "ClaimSignature.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "claim_key",
+        "dismissed",
+        "corroborating_fact_ids",
+        "signature"
+      ]
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "Decision.json"
+      },
+      "maxItems": 20
+    },
+    "slot_values": {
+      "oneOf": [
+        {
+          "$ref": "SlotGroup.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "fact",
+    "staged_fact",
+    "claim",
+    "decisions"
+  ],
+  "description": "result of facts.describe"
+}

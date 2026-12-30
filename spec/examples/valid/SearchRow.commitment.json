@@ -1,0 +1,30 @@
+{
+  "kind": "commitment",
+  "id": "cmt_0123456789abcdef",
+  "score": 12.6858,
+  "complete": true,
+  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "doc_title": "Planning sync",
+  "doc_date": "2026-12-01",
+  "doc_kind": "STT_SUMMARY",
+  "date": "2026-12-01",
+  "text": "Priya now owns the sync engine.",
+  "quote": "Priya now owns the sync engine.",
+  "summary": "ent_priya owns ent_sync-engine",
+  "confirmed": true,
+  "flags": [
+    "owner_unverified"
+  ],
+  "matched": {
+    "units": [
+      "sync engine"
+    ],
+    "via_registry": [],
+    "via_entity": []
+  },
+  "record_kind": "action",
+  "status": "open",
+  "due": "2026-12-14",
+  "owner_entity_id": "ent_priya",
+  "owner_surface": "Priya"
+}

@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Fact.json",
+  "title": "Fact",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "fact_id": {
+      "$ref": "Common.json#/$defs/FactId"
+    },
+    "claim_key": {
+      "$ref": "Common.json#/$defs/ClaimKey"
+    },
+    "slot_key": {
+      "$ref": "Common.json#/$defs/SlotKey"
+    },
+    "subject": {
+      "$ref": "Common.json#/$defs/EntityId"
+    },
+    "predicate": {
+      "$ref": "Common.json#/$defs/Predicate"
+    },
+    "qualifiers": {
+      "$ref": "Qualifiers.json"
+    },
+    "object": {
+      "$ref": "FactObject.json"
+    },
+    "valid_from": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "valid_to": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "observed_at": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "ingested_at": {
+      "$ref": "Common.json#/$defs/Timestamp"
+    },
+    "assertion_mode": {
+      "$ref": "Common.json#/$defs/AssertionMode"
+    },
+    "time_resolution": {
+      "$ref": "Common.json#/$defs/TimeResolution"
+    },
+    "fidelity": {
+      "$ref": "Common.json#/$defs/Fidelity"
+    },
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "spans": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/Quote"
+      },
+      "minItems": 1,
+      "maxItems": 5
+    },
+    "extractor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "ontology_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/FactFlag"
+      },
+      "minItems": 0,
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "supersedes": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 410,
+      "pattern": "^(none|slot|slot:[^\\s]{3,400})$",
+      "description": "none | slot (same slot) | slot:<target slot_key> (cross-slot decomposition)"
+    },
+    "date_basis": {
+      "oneOf": [
+        {
+          "$ref": "DateBasis.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "date_confidence": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/DateConfidence"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "derived_from": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "Common.json#/$defs/CommitmentId"
+      },
+      "minItems": 1,
+      "maxItems": 20
+    },
+    "dismissed": {
+      "type": "boolean"
+    },
+    "loose_links": {
+      "type": "array",
+      "items": {
+        "$ref": "LooseLink.json"
+      },
+      "maxItems": 5
+    }
+  },
+  "required": [
+    "fact_id",
+    "claim_key",
+    "slot_key",
+    "subject",
+    "predicate",
+    "qualifiers",
+    "object",
+    "valid_from",
+    "valid_to",
+    "observed_at",
+    "ingested_at",
+    "assertion_mode",
+    "time_resolution",
+    "fidelity",
+    "doc_id",
+    "revision",
+    "spans",
+    "extractor",
+    "ontology_version",
+    "flags",
+    "supersedes",
+    "date_basis",
+    "date_confidence",
+    "derived_from",
+    "dismissed",
+    "loose_links"
+  ],
+  "description": "a confirmed claim: resolved, type-valid endpoints; append-only; truth is computed by the fold"
+}

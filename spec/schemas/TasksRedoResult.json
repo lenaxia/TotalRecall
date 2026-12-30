@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TasksRedoResult.json",
+  "title": "TasksRedoResult",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "work_item_id": {
+      "$ref": "Common.json#/$defs/WorkItemId"
+    },
+    "state": {
+      "$ref": "Common.json#/$defs/WorkItemState"
+    },
+    "moved_response_id": {
+      "$ref": "Common.json#/$defs/ResponseId"
+    },
+    "dependents": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/WorkItemId"
+      },
+      "maxItems": 1000
+    },
+    "reconcile_stale": {
+      "type": "boolean"
+    },
+    "step_token": {
+      "$ref": "Common.json#/$defs/StepToken"
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "work_item_id",
+    "state",
+    "moved_response_id",
+    "dependents",
+    "reconcile_stale",
+    "step_token",
+    "receipt"
+  ],
+  "description": "result of tasks.redo"
+}

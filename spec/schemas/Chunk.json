@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Chunk.json",
+  "title": "Chunk",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "chunk_id": {
+      "$ref": "Common.json#/$defs/ChunkId"
+    },
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "index": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "kind": {
+      "$ref": "Common.json#/$defs/ChunkKind"
+    },
+    "start": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "end": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "own_start": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "context_header": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "continued": {
+      "type": "boolean"
+    },
+    "rows": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "start": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "end": {
+            "$ref": "Common.json#/$defs/Count"
+          }
+        },
+        "required": [
+          "n",
+          "start",
+          "end"
+        ]
+      },
+      "maxItems": 2000
+    },
+    "layout_hints": {
+      "type": "array",
+      "items": {
+        "$ref": "LayoutHint.json"
+      },
+      "maxItems": 10
+    },
+    "label": {
+      "$ref": "Common.json#/$defs/ChunkLabel"
+    }
+  },
+  "required": [
+    "chunk_id",
+    "doc_id",
+    "label",
+    "revision",
+    "index",
+    "kind",
+    "start",
+    "end",
+    "own_start",
+    "context_header",
+    "continued",
+    "rows",
+    "layout_hints"
+  ],
+  "description": "contiguous slice [start,end) of a document revision; own_start marks where new material begins"
+}

@@ -1,0 +1,34 @@
+{
+  "status": "NO_EVIDENCE",
+  "slot": "Lamination Bot|status",
+  "confirmed": false,
+  "unconfirmed": [],
+  "note": null,
+  "subject_resolution": {
+    "surface": "Lamination Bot",
+    "entity_id": null,
+    "name": null,
+    "how": "as_given"
+  },
+  "values": [
+    {
+      "value": "paused",
+      "object": "paused",
+      "valid_from": "2026-03-16",
+      "role": "unconfirmed",
+      "confirmed": false,
+      "fact_id": "fct_9d8c7b6a5f4e3d2c1b0a9f8e",
+      "source_doc": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "doc_title": "Winter menu notes",
+      "doc_date": "2026-03-16",
+      "fidelity": "STT_SUMMARY",
+      "mode": "OBSERVATION",
+      "flags": [
+        "unconfirmed"
+      ],
+      "quote": "The lamination bot is paused until April.",
+      "quote_truncated": false,
+      "who": "paused"
+    }
+  ]
+}

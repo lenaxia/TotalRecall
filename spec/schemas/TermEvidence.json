@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TermEvidence.json",
+  "title": "TermEvidence",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "term_id": {
+      "$ref": "Common.json#/$defs/TermId"
+    },
+    "term_norm": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "surface": {
+      "$ref": "Common.json#/$defs/Surface"
+    },
+    "kind_guess": {
+      "$ref": "Common.json#/$defs/TermKind"
+    },
+    "definition": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "definition_form": {
+      "$ref": "Common.json#/$defs/DefinitionForm"
+    },
+    "expansion": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "quote": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Quote"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "chunk_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/ChunkId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "term_id",
+    "term_norm",
+    "surface",
+    "kind_guess",
+    "definition",
+    "definition_form",
+    "expansion",
+    "quote",
+    "doc_id",
+    "chunk_id"
+  ],
+  "description": "a term a document defines or uses; evidence for auto-promotion and review, never promoted by itself"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "member_of",
+  "subject_types": [
+    "Person",
+    "Team"
+  ],
+  "object_types": [
+    "Project",
+    "Team"
+  ],
+  "object_kind": "entity",
+  "cardinality": "multi",
+  "recency_first": false,
+  "qualifiers": []
+}

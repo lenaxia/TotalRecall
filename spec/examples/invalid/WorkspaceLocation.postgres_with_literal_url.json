@@ -1,0 +1,4 @@
+{
+  "backend": "postgres",
+  "url": "postgres://u:p@host/db"
+}

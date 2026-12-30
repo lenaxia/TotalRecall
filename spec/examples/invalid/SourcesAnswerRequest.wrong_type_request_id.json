@@ -1,0 +1,26 @@
+{
+  "request_id": 12345,
+  "response": {
+    "v": 1,
+    "op": "resolve",
+    "candidates": [
+      {
+        "id": "pnair",
+        "name": "Priya Nair",
+        "type": "person",
+        "aliases": [
+          "Priya"
+        ],
+        "attributes": {
+          "team": "platform"
+        },
+        "url": "https://directory.example/pnair",
+        "as_of": "2026-12-01",
+        "quote": null,
+        "score": 0.9
+      }
+    ],
+    "complete": false
+  },
+  "idempotency_key": "idem-2026-12-08-0001"
+}

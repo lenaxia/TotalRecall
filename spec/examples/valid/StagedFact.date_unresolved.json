@@ -1,0 +1,38 @@
+{
+  "staged_fact_id": "stg_c0ffee00c0ffee00c0ffee00",
+  "claim_key": "clm_0f1e2d3c4b5a69788796a5b4",
+  "slot_key": "?sink enjin|owns|",
+  "predicate": "target_date",
+  "qualifiers": {},
+  "subject": {
+    "surface": "Sync Engine",
+    "entity_id": "ent_sync-engine",
+    "type_guess": "Service"
+  },
+  "object": {
+    "kind": "date",
+    "iso": null,
+    "raw": "sometime after the offsite"
+  },
+  "valid_from": "2026-12-01",
+  "observed_at": "2026-12-01",
+  "ingested_at": "2026-12-08T19:14:11Z",
+  "assertion_mode": "OBSERVATION",
+  "time_resolution": "DEFAULTED_TO_OBSERVED",
+  "fidelity": "STT_SUMMARY",
+  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "revision": 1,
+  "quote": "Sink Enjin belongs to Project Atlas.",
+  "extractor": "extract_chunk@1",
+  "supersedes": "none",
+  "date_basis": null,
+  "date_confidence": null,
+  "status": "open",
+  "reason": "date_unresolved",
+  "reason_detail": "target_date text 'sometime after the offsite' could not be resolved to a day",
+  "flags": [
+    "date_unresolved"
+  ],
+  "queue_only": true,
+  "promoted_fact_id": null
+}

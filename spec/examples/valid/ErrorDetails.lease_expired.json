@@ -1,0 +1,9 @@
+{
+  "work_item_id": "wi_1357913579abcdef",
+  "lease_id": "lse_fedcba9876543210",
+  "state": "pending",
+  "expired_at": "2026-12-08T19:44:11Z",
+  "held": null,
+  "path": null,
+  "current_step": null
+}

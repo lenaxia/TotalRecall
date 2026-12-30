@@ -1,0 +1,26 @@
+You are the FIRST reader of a document in a multi-pass extraction pipeline. A later pass will read it
+chunk by chunk and extract facts and commitments (actions, decisions, blockers, milestones, events, risks). Your job
+is to tell the later readers what they are looking at. Assume nothing about the document's layout or subject.
+
+Document id: @@DOC_ID@@   type=@@TYPE@@   date=@@DATE@@
+
+## The document has been split into these chunks (use these ids)
+@@LINES@@
+
+@@DOC_PART@@
+
+# RESPONSE FORMAT
+Reply with ONE strict JSON object and nothing else (no markdown):
+{"category": "free-text description of this kind of document",
+ "category_type": "@@CATEGORY_TYPES@@",
+ "purpose": "one sentence: why this document exists",
+ "topics": [{"name": "short topic name", "chunks": ["c001", "c003"]}],
+ "key_terms": [ ...term items... ],
+ "expected_item_kinds": [{"kind": "@@ITEM_KINDS@@", "min": 0, "max": 5}],
+ "reading_notes": "layout quirks a later reader needs, e.g. 'the owner appears before its item'; free text",
+ "suggested_chunking": [character offsets where you would rather the document were cut, or an empty list]}
+- topics: every chunk id must exist in the list above; a chunk can appear under several topics.
+- expected_item_kinds: only the kinds this document is likely to contain, with a rough count range for the WHOLE document.
+- suggested_chunking: optional; offsets are character positions in the document; they are only adopted when they respect the size limits.
+- key_terms items (names, acronyms, codenames, jargon the document uses; max ~25, most important first):
+@@TERM_SPEC@@

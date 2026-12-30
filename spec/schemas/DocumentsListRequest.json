@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DocumentsListRequest.json",
+  "title": "DocumentsListRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "state": {
+      "$ref": "Common.json#/$defs/DocState"
+    },
+    "fidelity": {
+      "$ref": "Common.json#/$defs/Fidelity"
+    },
+    "flags_any": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/DocFlag"
+      },
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "age": {
+      "$ref": "Common.json#/$defs/DocAge"
+    },
+    "category_type": {
+      "$ref": "Common.json#/$defs/CategoryType"
+    },
+    "date_from": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "date_to": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "limit": {
+      "$ref": "Common.json#/$defs/Limit"
+    },
+    "cursor": {
+      "$ref": "Common.json#/$defs/Cursor"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "words of the title: every word must match a title word (casefolded, accents folded, same stem, or a prefix of >= 3 letters; two adjacent title words also match joined)"
+    },
+    "kind": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "source_type": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "possible_hr": {
+      "type": "boolean"
+    },
+    "with_rows": {
+      "type": "boolean"
+    },
+    "offset": {
+      "$ref": "Common.json#/$defs/Count"
+    }
+  },
+  "description": "request of documents.list"
+}

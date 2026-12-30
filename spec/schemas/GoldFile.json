@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/GoldFile.json",
+  "title": "GoldFile",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "doc_id": {
+            "$ref": "Common.json#/$defs/DocId"
+          },
+          "subject": {
+            "$ref": "Common.json#/$defs/EntityId"
+          },
+          "predicate": {
+            "$ref": "Common.json#/$defs/Predicate"
+          },
+          "object": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "assertion_mode": {
+            "$ref": "Common.json#/$defs/AssertionMode"
+          },
+          "supersedes_slot": {
+            "type": "boolean"
+          },
+          "optional": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "doc_id",
+          "subject",
+          "predicate",
+          "object",
+          "assertion_mode",
+          "supersedes_slot",
+          "optional"
+        ]
+      },
+      "maxItems": 5000
+    },
+    "commitments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "doc_id": {
+            "$ref": "Common.json#/$defs/DocId"
+          },
+          "kind": {
+            "$ref": "Common.json#/$defs/RecordKind"
+          },
+          "text_contains": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "owner": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "optional": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "doc_id",
+          "kind",
+          "text_contains",
+          "owner",
+          "optional"
+        ]
+      },
+      "maxItems": 5000
+    }
+  },
+  "required": [
+    "version",
+    "facts",
+    "commitments"
+  ],
+  "description": "hand-labelled expectations supplied by the harness; the core never reads files"
+}

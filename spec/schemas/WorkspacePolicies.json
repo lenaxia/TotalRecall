@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/WorkspacePolicies.json",
+  "title": "WorkspacePolicies",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "blocked_flags": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/DocFlag"
+          },
+          "minItems": 0,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "max_context_chars": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "keep_text": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "blocked_flags",
+        "max_context_chars",
+        "keep_text"
+      ]
+    },
+    "auto_promotion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "min_confidence_alias": {
+          "$ref": "Common.json#/$defs/Confidence"
+        },
+        "min_confidence_entity": {
+          "$ref": "Common.json#/$defs/Confidence"
+        },
+        "min_agreeing_documents": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "consult_sources": {
+          "type": "boolean"
+        },
+        "max_source_groups": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "enabled",
+        "min_confidence_alias",
+        "min_confidence_entity",
+        "min_agreeing_documents",
+        "consult_sources",
+        "max_source_groups"
+      ]
+    },
+    "derive": {
+      "type": "boolean"
+    },
+    "agent_answers": {
+      "type": "string",
+      "enum": [
+        "queue_for_human",
+        "allow",
+        "deny"
+      ]
+    },
+    "lease": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default_seconds": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 3600
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "independent_review": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "default_seconds",
+        "max_attempts",
+        "independent_review"
+      ]
+    },
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "keep_responses_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3650
+        },
+        "idempotency_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        }
+      },
+      "required": [
+        "keep_responses_days",
+        "idempotency_days"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "SourceConfig.json"
+      },
+      "maxItems": 50
+    }
+  },
+  "required": [
+    "privacy",
+    "auto_promotion",
+    "derive",
+    "agent_answers",
+    "lease",
+    "retention",
+    "sources"
+  ],
+  "description": "every policy the core consults; there is no other configuration. Defaults: lease 1800 s / 3 attempts / independent review, responses kept 90 days, idempotency keys replay for 7 days. derive: rule-based derivation inside tasks.reconcile; auto_promotion.consult_sources: auto.run may use cached source answers"
+}

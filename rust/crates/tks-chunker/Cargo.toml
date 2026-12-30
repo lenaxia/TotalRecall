@@ -1,0 +1,18 @@
+[package]
+name = "tks-chunker"
+description = "Pass-0 structure detection and chunking (port of tks/chunker.py and tks/layouts.py)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-dates = { workspace = true }
+regex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

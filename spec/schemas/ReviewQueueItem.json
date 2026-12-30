@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ReviewQueueItem.json",
+  "title": "ReviewQueueItem",
+  "x-stability": "stable",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "question": {
+          "$ref": "Common.json#/$defs/ShortText"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "maxItems": 10
+        },
+        "kind": {
+          "const": "clarification_group"
+        },
+        "group": {
+          "$ref": "ClarificationGroup.json"
+        }
+      },
+      "required": [
+        "item_id",
+        "question",
+        "options",
+        "kind",
+        "group"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "question": {
+          "$ref": "Common.json#/$defs/ShortText"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "maxItems": 10
+        },
+        "kind": {
+          "const": "contested_slot"
+        },
+        "slot_key": {
+          "$ref": "Common.json#/$defs/SlotKey"
+        },
+        "predicate": {
+          "$ref": "Common.json#/$defs/Predicate"
+        },
+        "sides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "object": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "valid_from": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/IsoDate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "doc_id": {
+                "$ref": "Common.json#/$defs/DocId"
+              },
+              "claim_key": {
+                "$ref": "Common.json#/$defs/ClaimKey"
+              },
+              "fact_id": {
+                "$ref": "Common.json#/$defs/FactId"
+              }
+            },
+            "required": [
+              "object",
+              "valid_from",
+              "doc_id",
+              "claim_key",
+              "fact_id"
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 10
+        }
+      },
+      "required": [
+        "item_id",
+        "question",
+        "options",
+        "kind",
+        "slot_key",
+        "predicate",
+        "sides"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "question": {
+          "$ref": "Common.json#/$defs/ShortText"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "maxItems": 10
+        },
+        "kind": {
+          "const": "type_conflict"
+        },
+        "entity_id": {
+          "$ref": "Common.json#/$defs/EntityId"
+        },
+        "entity_type": {
+          "$ref": "Common.json#/$defs/EntityType"
+        },
+        "endpoint": {
+          "type": "string",
+          "enum": [
+            "subject",
+            "object"
+          ]
+        },
+        "expected_types": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/EntityType"
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "predicates": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/Predicate"
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "fact_count": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "documents": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "item_id",
+        "question",
+        "options",
+        "kind",
+        "entity_id",
+        "entity_type",
+        "endpoint",
+        "expected_types",
+        "predicates",
+        "fact_count",
+        "documents"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "question": {
+          "$ref": "Common.json#/$defs/ShortText"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "maxItems": 10
+        },
+        "kind": {
+          "const": "auto_review"
+        },
+        "decision_id": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "surface": {
+          "$ref": "Common.json#/$defs/Surface"
+        },
+        "entity_id": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence": {
+          "$ref": "Common.json#/$defs/Confidence"
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "auto_state": {
+          "$ref": "Common.json#/$defs/AutoState"
+        }
+      },
+      "required": [
+        "item_id",
+        "question",
+        "options",
+        "kind",
+        "decision_id",
+        "surface",
+        "entity_id",
+        "confidence",
+        "rule",
+        "auto_state"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "question": {
+          "$ref": "Common.json#/$defs/ShortText"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "maxItems": 10
+        },
+        "kind": {
+          "const": "stale_decision"
+        },
+        "decision_id": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "reason": {
+          "$ref": "Common.json#/$defs/StaleReason"
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "item_id",
+        "question",
+        "options",
+        "kind",
+        "decision_id",
+        "reason",
+        "detail"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "question": {
+          "$ref": "Common.json#/$defs/ShortText"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "maxItems": 10
+        },
+        "kind": {
+          "const": "held_fact"
+        },
+        "staged_fact_id": {
+          "$ref": "Common.json#/$defs/StagedFactId"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/StagedFlag"
+          },
+          "minItems": 1,
+          "maxItems": 11,
+          "uniqueItems": true
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "item_id",
+        "question",
+        "options",
+        "kind",
+        "staged_fact_id",
+        "flags",
+        "detail"
+      ]
+    }
+  ],
+  "description": "one entry of the single inbox: everything that needs the user"
+}

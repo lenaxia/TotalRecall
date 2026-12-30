@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/CommitmentsAsksResult.json",
+  "title": "CommitmentsAsksResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "person": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "as_of": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "asks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rec_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "band": {
+            "type": "string",
+            "enum": [
+              "overdue",
+              "due_soon",
+              "upcoming",
+              "undated",
+              "stale",
+              "done"
+            ]
+          },
+          "days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done",
+              "blocked",
+              "planned",
+              "hedged"
+            ]
+          },
+          "text": {
+            "$ref": "Common.json#/$defs/ShortText"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "due": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "due_end": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "due_display": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "due_confidence": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/DateConfidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "addressee"
+            ]
+          },
+          "asked_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "doc_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "date": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/IsoDate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "doc_id",
+              "title",
+              "date"
+            ]
+          },
+          "copies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "rec_id",
+          "band",
+          "days",
+          "status",
+          "text",
+          "quote",
+          "due",
+          "due_end",
+          "due_display",
+          "due_confidence",
+          "role",
+          "asked_by",
+          "source",
+          "copies"
+        ],
+        "description": "one ask: urgency band and days to the due day (negative when late), who asked (the writer of the sentence; null for the person's own notes and meeting summaries), its source, and the rec ids of the other copies of the same sentence that were collapsed into it"
+      },
+      "maxItems": 200
+    },
+    "total": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "collapsed": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "overdue": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "due_soon": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "upcoming": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "undated": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "stale": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "done": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "overdue",
+        "due_soon",
+        "upcoming",
+        "undated",
+        "stale",
+        "done"
+      ]
+    }
+  },
+  "required": [
+    "person",
+    "as_of",
+    "asks",
+    "total",
+    "truncated",
+    "collapsed",
+    "counts"
+  ],
+  "description": "result of commitments.asks"
+}

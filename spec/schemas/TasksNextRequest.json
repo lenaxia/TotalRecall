@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/TasksNextRequest.json",
+  "title": "TasksNextRequest",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "worker": {
+      "$ref": "WorkerRef.json"
+    },
+    "kinds": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/WorkItemKind"
+      },
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "doc_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/DocId"
+      },
+      "minItems": 0,
+      "maxItems": 10000,
+      "uniqueItems": true
+    },
+    "exclude_doc_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/DocId"
+      },
+      "minItems": 0,
+      "maxItems": 10000,
+      "uniqueItems": true
+    },
+    "reclaim_own": {
+      "type": "boolean"
+    },
+    "max_items": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "lease_seconds": {
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 3600
+    },
+    "guide_version": {
+      "$ref": "Common.json#/$defs/GuideVersion"
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "worker",
+    "idempotency_key"
+  ],
+  "description": "request of tasks.next"
+}

@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/CommitmentRow.json",
+  "title": "CommitmentRow",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "commitment_id": {
+      "$ref": "Common.json#/$defs/CommitmentId"
+    },
+    "kind": {
+      "$ref": "Common.json#/$defs/RecordKind"
+    },
+    "text": {
+      "$ref": "Common.json#/$defs/ShortText"
+    },
+    "owner": {
+      "oneOf": [
+        {
+          "$ref": "Endpoint.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "subject": {
+      "oneOf": [
+        {
+          "$ref": "Endpoint.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "due": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "due_end": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "due_raw": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "due_confidence": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/DateConfidence"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "$ref": "Common.json#/$defs/RecordStatus"
+    },
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "observed_at": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "quote": {
+      "$ref": "Common.json#/$defs/Quote"
+    },
+    "quote_truncated": {
+      "type": "boolean"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "older_revision": {
+      "type": "boolean"
+    },
+    "withdrawn_in_revision": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "confirmed": {
+      "type": "boolean"
+    },
+    "unresolved_endpoints": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "subject"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "owner_suggestion": {
+      "oneOf": [
+        {
+          "$ref": "Suggestion.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "subject_suggestion": {
+      "oneOf": [
+        {
+          "$ref": "Suggestion.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "provenance_note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/CommitmentFlag"
+      },
+      "minItems": 0,
+      "maxItems": 9,
+      "uniqueItems": true
+    },
+    "owner_fixed_by": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/OwnerFixedBy"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "due_precision": {
+      "$ref": "Common.json#/$defs/DatePrecision"
+    },
+    "due_display": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "doc_title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "doc_date": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "doc_kind": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0
+    },
+    "stated_by": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Surface"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "stated_at": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "addressee": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 68,
+      "description": "entity-views (EV-5): the workspace owner, when the record is an ask addressed to them as the reader"
+    },
+    "project_entity_id": {
+      "$ref": "Common.json#/$defs/EntityId"
+    },
+    "project_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "project_basis": {
+      "$ref": "Common.json#/$defs/ProjectBasis"
+    }
+  },
+  "required": [
+    "commitment_id",
+    "kind",
+    "text",
+    "owner",
+    "subject",
+    "due",
+    "due_end",
+    "due_raw",
+    "due_confidence",
+    "status",
+    "doc_id",
+    "observed_at",
+    "quote",
+    "confirmed",
+    "unresolved_endpoints",
+    "owner_suggestion",
+    "subject_suggestion",
+    "provenance_note",
+    "flags",
+    "owner_fixed_by",
+    "due_precision",
+    "due_display"
+  ],
+  "description": "retrieval row for a commitment; confirmed = every endpoint it has is resolved; due_display never shows a span as a day ('Jun 2027 (month)'); stated_by / stated_at (present only when set): who wrote the sentence and when, a fact about the text that is separate from the owner"
+}

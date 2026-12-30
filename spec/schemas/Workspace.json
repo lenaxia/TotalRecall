@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Workspace.json",
+  "title": "Workspace",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "workspace_id": {
+      "$ref": "Common.json#/$defs/WorkspaceId"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "location": {
+      "$ref": "WorkspaceLocation.json"
+    },
+    "policies": {
+      "$ref": "WorkspacePolicies.json"
+    },
+    "spec_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.]+)?$"
+    },
+    "storage_schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "ontology_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "$ref": "Common.json#/$defs/Timestamp"
+    },
+    "read_only": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "workspace_id",
+    "name",
+    "location",
+    "policies",
+    "spec_version",
+    "storage_schema_version",
+    "ontology_version",
+    "created_at",
+    "read_only"
+  ],
+  "description": "the explicit handle that replaces all ambient configuration"
+}

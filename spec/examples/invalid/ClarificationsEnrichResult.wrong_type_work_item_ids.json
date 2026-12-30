@@ -1,0 +1,12 @@
+{
+  "work_item_ids": "not-a-list",
+  "served_from_cache": 2,
+  "blocked_by_privacy": 1,
+  "no_source": 0,
+  "receipt": {
+    "idempotency_key": "idem-2026-12-08-0001",
+    "replayed": false,
+    "audit_id": "aud_0011223344556677",
+    "at": "2026-12-08T19:14:11Z"
+  }
+}

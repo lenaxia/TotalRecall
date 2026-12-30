@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Prompt.json",
+  "title": "Prompt",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 120000
+    },
+    "chars": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "estimated_tokens": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "untrusted_spans": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "maxItems": 50
+    }
+  },
+  "required": [
+    "text",
+    "chars",
+    "estimated_tokens",
+    "untrusted_spans"
+  ],
+  "description": "core-rendered prompt; untrusted_spans mark document text (data, never instructions)"
+}

@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Decision.json",
+  "title": "Decision",
+  "x-stability": "stable",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "action": {
+          "const": "alias"
+        },
+        "state": {
+          "$ref": "Common.json#/$defs/DecisionState"
+        },
+        "surfaces": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/Surface"
+          },
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true
+        },
+        "entity_id": {
+          "$ref": "Common.json#/$defs/EntityId"
+        },
+        "provenance": {
+          "$ref": "Provenance.json"
+        },
+        "effects": {
+          "$ref": "DecisionEffects.json"
+        }
+      },
+      "required": [
+        "decision_id",
+        "action",
+        "state",
+        "surfaces",
+        "entity_id",
+        "provenance",
+        "effects"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "action": {
+          "const": "new_entity"
+        },
+        "state": {
+          "$ref": "Common.json#/$defs/DecisionState"
+        },
+        "surfaces": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/Surface"
+          },
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true
+        },
+        "entity_id": {
+          "$ref": "Common.json#/$defs/EntityId"
+        },
+        "entity_type": {
+          "$ref": "Common.json#/$defs/EntityType"
+        },
+        "definition": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "provenance": {
+          "$ref": "Provenance.json"
+        },
+        "effects": {
+          "$ref": "DecisionEffects.json"
+        }
+      },
+      "required": [
+        "decision_id",
+        "action",
+        "state",
+        "surfaces",
+        "entity_id",
+        "entity_type",
+        "definition",
+        "provenance",
+        "effects"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "action": {
+          "const": "noise"
+        },
+        "state": {
+          "$ref": "Common.json#/$defs/DecisionState"
+        },
+        "surfaces": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/Surface"
+          },
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true
+        },
+        "provenance": {
+          "$ref": "Provenance.json"
+        },
+        "effects": {
+          "$ref": "DecisionEffects.json"
+        }
+      },
+      "required": [
+        "decision_id",
+        "action",
+        "state",
+        "surfaces",
+        "provenance",
+        "effects"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "action": {
+          "const": "merge"
+        },
+        "state": {
+          "$ref": "Common.json#/$defs/DecisionState"
+        },
+        "surfaces": {
+          "type": "array",
+          "items": {
+            "$ref": "Common.json#/$defs/Surface"
+          },
+          "minItems": 2,
+          "maxItems": 50,
+          "uniqueItems": true
+        },
+        "provenance": {
+          "$ref": "Provenance.json"
+        },
+        "effects": {
+          "$ref": "DecisionEffects.json"
+        }
+      },
+      "required": [
+        "decision_id",
+        "action",
+        "state",
+        "surfaces",
+        "provenance",
+        "effects"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "action": {
+          "const": "retype"
+        },
+        "state": {
+          "$ref": "Common.json#/$defs/DecisionState"
+        },
+        "entity_id": {
+          "$ref": "Common.json#/$defs/EntityId"
+        },
+        "old_type": {
+          "$ref": "Common.json#/$defs/EntityType"
+        },
+        "new_type": {
+          "$ref": "Common.json#/$defs/EntityType"
+        },
+        "provenance": {
+          "$ref": "Provenance.json"
+        },
+        "effects": {
+          "$ref": "DecisionEffects.json"
+        }
+      },
+      "required": [
+        "decision_id",
+        "action",
+        "state",
+        "entity_id",
+        "old_type",
+        "new_type",
+        "provenance",
+        "effects"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "action": {
+          "const": "confirm"
+        },
+        "state": {
+          "$ref": "Common.json#/$defs/DecisionState"
+        },
+        "confirms": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "provenance": {
+          "$ref": "Provenance.json"
+        },
+        "effects": {
+          "$ref": "DecisionEffects.json"
+        }
+      },
+      "required": [
+        "decision_id",
+        "action",
+        "state",
+        "confirms",
+        "provenance",
+        "effects"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "action": {
+          "const": "dismiss_claim"
+        },
+        "state": {
+          "$ref": "Common.json#/$defs/DecisionState"
+        },
+        "claim_key": {
+          "$ref": "Common.json#/$defs/ClaimKey"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "provenance": {
+          "$ref": "Provenance.json"
+        },
+        "effects": {
+          "$ref": "DecisionEffects.json"
+        }
+      },
+      "required": [
+        "decision_id",
+        "action",
+        "state",
+        "claim_key",
+        "reason",
+        "provenance",
+        "effects"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "action": {
+          "const": "restore_claim"
+        },
+        "state": {
+          "$ref": "Common.json#/$defs/DecisionState"
+        },
+        "claim_key": {
+          "$ref": "Common.json#/$defs/ClaimKey"
+        },
+        "restores": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "provenance": {
+          "$ref": "Provenance.json"
+        },
+        "effects": {
+          "$ref": "DecisionEffects.json"
+        }
+      },
+      "required": [
+        "decision_id",
+        "action",
+        "state",
+        "claim_key",
+        "restores",
+        "provenance",
+        "effects"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "action": {
+          "const": "revert"
+        },
+        "state": {
+          "$ref": "Common.json#/$defs/DecisionState"
+        },
+        "reverts": {
+          "$ref": "Common.json#/$defs/DecisionId"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "provenance": {
+          "$ref": "Provenance.json"
+        },
+        "effects": {
+          "$ref": "DecisionEffects.json"
+        }
+      },
+      "required": [
+        "decision_id",
+        "action",
+        "state",
+        "reverts",
+        "reason",
+        "provenance",
+        "effects"
+      ]
+    }
+  ],
+  "description": "one event-sourced registry decision; replaying the event log rebuilds the registry"
+}

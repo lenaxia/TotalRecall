@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DateBasis.json",
+  "title": "DateBasis",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "valid_from": {
+      "oneOf": [
+        {
+          "$ref": "DateInfo.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "object": {
+      "oneOf": [
+        {
+          "$ref": "DateInfo.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "derive": {
+      "oneOf": [
+        {
+          "$ref": "DeriveBasis.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "stated_on": {
+      "$ref": "StatedOn.json"
+    }
+  },
+  "required": [
+    "valid_from",
+    "object",
+    "derive"
+  ],
+  "description": "per-date resolution record of a fact, plus the derive rule for derived facts, plus (RX-10) the stated-on date that replaced the document date as its valid_from"
+}

@@ -1,0 +1,6 @@
+{
+  "path": "/facts/0/predicate",
+  "code": "UNKNOWN_PREDICATE",
+  "severity": "error",
+  "message": "predicate 'likes' is not in the ontology"
+}

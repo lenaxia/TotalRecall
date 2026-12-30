@@ -1,0 +1,27 @@
+# excludes.toml: what tools/pull/make_doc.py must NEVER write (task livews). A document that matches is not written and not ingested; one line
+# {at, kind, key, reason} goes to excluded.log.jsonl (no subject, no text). Matching is on the subject, the converted text AND the raw HTML / text you passed.
+# Edit this file when the owner adds a standing exclusion; it is read on every call. Regular expressions: use TOML 'literal strings' (no escaping).
+
+# exact ids: an external key, a ticket id, a message id; also matched as a whole token anywhere in the subject / text (case-insensitive)
+ids = ["T-0000000"]
+
+# phrases: case-insensitive substrings
+phrases = ["a-topic-the-owner-excluded"]
+
+# subjects: regular expressions on the subject (case-insensitive), e.g. a meeting series
+subjects = ['^Some Excluded Series$']
+
+# topics: name = regular expression (case-insensitive)
+[topics]
+# example = 'word one|word two'
+
+# secrets and credentials: name = regular expression (case-sensitive unless it starts with (?i))
+[secrets]
+aws_access_key_id = '\b(AKIA|ASIA)[0-9A-Z]{16}\b'
+aws_secret_access_key = '(?i)aws_secret_access_key'
+aws_session_token = '(?i)x-amz-security-token\s*[:=]|aws_session_token'
+private_key_block = '-----BEGIN [A-Z ]*PRIVATE KEY'
+password_line = '(?i)\bpassword\s*[:=]\s*\S{4,}'
+secret_key_line = '(?i)secret_?(access_)?key\s*[:=]\s*\S{6,}'
+api_key_line = '(?i)api[_-]?key\s*[:=]\s*[A-Za-z0-9]{16,}'
+bearer_token = 'Bearer [A-Za-z0-9._\-]{25,}'

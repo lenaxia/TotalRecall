@@ -1,0 +1,30 @@
+{
+  "events": [
+    {
+      "audit_id": "aud_0011223344556677",
+      "seq": 42,
+      "at": "2026-12-08T19:14:11Z",
+      "type": "work_item_submitted",
+      "actor": {
+        "kind": "human",
+        "id": "jvalden",
+        "on_behalf_of": null
+      },
+      "operation": "tasks.submit",
+      "idempotency_key": "idem-2026-12-08-0001",
+      "summary": "extract_chunk accepted: 3 facts, 2 records",
+      "detail": {
+        "decision_id": null,
+        "work_item_id": "wi_1357913579abcdef",
+        "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+        "entity_id": null,
+        "fact_id": null,
+        "request_hash": null,
+        "result_count": null,
+        "cache_hit": null,
+        "error_code": null
+      }
+    }
+  ],
+  "next_seq": null
+}

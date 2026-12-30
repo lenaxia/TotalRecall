@@ -1,0 +1,14 @@
+{
+  "revision": 2,
+  "previous_revision": 1,
+  "unchanged": false,
+  "text_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "chunks": {
+    "new": -1,
+    "changed": 1,
+    "unchanged": 4,
+    "removed": 0,
+    "total": 5
+  },
+  "warnings": []
+}

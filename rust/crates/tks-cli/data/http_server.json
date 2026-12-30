@@ -1,0 +1,165 @@
+{
+ "prog": "tks.http_server",
+ "usage": "usage: tks.http_server [-h] --workspace WORKSPACE [--host HOST] [--port PORT]\n                       [--token-env TOKEN_ENV] [--token-file TOKEN_FILE]\n                       [--allow-non-loopback] [--read-only]\n                       [--passes-config PASSES_CONFIG]\n                       [--rate-limit-per-minute RATE_LIMIT_PER_MINUTE]\n                       [--no-require-keys] [--log-requests]\n",
+ "help": "usage: tks.http_server [-h] --workspace WORKSPACE [--host HOST] [--port PORT]\n                       [--token-env TOKEN_ENV] [--token-file TOKEN_FILE]\n                       [--allow-non-loopback] [--read-only]\n                       [--passes-config PASSES_CONFIG]\n                       [--rate-limit-per-minute RATE_LIMIT_PER_MINUTE]\n                       [--no-require-keys] [--log-requests]\n\nReference HTTP server for Level 1: `POST /v1/<group>.<verb>`\n(spec/openapi.yaml), one workspace per process.\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --workspace WORKSPACE\n                        a workspace directory (workspace.json)\n  --host HOST\n  --port PORT\n  --token-env TOKEN_ENV\n                        environment variable holding the bearer token\n                        (empty/unset: no auth)\n  --token-file TOKEN_FILE\n                        file holding the bearer token (mode 0600)\n  --allow-non-loopback\n  --read-only\n  --passes-config PASSES_CONFIG\n                        JSON object of PassConfig overrides, e.g.\n                        {\"relations\": 0}\n  --rate-limit-per-minute RATE_LIMIT_PER_MINUTE\n  --no-require-keys     legacy: accept mutating calls without idempotency_key\n                        (scenarios)\n  --log-requests\n",
+ "allow_abbrev": true,
+ "actions": [
+  {
+   "flags": [
+    "-h",
+    "--help"
+   ],
+   "dest": "help",
+   "kind": "help",
+   "nargs": 0,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--workspace"
+   ],
+   "dest": "workspace",
+   "kind": "store",
+   "nargs": null,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": true,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--host"
+   ],
+   "dest": "host",
+   "kind": "store",
+   "nargs": null,
+   "type": null,
+   "choices": null,
+   "default": "127.0.0.1",
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--port"
+   ],
+   "dest": "port",
+   "kind": "store",
+   "nargs": null,
+   "type": "int",
+   "choices": null,
+   "default": 8765,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--token-env"
+   ],
+   "dest": "token_env",
+   "kind": "store",
+   "nargs": null,
+   "type": null,
+   "choices": null,
+   "default": "TKS_HTTP_TOKEN",
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--token-file"
+   ],
+   "dest": "token_file",
+   "kind": "store",
+   "nargs": null,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--allow-non-loopback"
+   ],
+   "dest": "allow_non_loopback",
+   "kind": "store_true",
+   "nargs": 0,
+   "type": null,
+   "choices": null,
+   "default": false,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--read-only"
+   ],
+   "dest": "read_only",
+   "kind": "store_true",
+   "nargs": 0,
+   "type": null,
+   "choices": null,
+   "default": false,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--passes-config"
+   ],
+   "dest": "passes_config",
+   "kind": "store",
+   "nargs": null,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--rate-limit-per-minute"
+   ],
+   "dest": "rate_limit_per_minute",
+   "kind": "store",
+   "nargs": null,
+   "type": "int",
+   "choices": null,
+   "default": 0,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--no-require-keys"
+   ],
+   "dest": "no_require_keys",
+   "kind": "store_true",
+   "nargs": 0,
+   "type": null,
+   "choices": null,
+   "default": false,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--log-requests"
+   ],
+   "dest": "log_requests",
+   "kind": "store_true",
+   "nargs": 0,
+   "type": null,
+   "choices": null,
+   "default": false,
+   "required": false,
+   "metavar": null
+  }
+ ]
+}

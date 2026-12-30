@@ -1,0 +1,37 @@
+[package]
+name = "tks-review"
+description = "The decision side above the passes engine: incremental reconcile_and_apply, the backlog rules and settle, the workspace rebuild (build_db), and the bounded review (review_bound, review_pack)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-store = { workspace = true }
+tks-workspace = { workspace = true }
+tks-registry = { workspace = true }
+tks-incremental = { workspace = true }
+tks-engine = { workspace = true }
+tks-tasks = { workspace = true }
+tks-passes = { workspace = true }
+tks-triage = { workspace = true }
+tks-autopromote = { workspace = true }
+serde_json = { workspace = true }
+regex = { workspace = true }
+tks-ontology = { workspace = true }
+tks-matcher = { workspace = true }
+chrono = { workspace = true }
+tks-asks = { workspace = true }
+tks-history = { workspace = true }
+tks-commitment-fix = { workspace = true }
+tks-candidates = { workspace = true }
+tks-validate = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-anchors = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

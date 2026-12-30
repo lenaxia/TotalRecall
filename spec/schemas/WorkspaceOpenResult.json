@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/WorkspaceOpenResult.json",
+  "title": "WorkspaceOpenResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "workspace": {
+      "$ref": "Workspace.json"
+    },
+    "capabilities": {
+      "$ref": "Capabilities.json"
+    }
+  },
+  "required": [
+    "workspace",
+    "capabilities"
+  ],
+  "description": "result of workspace.open"
+}

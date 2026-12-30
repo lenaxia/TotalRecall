@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/SourcesLedgerSync.json",
+  "title": "SourcesLedgerSync",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "$ref": "Common.json#/$defs/Slug"
+          },
+          "config_valid": {
+            "type": "boolean"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "ValidationIssue.json"
+            },
+            "maxItems": 50
+          },
+          "privacy_preview": {
+            "oneOf": [
+              {
+                "$ref": "LookupRequest.json"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blocked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source",
+          "config_valid",
+          "issues",
+          "privacy_preview",
+          "blocked"
+        ]
+      },
+      "maxItems": 50
+    }
+  },
+  "required": [
+    "checks"
+  ],
+  "description": "result of sources.check"
+}

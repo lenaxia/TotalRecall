@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/AutoRunResult.json",
+  "title": "AutoRunResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "dry_run": {
+      "type": "boolean"
+    },
+    "evaluated": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "Decision.json"
+      },
+      "maxItems": 500
+    },
+    "skipped": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "surface": {
+            "$ref": "Common.json#/$defs/Surface"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "low_confidence",
+              "conflicting_expansion",
+              "type_conflict",
+              "digit_mismatch",
+              "noise_listed",
+              "human_answered",
+              "reverted_before",
+              "needs_two_documents"
+            ]
+          }
+        },
+        "required": [
+          "surface",
+          "reason"
+        ]
+      },
+      "maxItems": 1000
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "dry_run",
+    "evaluated",
+    "decisions",
+    "skipped",
+    "receipt"
+  ],
+  "description": "result of auto.run"
+}

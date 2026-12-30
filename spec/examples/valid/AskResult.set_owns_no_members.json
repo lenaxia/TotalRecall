@@ -1,0 +1,18 @@
+{
+  "status": "SET",
+  "slot": "ent_priya|owns",
+  "confirmed": true,
+  "unconfirmed": [],
+  "note": null,
+  "members": [],
+  "removed": [
+    {
+      "who": "ent_sync-engine",
+      "removed_at": "2026-12-09",
+      "qualifiers": {
+        "region": "EU"
+      }
+    }
+  ],
+  "corroborated_only": []
+}

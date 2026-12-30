@@ -1,0 +1,1630 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/FactsTimelineResult.json",
+  "title": "FactsTimelineResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "entity": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 68
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "entity_id",
+        "name"
+      ]
+    },
+    "headline": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "role": {
+            "$ref": "Common.json#/$defs/ValueRole"
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "valid_from": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doc_id": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200
+          },
+          "doc_date": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doc_title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "fact_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/AssertionMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/Quote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote_truncated": {
+            "type": "boolean"
+          },
+          "predicate": {
+            "$ref": "Common.json#/$defs/Predicate"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "owns",
+              "owned_by",
+              "uses",
+              "used_by",
+              "member_of",
+              "members",
+              "reports_to",
+              "reports",
+              "replaces",
+              "replaced_by",
+              "part_of",
+              "has_part",
+              "depends_on",
+              "needed_by",
+              "related_to"
+            ]
+          },
+          "other": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "other_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "qualifiers": {
+            "$ref": "Qualifiers.json"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "role",
+          "confirmed"
+        ],
+        "description": "a fact value on the page or the timeline (retrieve.value_entry reduced); confirmed false = a staged row; on the page a relation's `value` is its `other` and is left out, and `weight` = (1 + ln documents of the other end) x its type weight x 0.8 when staged (EV-9)"
+      },
+      "maxItems": 400
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "date": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "role": {
+                  "$ref": "Common.json#/$defs/ValueRole"
+                },
+                "confirmed": {
+                  "type": "boolean"
+                },
+                "valid_from": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/IsoDate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "doc_id": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 200
+                },
+                "doc_date": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/IsoDate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "doc_title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "fact_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "mode": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/AssertionMode"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quote": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/Quote"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quote_truncated": {
+                  "type": "boolean"
+                },
+                "predicate": {
+                  "$ref": "Common.json#/$defs/Predicate"
+                },
+                "weight": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "owns",
+                    "owned_by",
+                    "uses",
+                    "used_by",
+                    "member_of",
+                    "members",
+                    "reports_to",
+                    "reports",
+                    "replaces",
+                    "replaced_by",
+                    "part_of",
+                    "has_part",
+                    "depends_on",
+                    "needed_by",
+                    "related_to"
+                  ]
+                },
+                "other": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "other_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "subject": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "qualifiers": {
+                  "$ref": "Qualifiers.json"
+                },
+                "flags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "maxItems": 20
+                }
+              },
+              "required": [
+                "role",
+                "confirmed"
+              ],
+              "description": "a fact value on the page or the timeline (retrieve.value_entry reduced); confirmed false = a staged row; on the page a relation's `value` is its `other` and is left out, and `weight` = (1 + ln documents of the other end) x its type weight x 0.8 when staged (EV-9)"
+            },
+            "maxItems": 100
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "rec_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "kind": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/RecordKind"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/RecordStatus"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "text": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/ShortText"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "due": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/IsoDate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "owner": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "quote": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/Quote"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quote_truncated": {
+                  "type": "boolean"
+                },
+                "superseded_by": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "rec_id",
+                "kind",
+                "status",
+                "text",
+                "due",
+                "owner",
+                "quote",
+                "quote_truncated"
+              ]
+            },
+            "maxItems": 20
+          },
+          "records_total": {
+            "$ref": "Common.json#/$defs/Count"
+          }
+        },
+        "required": [
+          "doc_id",
+          "date",
+          "title",
+          "kind",
+          "values",
+          "records",
+          "records_total"
+        ]
+      },
+      "maxItems": 50
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "documents": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "values": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "records": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "documents",
+        "values",
+        "records"
+      ]
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "as_of": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target_date": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "current": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "since": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/IsoDate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "doc_id": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 200
+                },
+                "quote": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/Quote"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "last_stated": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/IsoDate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "last_doc_id": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 200
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "settled",
+                    "contested"
+                  ]
+                },
+                "contested_by": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 600
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      },
+                      "values": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 600
+                        },
+                        "maxItems": 20
+                      },
+                      "valid_from": {
+                        "oneOf": [
+                          {
+                            "$ref": "Common.json#/$defs/IsoDate"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "stated_on": {
+                        "oneOf": [
+                          {
+                            "$ref": "Common.json#/$defs/IsoDate"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "doc_id": {
+                        "type": "string",
+                        "minLength": 0,
+                        "maxLength": 200
+                      },
+                      "doc_title": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 300
+                      },
+                      "role": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "initial",
+                          "change",
+                          "restated",
+                          "restated_old",
+                          "evidence",
+                          null
+                        ]
+                      },
+                      "fact_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "confirmed": {
+                        "type": "boolean"
+                      },
+                      "revision": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "withdrawn_in_revision": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "quote": {
+                        "oneOf": [
+                          {
+                            "$ref": "Common.json#/$defs/Quote"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "mode": {
+                        "$ref": "Common.json#/$defs/AssertionMode"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "valid_from",
+                      "stated_on",
+                      "doc_id",
+                      "role",
+                      "fact_id",
+                      "confirmed"
+                    ],
+                    "description": "one statement of a slot value: the document (revision) and day it was stated in, its role in the history"
+                  },
+                  "maxItems": 3
+                },
+                "mixed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "maxItems": 20
+                },
+                "item": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "required": [
+                "value",
+                "since",
+                "doc_id",
+                "quote",
+                "last_stated",
+                "last_doc_id",
+                "state"
+              ],
+              "description": "the value that holds (on as_of): since when, where it was set, when it was last stated; `item` when the only value is of a part of the subject"
+            },
+            "changes": {
+              "$ref": "Common.json#/$defs/Count"
+            },
+            "episodes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "since": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "until": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "doc_id": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 200
+                  },
+                  "quote": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/Quote"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "restated": {
+                    "$ref": "Common.json#/$defs/Count"
+                  },
+                  "contested": {
+                    "type": "boolean"
+                  },
+                  "stale_restatements": {
+                    "$ref": "Common.json#/$defs/Count"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "value",
+                  "since",
+                  "until",
+                  "doc_id",
+                  "quote",
+                  "restated"
+                ]
+              },
+              "maxItems": 50
+            },
+            "truncated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "current",
+            "changes",
+            "episodes",
+            "truncated"
+          ]
+        },
+        "status": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "current": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "since": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/IsoDate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "doc_id": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 200
+                },
+                "quote": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/Quote"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "last_stated": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/IsoDate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "last_doc_id": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 200
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "settled",
+                    "contested"
+                  ]
+                },
+                "contested_by": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 600
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      },
+                      "values": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 600
+                        },
+                        "maxItems": 20
+                      },
+                      "valid_from": {
+                        "oneOf": [
+                          {
+                            "$ref": "Common.json#/$defs/IsoDate"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "stated_on": {
+                        "oneOf": [
+                          {
+                            "$ref": "Common.json#/$defs/IsoDate"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "doc_id": {
+                        "type": "string",
+                        "minLength": 0,
+                        "maxLength": 200
+                      },
+                      "doc_title": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 300
+                      },
+                      "role": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "initial",
+                          "change",
+                          "restated",
+                          "restated_old",
+                          "evidence",
+                          null
+                        ]
+                      },
+                      "fact_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "confirmed": {
+                        "type": "boolean"
+                      },
+                      "revision": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "withdrawn_in_revision": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "quote": {
+                        "oneOf": [
+                          {
+                            "$ref": "Common.json#/$defs/Quote"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "mode": {
+                        "$ref": "Common.json#/$defs/AssertionMode"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "valid_from",
+                      "stated_on",
+                      "doc_id",
+                      "role",
+                      "fact_id",
+                      "confirmed"
+                    ],
+                    "description": "one statement of a slot value: the document (revision) and day it was stated in, its role in the history"
+                  },
+                  "maxItems": 3
+                },
+                "mixed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "maxItems": 20
+                },
+                "item": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "required": [
+                "value",
+                "since",
+                "doc_id",
+                "quote",
+                "last_stated",
+                "last_doc_id",
+                "state"
+              ],
+              "description": "the value that holds (on as_of): since when, where it was set, when it was last stated; `item` when the only value is of a part of the subject"
+            },
+            "changes": {
+              "$ref": "Common.json#/$defs/Count"
+            },
+            "episodes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "since": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "until": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "doc_id": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 200
+                  },
+                  "quote": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/Quote"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "restated": {
+                    "$ref": "Common.json#/$defs/Count"
+                  },
+                  "contested": {
+                    "type": "boolean"
+                  },
+                  "stale_restatements": {
+                    "$ref": "Common.json#/$defs/Count"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "value",
+                  "since",
+                  "until",
+                  "doc_id",
+                  "quote",
+                  "restated"
+                ]
+              },
+              "maxItems": 50
+            },
+            "truncated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "current",
+            "changes",
+            "episodes",
+            "truncated"
+          ]
+        },
+        "owner": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "current": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "since": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/IsoDate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "doc_id": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 200
+                },
+                "quote": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/Quote"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "last_stated": {
+                  "oneOf": [
+                    {
+                      "$ref": "Common.json#/$defs/IsoDate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "last_doc_id": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 200
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "settled",
+                    "contested"
+                  ]
+                },
+                "contested_by": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 600
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      },
+                      "values": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 600
+                        },
+                        "maxItems": 20
+                      },
+                      "valid_from": {
+                        "oneOf": [
+                          {
+                            "$ref": "Common.json#/$defs/IsoDate"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "stated_on": {
+                        "oneOf": [
+                          {
+                            "$ref": "Common.json#/$defs/IsoDate"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "doc_id": {
+                        "type": "string",
+                        "minLength": 0,
+                        "maxLength": 200
+                      },
+                      "doc_title": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 300
+                      },
+                      "role": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "initial",
+                          "change",
+                          "restated",
+                          "restated_old",
+                          "evidence",
+                          null
+                        ]
+                      },
+                      "fact_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "confirmed": {
+                        "type": "boolean"
+                      },
+                      "revision": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "withdrawn_in_revision": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "quote": {
+                        "oneOf": [
+                          {
+                            "$ref": "Common.json#/$defs/Quote"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "mode": {
+                        "$ref": "Common.json#/$defs/AssertionMode"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "valid_from",
+                      "stated_on",
+                      "doc_id",
+                      "role",
+                      "fact_id",
+                      "confirmed"
+                    ],
+                    "description": "one statement of a slot value: the document (revision) and day it was stated in, its role in the history"
+                  },
+                  "maxItems": 3
+                },
+                "mixed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "maxItems": 20
+                },
+                "item": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "required": [
+                "value",
+                "since",
+                "doc_id",
+                "quote",
+                "last_stated",
+                "last_doc_id",
+                "state"
+              ],
+              "description": "the value that holds (on as_of): since when, where it was set, when it was last stated; `item` when the only value is of a part of the subject"
+            },
+            "changes": {
+              "$ref": "Common.json#/$defs/Count"
+            },
+            "episodes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "since": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "until": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/IsoDate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "doc_id": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 200
+                  },
+                  "quote": {
+                    "oneOf": [
+                      {
+                        "$ref": "Common.json#/$defs/Quote"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "restated": {
+                    "$ref": "Common.json#/$defs/Count"
+                  },
+                  "contested": {
+                    "type": "boolean"
+                  },
+                  "stale_restatements": {
+                    "$ref": "Common.json#/$defs/Count"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "value",
+                  "since",
+                  "until",
+                  "doc_id",
+                  "quote",
+                  "restated"
+                ]
+              },
+              "maxItems": 50
+            },
+            "truncated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "current",
+            "changes",
+            "episodes",
+            "truncated"
+          ]
+        },
+        "decisions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "total": {
+              "$ref": "Common.json#/$defs/Count"
+            },
+            "superseded": {
+              "$ref": "Common.json#/$defs/Count"
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "rec_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "stated_on": {
+                    "$ref": "Common.json#/$defs/IsoDate"
+                  },
+                  "doc_id": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 200
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "superseded"
+                    ]
+                  },
+                  "superseded_by": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "rec_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "text": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 1000
+                      },
+                      "on": {
+                        "oneOf": [
+                          {
+                            "$ref": "Common.json#/$defs/IsoDate"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "doc_id": {
+                        "type": "string",
+                        "minLength": 0,
+                        "maxLength": 200
+                      },
+                      "basis": {
+                        "type": "string",
+                        "enum": [
+                          "cue",
+                          "revision"
+                        ]
+                      },
+                      "cue": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "quote": {
+                        "oneOf": [
+                          {
+                            "$ref": "Common.json#/$defs/Quote"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "rec_id",
+                      "text",
+                      "basis"
+                    ],
+                    "description": "a supersession link: cue = the later record's text says it reverses / replaces the earlier one on the same topic; revision = an in-place edit of the document replaced the earlier record by one on the same topic"
+                  },
+                  "supersedes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "rec_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "text": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "on": {
+                          "oneOf": [
+                            {
+                              "$ref": "Common.json#/$defs/IsoDate"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "doc_id": {
+                          "type": "string",
+                          "minLength": 0,
+                          "maxLength": 200
+                        },
+                        "basis": {
+                          "type": "string",
+                          "enum": [
+                            "cue",
+                            "revision"
+                          ]
+                        },
+                        "cue": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "quote": {
+                          "oneOf": [
+                            {
+                              "$ref": "Common.json#/$defs/Quote"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "rec_id",
+                        "text",
+                        "basis"
+                      ],
+                      "description": "a supersession link: cue = the later record's text says it reverses / replaces the earlier one on the same topic; revision = an in-place edit of the document replaced the earlier record by one on the same topic"
+                    },
+                    "maxItems": 5
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "rec_id"
+                ]
+              },
+              "maxItems": 50
+            },
+            "truncated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "total",
+            "superseded",
+            "rows",
+            "truncated"
+          ]
+        }
+      },
+      "description": "the slot histories (target_date, status, owner) and decision chains of the entity (tks.entity_view.timeline_history)"
+    }
+  },
+  "required": [
+    "query",
+    "entity",
+    "headline",
+    "values",
+    "documents",
+    "counts",
+    "truncated"
+  ],
+  "description": "result of facts.timeline"
+}

@@ -1,0 +1,1701 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EntitiesGetResult.json",
+  "title": "EntitiesGetResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "entity": {
+      "oneOf": [
+        {
+          "$ref": "Entity.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fact_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "as_subject": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "as_object": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "as_subject",
+        "as_object"
+      ]
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/DecisionId"
+      },
+      "maxItems": 100
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "surface": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "how": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      },
+      "required": [
+        "surface",
+        "how"
+      ]
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "role": {
+            "$ref": "Common.json#/$defs/ValueRole"
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "valid_from": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doc_id": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200
+          },
+          "doc_date": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doc_title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "fact_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/AssertionMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/Quote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote_truncated": {
+            "type": "boolean"
+          },
+          "predicate": {
+            "$ref": "Common.json#/$defs/Predicate"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "owns",
+              "owned_by",
+              "uses",
+              "used_by",
+              "member_of",
+              "members",
+              "reports_to",
+              "reports",
+              "replaces",
+              "replaced_by",
+              "part_of",
+              "has_part",
+              "depends_on",
+              "needed_by",
+              "related_to"
+            ]
+          },
+          "other": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "other_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "qualifiers": {
+            "$ref": "Qualifiers.json"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "role",
+          "confirmed"
+        ],
+        "description": "a fact value on the page or the timeline (retrieve.value_entry reduced); confirmed false = a staged row; on the page a relation's `value` is its `other` and is left out, and `weight` = (1 + ln documents of the other end) x its type weight x 0.8 when staged (EV-9)"
+      },
+      "maxItems": 200
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rec_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "$ref": "Common.json#/$defs/RecordKind"
+          },
+          "status": {
+            "$ref": "Common.json#/$defs/RecordStatus"
+          },
+          "text": {
+            "$ref": "Common.json#/$defs/ShortText"
+          },
+          "due": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "due_end": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "due_raw": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "owner": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "owner_confirmed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "doc_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "doc_date": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doc_title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "owner",
+                "addressee",
+                "subject",
+                "project",
+                "stated_by",
+                "mention"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 6,
+            "uniqueItems": true
+          },
+          "quote": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/Quote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote_truncated": {
+            "type": "boolean"
+          },
+          "stated_by": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/Surface"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "addressee": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 68
+          }
+        },
+        "required": [
+          "rec_id",
+          "kind",
+          "status",
+          "text",
+          "roles"
+        ],
+        "description": "a commitment record on the page; `roles` = how it links the entity (owner, addressee, subject, project, writer, mention). A null value and `quote_truncated: false` are left out; the title of `doc_id` is in the page's `doc_titles` (a gist row also has no doc_id: its document's)"
+      },
+      "maxItems": 200
+    },
+    "actions_possibly_stale": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rec_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "kind": {
+                "$ref": "Common.json#/$defs/RecordKind"
+              },
+              "status": {
+                "$ref": "Common.json#/$defs/RecordStatus"
+              },
+              "text": {
+                "$ref": "Common.json#/$defs/ShortText"
+              },
+              "due": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/IsoDate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "due_end": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/IsoDate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "due_raw": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "owner": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "owner_confirmed": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "doc_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "doc_date": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/IsoDate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "doc_title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "observed_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "addressee",
+                    "subject",
+                    "project",
+                    "stated_by",
+                    "mention"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 6,
+                "uniqueItems": true
+              },
+              "quote": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/Quote"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "quote_truncated": {
+                "type": "boolean"
+              },
+              "stated_by": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/Surface"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "addressee": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 68
+              }
+            },
+            "required": [
+              "rec_id",
+              "kind",
+              "status",
+              "text",
+              "roles"
+            ],
+            "description": "a commitment record on the page; `roles` = how it links the entity (owner, addressee, subject, project, writer, mention). A null value and `quote_truncated: false` are left out; the title of `doc_id` is in the page's `doc_titles` (a gist row also has no doc_id: its document's)"
+          },
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "count",
+        "rows"
+      ],
+      "description": "open actions due before the 14 days ending at actions_as_of, or undated and stated more than 30 days before it, newest first"
+    },
+    "actions_as_of": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "decision_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rec_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "$ref": "Common.json#/$defs/RecordKind"
+          },
+          "status": {
+            "$ref": "Common.json#/$defs/RecordStatus"
+          },
+          "text": {
+            "$ref": "Common.json#/$defs/ShortText"
+          },
+          "due": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "due_end": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "due_raw": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "owner": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "owner_confirmed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "doc_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "doc_date": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doc_title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "owner",
+                "addressee",
+                "subject",
+                "project",
+                "stated_by",
+                "mention"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 6,
+            "uniqueItems": true
+          },
+          "quote": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/Quote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote_truncated": {
+            "type": "boolean"
+          },
+          "stated_by": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/Surface"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "addressee": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 68
+          }
+        },
+        "required": [
+          "rec_id",
+          "kind",
+          "status",
+          "text",
+          "roles"
+        ],
+        "description": "a commitment record on the page; `roles` = how it links the entity (owner, addressee, subject, project, writer, mention). A null value and `quote_truncated: false` are left out; the title of `doc_id` is in the page's `doc_titles` (a gist row also has no doc_id: its document's)"
+      },
+      "maxItems": 200
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rec_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "$ref": "Common.json#/$defs/RecordKind"
+          },
+          "status": {
+            "$ref": "Common.json#/$defs/RecordStatus"
+          },
+          "text": {
+            "$ref": "Common.json#/$defs/ShortText"
+          },
+          "due": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "due_end": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "due_raw": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "owner": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "owner_confirmed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "doc_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "doc_date": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doc_title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "owner",
+                "addressee",
+                "subject",
+                "project",
+                "stated_by",
+                "mention"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 6,
+            "uniqueItems": true
+          },
+          "quote": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/Quote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote_truncated": {
+            "type": "boolean"
+          },
+          "stated_by": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/Surface"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "addressee": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 68
+          }
+        },
+        "required": [
+          "rec_id",
+          "kind",
+          "status",
+          "text",
+          "roles"
+        ],
+        "description": "a commitment record on the page; `roles` = how it links the entity (owner, addressee, subject, project, writer, mention). A null value and `quote_truncated: false` are left out; the title of `doc_id` is in the page's `doc_titles` (a gist row also has no doc_id: its document's)"
+      },
+      "maxItems": 200
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "role": {
+            "$ref": "Common.json#/$defs/ValueRole"
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "valid_from": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doc_id": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200
+          },
+          "doc_date": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doc_title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "fact_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/AssertionMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/Quote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote_truncated": {
+            "type": "boolean"
+          },
+          "predicate": {
+            "$ref": "Common.json#/$defs/Predicate"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "owns",
+              "owned_by",
+              "uses",
+              "used_by",
+              "member_of",
+              "members",
+              "reports_to",
+              "reports",
+              "replaces",
+              "replaced_by",
+              "part_of",
+              "has_part",
+              "depends_on",
+              "needed_by",
+              "related_to"
+            ]
+          },
+          "other": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "other_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "qualifiers": {
+            "$ref": "Qualifiers.json"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "role",
+          "confirmed"
+        ],
+        "description": "a fact value on the page or the timeline (retrieve.value_entry reduced); confirmed false = a staged row; on the page a relation's `value` is its `other` and is left out, and `weight` = (1 + ln documents of the other end) x its type weight x 0.8 when staged (EV-9)"
+      },
+      "maxItems": 200
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "doc_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "date": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/IsoDate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "kind": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "possible_hr": {
+                "type": "boolean"
+              },
+              "roles": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "Common.json#/$defs/Count"
+                },
+                "x-reason": "keys are link roles (owner, addressee, subject, project, stated_by, fact, mention)"
+              },
+              "score": {
+                "type": "number",
+                "minimum": 0
+              },
+              "records": {
+                "$ref": "Common.json#/$defs/Count"
+              },
+              "gist": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "rec_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "kind": {
+                      "$ref": "Common.json#/$defs/RecordKind"
+                    },
+                    "status": {
+                      "$ref": "Common.json#/$defs/RecordStatus"
+                    },
+                    "text": {
+                      "$ref": "Common.json#/$defs/ShortText"
+                    },
+                    "due": {
+                      "$ref": "Common.json#/$defs/IsoDate"
+                    },
+                    "owner": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 32
+                      },
+                      "maxItems": 6
+                    },
+                    "quote": {
+                      "$ref": "Common.json#/$defs/Quote"
+                    }
+                  },
+                  "required": [
+                    "rec_id",
+                    "kind"
+                  ]
+                },
+                "maxItems": 6
+              },
+              "gist_facts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "fact_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "relation": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "predicate": {
+                      "$ref": "Common.json#/$defs/Predicate"
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "other": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "role": {
+                      "$ref": "Common.json#/$defs/ValueRole"
+                    },
+                    "confirmed": {
+                      "type": "boolean"
+                    },
+                    "quote": {
+                      "$ref": "Common.json#/$defs/Quote"
+                    }
+                  }
+                },
+                "maxItems": 6
+              }
+            },
+            "required": [
+              "doc_id",
+              "date",
+              "title",
+              "kind",
+              "possible_hr",
+              "roles",
+              "score",
+              "records",
+              "gist"
+            ],
+            "description": "one document that links the entity: how strongly (score: link weights over the square root of the document's rows) and its best rows"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "doc_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "date": {
+                "oneOf": [
+                  {
+                    "$ref": "Common.json#/$defs/IsoDate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "kind": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "possible_hr": {
+                "type": "boolean"
+              },
+              "matches": {
+                "$ref": "Common.json#/$defs/Count"
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "fact",
+                        "staged",
+                        "commitment"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "date": {
+                      "oneOf": [
+                        {
+                          "$ref": "Common.json#/$defs/IsoDate"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "confirmed": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "text": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 0,
+                      "maxLength": 2000
+                    },
+                    "quote": {
+                      "oneOf": [
+                        {
+                          "$ref": "Common.json#/$defs/Quote"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "quote_truncated": {
+                      "type": "boolean"
+                    },
+                    "subject": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "predicate": {
+                      "$ref": "Common.json#/$defs/Predicate"
+                    },
+                    "object": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "record_kind": {
+                      "$ref": "Common.json#/$defs/RecordKind"
+                    },
+                    "status": {
+                      "$ref": "Common.json#/$defs/RecordStatus"
+                    },
+                    "due": {
+                      "oneOf": [
+                        {
+                          "$ref": "Common.json#/$defs/IsoDate"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "owner": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "flags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "maxItems": 12
+                    },
+                    "variant": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "date",
+                    "confirmed",
+                    "quote",
+                    "quote_truncated"
+                  ],
+                  "description": "a row whose quote (or text, or a fact's subject / object) names the surface; `variant` = the variant form it was found through"
+                },
+                "maxItems": 200
+              },
+              "passages": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "doc_id",
+              "date",
+              "title",
+              "kind",
+              "possible_hr",
+              "matches",
+              "rows"
+            ],
+            "description": "one document of a surface page: its rows, and up to 2 sentences of its text that name the surface and are no row's quote"
+          }
+        ]
+      },
+      "maxItems": 200
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 68
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "type": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/EntityType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "docs": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0
+          },
+          "rank": {
+            "type": "number",
+            "minimum": 0
+          },
+          "newest_doc": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "newest_date": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doc_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 5
+          },
+          "layer": {
+            "const": "co_mention"
+          },
+          "fact": {
+            "const": false
+          }
+        },
+        "required": [
+          "entity_id",
+          "name",
+          "type",
+          "docs",
+          "weight",
+          "score",
+          "newest_doc",
+          "newest_date",
+          "doc_ids",
+          "layer",
+          "fact"
+        ],
+        "description": "an entity named in the same documents (tks.mentions): weight = sum of the shared documents' recency (half every 90 days before the newest document), score = weight / sqrt(docs(a) * docs(b)); on the page `rank` = shared documents x type weight orders them, and an entity named in more than a third of the documents (a footer, the reader) is left out (EV-9); a suggestion, never a fact"
+      },
+      "maxItems": 200
+    },
+    "doc_titles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "x-reason": "doc id -> title of the documents the section rows cite"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "relations": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "relations_confirmed": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "actions": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "actions_possibly_stale": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "decisions": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "risks": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "timeline": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "documents": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "records": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "related": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "documents_literal": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "documents_text": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "rows": {
+          "$ref": "Common.json#/$defs/Count"
+        },
+        "rows_literal": {
+          "$ref": "Common.json#/$defs/Count"
+        }
+      },
+      "required": [
+        "documents"
+      ]
+    },
+    "truncated": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "relations",
+          "actions",
+          "decisions",
+          "risks",
+          "timeline",
+          "documents",
+          "related",
+          "rows"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cut": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "bytes",
+        "cut"
+      ]
+    },
+    "as_of": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "page": {
+      "const": "surface"
+    },
+    "surface": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "form": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "entity_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 68
+          },
+          "how": {
+            "const": "likely_variant"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "form",
+          "entity_id",
+          "how",
+          "reasons"
+        ]
+      },
+      "maxItems": 20
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 68
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "type": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/EntityType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "how": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0
+          },
+          "docs": {
+            "$ref": "Common.json#/$defs/Count"
+          }
+        },
+        "required": [
+          "entity_id",
+          "name",
+          "type",
+          "how",
+          "score",
+          "docs"
+        ]
+      },
+      "maxItems": 20
+    },
+    "suggest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "const": "poc.resolve_clarification"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "surface": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "action": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "required": [
+            "surface",
+            "action"
+          ]
+        },
+        "cli": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "operation",
+        "args",
+        "cli",
+        "why"
+      ]
+    }
+  },
+  "required": [
+    "entity"
+  ],
+  "description": "result of entities.get"
+}

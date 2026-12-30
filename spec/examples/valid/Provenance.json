@@ -1,0 +1,11 @@
+{
+  "actor_kind": "human",
+  "actor_id": "jvalden",
+  "basis": "human_stated",
+  "rule": null,
+  "confidence": null,
+  "evidence": [],
+  "decided_at": "2026-12-08T19:14:11Z",
+  "reversible": true,
+  "reverted_by": null
+}

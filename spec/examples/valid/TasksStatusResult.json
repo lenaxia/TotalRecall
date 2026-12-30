@@ -1,0 +1,19 @@
+{
+  "documents": [
+    {
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "stage": "extracted",
+      "chunks_total": 2,
+      "extract_done": 2,
+      "review_done": 0,
+      "relations_total": 2,
+      "relations_done": 0,
+      "pending": 2,
+      "leased": 0,
+      "needs_attention": 0,
+      "reconcile_stale": false,
+      "reopened": 0
+    }
+  ],
+  "attention": []
+}

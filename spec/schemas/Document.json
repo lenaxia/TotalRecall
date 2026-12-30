@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Document.json",
+  "title": "Document",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "external_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "fidelity": {
+      "$ref": "Common.json#/$defs/Fidelity"
+    },
+    "category_type": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/CategoryType"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "date": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "created": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "modified": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "edit_dates": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/IsoDate"
+      },
+      "maxItems": 366
+    },
+    "age": {
+      "$ref": "Common.json#/$defs/DocAge"
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/DocFlag"
+      },
+      "minItems": 0,
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "state": {
+      "$ref": "Common.json#/$defs/DocState"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "content_sha256": {
+      "$ref": "Common.json#/$defs/Sha256"
+    },
+    "byte_length": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1048576
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "media_type": {
+      "$ref": "Common.json#/$defs/MediaType"
+    },
+    "chunk_count": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "stage": {
+      "$ref": "Common.json#/$defs/DocStage"
+    },
+    "ingested_at": {
+      "$ref": "Common.json#/$defs/Timestamp"
+    },
+    "updated_at": {
+      "$ref": "Common.json#/$defs/Timestamp"
+    }
+  },
+  "required": [
+    "doc_id",
+    "external_key",
+    "fidelity",
+    "category_type",
+    "date",
+    "created",
+    "modified",
+    "edit_dates",
+    "age",
+    "flags",
+    "state",
+    "revision",
+    "content_sha256",
+    "byte_length",
+    "title",
+    "media_type",
+    "chunk_count",
+    "stage",
+    "ingested_at",
+    "updated_at"
+  ],
+  "description": "a source text; text itself is returned only on request (documents.get include_text)"
+}

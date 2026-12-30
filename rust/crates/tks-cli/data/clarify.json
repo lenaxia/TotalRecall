@@ -1,0 +1,741 @@
+{
+ "apply": {
+  "prog": "tks.clarify apply",
+  "usage": "usage: tks.clarify apply [-h] [--dry-run] file\n",
+  "help": "usage: tks.clarify apply [-h] [--dry-run] file\n\npositional arguments:\n  file\n\noptional arguments:\n  -h, --help  show this help message and exit\n  --dry-run\n",
+  "allow_abbrev": true,
+  "actions": [
+   {
+    "flags": [
+     "-h",
+     "--help"
+    ],
+    "dest": "help",
+    "kind": "help",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [],
+    "dest": "file",
+    "kind": "store",
+    "nargs": null,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": true,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--dry-run"
+    ],
+    "dest": "dry_run",
+    "kind": "store_true",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": false,
+    "required": false,
+    "metavar": null
+   }
+  ]
+ },
+ "auto": {
+  "prog": "tks.clarify auto",
+  "usage": "usage: tks.clarify auto [-h] [--dry-run] [--doc DOC]\n                        [--min-confidence MIN_CONFIDENCE]\n                        [--alias-threshold ALIAS_THRESHOLD]\n                        [--new-threshold NEW_THRESHOLD] [--full]\n",
+  "help": "usage: tks.clarify auto [-h] [--dry-run] [--doc DOC]\n                        [--min-confidence MIN_CONFIDENCE]\n                        [--alias-threshold ALIAS_THRESHOLD]\n                        [--new-threshold NEW_THRESHOLD] [--full]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --dry-run\n  --doc DOC             evaluate only what this document touches (repeatable)\n  --min-confidence MIN_CONFIDENCE\n                        raise both thresholds to at least X\n  --alias-threshold ALIAS_THRESHOLD\n  --new-threshold NEW_THRESHOLD\n  --full                evaluate every group with evidence, not only changed\n                        documents\n",
+  "allow_abbrev": true,
+  "actions": [
+   {
+    "flags": [
+     "-h",
+     "--help"
+    ],
+    "dest": "help",
+    "kind": "help",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--dry-run"
+    ],
+    "dest": "dry_run",
+    "kind": "store_true",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": false,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--doc"
+    ],
+    "dest": "doc",
+    "kind": "append",
+    "nargs": null,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--min-confidence"
+    ],
+    "dest": "min_confidence",
+    "kind": "store",
+    "nargs": null,
+    "type": "float",
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--alias-threshold"
+    ],
+    "dest": "alias_threshold",
+    "kind": "store",
+    "nargs": null,
+    "type": "float",
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--new-threshold"
+    ],
+    "dest": "new_threshold",
+    "kind": "store",
+    "nargs": null,
+    "type": "float",
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--full"
+    ],
+    "dest": "full",
+    "kind": "store_true",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": false,
+    "required": false,
+    "metavar": null
+   }
+  ]
+ },
+ "auto-log": {
+  "prog": "tks.clarify auto-log",
+  "usage": "usage: tks.clarify auto-log [-h]\n",
+  "help": "usage: tks.clarify auto-log [-h]\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+  "allow_abbrev": true,
+  "actions": [
+   {
+    "flags": [
+     "-h",
+     "--help"
+    ],
+    "dest": "help",
+    "kind": "help",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   }
+  ]
+ },
+ "auto-review": {
+  "prog": "tks.clarify auto-review",
+  "usage": "usage: tks.clarify auto-review [-h] [--n N]\n",
+  "help": "usage: tks.clarify auto-review [-h] [--n N]\n\noptional arguments:\n  -h, --help  show this help message and exit\n  --n N\n",
+  "allow_abbrev": true,
+  "actions": [
+   {
+    "flags": [
+     "-h",
+     "--help"
+    ],
+    "dest": "help",
+    "kind": "help",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--n"
+    ],
+    "dest": "n",
+    "kind": "store",
+    "nargs": null,
+    "type": "int",
+    "choices": null,
+    "default": 20,
+    "required": false,
+    "metavar": null
+   }
+  ]
+ },
+ "backlog": {
+  "prog": "tks.clarify backlog",
+  "usage": "usage: tks.clarify backlog [-h] [--dry-run] [--doc DOC] [--explain]\n",
+  "help": "usage: tks.clarify backlog [-h] [--dry-run] [--doc DOC] [--explain]\n\noptional arguments:\n  -h, --help  show this help message and exit\n  --dry-run\n  --doc DOC   only the groups this document touches (repeatable)\n  --explain   with --dry-run: one line per decided group (rule, reason)\n",
+  "allow_abbrev": true,
+  "actions": [
+   {
+    "flags": [
+     "-h",
+     "--help"
+    ],
+    "dest": "help",
+    "kind": "help",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--dry-run"
+    ],
+    "dest": "dry_run",
+    "kind": "store_true",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": false,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--doc"
+    ],
+    "dest": "doc",
+    "kind": "append",
+    "nargs": null,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--explain"
+    ],
+    "dest": "explain",
+    "kind": "store_true",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": false,
+    "required": false,
+    "metavar": null
+   }
+  ]
+ },
+ "export": {
+  "prog": "tks.clarify export",
+  "usage": "usage: tks.clarify export [-h] [--n N] [--min-docs MIN_DOCS]\n                          [--kind {person,service,project,team,concept,unknown,any}]\n                          [--all] [--offset OFFSET] [--out OUT]\n",
+  "help": "usage: tks.clarify export [-h] [--n N] [--min-docs MIN_DOCS]\n                          [--kind {person,service,project,team,concept,unknown,any}]\n                          [--all] [--offset OFFSET] [--out OUT]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --n N\n  --min-docs MIN_DOCS\n  --kind {person,service,project,team,concept,unknown,any}\n  --all                 also show generic surfaces (\"the team\", dates, ...)\n  --offset OFFSET\n  --out OUT             write to FILE instead of stdout\n",
+  "allow_abbrev": true,
+  "actions": [
+   {
+    "flags": [
+     "-h",
+     "--help"
+    ],
+    "dest": "help",
+    "kind": "help",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--n"
+    ],
+    "dest": "n",
+    "kind": "store",
+    "nargs": null,
+    "type": "int",
+    "choices": null,
+    "default": 100,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--min-docs"
+    ],
+    "dest": "min_docs",
+    "kind": "store",
+    "nargs": null,
+    "type": "int",
+    "choices": null,
+    "default": 1,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--kind"
+    ],
+    "dest": "kind",
+    "kind": "store",
+    "nargs": null,
+    "type": null,
+    "choices": [
+     "person",
+     "service",
+     "project",
+     "team",
+     "concept",
+     "unknown",
+     "any"
+    ],
+    "default": "any",
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--all"
+    ],
+    "dest": "all",
+    "kind": "store_true",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": false,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--offset"
+    ],
+    "dest": "offset",
+    "kind": "store",
+    "nargs": null,
+    "type": "int",
+    "choices": null,
+    "default": 0,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--out"
+    ],
+    "dest": "out",
+    "kind": "store",
+    "nargs": null,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   }
+  ]
+ },
+ "queue": {
+  "prog": "tks.clarify queue",
+  "usage": "usage: tks.clarify queue [-h] [--n N] [--min-docs MIN_DOCS]\n                         [--kind {person,service,project,team,concept,unknown,any}]\n                         [--all] [--offset OFFSET] [--mentions]\n",
+  "help": "usage: tks.clarify queue [-h] [--n N] [--min-docs MIN_DOCS]\n                         [--kind {person,service,project,team,concept,unknown,any}]\n                         [--all] [--offset OFFSET] [--mentions]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --n N\n  --min-docs MIN_DOCS\n  --kind {person,service,project,team,concept,unknown,any}\n  --all                 also show generic surfaces (\"the team\", dates, ...)\n  --offset OFFSET\n  --mentions            also surfaces only mentioned by entity lists (no\n                        fact/commitment)\n",
+  "allow_abbrev": true,
+  "actions": [
+   {
+    "flags": [
+     "-h",
+     "--help"
+    ],
+    "dest": "help",
+    "kind": "help",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--n"
+    ],
+    "dest": "n",
+    "kind": "store",
+    "nargs": null,
+    "type": "int",
+    "choices": null,
+    "default": 20,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--min-docs"
+    ],
+    "dest": "min_docs",
+    "kind": "store",
+    "nargs": null,
+    "type": "int",
+    "choices": null,
+    "default": 1,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--kind"
+    ],
+    "dest": "kind",
+    "kind": "store",
+    "nargs": null,
+    "type": null,
+    "choices": [
+     "person",
+     "service",
+     "project",
+     "team",
+     "concept",
+     "unknown",
+     "any"
+    ],
+    "default": "any",
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--all"
+    ],
+    "dest": "all",
+    "kind": "store_true",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": false,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--offset"
+    ],
+    "dest": "offset",
+    "kind": "store",
+    "nargs": null,
+    "type": "int",
+    "choices": null,
+    "default": 0,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--mentions"
+    ],
+    "dest": "mentions",
+    "kind": "store_true",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": false,
+    "required": false,
+    "metavar": null
+   }
+  ]
+ },
+ "rerun": {
+  "prog": "tks.clarify rerun",
+  "usage": "usage: tks.clarify rerun [-h] [--dry-run] [--explain]\n",
+  "help": "usage: tks.clarify rerun [-h] [--dry-run] [--explain]\n\noptional arguments:\n  -h, --help  show this help message and exit\n  --dry-run\n  --explain   one line per decision that would be retracted\n",
+  "allow_abbrev": true,
+  "actions": [
+   {
+    "flags": [
+     "-h",
+     "--help"
+    ],
+    "dest": "help",
+    "kind": "help",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--dry-run"
+    ],
+    "dest": "dry_run",
+    "kind": "store_true",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": false,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--explain"
+    ],
+    "dest": "explain",
+    "kind": "store_true",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": false,
+    "required": false,
+    "metavar": null
+   }
+  ]
+ },
+ "rerun-undo": {
+  "prog": "tks.clarify rerun-undo",
+  "usage": "usage: tks.clarify rerun-undo [-h] event_id\n",
+  "help": "usage: tks.clarify rerun-undo [-h] event_id\n\npositional arguments:\n  event_id\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
+  "allow_abbrev": true,
+  "actions": [
+   {
+    "flags": [
+     "-h",
+     "--help"
+    ],
+    "dest": "help",
+    "kind": "help",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [],
+    "dest": "event_id",
+    "kind": "store",
+    "nargs": null,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": true,
+    "metavar": null
+   }
+  ]
+ },
+ "review": {
+  "prog": "tks.clarify review",
+  "usage": "usage: tks.clarify review [-h] [--n N] [--min-docs MIN_DOCS]\n                          [--kind {person,service,project,team,concept,unknown,any}]\n                          [--all] [--resume]\n",
+  "help": "usage: tks.clarify review [-h] [--n N] [--min-docs MIN_DOCS]\n                          [--kind {person,service,project,team,concept,unknown,any}]\n                          [--all] [--resume]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --n N\n  --min-docs MIN_DOCS\n  --kind {person,service,project,team,concept,unknown,any}\n  --all                 also show generic surfaces (\"the team\", dates, ...)\n  --resume\n",
+  "allow_abbrev": true,
+  "actions": [
+   {
+    "flags": [
+     "-h",
+     "--help"
+    ],
+    "dest": "help",
+    "kind": "help",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--n"
+    ],
+    "dest": "n",
+    "kind": "store",
+    "nargs": null,
+    "type": "int",
+    "choices": null,
+    "default": 30,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--min-docs"
+    ],
+    "dest": "min_docs",
+    "kind": "store",
+    "nargs": null,
+    "type": "int",
+    "choices": null,
+    "default": 1,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--kind"
+    ],
+    "dest": "kind",
+    "kind": "store",
+    "nargs": null,
+    "type": null,
+    "choices": [
+     "person",
+     "service",
+     "project",
+     "team",
+     "concept",
+     "unknown",
+     "any"
+    ],
+    "default": "any",
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--all"
+    ],
+    "dest": "all",
+    "kind": "store_true",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": false,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--resume"
+    ],
+    "dest": "resume",
+    "kind": "store_true",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": false,
+    "required": false,
+    "metavar": null
+   }
+  ]
+ },
+ "stats": {
+  "prog": "tks.clarify stats",
+  "usage": "usage: tks.clarify stats [-h] [--all] [--by-kind]\n",
+  "help": "usage: tks.clarify stats [-h] [--all] [--by-kind]\n\noptional arguments:\n  -h, --help  show this help message and exit\n  --all\n  --by-kind   split the unblock payoff by\n              person/service/project/team/concept/unknown\n",
+  "allow_abbrev": true,
+  "actions": [
+   {
+    "flags": [
+     "-h",
+     "--help"
+    ],
+    "dest": "help",
+    "kind": "help",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--all"
+    ],
+    "dest": "all",
+    "kind": "store_true",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": false,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--by-kind"
+    ],
+    "dest": "by_kind",
+    "kind": "store_true",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": false,
+    "required": false,
+    "metavar": null
+   }
+  ]
+ },
+ "undo": {
+  "prog": "tks.clarify undo",
+  "usage": "usage: tks.clarify undo [-h] [--last LAST]\n",
+  "help": "usage: tks.clarify undo [-h] [--last LAST]\n\noptional arguments:\n  -h, --help   show this help message and exit\n  --last LAST\n",
+  "allow_abbrev": true,
+  "actions": [
+   {
+    "flags": [
+     "-h",
+     "--help"
+    ],
+    "dest": "help",
+    "kind": "help",
+    "nargs": 0,
+    "type": null,
+    "choices": null,
+    "default": null,
+    "required": false,
+    "metavar": null
+   },
+   {
+    "flags": [
+     "--last"
+    ],
+    "dest": "last",
+    "kind": "store",
+    "nargs": null,
+    "type": "int",
+    "choices": null,
+    "default": 1,
+    "required": false,
+    "metavar": null
+   }
+  ]
+ }
+}

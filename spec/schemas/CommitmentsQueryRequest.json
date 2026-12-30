@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/CommitmentsQueryRequest.json",
+  "title": "CommitmentsQueryRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "kind": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "action",
+            "decision",
+            "blocker",
+            "milestone",
+            "event",
+            "risk"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "action",
+              "decision",
+              "blocker",
+              "milestone",
+              "event",
+              "risk"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "status": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "open",
+            "done",
+            "blocked",
+            "planned",
+            "hedged"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done",
+              "blocked",
+              "planned",
+              "hedged"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "stated_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "for_person": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "entity-views (EV-6): records this person has to act on: `owner` matches OR the record's addressee is them"
+    },
+    "unresolved_owner": {
+      "type": "boolean"
+    },
+    "has_owner": {
+      "type": "boolean"
+    },
+    "has_due": {
+      "type": "boolean"
+    },
+    "due_after": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "due_before": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "overdue": {
+      "type": "boolean"
+    },
+    "as_of": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "since": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "until": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "doc": {
+      "$ref": "Common.json#/$defs/DocSelector"
+    },
+    "include_unconfirmed": {
+      "type": "boolean"
+    },
+    "include_weak": {
+      "type": "boolean"
+    },
+    "order": {
+      "type": "string",
+      "enum": [
+        "observed",
+        "due",
+        "relevance"
+      ]
+    },
+    "group_by": {
+      "type": "string",
+      "enum": [
+        "doc",
+        "owner",
+        "entity"
+      ]
+    },
+    "with_rows": {
+      "type": "boolean"
+    },
+    "limit": {
+      "$ref": "Common.json#/$defs/Limit"
+    },
+    "offset": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "cursor": {
+      "$ref": "Common.json#/$defs/Cursor"
+    },
+    "compact": {
+      "type": "boolean",
+      "description": "retr3: drop the verbatim quotes (`quote`, `quotes`, `quote_truncated`) from every row, and make a search row's `text` its `summary`; for a call that only lists or counts"
+    },
+    "include_history": {
+      "type": "boolean",
+      "description": "docrev: also return rows a newer revision of their document withdrew (their quote is no longer in the current text); default false. They carry revision, older_revision and withdrawn_in_revision (docs/DOCUMENT_REVISIONS.md section 5)"
+    }
+  },
+  "description": "request of commitments.query"
+}

@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/RegistryEventsResult.json",
+  "title": "RegistryEventsResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "$ref": "Common.json#/$defs/RegistryEventId"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "entity_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "surface": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 0,
+            "maxLength": 300
+          },
+          "actor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "decided_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "reverted": {
+            "type": "boolean"
+          },
+          "event": {
+            "type": "object",
+            "x-reason": "the event as written in the registry log (its keys depend on status)"
+          }
+        },
+        "required": [
+          "event_id",
+          "line",
+          "status",
+          "entity_id",
+          "surface",
+          "actor",
+          "decided_at",
+          "reverted",
+          "event"
+        ],
+        "description": "one registry-log event; reverted = a later revert event names it (the replay skips it)"
+      },
+      "maxItems": 200
+    },
+    "total": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "next_offset": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    }
+  },
+  "required": [
+    "events",
+    "total",
+    "next_offset"
+  ],
+  "description": "result of registry.events"
+}

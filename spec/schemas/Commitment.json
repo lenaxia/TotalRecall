@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/Commitment.json",
+  "title": "Commitment",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "commitment_id": {
+      "$ref": "Common.json#/$defs/CommitmentId"
+    },
+    "kind": {
+      "$ref": "Common.json#/$defs/RecordKind"
+    },
+    "text": {
+      "$ref": "Common.json#/$defs/ShortText"
+    },
+    "owner": {
+      "oneOf": [
+        {
+          "$ref": "Endpoint.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "subject": {
+      "oneOf": [
+        {
+          "$ref": "Endpoint.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "due": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "due_end": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "due_raw": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "due_confidence": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/DateConfidence"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "date_basis": {
+      "oneOf": [
+        {
+          "$ref": "DateInfo.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "$ref": "Common.json#/$defs/RecordStatus"
+    },
+    "doc_id": {
+      "$ref": "Common.json#/$defs/DocId"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "observed_at": {
+      "$ref": "Common.json#/$defs/IsoDate"
+    },
+    "quote": {
+      "$ref": "Common.json#/$defs/Quote"
+    },
+    "extractor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/CommitmentFlag"
+      },
+      "minItems": 0,
+      "maxItems": 9,
+      "uniqueItems": true
+    },
+    "owner_fixed_by": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/OwnerFixedBy"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "owner_provenance": {
+      "oneOf": [
+        {
+          "$ref": "OwnerProvenance.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "stated_by": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/Surface"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "stated_at": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "project_entity_id": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/EntityId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "project_basis": {
+      "oneOf": [
+        {
+          "$ref": "Common.json#/$defs/ProjectBasis"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "commitment_id",
+    "kind",
+    "text",
+    "owner",
+    "subject",
+    "due",
+    "due_end",
+    "due_raw",
+    "due_confidence",
+    "date_basis",
+    "status",
+    "doc_id",
+    "revision",
+    "observed_at",
+    "quote",
+    "extractor",
+    "flags",
+    "owner_fixed_by",
+    "owner_provenance"
+  ],
+  "description": "action, decision, blocker, milestone, event or risk record; owner/subject may be unresolved surfaces. project_entity_id / project_basis (XF-1, present only when set): the Project the record is about, named by its own words, its list's lead-in, its section heading, its document's title or its document body (tks.record_project); never the subject. flags owner_unverified: the owner surface was not supported by the chunk text (owner is null, owner_provenance.owner_dropped keeps the surface); owner_fixed_by layout: a layout rule corrected owner/due (old values in owner_provenance); owner_inferred_author: the owner is the author of the correspondence block of a first-person quote (basis in owner_provenance, lower confidence than an owner the text names); owner_tbd: the owner text was a placeholder (owner null); owner_composite: the owner text names several owners (kept as written). stated_by / stated_at: the author surface and the date of the correspondence block the quote lies in (a fact about the text, never an owner)"
+}

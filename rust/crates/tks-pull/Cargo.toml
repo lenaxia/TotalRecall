@@ -1,0 +1,24 @@
+[package]
+name = "tks-pull"
+description = "The pull side of the daily run: make_doc (text policy, header lines, the exclusion screen), html_to_text, pull_state and known_ids, the sources of pull_sources.json, the source-adapter protocol client (tks-source/1), the built-in design-document drop folder, chat keys, a read-only stdio MCP client under a policy; plus a Python-`re`-compatible engine, zoneinfo offsets and a small TOML reader."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-site = { workspace = true }
+tks-core = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-dates = { workspace = true }
+tks-store = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+regex = { workspace = true }
+unicode-general-category = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,7 @@
+{
+  "location": {
+    "backend": "sqlite",
+    "path": "/home/user/tks/personal.db"
+  },
+  "read_only": false
+}

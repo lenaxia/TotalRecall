@@ -1,0 +1,7 @@
+{
+  "predicate": "owns",
+  "subject_type": "Person",
+  "object_type": "Service",
+  "recency_first": false,
+  "ontology_version": 5
+}

@@ -1,0 +1,53 @@
+[package]
+name = "tks-cli"
+description = "The `tks` command line: init, serve (HTTP), mcp (stdio), statedump, rebuild, clarify, passes, read commands, maintenance (restate, rebind-facts, staged recheck, precheck), merge, split, alias_guard."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "tks"
+path = "src/main.rs"
+
+[dependencies]
+tks-core = { workspace = true }
+tks-store = { workspace = true }
+tks-workspace = { workspace = true }
+tks-engine = { workspace = true }
+tks-anchors = { workspace = true }
+tks-review = { workspace = true }
+tks-registry = { workspace = true }
+tks-triage = { workspace = true }
+tks-autopromote = { workspace = true }
+tks-passes = { workspace = true }
+tks-passes-cli = { workspace = true }
+tks-l1 = { workspace = true }
+tks-history = { workspace = true }
+tks-commitment-fix = { workspace = true }
+tks-asks = { workspace = true }
+tks-tasks = { workspace = true }
+tks-owner-rule = { workspace = true }
+tks-validate = { workspace = true }
+tks-ontology = { workspace = true }
+tks-chunker = { workspace = true }
+tks-sdk = { workspace = true }
+tks-http = { workspace = true }
+tks-mcp = { workspace = true }
+tks-recall = { workspace = true }
+tks-agent = { workspace = true }
+tks-pull = { workspace = true }
+tks-backup = { workspace = true }
+regex = { workspace = true }
+tks-candidates = { workspace = true }
+tks-matcher = { workspace = true }
+tks-textnorm = { workspace = true }
+signal-hook = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

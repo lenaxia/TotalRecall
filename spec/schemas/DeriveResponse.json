@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/DeriveResponse.json",
+  "title": "DeriveResponse",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "subject": {
+            "$ref": "Endpoint.json"
+          },
+          "predicate": {
+            "$ref": "Common.json#/$defs/Predicate"
+          },
+          "qualifiers": {
+            "$ref": "Qualifiers.json"
+          },
+          "object": {
+            "$ref": "ObjectRef.json"
+          },
+          "valid_from": {
+            "$ref": "PartialDate.json"
+          },
+          "time_resolution": {
+            "$ref": "Common.json#/$defs/TimeResolution"
+          },
+          "assertion_mode": {
+            "$ref": "Common.json#/$defs/ExtractAssertionMode"
+          },
+          "supersedes_slot": {
+            "type": "boolean"
+          },
+          "retracts": {
+            "type": "boolean"
+          },
+          "quote": {
+            "$ref": "Common.json#/$defs/Quote"
+          },
+          "derived_from": {
+            "type": "array",
+            "items": {
+              "$ref": "Common.json#/$defs/CommitmentId"
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "subject",
+          "predicate",
+          "qualifiers",
+          "object",
+          "valid_from",
+          "time_resolution",
+          "assertion_mode",
+          "supersedes_slot",
+          "retracts",
+          "quote",
+          "derived_from"
+        ]
+      },
+      "maxItems": 200
+    }
+  },
+  "required": [
+    "facts"
+  ],
+  "description": "expected answer of a derive work item: facts implied by reconciled records; every fact names its source records"
+}

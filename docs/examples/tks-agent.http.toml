@@ -1,0 +1,14 @@
+# tks-agent config: an OpenAI-compatible chat endpoint. DISABLED as shipped: the agent refuses `type = "http"` unless allow_network = true.
+# chmod 600 this file; the key is read from the environment, never written here.
+
+workspace = "~/tks-ws"
+
+[transport]
+type = "http"
+base_url = "https://models.example.invalid/v1"     # POST {base_url}/chat/completions
+model = "my-model"
+api_key = "${MODEL_API_KEY}"
+allow_network = false      # set true to send prompts (document text!) to base_url
+timeout_seconds = 300
+local = false
+

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ExtractChunkResponse.json",
+  "title": "ExtractChunkResponse",
+  "x-stability": "provisional",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "facts": {
+      "type": "array",
+      "items": {
+        "$ref": "FactCandidate.json"
+      },
+      "maxItems": 200
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "RecordCandidate.json"
+      },
+      "maxItems": 200
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "EntityMention.json"
+      },
+      "maxItems": 200
+    },
+    "new_terms": {
+      "type": "array",
+      "items": {
+        "$ref": "TermItem.json"
+      },
+      "maxItems": 100
+    },
+    "unresolved_mentions": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/Surface"
+      },
+      "maxItems": 100
+    },
+    "nothing_missing": {
+      "type": "boolean"
+    },
+    "paragraphs_checked": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "rows_checked": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 0,
+      "maxItems": 2000,
+      "uniqueItems": true
+    },
+    "step_token": {
+      "$ref": "Common.json#/$defs/StepToken"
+    },
+    "step": {
+      "$ref": "Common.json#/$defs/StepKey"
+    }
+  },
+  "required": [
+    "facts",
+    "records",
+    "entities",
+    "new_terms",
+    "unresolved_mentions"
+  ],
+  "description": "expected answer of an extract_chunk work item (pass 2). An answer with NO item at all (no facts, records, entities, new_terms) is accepted only with the coverage proof: nothing_missing=true plus paragraphs_checked (prose) or rows_checked (table chunks: the table's own row numbers). step_token/step, when present, must name the leased item"
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/AskWarning.json",
+  "title": "AskWarning",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "soft_contested": {
+      "const": true
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "conflicting_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "object": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "mode": {
+            "$ref": "Common.json#/$defs/AssertionMode"
+          },
+          "valid_from": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_doc": {
+            "oneOf": [
+              {
+                "$ref": "Common.json#/$defs/DocId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "object",
+          "mode",
+          "valid_from"
+        ]
+      },
+      "maxItems": 20
+    },
+    "only_derived": {
+      "const": true
+    },
+    "only_derived_reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    }
+  },
+  "description": "why a RESOLVED answer is not plain: `soft_contested` (ineligible evidence differs from the winner: the conflicting evidence is listed) and / or `only_derived` (ontology version 4: every eligible fact of the slot is DERIVED from a commitment record; no extracted statement supports the answer)",
+  "minProperties": 1
+}

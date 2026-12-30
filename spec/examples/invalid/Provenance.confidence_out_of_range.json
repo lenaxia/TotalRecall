@@ -1,0 +1,26 @@
+{
+  "actor_kind": "auto",
+  "actor_id": null,
+  "basis": "rule_match",
+  "rule": "explicit_definition_two_docs",
+  "confidence": 1.4,
+  "evidence": [
+    {
+      "kind": "quote",
+      "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+      "chunk_id": "chk_00aa11bb22cc33dd",
+      "quote": "Priya now owns the sync engine.",
+      "span": [
+        120,
+        152
+      ],
+      "source": null,
+      "ext_id": null,
+      "url": null,
+      "pattern": null
+    }
+  ],
+  "decided_at": "2026-12-08T19:14:11Z",
+  "reversible": true,
+  "reverted_by": null
+}

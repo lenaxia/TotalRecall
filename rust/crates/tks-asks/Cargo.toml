@@ -1,0 +1,30 @@
+[package]
+name = "tks-asks"
+description = "Asks addressed to the reader (port of tks/addressee.py) and the my-open-asks view (tks/my_asks.py, operation commitments.asks)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-site = { workspace = true }
+tks-textnorm = { workspace = true }
+tks-dates = { workspace = true }
+tks-threads = { workspace = true }
+tks-owner-rule = { workspace = true }
+tks-chunker = { workspace = true }
+tks-core = { workspace = true }
+tks-store = { workspace = true }
+tks-search = { workspace = true }
+tks-engine = { workspace = true }
+tks-pull = { workspace = true }
+tks-workspace = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tks-commitment-fix = { workspace = true }
+tks-autopromote = { workspace = true }
+tempfile = { workspace = true }

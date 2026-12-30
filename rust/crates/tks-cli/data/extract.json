@@ -1,0 +1,78 @@
+{
+ "prog": "tks_ws.py",
+ "usage": "usage: tks_ws.py [-h] [--model MODEL] [--batch BATCH] [--all]\n                 {prompts,apply,run,promote,staged}\n",
+ "help": "usage: tks_ws.py [-h] [--model MODEL] [--batch BATCH] [--all]\n                 {prompts,apply,run,promote,staged}\n\npositional arguments:\n  {prompts,apply,run,promote,staged}\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --model MODEL\n  --batch BATCH\n  --all                 staged: include generic surfaces\n",
+ "allow_abbrev": true,
+ "actions": [
+  {
+   "flags": [
+    "-h",
+    "--help"
+   ],
+   "dest": "help",
+   "kind": "help",
+   "nargs": 0,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [],
+   "dest": "cmd",
+   "kind": "store",
+   "nargs": null,
+   "type": null,
+   "choices": [
+    "prompts",
+    "apply",
+    "run",
+    "promote",
+    "staged"
+   ],
+   "default": null,
+   "required": true,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--model"
+   ],
+   "dest": "model",
+   "kind": "store",
+   "nargs": null,
+   "type": null,
+   "choices": null,
+   "default": null,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--batch"
+   ],
+   "dest": "batch",
+   "kind": "store",
+   "nargs": null,
+   "type": "int",
+   "choices": null,
+   "default": 1,
+   "required": false,
+   "metavar": null
+  },
+  {
+   "flags": [
+    "--all"
+   ],
+   "dest": "all",
+   "kind": "store_true",
+   "nargs": 0,
+   "type": null,
+   "choices": null,
+   "default": false,
+   "required": false,
+   "metavar": null
+  }
+ ]
+}

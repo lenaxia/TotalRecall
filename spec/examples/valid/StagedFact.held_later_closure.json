@@ -1,0 +1,38 @@
+{
+  "staged_fact_id": "stg_c0ffee00c0ffee00c0ffee00",
+  "claim_key": "clm_0f1e2d3c4b5a69788796a5b4",
+  "slot_key": "?sink enjin|owns|",
+  "predicate": "status",
+  "qualifiers": {},
+  "subject": {
+    "surface": "Sync Engine",
+    "entity_id": "ent_sync-engine",
+    "type_guess": "Service"
+  },
+  "object": {
+    "kind": "value",
+    "text": "in development"
+  },
+  "valid_from": "2026-12-01",
+  "observed_at": "2026-12-01",
+  "ingested_at": "2026-12-08T19:14:11Z",
+  "assertion_mode": "OBSERVATION",
+  "time_resolution": "DEFAULTED_TO_OBSERVED",
+  "fidelity": "DERIVED",
+  "doc_id": "doc_5f1c0a9e3b7d42a8c6e1f034",
+  "revision": 1,
+  "quote": "Sink Enjin belongs to Project Atlas.",
+  "extractor": "extract_chunk@1",
+  "supersedes": "none",
+  "date_basis": null,
+  "date_confidence": null,
+  "status": "open",
+  "reason": "held",
+  "reason_detail": "later_closure_possible: 'The migration finished on Friday.'",
+  "flags": [
+    "derived",
+    "later_closure_possible"
+  ],
+  "queue_only": true,
+  "promoted_fact_id": null
+}

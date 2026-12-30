@@ -1,0 +1,13 @@
+{
+  "request_id": "lkq_7766554433221100",
+  "accepted": true,
+  "issues": [],
+  "work_item_id": "wi_1357913579abcdef",
+  "receipt": {
+    "idempotency_key": "idem-2026-12-08-0001",
+    "replayed": false,
+    "audit_id": "aud_0011223344556677",
+    "at": "2026-12-08T19:14:11Z"
+  },
+  "zz_unknown_property": 1
+}

@@ -1,0 +1,17 @@
+[package]
+name = "tks-site"
+description = "The site profile: the organisation-specific words, mail domains and identifier shapes a deployment adds to the generic rules (read once from the JSON file named by TKS_SITE; empty by default)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json = { workspace = true }
+regex = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

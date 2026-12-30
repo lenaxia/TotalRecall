@@ -1,0 +1,19 @@
+{
+  "doc_id": 12345,
+  "external_key": "notes/2026-12-01-planning.md",
+  "fidelity": "STT_SUMMARY",
+  "category_type": "meeting_notes",
+  "date": "2026-12-01",
+  "created": "2026-12-01",
+  "modified": "2026-12-02",
+  "edit_dates": [
+    "2026-12-01",
+    "2026-12-02"
+  ],
+  "age": "recent",
+  "flags": [],
+  "state": "active",
+  "revision": 1,
+  "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "byte_length": 2048
+}

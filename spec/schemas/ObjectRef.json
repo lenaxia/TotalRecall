@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ObjectRef.json",
+  "title": "ObjectRef",
+  "x-stability": "provisional",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "entity"
+        },
+        "surface": {
+          "$ref": "Common.json#/$defs/Surface"
+        },
+        "entity_id": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type_guess": {
+          "$ref": "Common.json#/$defs/TypeGuess"
+        }
+      },
+      "required": [
+        "kind",
+        "surface",
+        "entity_id",
+        "type_guess"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "value"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "date"
+        },
+        "iso": {
+          "oneOf": [
+            {
+              "$ref": "Common.json#/$defs/IsoDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "raw": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "kind",
+        "iso",
+        "raw"
+      ]
+    }
+  ],
+  "description": "object of a claim as extracted: an entity endpoint, a plain value, or a date"
+}

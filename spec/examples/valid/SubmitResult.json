@@ -1,0 +1,41 @@
+{
+  "work_item_id": "wi_1357913579abcdef",
+  "accepted": false,
+  "state": "leased",
+  "attempts_used": 1,
+  "attempts_left": 2,
+  "issues": [
+    {
+      "path": "/facts/0/predicate",
+      "code": "UNKNOWN_PREDICATE",
+      "severity": "error",
+      "message": "predicate 'likes' is not in the ontology",
+      "fix": {
+        "action": "choose",
+        "allowed_values": [
+          "uses",
+          "owns",
+          "reports_to",
+          "member_of",
+          "status",
+          "target_date",
+          "replaces",
+          "part_of",
+          "depends_on",
+          "related_to"
+        ],
+        "suggested_value": "owns",
+        "instruction": "Use one of the allowed predicates; ownership changes use `owns`."
+      }
+    }
+  ],
+  "warnings": [],
+  "effects": null,
+  "next_work_item_ids": [],
+  "receipt": {
+    "idempotency_key": "idem-2026-12-08-0001",
+    "replayed": false,
+    "audit_id": "aud_0011223344556677",
+    "at": "2026-12-08T19:14:11Z"
+  }
+}

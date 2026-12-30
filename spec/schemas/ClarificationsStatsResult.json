@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/ClarificationsStatsResult.json",
+  "title": "ClarificationsStatsResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "open_groups": {
+      "$ref": "Common.json#/$defs/Count"
+    },
+    "payoff": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "top": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "facts_unblocked": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "commitments_unblocked": {
+            "$ref": "Common.json#/$defs/Count"
+          }
+        },
+        "required": [
+          "top",
+          "facts_unblocked",
+          "commitments_unblocked"
+        ]
+      },
+      "maxItems": 5
+    },
+    "by_kind": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "$ref": "Common.json#/$defs/GroupKind"
+          },
+          "groups": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "facts_unblocked": {
+            "$ref": "Common.json#/$defs/Count"
+          },
+          "top20_facts_unblocked": {
+            "$ref": "Common.json#/$defs/Count"
+          }
+        },
+        "required": [
+          "kind",
+          "groups",
+          "facts_unblocked",
+          "top20_facts_unblocked"
+        ]
+      },
+      "maxItems": 10
+    }
+  },
+  "required": [
+    "open_groups",
+    "payoff",
+    "by_kind"
+  ],
+  "description": "result of clarifications.stats"
+}

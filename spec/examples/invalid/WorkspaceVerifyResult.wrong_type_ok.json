@@ -1,0 +1,11 @@
+{
+  "ok": "yes",
+  "checks": [
+    {
+      "name": "ids_rehash",
+      "status": "pass",
+      "count": 0,
+      "detail": null
+    }
+  ]
+}

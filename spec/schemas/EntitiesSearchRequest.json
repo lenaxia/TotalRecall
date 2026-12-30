@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EntitiesSearchRequest.json",
+  "title": "EntitiesSearchRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "types": {
+      "type": "array",
+      "items": {
+        "$ref": "Common.json#/$defs/EntityType"
+      },
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "include_weak": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "description": "request of entities.search"
+}

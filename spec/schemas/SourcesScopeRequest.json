@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/SourcesScopeRequest.json",
+  "title": "SourcesScopeRequest",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "Common.json#/$defs/ScopeKind"
+        },
+        "anchor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "kind",
+        "anchor"
+      ]
+    },
+    "source": {
+      "$ref": "Common.json#/$defs/Slug"
+    },
+    "allow_cached": {
+      "type": "boolean"
+    },
+    "idempotency_key": {
+      "$ref": "Common.json#/$defs/IdempotencyKey"
+    },
+    "actor": {
+      "$ref": "ActorRef.json"
+    }
+  },
+  "required": [
+    "scope",
+    "idempotency_key"
+  ],
+  "description": "request of sources.scope"
+}

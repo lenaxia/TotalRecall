@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/EntitiesCreateResult.json",
+  "title": "EntitiesCreateResult",
+  "x-stability": "stable",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "entity": {
+      "$ref": "Entity.json"
+    },
+    "decision": {
+      "$ref": "Decision.json"
+    },
+    "receipt": {
+      "$ref": "Receipt.json"
+    }
+  },
+  "required": [
+    "entity",
+    "decision",
+    "receipt"
+  ],
+  "description": "result of entities.create"
+}
