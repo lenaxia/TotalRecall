@@ -51,7 +51,8 @@ pub const MAX_STDERR: u64 = 1024 * 1024;
 /// End every process of the adapter's process group (its own group: `process_group(0)` at spawn).
 fn kill_group(pid: u32) {
     let _ = Command::new("kill")
-        .args(["-KILL", &format!("-{pid}")])
+        // `--`: procps-ng kill (Debian 12, Ubuntu 24.04) otherwise takes `-PID` as an option, kills nothing and exits 0
+        .args(["-KILL", "--", &format!("-{pid}")])
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status();

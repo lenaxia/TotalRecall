@@ -525,6 +525,9 @@ def check_model_selftest(tmp: Path) -> None:
     import corpus_def as C
     from build_fixtures import text_of
     state = tmp / "model-state"
+    if state.exists():  # a killed earlier run leaves its attempt counters; the attempt checks need them at 0
+        for f in state.iterdir():
+            f.unlink()
     model = [PY, str(HERE / "model" / "fake_model.py"), "--answers", str(HERE / "model" / "answers.json"), "--state", str(state)]
     entries = json.loads((HERE / "model" / "answers.json").read_text())["entries"]
     by_id = {e["id"]: e for e in entries.values()}
