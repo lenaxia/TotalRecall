@@ -1048,16 +1048,18 @@ impl<'a> Pipeline<'a> {
         }
         let index = r.get("index").cloned().unwrap_or(Value::Null);
         let key = format!("tty-{}", sha_hex(&dumps_sorted(&json!([index, answers])), 40));
-        let res = self.client.call(
+        let res = already_applied(self.client.call(
             "clarifications.apply_pack",
             &json!({"index": index, "answers": answers, "dry_run": dry_run, "idempotency_key": key}),
-        )?;
+        )?);
         let errors = res.get("errors").and_then(Value::as_array).map_or(0, Vec::len);
         let _ = writeln!(
             out,
-            "{} {} answer(s), {errors} error(s); undo: tks_ws.py api_cli registry events / clarify undo",
+            "{} {} answer(s){}, {errors} error(s); undo: tks_ws.py api_cli registry events / clarify undo",
             if dry_run { "would apply" } else { "applied" },
-            py_str(res.get("applied").unwrap_or(&Value::Null))
+            py_str(res.get("applied").unwrap_or(&Value::Null)),
+            res.get("already_applied")
+                .map_or_else(String::new, |n| format!(", already applied {}", py_str(n)))
         );
         Ok(if errors == 0 { 0 } else { 3 })
     }
@@ -1114,11 +1116,32 @@ impl<'a> Pipeline<'a> {
             }
         }
         let key = format!("pack-{}", sha_hex(&dumps_sorted(&json!([index, answers])), 40));
-        Ok(self.client.call(
+        Ok(already_applied(self.client.call(
             "clarifications.apply_pack",
             &json!({"index": index, "answers": answers, "dry_run": dry_run, "idempotency_key": key}),
-        )?)
+        )?))
     }
+}
+
+/// agent-ux AU-1: the same answers applied again are an idempotent replay (the same key, the same request): Level 1 changes nothing
+/// and hands back the FIRST run's tally with `receipt.replayed`. Report what this call changed: 0 applied, 0 facts promoted, 0 owners
+/// bound, and the first run's applied count as `already_applied`. The first run's errors stay listed (those answers are still not
+/// applied; a replay does not retry them). A result that is not a replay is returned as it is.
+#[must_use]
+pub fn already_applied(mut res: Value) -> Value {
+    let replayed = res
+        .get("receipt")
+        .and_then(|r| r.get("replayed"))
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    if let (true, Some(m)) = (replayed, res.as_object_mut()) {
+        let n = m.get("applied").cloned().unwrap_or_else(|| json!(0));
+        m.insert("already_applied".into(), n);
+        for k in ["applied", "facts_promoted", "owners_bound"] {
+            m.insert(k.into(), json!(0));
+        }
+    }
+    res
 }
 
 fn py_str_or_blank(v: Option<&Value>) -> String {

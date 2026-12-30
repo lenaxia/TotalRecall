@@ -44,9 +44,13 @@ mod class_dg_c;
 #[cfg(test)]
 mod class_dp5;
 #[cfg(test)]
+mod class_drain_hint;
+#[cfg(test)]
 mod class_lease_docs;
 #[cfg(test)]
 mod class_redo;
+#[cfg(test)]
+mod class_review_replay;
 #[cfg(test)]
 mod class_rows_a4;
 #[cfg(test)]
