@@ -24,6 +24,7 @@ tks-incremental = { workspace = true }
 tks-autopromote = { workspace = true }
 tks-passes = { workspace = true }
 tks-textnorm = { workspace = true }
+tks-pull = { workspace = true }
 unicode-general-category = { workspace = true }
 serde_json = { workspace = true }
 

@@ -288,6 +288,8 @@ pub struct Pipeline<'a> {
     /// rows-a4 (item 8): the workspace root and the run directory when the post-passes run around the reconcile (an in-process client;
     /// `tks agent run` without `--no-postpass`); `None`: the reconcile alone, as before
     pub postpass: Option<(PathBuf, PathBuf)>,
+    /// SEC-2: the secret shapes `ingest` redacts before `documents.put` (the built-ins; `cli` adds the workspace's `[secrets]`)
+    pub secret_rules: tks_pull::redact::SecretRules,
 }
 
 impl std::fmt::Debug for Pipeline<'_> {
@@ -322,6 +324,7 @@ impl<'a> Pipeline<'a> {
             defaults: d,
             log,
             postpass: None,
+            secret_rules: tks_pull::redact::SecretRules::builtin(),
         }
     }
 
@@ -428,6 +431,16 @@ impl<'a> Pipeline<'a> {
                 continue;
             };
             let (front, text) = parse_front_matter(&raw);
+            // SEC-2: each known secret shape (and a meeting-bridge credential) becomes `[REDACTED]` before the text is sent
+            let (text, hidden) = tks_pull::redact::redact_for_store(&text, &self.secret_rules);
+            if hidden > 0 {
+                // the count only, never a value
+                bump(
+                    &mut res,
+                    &["secrets_redacted"],
+                    i64::try_from(hidden).unwrap_or(i64::MAX),
+                );
+            }
             if tks_pull::pystr::strip(&text).is_empty() {
                 bump(&mut res, &["skipped", "not_text"], 1);
                 continue;
@@ -487,7 +500,11 @@ impl<'a> Pipeline<'a> {
                 args.insert("flags".into(), json!(fl.iter().collect::<Vec<_>>()));
             }
             if let Some(t) = front.get("title").filter(|v| truthy(v)) {
-                args.insert("title".into(), t.clone());
+                let t = match t.as_str() {
+                    Some(x) => json!(tks_pull::redact::redact_for_store(x, &self.secret_rules).0),
+                    None => t.clone(),
+                };
+                args.insert("title".into(), t);
             }
             let mut cur = 0i64;
             if let Some(did) = doc_of_key.get(&ek) {

@@ -64,5 +64,8 @@ your infrastructure identifiers) come from an optional **site profile**, a JSON 
 ## Privacy
 
 The repository holds code, the spec and synthetic tests only. A workspace holds your documents and its database; keep it out of any
-repository (`.gitignore` refuses `*.db` and workspace directories). Documents are screened by exclusion rules (`config/excludes.toml`)
-and known secret shapes are redacted before anything is stored.
+repository (`.gitignore` refuses `*.db` and workspace directories). Pulled documents (`tks daily`) are screened by exclusion rules
+(`config/excludes.toml`): a match, a `[secrets]` one included, is not written at all. Every other way in (`tks agent add`, `ingest`,
+`run PATH`, and Level 1 `documents.put` over HTTP, MCP or the SDK) replaces each known secret shape (AWS access key id, private key
+block, password / secret key / api key line, bearer token, and the workspace's own `[secrets]` patterns) with `[REDACTED]` before
+anything is stored; only the count is reported.
