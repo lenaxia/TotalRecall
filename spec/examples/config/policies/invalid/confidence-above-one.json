@@ -1,0 +1,5 @@
+{
+  "auto_promotion": {
+    "min_confidence_entity": 1.2
+  }
+}

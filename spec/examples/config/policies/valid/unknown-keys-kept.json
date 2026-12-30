@@ -1,0 +1,33 @@
+{
+  "harbour_rules": {
+    "since": "2030-06-01"
+  },
+  "privacy": {
+    "redact_after": "2029-11-30"
+  },
+  "retention": {
+    "idempotency_days": 3
+  },
+  "poc": {
+    "quay_mode": "tidal",
+    "entities": {
+      "anchors": "provisional",
+      "anchor_kinds": [
+        "login"
+      ],
+      "next_kind": "barge"
+    },
+    "precheck": {
+      "judge_model": "slate-4"
+    }
+  },
+  "recall": {
+    "lantern_block": [
+      1,
+      2
+    ]
+  },
+  "threads": {
+    "fold_after": 12
+  }
+}

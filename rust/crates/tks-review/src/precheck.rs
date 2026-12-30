@@ -75,16 +75,11 @@ impl Default for Policy {
     }
 }
 
-/// The policy of a workspace (`root/workspace.json` `policies.poc.precheck`); a missing file or key keeps the default.
+/// The policy of a workspace (`policies.poc.precheck`, as `WorkspacePolicies` read and checked it when the workspace opened: D31,
+/// a value of the wrong type refuses the workspace instead of taking the default here); a missing key keeps the default.
 #[must_use]
 pub fn policy(ws: &Workspace) -> Policy {
-    let raw = ws
-        .root
-        .as_ref()
-        .and_then(|r| std::fs::read_to_string(r.join("workspace.json")).ok())
-        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-        .unwrap_or(Value::Null);
-    let mut p = policy_of(&raw["policies"]["poc"]["precheck"]);
+    let mut p = policy_of(&Value::Object(ws.policies.precheck.clone()));
     p.min_acronym_len = usize::try_from(ws.policies.backlog.min_acronym_len.max(0)).unwrap_or(5);
     p
 }
@@ -1126,6 +1121,10 @@ fn apply_one(
 pub const JUDGED_MARKS: &str = "judged_marks";
 
 /// Undo every decision of one apply run (newest first); its pre-fills are dropped too, and the judged marks of every item of the run.
+///
+/// A commitment item whose undo keeps a row (a later write changed it: `skipped`; an old undo file cannot check it: `unchecked`,
+/// WP04) is listed in the answer's `kept` (`[{key, undone, restored, skipped?, unchecked?, kept: true}]`) and the run file is NOT
+/// marked undone; the run file's `undo.items` records every item's result, so a second undo does not undo a complete item twice.
 pub fn undo(store: &dyn Store, ws: &Workspace, run_id: &str) -> Result<Value> {
     undo_with(store, ws, run_id, false)
 }
@@ -1267,6 +1266,23 @@ pub fn restore_judged(
     (restored, skipped)
 }
 
+/// The record of one commitment item's undo: its result (`restored`, and `skipped` / `unchecked` when not empty), `kept: true`
+/// when the undo kept a row.
+fn undo_entry(key: &Value, file: &str, res: &Value) -> Value {
+    let mut e = json!({"key": key, "undone": file, "restored": res["restored"]});
+    let mut partial = false;
+    for k in ["skipped", "unchecked"] {
+        if res[k].as_array().is_some_and(|a| !a.is_empty()) {
+            e[k] = res[k].clone();
+            partial = true;
+        }
+    }
+    if partial {
+        e["kept"] = json!(true);
+    }
+    e
+}
+
 fn undo_with(store: &dyn Store, ws: &Workspace, run_id: &str, restore: bool) -> Result<Value> {
     let p = dir(ws).join("runs").join(format!("{run_id}.json"));
     let mut rep = read_json(&p).ok_or_else(|| bad(format!("no precheck run {run_id}")))?;
@@ -1275,15 +1291,38 @@ fn undo_with(store: &dyn Store, ws: &Workspace, run_id: &str, restore: bool) -> 
     }
     let mut undone = Vec::new();
     let mut errors = Vec::new();
+    // WP05 (WP04 note): a commitment undo keeps a row a later write changed (`skipped`) or one an old undo file cannot check
+    // (`unchecked`); such an item is reported in `kept`, and the run stays not undone. An earlier partial undo's complete items
+    // (`undo.items` of the run file) are not undone twice.
+    let mut kept = Vec::new();
+    let done_before: BTreeSet<String> = rep["undo"]["items"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|e| e.get("kept").is_none())
+        .filter_map(|e| e["key"].as_str().map(str::to_string))
+        .collect();
+    let mut records: Vec<Value> = rep["undo"]["items"].as_array().cloned().unwrap_or_default();
+    records.retain(|e| e.get("kept").is_none());
     let items: Vec<Value> = rep["items"].as_array().cloned().unwrap_or_default();
     for it in items.iter().rev() {
         let Some(ap) = it.get("applied").filter(|v| !v.is_null()) else {
             continue;
         };
+        if it["key"].as_str().is_some_and(|k| done_before.contains(k)) {
+            continue;
+        }
         let r = if ap["kind"].as_str() == Some("commitment") {
             let f = ap["undo_file"].as_str().unwrap_or("");
             tks_commitment_fix::ops::undo(store, ws, Path::new(f), false)
-                .map(|_| json!(f))
+                .map(|res| {
+                    let e = undo_entry(&it["key"], f, &res);
+                    if e.get("kept").is_some() {
+                        kept.push(e.clone());
+                    }
+                    records.push(e);
+                    json!(f)
+                })
                 .map_err(|e| e.message)
         } else {
             let aid = ap["audit_id"].as_str().unwrap_or("");
@@ -1292,7 +1331,12 @@ fn undo_with(store: &dyn Store, ws: &Workspace, run_id: &str, restore: bool) -> 
                 .map_err(|e| e.to_string())
         };
         match r {
-            Ok(m) => undone.push(json!({"key": it["key"], "undone": m})),
+            Ok(m) => {
+                if !records.iter().any(|e| e["key"] == it["key"]) {
+                    records.push(json!({"key": it["key"], "undone": m}));
+                }
+                undone.push(json!({"key": it["key"], "undone": m}));
+            }
             Err(e) => errors.push(json!({"key": it["key"], "error": e})),
         }
     }
@@ -1326,9 +1370,15 @@ fn undo_with(store: &dyn Store, ws: &Workspace, run_id: &str, restore: bool) -> 
         }
         write_json(&jf, &judged)?;
     }
-    rep["undone"] = json!(errors.is_empty());
+    rep["undone"] = json!(errors.is_empty() && kept.is_empty());
+    if !records.is_empty() {
+        rep["undo"] = json!({"items": records});
+    }
     write_json(&p, &rep)?;
     let mut out = json!({"run": run_id, "undone": undone.len(), "errors": errors});
+    if !kept.is_empty() {
+        out["kept"] = json!(kept);
+    }
     if let Some((restored, skipped)) = marks {
         out["restored"] = json!(restored);
         out["skipped"] = json!(skipped);

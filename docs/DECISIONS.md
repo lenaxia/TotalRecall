@@ -37,3 +37,15 @@ A few rules shape the public interfaces and are worth knowing before changing th
   (`class_idempotency_keys_are_per_operation_and_receipts_are_own`). Every document writer stores the text without meeting-bridge
   credentials (`class_every_document_write_path_redacts_credentials`), and a document date is an ASCII calendar day
   (`class_document_dates_are_real_calendar_days`).
+- **A policy round trip keeps every key; one reader decides what a policy value means.** `WorkspacePolicies` keeps the object
+  it read: a key it does not model (at the top level and in `privacy`, `retention`, `poc`, `recall`, `threads`) is written back
+  verbatim, a modelled key that was present with its current value; `poc.precheck` and `poc.entities` are typed, checked and kept;
+  the fingerprint sees all of them (D07). The precheck, the anchors and the query log read their keys through it, and a value of
+  the wrong type or outside its spec range is refused (INVALID_REQUEST `workspace.json: ...`) instead of taking a default: switches
+  are booleans, a section is an object (`null` or `{}` is empty), text is text, the lease / retention / confidence ranges of
+  `WorkspacePolicies.json` hold; the layout keys `poc.corpus_dir` / `out_dir` / `passes_out` are text and `read_only` a boolean
+  (D31). `tks init DIR --policies FILE` creates a workspace with these policies, read the same way. A `precheck undo` whose
+  commitment undo keeps a row (`skipped` / `unchecked`) lists it in `kept` and leaves the run not undone. Class tests
+  `class_policies_round_trip_keeps_every_key`, `class_policy_values_of_the_wrong_type_are_refused`,
+  `class_policy_values_of_the_wrong_type_are_refused_by_every_reader`, `class_init_policies_keeps_every_key_and_refuses_a_wrong_type`,
+  `class_precheck_undo_reports_kept_rows`; e2e `e2e_policy_write_keeps_every_key`; schema `spec/schemas/config/policies.schema.json`.

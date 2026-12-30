@@ -43,45 +43,47 @@ Unknown top-level keys are ignored. Note that there are two `poc` objects: the m
 
 ## 3. Policies (`policies`)
 
-Read by `WorkspacePolicies::from_value` (`tks-workspace/src/policies.rs:244`) every time the workspace opens. A missing key takes
-the default; a section that is `null`, `false`, `0`, `""`, `[]` or `{}` is absent. A wrong type is refused (INVALID_REQUEST) where
-the table says "refused"; an unknown key is refused in `auto_promotion`, `lease` and `poc.backlog` and ignored elsewhere.
-`to_value` writes the manifest form back (keys in the order below); it writes only what it models, so `poc.entities` and
-`poc.precheck` are not kept by a rewrite.
+Read by `WorkspacePolicies::from_value` (`tks-workspace/src/policies.rs`) every time the workspace opens; every other reader of
+these keys (the precheck, the anchors, the query log) reads them through it (D31). A missing key takes the default; a section that
+is `null` or `{}` is empty, and any other non-object section is refused. A value of the wrong type, or outside its range, is refused
+(INVALID_REQUEST `workspace.json: ...`); an unknown key is refused in `auto_promotion`, `lease`, `poc.backlog` and `poc.passes` and
+kept everywhere else. `to_value` writes the manifest form back (keys in the order below) and keeps every key it read (D07): a key
+the type does not model is written back verbatim, a modelled key with its current value. `tks init DIR --policies FILE` creates a
+workspace with the policies of FILE, read and checked the same way (a refused value: exit 2, nothing written).
 
 | key | type | default | effect | reader |
 |---|---|---|---|---|
 | `privacy.blocked_flags` | list of strings (refused otherwise) | `["possible_hr"]` | documents with one of these flags are left out of the relations (links) plan | `tks-tasks/src/tasks.rs:1077` |
-| `privacy.max_context_chars` | integer (refused otherwise) | 500 | none: no crate reads it | `policies.rs:296` only |
+| `privacy.max_context_chars` | integer 0..5000 (refused otherwise) | 500 | none: no crate reads it | `policies.rs:296` only |
 | `privacy.keep_text` | boolean (refused otherwise) | true | none: no crate reads it | `policies.rs:297` only |
-| `auto_promotion.enabled` | boolean | true | auto.run promotes; env TKS_AUTO=0 for an environment workspace | `tks-autopromote/src/run.rs:935` |
-| `auto_promotion.min_confidence_alias` | number | 0.85 | alias promotion threshold (pack) | `tks-review/src/pack.rs:40` |
-| `auto_promotion.min_confidence_entity` | number | 0.9 | new-entity threshold | `tks-autopromote/src/run.rs:320` |
-| `auto_promotion.min_agreeing_documents` | integer | 2 | documents a new entity needs | `tks-autopromote/src/run.rs:321` |
+| `auto_promotion.enabled` | boolean (refused otherwise) | true | auto.run promotes; env TKS_AUTO=0 for an environment workspace | `tks-autopromote/src/run.rs:935` |
+| `auto_promotion.min_confidence_alias` | number 0..1 | 0.85 | alias promotion threshold (pack) | `tks-review/src/pack.rs:40` |
+| `auto_promotion.min_confidence_entity` | number 0..1 | 0.9 | new-entity threshold | `tks-autopromote/src/run.rs:320` |
+| `auto_promotion.min_agreeing_documents` | integer 1..10 | 2 | documents a new entity needs | `tks-autopromote/src/run.rs:321` |
 | `agent_answers` | `queue_for_human` \| `allow` \| `deny` (refused otherwise) | `queue_for_human` | none: validated, no crate reads it | `policies.rs:317` only |
-| `lease.default_seconds` | integer | 1800 | work-item lease length, clamped to 30..3600 when used | `tks-tasks/src/tasks.rs:762` |
-| `lease.max_attempts` | integer | 3 | attempts per work item | `tks-tasks/src/tasks.rs:515` |
+| `lease.default_seconds` | integer 30..3600 | 1800 | work-item lease length | `tks-tasks/src/tasks.rs:762` |
+| `lease.max_attempts` | integer 1..10 | 3 | attempts per work item | `tks-tasks/src/tasks.rs:515` |
 | `lease.independent_review` | boolean | true | the reviewer must differ from the extractor | `tks-tasks/src/docstate.rs:214` |
-| `retention.keep_responses_days` | integer | 90 | prune of work_item_responses | `tks-tasks/src/prune.rs:42` |
-| `retention.idempotency_days` | any | | ignored (see `poc.idempotency_days`) | |
+| `retention.keep_responses_days` | integer 0..3650 | 90 | prune of work_item_responses | `tks-tasks/src/prune.rs:42` |
+| `retention.idempotency_days` | any | | not read (see `poc.idempotency_days`); kept | |
 | `sources` | any | `[]` | ignored since the lookup sources were removed | |
 | `poc.derive` | boolean | true | reconcile derives facts; env TKS_DERIVE=0 overrides | `tks-passes-cli/src/passes.rs:383` |
-| `poc.idempotency_days` | integer | 7 | replay window of idempotency keys | `tks-workspace/src/idempotency.rs:98` |
+| `poc.idempotency_days` | integer 1..365 | 7 | replay window of idempotency keys | `tks-workspace/src/idempotency.rs:98` |
 | `poc.leases` | `off` \| `on` (refused otherwise) | `off` | leased work items | `tks-passes-cli/src/passes.rs:686` |
 | `poc.sources_auto`, `poc.sources_auto_max` | any | `true`, `null` | ignored; written back as constants | |
-| `poc.owner` | any truthy value, read as text | none | entity id of the reader (the owner); env TKS_OWNER without a manifest | `tks-asks/src/view.rs:100`, `tks-commitment-fix/src/ops.rs:51` |
-| `poc.owner_roles` | list (items read as text; a non-list ignored) | `[]` | roles of the owner: an ask of that role is the owner's | `tks-asks/src/view.rs:105` |
+| `poc.owner` | text or null (`""`: none) | none | entity id of the reader (the owner); env TKS_OWNER without a manifest | `tks-asks/src/view.rs:100`, `tks-commitment-fix/src/ops.rs:51` |
+| `poc.owner_roles` | list of text or null | `[]` | roles of the owner: an ask of that role is the owner's | `tks-asks/src/view.rs:105` |
 | `poc.backlog` | object, §3.1 | defaults | clarification backlog rules | `tks-review/src/backlog.rs:1010` and others |
 | `poc.passes` | object of PassConfig field → integer (or integer text) | `{}` | pass settings; an unknown field is refused | `tks-tasks/src/tasks.rs:288` |
 | `poc.derive_rule_version` | integer or null (refused otherwise, booleans too) | null | derive rule set; env TKS_DERIVE_RULE_VERSION | `tks-passes-cli/src/passes.rs:122` |
-| `poc.promote_gate` | any (truthiness) | true | extract promote holds facts failing a fresh check; env TKS_PROMOTE_GATE=0 | `tks-triage/src/promote.rs:39` |
-| `poc.entities.anchors` | string | `provisional` | `off` turns provisional anchor entities off; a non-string is ignored | `tks-anchors/src/lib.rs:71` |
+| `poc.promote_gate` | boolean | true | extract promote holds facts failing a fresh check; env TKS_PROMOTE_GATE=0 | `tks-triage/src/promote.rs:39` |
+| `poc.entities.anchors` | string | `provisional` | `off` turns provisional anchor entities off (a policy the reader refuses: off) | `tks-anchors/src/lib.rs:71` |
 | `poc.entities.anchor_kinds` | list of strings | every kind | identifier kinds to create (login, work_item, ticket, queue, channel, service_name, acronym, first_name, plus the site's) | `tks-anchors/src/lib.rs:74` |
 | `poc.precheck.*` | §3.2 | all off | the review precheck | `tks-review/src/precheck.rs:86` |
 | `recall.relational_block` | boolean | false | tks_recall adds the person/topic block; written only when true | `tks-recall/src/relational.rs:1777` |
 | `recall.newer_state` | boolean | true | tks_recall shows newer states of a blocked row; written only when false | `tks-recall/src/newer.rs:115` |
 | `threads.status_lines` | boolean | false | `passes threadrows` adds status_line rows; also read for an environment workspace | `tks-passes-cli/src/passes.rs:1252`, `tks-workspace/src/workspace.rs:27` |
-| `derive` (top level) | any | | ignored: the switch is `poc.derive` | |
+| `derive` (top level) | any | | not read (the switch is `poc.derive`); kept | |
 
 Integers must be JSON integers without a fraction (`1800.0` is refused); numbers may be integers or decimals.
 
@@ -93,9 +95,9 @@ recategorize_revisions, review.
 
 ### 3.1 `poc.backlog`
 
-`BacklogPolicy::from_value` (`tks-workspace/src/backlog_policy.rs:152`). An unknown key is refused. Switches are read by
-truthiness (any JSON value); integers must be integers; lists must be lists (items read as text); `confidence` and `weights`
-merge over the defaults.
+`BacklogPolicy::from_value` (`tks-workspace/src/backlog_policy.rs:152`). An unknown key is refused. Switches are booleans,
+integers integers, lists lists of text, `identifier_regex` text (another type is refused); `confidence` and `weights` merge over the
+defaults.
 
 | key | default | key | default |
 |---|---|---|---|
@@ -114,21 +116,24 @@ merge over the defaults.
 
 ### 3.2 `poc.precheck`
 
-`policy_of` (`tks-review/src/precheck.rs:108`). Unknown keys are ignored; a value of the wrong type takes the default.
+Checked by `WorkspacePolicies::from_value` (`PRECHECK_KEYS`) and read by `policy_of` (`tks-review/src/precheck.rs`). Unknown keys
+are kept and not read; a value of the wrong type is refused (switches booleans, `items` / `promote_min_docs` integers of at least 0,
+the confidences numbers 0..1).
 `enabled` (false) gates `auto_resolve`, `prefill` and `promote` (all false); `items` (30, clamped 1..200); `min_confidence` (0.8);
 `promote_min_docs` (2, at least 2); `promote_min_confidence` (0.85); `choices` (false) and `proposals` (false) are independent of
 `enabled`. The short-acronym bound comes from `poc.backlog.min_acronym_len`.
 
 ## 4. Other readers of `workspace.json`
 
-These read the file directly as JSON, not through `WorkspacePolicies`, so they see the file even when the typed reader would
-refuse it, and they treat wrong types leniently:
+These read the file themselves. Since WP05 (D31) the policy readers among them go through `WorkspacePolicies`; the layout and
+backup readers read their own keys:
 
-* `tks-anchors/src/lib.rs:63` `policies.poc.entities`;
-* `tks-review/src/precheck.rs:79` `policies.poc.precheck`;
-* `tks-cli/src/api.rs:371` `policies.poc.backlog.query_log` (truthiness);
+* `tks-anchors/src/lib.rs:63` `policies.poc.entities`, through `WorkspacePolicies::from_value` (a refused policy: anchors off);
+* `tks-review/src/precheck.rs:79` `policies.poc.precheck`, as the workspace read it;
+* `tks-cli/src/api.rs:371` `policies.poc.backlog.query_log`, through `WorkspacePolicies::from_value` (a refused policy: no log);
 * `tks-backup/src/lib.rs:158` `location.path`, `location.backend` (sqlite only), `poc.out_dir`;
-* `tks-pull/src/state.rs:189` `poc.corpus_dir` (any value, read as text);
+* `tks-pull/src/state.rs:189` `poc.corpus_dir` (any value, read as text; `Workspace::open` refuses a non-string since WP05, this
+  reader is not changed yet);
 * `tks-workspace/src/workspace.rs:27` `policies.threads` for an environment workspace;
 * `tks-asks/src/view.rs:98` the owner policy, through `WorkspacePolicies::from_value` (a refused file falls back to TKS_OWNER).
 

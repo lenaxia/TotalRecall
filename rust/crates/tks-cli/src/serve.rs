@@ -286,24 +286,37 @@ fn remove_discovery(path: Option<&Path>) {
     }
 }
 
-/// `tks init DIR [--name N] [--seed FILE]`: create a workspace (`workspace.json`, `corpus/`, `out/`).
+/// The usage of `tks init`.
+pub const INIT_USAGE: &str =
+    "usage: tks init DIR [--name NAME] [--seed seed.json] [--policies policies.json]";
+
+/// `tks init DIR [--name N] [--seed FILE] [--policies FILE]`: create a workspace (`workspace.json`, `corpus/`, `out/`).
+///
+/// `--policies FILE` (WP05): the workspace's `policies` object (the SDK's `CreateOptions.policies`). The file is read by the same
+/// reader as a stored `policies` block (`WorkspacePolicies::from_value`) and written back by its manifest form, which keeps every
+/// key (D07); a value it refuses (D31), a file that is missing or not JSON stops the command (exit 2) before anything is written.
 pub fn init(args: &[String]) -> ExitCode {
     let r = (|| -> Result<(), String> {
         let Some((dir, rest)) = args.split_first().filter(|(d, _)| !d.starts_with("--")) else {
-            return Err("usage: tks init DIR [--name NAME] [--seed seed.json]".into());
+            return Err(INIT_USAGE.into());
         };
-        let f = Flags::parse(rest, &["name", "seed"], &[])?;
-        let seed = match f.value("seed") {
-            Some(p) => {
-                let t = std::fs::read_to_string(p).map_err(|e| format!("{p}: {}", e.kind()))?;
-                Some(tks_core::json::parse_str(&t).map_err(|e| format!("{p} is not JSON: {e}"))?)
-            }
+        let f = Flags::parse(rest, &["name", "seed", "policies"], &[])?;
+        let json_file = |p: &str| -> Result<Value, String> {
+            let t = std::fs::read_to_string(p).map_err(|e| format!("{p}: {}", e.kind()))?;
+            tks_core::json::parse_str(&t).map_err(|e| format!("{p} is not JSON: {e}"))
+        };
+        let seed = f.value("seed").map(json_file).transpose()?;
+        let policies = match f.value("policies") {
+            Some(p) => Some(
+                tks_workspace::WorkspacePolicies::from_value(Some(&json_file(p)?))
+                    .map_err(|e| format!("{p}: {}", e.message))?,
+            ),
             None => None,
         };
         let create = CreateOptions {
             name: f.value("name").map(str::to_string),
             seed,
-            policies: None,
+            policies,
         };
         let tks = Tks::create(Path::new(dir), &create, &OpenOptions::default())
             .map_err(|e: TksError| e.to_string())?;

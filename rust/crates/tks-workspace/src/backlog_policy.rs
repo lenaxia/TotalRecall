@@ -1,6 +1,7 @@
 //! `BacklogPolicy` (`tks/workspace.py`): the rules that keep the clarification backlog finite (`tks.backlog`, CB-1..CB-8, GQ-1..GQ-13,
 //! RB-2/RB-3). Manifest form `policies.poc.backlog` (any subset of the fields; lists replace the defaults; `confidence` and `weights`
-//! merge over the defaults and are kept sorted by key).
+//! merge over the defaults and are kept sorted by key). D31: switches are booleans, list items and `identifier_regex` text, and
+//! only `null` or `{}` is an empty section; another type is refused (`invalid_type`).
 
 use serde_json::{Map, Value, json};
 use tks_core::CollectBTree;
@@ -112,8 +113,13 @@ const FIELDS: [&str; 24] = [
     "query_log",
 ];
 
-fn b(m: &Map<String, Value>, k: &str, d: bool) -> bool {
-    m.get(k).map_or(d, tks_core::pyval::truthy)
+/// D31: a switch is a boolean (`"false"` was on by truthiness); anything else is refused.
+fn b(m: &Map<String, Value>, k: &str, d: bool) -> Result<bool, Fault> {
+    match m.get(k) {
+        None => Ok(d),
+        Some(Value::Bool(x)) => Ok(*x),
+        Some(_) => Err(Fault::invalid_type(format!("backlog.{k} must be a boolean"))),
+    }
 }
 
 fn i(m: &Map<String, Value>, k: &str, d: i64) -> Result<i64, Fault> {
@@ -128,7 +134,14 @@ fn i(m: &Map<String, Value>, k: &str, d: i64) -> Result<i64, Fault> {
 fn list(m: &Map<String, Value>, k: &str, d: &[String]) -> Result<Vec<String>, Fault> {
     match m.get(k) {
         None => Ok(d.to_vec()),
-        Some(Value::Array(a)) => Ok(a.iter().map(tks_core::pyval::py_str).collect()),
+        Some(Value::Array(a)) => a
+            .iter()
+            .map(|x| {
+                x.as_str()
+                    .map(str::to_string)
+                    .ok_or_else(|| Fault::invalid_type(format!("backlog.{k} must be a list of text")))
+            })
+            .collect(),
         Some(_) => Err(Fault::invalid_type(format!("backlog.{k} must be a list"))),
     }
 }
@@ -161,7 +174,7 @@ impl BacklogPolicy {
         let m = match d {
             None | Some(Value::Null) => return Ok(base),
             Some(Value::Object(m)) => m,
-            Some(v) if !tks_core::pyval::truthy(v) => return Ok(base),
+            // D31: `null` and `{}` only are the empty section
             Some(_) => return Err(Fault::invalid_type("backlog must be an object")),
         };
         if let Some(k) = m.keys().find(|k| !FIELDS.contains(&k.as_str())) {
@@ -170,23 +183,25 @@ impl BacklogPolicy {
             )));
         }
         Ok(Self {
-            enabled: b(m, "enabled", base.enabled),
+            enabled: b(m, "enabled", base.enabled)?,
             concept_max_docs: i(m, "concept_max_docs", base.concept_max_docs)?,
             typed_name_max_docs: i(m, "typed_name_max_docs", base.typed_name_max_docs)?,
             named_phrase_max_docs: i(m, "named_phrase_max_docs", base.named_phrase_max_docs)?,
-            descriptive_concept: b(m, "descriptive_concept", base.descriptive_concept),
-            work_item_concept: b(m, "work_item_concept", base.work_item_concept),
-            typed_name: b(m, "typed_name", base.typed_name),
-            identifier_concept: b(m, "identifier_concept", base.identifier_concept),
-            form_variant_alias: b(m, "form_variant_alias", base.form_variant_alias),
-            near_duplicate_alias: b(m, "near_duplicate_alias", base.near_duplicate_alias),
-            task_phrase_guard: b(m, "task_phrase_guard", base.task_phrase_guard),
+            descriptive_concept: b(m, "descriptive_concept", base.descriptive_concept)?,
+            work_item_concept: b(m, "work_item_concept", base.work_item_concept)?,
+            typed_name: b(m, "typed_name", base.typed_name)?,
+            identifier_concept: b(m, "identifier_concept", base.identifier_concept)?,
+            form_variant_alias: b(m, "form_variant_alias", base.form_variant_alias)?,
+            near_duplicate_alias: b(m, "near_duplicate_alias", base.near_duplicate_alias)?,
+            task_phrase_guard: b(m, "task_phrase_guard", base.task_phrase_guard)?,
             owns_min_docs: i(m, "owns_min_docs", base.owns_min_docs)?,
-            head_noun_type: b(m, "head_noun_type", base.head_noun_type),
+            head_noun_type: b(m, "head_noun_type", base.head_noun_type)?,
             task_verbs: list(m, "task_verbs", &base.task_verbs)?,
-            identifier_regex: m
-                .get("identifier_regex")
-                .map_or(base.identifier_regex.clone(), tks_core::pyval::py_str),
+            identifier_regex: match m.get("identifier_regex") {
+                None => base.identifier_regex.clone(),
+                Some(Value::String(r)) => r.clone(),
+                Some(_) => return Err(Fault::invalid_type("backlog.identifier_regex must be text")),
+            },
             min_acronym_len: i(m, "min_acronym_len", base.min_acronym_len)?,
             work_verbs: list(m, "work_verbs", &base.work_verbs)?,
             work_nouns: list(m, "work_nouns", &base.work_nouns)?,
@@ -195,7 +210,7 @@ impl BacklogPolicy {
             recent_days: i(m, "recent_days", base.recent_days)?,
             dormant_days: i(m, "dormant_days", base.dormant_days)?,
             daily_review: i(m, "daily_review", base.daily_review)?,
-            query_log: b(m, "query_log", base.query_log),
+            query_log: b(m, "query_log", base.query_log)?,
         })
     }
 

@@ -1,0 +1,24 @@
+{
+  "privacy": null,
+  "auto_promotion": {
+    "min_agreeing_documents": 10,
+    "min_confidence_alias": 0,
+    "min_confidence_entity": 1
+  },
+  "lease": {
+    "default_seconds": 30,
+    "max_attempts": 1
+  },
+  "retention": {},
+  "recall": null,
+  "poc": {
+    "idempotency_days": 365,
+    "backlog": null,
+    "passes": null,
+    "owner": "",
+    "precheck": {
+      "items": 0,
+      "min_confidence": 1
+    }
+  }
+}

@@ -64,13 +64,13 @@
     "read_only": {
       "type": "boolean",
       "default": false,
-      "description": "true opens the workspace read-only (a value of another type reads as false)"
+      "description": "true opens the workspace read-only; a value of another type is refused (D31)"
     },
     "poc": {
       "type": "object",
       "additionalProperties": true,
       "x-extensible": true,
-      "description": "layout; a missing or non-string key takes the default",
+      "description": "layout; a missing or null key takes the default; a non-string value is refused (D31)",
       "properties": {
         "corpus_dir": {
           "type": "string",

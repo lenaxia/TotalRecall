@@ -17,7 +17,8 @@ answer or its JSON; each `never` phrase must not. Tools:
   model      `misses: true`: the fake model's misses.jsonl is empty
 Assertions whose expectation is a rule rather than a phrase (marks, decided items, the digest's shape, the fake model's calls, the
 review answer and its undo, front matter, a second finish, the undecided-mark variant) have a scripted check (CUSTOM). After the
-last run, `e2e_fix_undo_keeps_later_write` (MUST, D06) runs on a copy of the workspace. Any
+last run, `e2e_fix_undo_keeps_later_write` (MUST, D06) runs on a copy of the workspace, and `e2e_policy_write_keeps_every_key`
+(MUST, D07/D31) on a fresh one. Any
 other assertion whose phrases are prose or whose arguments name a placeholder is reported as `manual` (none today). Exit 1 when a MUST assertion fails; SHOULD failures are
 listed with their notes.
 """
@@ -395,6 +396,60 @@ CUSTOM = {"E-TK-5": c_tk5, "E-MK-1": c_mk1, "E-MD-6": c_misses, "E-DG-5": c_dg5,
           "E-SEC-1": c_sec1}
 
 
+def c_policy_write_keeps_every_key(tks: str, env: dict, tmp: Path) -> tuple:
+    """e2e_policy_write_keeps_every_key (D07, D31): `tks init DIR --policies FILE` writes the policies of a live-shaped file (the
+    `poc` keys precheck, derive, idempotency_days, leases, owner, owner_roles, passes, sources_auto, sources_auto_max; threads)
+    plus keys this build does not model at several depths; every key comes back in workspace.json, the unmodelled ones verbatim,
+    and `precheck policy` reads the stored precheck values. A file with a wrong-typed value is refused and writes nothing."""
+    pol = {"poc": {"derive": True, "idempotency_days": 7, "leases": "off", "owner": "person:rowan-vale", "owner_roles": ["team lead"],
+                   "passes": {"relations": 1}, "sources_auto": True, "sources_auto_max": None,
+                   "precheck": {"enabled": True, "choices": True, "proposals": False, "prefill": True, "auto_resolve": False,
+                                "promote": False, "items": 40},
+                   "entities": {"anchors": "provisional", "later_kind": "barge"}, "quay_mode": "tidal"},
+           "threads": {"status_lines": True}, "recall": {"lantern": [1, 2]}, "harbour": {"since": "2030-06-01"}}
+    verbatim = ["/poc/precheck", "/poc/entities", "/poc/quay_mode", "/recall/lantern", "/harbour"]
+    d = tmp / "policy-ws"
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir()
+    f = d / "policies.json"
+    f.write_text(json.dumps(pol))
+    w = d / "ws"
+    p = subprocess.run([tks, "init", str(w), "--policies", str(f)], env=env, capture_output=True, text=True, timeout=300,
+                       stdin=subprocess.DEVNULL)
+    if p.returncode != 0:
+        return "fail", f"tks init --policies: exit {p.returncode}: {p.stderr.strip()[-200:]}"
+    disk = json.loads((w / "workspace.json").read_text()).get("policies", {})
+
+    def paths(v, pre=""):
+        out = {}
+        if isinstance(v, dict):
+            for k, x in v.items():
+                out[f"{pre}/{k}"] = x
+                out.update(paths(x, f"{pre}/{k}"))
+        return out
+    want, got = paths(pol), paths(disk)
+    lost = [k for k in want if k not in got]
+    changed = [k for k in verbatim if got.get(k) != want[k]]
+    if lost or changed:
+        return "fail", f"keys lost by the policy write {lost}; not verbatim {changed}"
+    q = subprocess.run([tks, "--workspace", str(w), "precheck", "policy"], env=env, capture_output=True, text=True, timeout=300,
+                       stdin=subprocess.DEVNULL)
+    try:
+        shown = json.loads(q.stdout)
+    except ValueError:
+        return "fail", f"precheck policy: exit {q.returncode}: {q.stderr.strip()[-200:]}"
+    if shown.get("items") != 40 or shown.get("choices") is not True or shown.get("prefill") is not True:
+        return "fail", f"precheck policy does not read the stored precheck: {shown}"
+    f.write_text(json.dumps({"poc": {"precheck": {"enabled": "yes"}}}))
+    w2 = d / "ws2"
+    r = subprocess.run([tks, "init", str(w2), "--policies", str(f)], env=env, capture_output=True, text=True, timeout=300,
+                       stdin=subprocess.DEVNULL)
+    if r.returncode == 0 or (w2 / "workspace.json").exists():
+        return "fail", f"a wrong-typed policy was written (exit {r.returncode})"
+    return "pass", ""
+
+
 def c_fix_undo_keeps_later_write(ws: Path, tks: str, env: dict, tmp: Path) -> tuple:
     """e2e_fix_undo_keeps_later_write (D06, TLA UndoComposition LaterWriteKept): on a copy of the workspace after the last run,
     `commitments fix apply` moves the due date of two rows, a later review answer (an apply of `source: review`) moves one of them
@@ -618,6 +673,12 @@ def main() -> int:
             v, det = "fail", f"harness error {e!r}"
         results.append({"run": runs[-1]["run"], "id": "e2e_fix_undo_keeps_later_write", "level": "MUST", "verdict": v,
                         "detail": det, "note": "an undo never overwrites a later write (D06)"})
+    try:
+        v, det = c_policy_write_keeps_every_key(a.tks, env or dict(os.environ), tmp)
+    except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness
+        v, det = "fail", f"harness error {e!r}"
+    results.append({"run": runs[-1]["run"] if runs else "R00", "id": "e2e_policy_write_keeps_every_key", "level": "MUST",
+                    "verdict": v, "detail": det, "note": "a policy write keeps every key; a wrong type is refused (D07, D31)"})
     known = json.loads((HERE / "known_failures.json").read_text())["known"]
     for r in results:
         if r["id"] in known:

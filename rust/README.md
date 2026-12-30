@@ -60,7 +60,7 @@ tks                                               # prints the usage of every su
 # 1. a workspace: workspace.json, corpus/ (seed.json, manifest.json, docs/, registry log), out/tks.db
 echo '{"persons": {"priya": {"type": "Person", "name": "Priya Raman", "aliases": ["Priya Raman", "Priya"]}},
        "services": {"sync-engine": {"type": "Service", "name": "Sync Engine", "aliases": ["Sync Engine"]}}}' > seed.json
-tks init ~/tks-ws --seed seed.json
+tks init ~/tks-ws --seed seed.json   # [--policies policies.json]: the workspace's policies, checked, every key kept
 
 # 2. serve it (loopback only, no token needed) ...
 tks serve --workspace ~/tks-ws                    # http://127.0.0.1:8765   (--bind 127.0.0.1:0 picks a free port)

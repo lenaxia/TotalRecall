@@ -1,0 +1,5 @@
+{
+  "poc": {
+    "idempotency_days": 0
+  }
+}

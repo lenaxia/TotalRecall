@@ -1,8 +1,8 @@
 //! `tks`: the command line.
 //!
 //! ```text
-//! tks init DIR [--name N] [--seed seed.json]
-//!     create a workspace (workspace.json, corpus/, out/tks.db)
+//! tks init DIR [--name N] [--seed seed.json] [--policies policies.json]
+//!     create a workspace (workspace.json, corpus/, out/tks.db); `--policies` sets its `policies` object (checked, every key kept)
 //! tks serve --workspace DIR [--bind ADDR:PORT] [--token-env VAR | --token-file F] [--allow-non-loopback] [--read-only] [...]
 //!     the HTTP RPC server of Level 1 (`POST /v1/<group>.<verb>`, see `serve.rs` and rust/README.md)
 //! tks mcp --workspace DIR [--read-only] [--tools owner|full|spec|legacy|all]

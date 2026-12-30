@@ -240,10 +240,27 @@ impl Workspace {
                 "only the sqlite backend is available",
             ));
         }
-        let poc = d.get("poc").cloned().unwrap_or_else(|| json!({}));
+        let poc = match d.get("poc") {
+            None | Some(Value::Null) => json!({}),
+            Some(p @ Value::Object(_)) => p.clone(),
+            Some(_) => return Err(bad("poc must be an object")),
+        };
+        // D31: a layout key is text or absent (a number was read as the default here and as its digits by `tks pull`)
+        let text_of = |k: &str| -> Result<Option<&str>> {
+            match poc.get(k) {
+                None | Some(Value::Null) => Ok(None),
+                Some(Value::String(s)) => Ok(Some(s.as_str())),
+                Some(_) => Err(bad(&format!("poc.{k} must be text"))),
+            }
+        };
+        let (corpus_rel, out_rel, passes_rel) = (
+            text_of("corpus_dir")?,
+            text_of("out_dir")?,
+            text_of("passes_out")?,
+        );
         // `.` components dropped (CX-1: `corpus_dir = "."` printed `<ws>/./manifest.json`); `..` is kept (it may cross a symlink)
-        let rel = |k: &str, default: &str| -> PathBuf {
-            root.join(poc.get(k).and_then(Value::as_str).unwrap_or(default))
+        let rel = |v: Option<&str>, default: &str| -> PathBuf {
+            root.join(v.unwrap_or(default))
                 .components()
                 .filter(|c| !matches!(c, std::path::Component::CurDir))
                 .collect()
@@ -254,8 +271,8 @@ impl Workspace {
                     .and_then(Value::as_str)
                     .ok_or_else(|| bad("no location.path"))?,
             ),
-            rel("corpus_dir", "corpus"),
-            Some(rel("out_dir", "out")),
+            rel(corpus_rel, "corpus"),
+            Some(rel(out_rel, "out")),
             Some(
                 d.get("name")
                     .and_then(Value::as_str)
@@ -264,16 +281,19 @@ impl Workspace {
         );
         ws.root = Some(root.to_path_buf());
         ws.policies = WorkspacePolicies::from_value(d.get("policies")).map_err(|f| bad(&f.message))?;
-        ws.passes_out = poc
-            .get("passes_out")
-            .and_then(Value::as_str)
-            .map(|p| root.join(p));
+        ws.passes_out = passes_rel.map(|p| root.join(p));
         ws.created_at = d
             .get("created_at")
             .and_then(Value::as_str)
             .ok_or_else(|| bad("no created_at"))?
             .to_string();
-        ws.read_only = read_only || d.get("read_only").and_then(Value::as_bool).unwrap_or(false);
+        // D31: `read_only` is a boolean (a text `"true"` read as false here)
+        let stored_read_only = match d.get("read_only") {
+            None | Some(Value::Null) => false,
+            Some(Value::Bool(b)) => *b,
+            Some(_) => return Err(bad("read_only must be a boolean")),
+        };
+        ws.read_only = read_only || stored_read_only;
         if let Some(c) = clock {
             ws.clock = c;
         }
@@ -445,7 +465,8 @@ impl Workspace {
     }
 
     // -- identity for conformance ---------------------------------------------------------------------------------
-    /// sha256 hex of the configuration that decides behaviour, independent of where the directory is.
+    /// sha256 hex of the configuration that decides behaviour, independent of where the directory is. D07: `policies` is the full
+    /// manifest form, so a key the policy type does not model (`poc.precheck`, `poc.entities`, any other) changes it too.
     #[must_use]
     pub fn fingerprint(&self) -> String {
         sha256_hex(

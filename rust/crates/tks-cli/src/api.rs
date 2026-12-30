@@ -371,11 +371,9 @@ fn log_query(ws: &Workspace, root: Option<&Path>, text: &str, cmd: &str) {
     let on = std::fs::read_to_string(root.join("workspace.json"))
         .ok()
         .and_then(|t| tks_core::json::parse_str(&t).ok())
-        .and_then(|v| {
-            v.pointer("/policies/poc/backlog/query_log")
-                .map(tks_core::pyval::truthy)
-        })
-        .unwrap_or(false);
+        // D31: through the one policy reader (a boolean; a policy it refuses keeps no log)
+        .and_then(|v: Value| tks_workspace::WorkspacePolicies::from_value(v.get("policies")).ok())
+        .is_some_and(|p| p.backlog.query_log);
     if !on || text.trim().is_empty() {
         return;
     }

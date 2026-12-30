@@ -81,8 +81,9 @@ impl Default for Lexicon {
 }
 
 impl Lexicon {
-    /// `lexicon(pol)`: a `BacklogPolicy`'s `task_verbs` / `task_activity_nouns` / `task_state_words` (lower-cased) replace the
-    /// built-in lists when given and non-empty.
+    /// `lexicon(pol)`: each list given and non-empty (lower-cased) replaces its built-in list. A `BacklogPolicy` sets only
+    /// `verbs` (`poc.backlog.task_verbs`); no policy key sets `activity_nouns` or `state_words` (D31: the policy has no
+    /// `task_activity_nouns` / `task_state_words`), so callers pass `None` for them.
     #[must_use]
     pub fn with(
         verbs: Option<&[String]>,

@@ -37,7 +37,15 @@ fn policies_defaults_roundtrip_and_validation() {
     assert_eq!(p.leases, "on");
     // SP-3: the lookup-source keys are read and ignored; the manifest form keeps their constant values
     assert_eq!(p.to_value()["poc"]["sources_auto_max"], json!(null));
+    // D07 (WP05): an unknown key is kept, so the policy differs from the one read without it
+    assert_eq!(p.to_value()["unknown"], json!(1));
+    let mut without = p.to_value();
+    without.as_object_mut().unwrap().remove("unknown");
     assert_eq!(
+        WorkspacePolicies::from_value(Some(&without)).unwrap(),
+        WorkspacePolicies::from_value(Some(&json!({"poc": {"leases": "on"}}))).unwrap()
+    );
+    assert_ne!(
         p,
         WorkspacePolicies::from_value(Some(&json!({"poc": {"leases": "on"}}))).unwrap()
     );

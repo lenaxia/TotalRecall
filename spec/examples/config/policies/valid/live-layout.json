@@ -1,0 +1,51 @@
+{
+  "agent_answers": "queue_for_human",
+  "auto_promotion": {
+    "enabled": true,
+    "min_agreeing_documents": 2,
+    "min_confidence_alias": 0.85,
+    "min_confidence_entity": 0.9
+  },
+  "lease": {
+    "default_seconds": 1800,
+    "independent_review": true,
+    "max_attempts": 3
+  },
+  "poc": {
+    "derive": true,
+    "idempotency_days": 7,
+    "leases": "off",
+    "owner": "person:ada-brook",
+    "owner_roles": [
+      "manager"
+    ],
+    "passes": {
+      "relations": 1
+    },
+    "precheck": {
+      "enabled": true,
+      "choices": true,
+      "proposals": false,
+      "prefill": true,
+      "auto_resolve": false,
+      "promote": false,
+      "items": 40
+    },
+    "sources_auto": true,
+    "sources_auto_max": null
+  },
+  "privacy": {
+    "blocked_flags": [
+      "possible_hr"
+    ],
+    "keep_text": true,
+    "max_context_chars": 500
+  },
+  "retention": {
+    "keep_responses_days": 90
+  },
+  "sources": [],
+  "threads": {
+    "status_lines": true
+  }
+}

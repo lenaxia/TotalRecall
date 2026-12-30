@@ -263,7 +263,7 @@
   "workspace.canon": 20,
   "workspace.iso": 8,
   "workspace.lock_sequence": 7,
-  "workspace.policies": 23,
+  "workspace.policies": 27,
   "workspace.workspace_id": 7
  },
  "manifest_version": 1,
@@ -342,6 +342,6 @@
   "store": "fa458734fed57e19442cf9094c506bc62b61690700e8e907c2395a761bf3f61f",
   "textnorm": "e529d8ffd65612fba11f171ce0ddfb93824a4bebc27396b9089b8ca78eda17cf"
  },
- "total_cases": 5991,
+ "total_cases": 5995,
  "unicode_version": "13.0.0"
 }

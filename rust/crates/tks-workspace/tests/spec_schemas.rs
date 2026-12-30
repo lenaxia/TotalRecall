@@ -44,3 +44,20 @@ fn spec_a_created_manifest_validates() {
     let issues = validate_file("config/workspace.schema.json", &v);
     assert!(issues.is_empty(), "{issues:?}");
 }
+
+/// WP05 (D31): the workspace examples through `Workspace::open` itself: every valid one opens, every invalid one is refused.
+#[test]
+fn spec_workspace_examples_open_as_the_schema_says() {
+    let mut out = Vec::new();
+    for (kind, ok) in [("valid", true), ("invalid", false)] {
+        for (f, v) in json_examples("config/workspace", kind) {
+            let t = tempfile::tempdir().unwrap();
+            std::fs::write(t.path().join("workspace.json"), v.to_string()).unwrap();
+            let opened = Workspace::open(t.path(), true, None);
+            if opened.is_ok() != ok {
+                out.push(format!("{kind}/{f}: open {:?}", opened.err().map(|e| e.message)));
+            }
+        }
+    }
+    assert!(out.is_empty(), "{out:#?}");
+}

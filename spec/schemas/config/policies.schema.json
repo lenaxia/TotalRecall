@@ -2,21 +2,15 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tks.invalid/v1/config/policies.schema.json",
   "title": "Workspace policies (`workspace.json` `policies`)",
-  "description": "What `WorkspacePolicies::from_value` accepts, plus the `poc` sub-objects other crates read straight from the file (`poc.entities`, `poc.precheck`). Missing keys take the defaults. Unknown keys are ignored at the top level and in privacy, retention, poc, recall and threads; an unknown key in auto_promotion, lease or poc.backlog is refused (INVALID_REQUEST `workspace.json: ...`), as is a wrong-typed value the typed reader checks. `to_value` writes back only the keys it models: `poc.entities` and `poc.precheck` are dropped by a rewrite.",
-  "x-source": "rust/crates/tks-workspace/src/policies.rs:244",
+  "description": "What `WorkspacePolicies::from_value` accepts (every reader of `workspace.json` `policies` goes through it, D31). Missing keys take the defaults; `null` or `{}` is an empty section, any other non-object section is refused. Unknown keys are kept (written back verbatim by `to_value`, D07) at the top level and in privacy, retention, poc, recall, threads, poc.precheck and poc.entities; an unknown key in auto_promotion, lease, poc.backlog or poc.passes is refused (INVALID_REQUEST `workspace.json: ...`), as is a value of the wrong type or outside its range. A known key that was present is written back with its current value.",
+  "x-source": "rust/crates/tks-workspace/src/policies.rs (WorkspacePolicies::from_value, to_value)",
   "type": "object",
   "additionalProperties": true,
   "x-extensible": true,
   "$defs": {
     "absent": {
-      "enum": [
-        null,
-        false,
-        0,
-        "",
-        []
-      ],
-      "description": "a falsy non-object value reads as an absent section (defaults)"
+      "type": "null",
+      "description": "an absent section (defaults); `{}` is the empty object of the section itself"
     },
     "privacy": {
       "type": "object",
@@ -37,7 +31,9 @@
         "max_context_chars": {
           "type": "integer",
           "description": "parsed and written back; no crate reads it",
-          "default": 500
+          "default": 500,
+          "minimum": 0,
+          "maximum": 5000
         },
         "keep_text": {
           "type": "boolean",
@@ -58,21 +54,27 @@
         },
         "min_confidence_alias": {
           "type": "number",
-          "description": "no range check",
+          "description": "a confidence, 0..1",
           "default": 0.85,
-          "x-source": "rust/crates/tks-review/src/pack.rs:40"
+          "x-source": "rust/crates/tks-review/src/pack.rs:40",
+          "minimum": 0,
+          "maximum": 1
         },
         "min_confidence_entity": {
           "type": "number",
-          "description": "no range check",
+          "description": "a confidence, 0..1",
           "default": 0.9,
-          "x-source": "rust/crates/tks-autopromote/src/run.rs:320"
+          "x-source": "rust/crates/tks-autopromote/src/run.rs:320",
+          "minimum": 0,
+          "maximum": 1
         },
         "min_agreeing_documents": {
           "type": "integer",
           "description": "",
           "default": 2,
-          "x-source": "rust/crates/tks-autopromote/src/run.rs:321"
+          "x-source": "rust/crates/tks-autopromote/src/run.rs:321",
+          "minimum": 1,
+          "maximum": 10
         }
       }
     },
@@ -82,15 +84,19 @@
       "properties": {
         "default_seconds": {
           "type": "integer",
-          "description": "no range check on read; clamped to 30..3600 when a lease is taken",
+          "description": "30..3600",
           "default": 1800,
-          "x-source": "rust/crates/tks-tasks/src/tasks.rs:762"
+          "x-source": "rust/crates/tks-tasks/src/tasks.rs:762",
+          "minimum": 30,
+          "maximum": 3600
         },
         "max_attempts": {
           "type": "integer",
-          "description": "no range check (0 accepted)",
+          "description": "1..10",
           "default": 3,
-          "x-source": "rust/crates/tks-tasks/src/tasks.rs:515"
+          "x-source": "rust/crates/tks-tasks/src/tasks.rs:515",
+          "minimum": 1,
+          "maximum": 10
         },
         "independent_review": {
           "type": "boolean",
@@ -109,10 +115,12 @@
           "type": "integer",
           "description": "retention of work_item_responses (prune)",
           "default": 90,
-          "x-source": "rust/crates/tks-tasks/src/prune.rs:42"
+          "x-source": "rust/crates/tks-tasks/src/prune.rs:42",
+          "minimum": 0,
+          "maximum": 3650
         },
         "idempotency_days": {
-          "description": "IGNORED here: the replay window is read from poc.idempotency_days"
+          "description": "not read here (the replay window is poc.idempotency_days); kept verbatim"
         }
       }
     },
@@ -121,8 +129,9 @@
       "additionalProperties": false,
       "properties": {
         "enabled": {
-          "description": "truthiness; the backlog rules run (CB-1)",
-          "default": true
+          "description": "the backlog rules run (CB-1)",
+          "default": true,
+          "type": "boolean"
         },
         "concept_max_docs": {
           "type": "integer",
@@ -140,32 +149,39 @@
           "default": 3
         },
         "descriptive_concept": {
-          "description": "truthiness",
-          "default": false
+          "description": "",
+          "default": false,
+          "type": "boolean"
         },
         "work_item_concept": {
-          "description": "truthiness",
-          "default": false
+          "description": "",
+          "default": false,
+          "type": "boolean"
         },
         "typed_name": {
-          "description": "truthiness",
-          "default": false
+          "description": "",
+          "default": false,
+          "type": "boolean"
         },
         "identifier_concept": {
-          "description": "truthiness",
-          "default": false
+          "description": "",
+          "default": false,
+          "type": "boolean"
         },
         "form_variant_alias": {
-          "description": "truthiness",
-          "default": true
+          "description": "",
+          "default": true,
+          "type": "boolean"
         },
         "near_duplicate_alias": {
-          "description": "truthiness",
-          "default": true
+          "description": "",
+          "default": true,
+          "type": "boolean"
         },
         "task_phrase_guard": {
-          "description": "truthiness",
-          "default": true
+          "description": "",
+          "default": true,
+          "type": "boolean"
         },
         "owns_min_docs": {
           "type": "integer",
@@ -173,17 +189,22 @@
           "default": 1
         },
         "head_noun_type": {
-          "description": "truthiness",
-          "default": true
+          "description": "",
+          "default": true,
+          "type": "boolean"
         },
         "task_verbs": {
           "type": "array",
-          "description": "words; non-empty replaces the built-in action verbs of the task-phrase lexicon (lower-cased); items read as text",
-          "default": []
+          "description": "words; non-empty replaces the built-in action verbs of the task-phrase lexicon (lower-cased)",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
         },
         "identifier_regex": {
-          "description": "any value, read as text: the identifier pattern",
-          "default": "^[A-Za-z][A-Za-z0-9]{0,15}-\\d{4,}$"
+          "description": "the identifier pattern",
+          "default": "^[A-Za-z][A-Za-z0-9]{0,15}-\\d{4,}$",
+          "type": "string"
         },
         "min_acronym_len": {
           "type": "integer",
@@ -193,12 +214,18 @@
         "work_verbs": {
           "type": "array",
           "description": "non-empty replaces the built-in work verbs (lower-cased)",
-          "default": []
+          "default": [],
+          "items": {
+            "type": "string"
+          }
         },
         "work_nouns": {
           "type": "array",
           "description": "non-empty replaces the built-in work nouns (lower-cased)",
-          "default": []
+          "default": [],
+          "items": {
+            "type": "string"
+          }
         },
         "confidence": {
           "type": "object",
@@ -232,8 +259,9 @@
           "default": 20
         },
         "query_log": {
-          "description": "truthiness; read tools append to <corpus_out>/query_log.jsonl (also read raw by tks-cli api.rs:375)",
-          "default": false
+          "description": "read tools append to <corpus_out>/query_log.jsonl",
+          "default": false,
+          "type": "boolean"
         }
       },
       "x-source": "rust/crates/tks-workspace/src/backlog_policy.rs:152"
@@ -574,12 +602,12 @@
       "type": "object",
       "additionalProperties": true,
       "x-extensible": true,
-      "x-source": "rust/crates/tks-anchors/src/lib.rs:63",
-      "description": "read raw by tks-anchors; not modelled by WorkspacePolicies (a manifest rewrite drops it)",
+      "x-source": "rust/crates/tks-workspace/src/policies.rs ENTITIES_KEYS; read by rust/crates/tks-anchors/src/lib.rs policy",
+      "description": "read by tks-anchors through WorkspacePolicies; kept verbatim (D07); `anchors` / `anchor_kinds` checked (D31), other keys kept",
       "properties": {
         "anchors": {
           "type": "string",
-          "description": "`off` turns provisional anchor entities off (creation and read side); any other text keeps them on; a non-string is ignored",
+          "description": "`off` turns provisional anchor entities off (creation and read side); any other text keeps them on",
           "default": "provisional"
         },
         "anchor_kinds": {
@@ -587,7 +615,7 @@
           "items": {
             "type": "string"
           },
-          "description": "identifier kinds to create (default every kind: login, work_item, ticket, queue (or the site's queue kind), channel, service_name, acronym, first_name, plus the site profile's anchor kinds); non-string items are dropped"
+          "description": "identifier kinds to create (default every kind: login, work_item, ticket, queue (or the site's queue kind), channel, service_name, acronym, first_name, plus the site profile's anchor kinds)"
         }
       }
     },
@@ -595,59 +623,63 @@
       "type": "object",
       "additionalProperties": true,
       "x-extensible": true,
-      "x-source": "rust/crates/tks-review/src/precheck.rs:108",
-      "description": "read raw by tks-review; not modelled by WorkspacePolicies (a manifest rewrite drops it)",
+      "x-source": "rust/crates/tks-workspace/src/policies.rs PRECHECK_KEYS; read by rust/crates/tks-review/src/precheck.rs policy_of",
+      "description": "read by tks-review through WorkspacePolicies; kept verbatim (D07); the listed keys checked (D31), other keys kept",
       "properties": {
         "enabled": {
           "type": "boolean",
-          "description": "master switch of auto_resolve/prefill/promote (a value of another type is ignored: the default is used)",
+          "description": "master switch of auto_resolve/prefill/promote",
           "default": false
         },
         "auto_resolve": {
           "type": "boolean",
-          "description": " (a value of another type is ignored: the default is used)",
+          "description": "",
           "default": false
         },
         "prefill": {
           "type": "boolean",
-          "description": " (a value of another type is ignored: the default is used)",
+          "description": "",
           "default": false
         },
         "promote": {
           "type": "boolean",
-          "description": " (a value of another type is ignored: the default is used)",
+          "description": "",
           "default": false
         },
         "items": {
           "type": "integer",
           "minimum": 0,
-          "description": "clamped to 1..200 (a value of another type is ignored: the default is used)",
+          "description": "clamped to 1..200",
           "default": 30
         },
         "min_confidence": {
           "type": "number",
-          "description": " (a value of another type is ignored: the default is used)",
-          "default": 0.8
+          "description": "",
+          "default": 0.8,
+          "minimum": 0,
+          "maximum": 1
         },
         "promote_min_docs": {
           "type": "integer",
           "minimum": 0,
-          "description": "raised to at least 2 (a value of another type is ignored: the default is used)",
+          "description": "raised to at least 2",
           "default": 2
         },
         "promote_min_confidence": {
           "type": "number",
-          "description": " (a value of another type is ignored: the default is used)",
-          "default": 0.85
+          "description": "",
+          "default": 0.85,
+          "minimum": 0,
+          "maximum": 1
         },
         "choices": {
           "type": "boolean",
-          "description": "independent of enabled (RA-2) (a value of another type is ignored: the default is used)",
+          "description": "independent of enabled (RA-2)",
           "default": false
         },
         "proposals": {
           "type": "boolean",
-          "description": "independent of enabled (RA-1) (a value of another type is ignored: the default is used)",
+          "description": "independent of enabled (RA-1)",
           "default": false
         }
       }
@@ -667,7 +699,9 @@
           "type": "integer",
           "description": "replay window of idempotency keys",
           "default": 7,
-          "x-source": "rust/crates/tks-workspace/src/idempotency.rs:98"
+          "x-source": "rust/crates/tks-workspace/src/idempotency.rs:98",
+          "minimum": 1,
+          "maximum": 365
         },
         "leases": {
           "type": "string",
@@ -686,14 +720,24 @@
           "description": "ignored since SP-3; written as null"
         },
         "owner": {
-          "description": "entity id of the workspace owner (the reader); any truthy value, read as text; env TKS_OWNER when there is no workspace.json",
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "entity id of the workspace owner (the reader); `\"\"` or null: none; env TKS_OWNER when there is no workspace.json",
           "x-source": "rust/crates/tks-asks/src/view.rs:100"
         },
         "owner_roles": {
-          "type": "array",
-          "description": "roles the owner holds (`manager`, `team lead`); items read as text; a non-list is ignored",
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "roles the owner holds (`manager`, `team lead`)",
           "default": [],
-          "x-source": "rust/crates/tks-asks/src/addressee.rs:423"
+          "x-source": "rust/crates/tks-asks/src/addressee.rs:423",
+          "items": {
+            "type": "string"
+          }
         },
         "backlog": {
           "anyOf": [
@@ -724,18 +768,33 @@
           "x-source": "rust/crates/tks-passes-cli/src/passes.rs:122"
         },
         "promote_gate": {
-          "description": "truthiness; extract promote holds facts failing a fresh check (PG-1)",
+          "description": "extract promote holds facts failing a fresh check (PG-1)",
           "default": true,
-          "x-source": "rust/crates/tks-triage/src/promote.rs:39"
+          "x-source": "rust/crates/tks-triage/src/promote.rs:39",
+          "type": "boolean"
         },
         "entities": {
-          "$ref": "#/$defs/entities"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/entities"
+            },
+            {
+              "$ref": "#/$defs/absent"
+            }
+          ]
         },
         "precheck": {
-          "$ref": "#/$defs/precheck"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/precheck"
+            },
+            {
+              "$ref": "#/$defs/absent"
+            }
+          ]
         },
         "corpus_dir": {
-          "description": "NOT read here: the layout keys live in the manifest's top-level `poc`"
+          "description": "NOT read here (the layout keys live in the manifest's top-level `poc`); kept verbatim"
         }
       }
     },
@@ -857,7 +916,7 @@
       ]
     },
     "derive": {
-      "description": "IGNORED at this level: the switch is poc.derive"
+      "description": "not read at this level (the switch is poc.derive); kept verbatim"
     }
   }
 }

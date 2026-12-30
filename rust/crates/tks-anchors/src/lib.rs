@@ -67,7 +67,11 @@ pub fn policy(root: Option<&Path>, corpus_dir: &Path) -> Policy {
         .and_then(|r| std::fs::read_to_string(r.join("workspace.json")).ok())
         .and_then(|t| tks_core::json::parse_str(&t).ok())
         .unwrap_or(Value::Null);
-    let p = &raw["policies"]["poc"]["entities"];
+    // D31: `policies.poc.entities` through the one policy reader; a policy it refuses turns the anchors off (nothing is created)
+    let p = match tks_workspace::WorkspacePolicies::from_value(raw.get("policies")) {
+        Ok(w) => Value::Object(w.entities),
+        Err(_) => json!({"anchors": "off"}),
+    };
     if let Some(a) = p.get("anchors").and_then(Value::as_str) {
         on = a != "off";
     }
