@@ -132,7 +132,7 @@ next run with the good adapter lists the same window (MUST).
 | `grandchild` | list | finishes within the deadline (process group killed), refused | hangs until the grandchild exits (20 s here; forever in general) (ADP-12) | ADP-12 |
 | `missing_last` | list | protocol error | same | candidate |
 | `null_last` | list | ok; the item is offered every run until decided by key | same | candidate |
-| `bad_last` | list | protocol error (only what `to_utc_iso` reads) | accepted, never matched as decided, offered every run (ADP-6) | ADP-6 |
+| `bad_last` | list | protocol error (only what `to_utc_iso` reads) | same (since D44: `secs_of_iso` checks the separators and ranges) | ADP-6 |
 | `offset_last` | list | ok; decided matching after UTC conversion (R06 does not offer them again) | same | ADP-6 |
 | `missing_key` | list | protocol error | same | candidate |
 | `multiline_key` | list | protocol error | same | candidate |

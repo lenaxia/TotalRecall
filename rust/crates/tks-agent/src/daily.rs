@@ -121,13 +121,8 @@ pub fn to_utc_iso(s: &str) -> Option<String> {
         };
         off = sign * (oh * 3600 + om * 60);
     }
-    if !(1..=12).contains(&mo) || d < 1 || d > tks_pull::tz::month_days(y, mo) || h > 23 || mi > 59 || se > 59
-    {
-        return None;
-    }
-    Some(iso_of(
-        tks_pull::tz::days_from_civil(y, mo, d) * 86_400 + h * 3600 + mi * 60 + se + off,
-    ))
+    // D44: the one range check (month, day of the month, hour, minute, second)
+    Some(iso_of(tks_pull::tz::civil_secs(y, mo, d, h, mi, se)? + off))
 }
 
 fn parse_iso_z(s: &str) -> Option<i64> {
@@ -137,12 +132,7 @@ fn parse_iso_z(s: &str) -> Option<i64> {
     }
     to_utc_iso(s).and_then(|_| {
         let n = |a: usize, b: usize| c[a..b].iter().collect::<String>().parse::<i64>().ok();
-        Some(
-            tks_pull::tz::days_from_civil(n(0, 4)?, n(5, 7)?, n(8, 10)?) * 86_400
-                + n(11, 13)? * 3600
-                + n(14, 16)? * 60
-                + n(17, 19)?,
-        )
+        tks_pull::tz::civil_secs(n(0, 4)?, n(5, 7)?, n(8, 10)?, n(11, 13)?, n(14, 16)?, n(17, 19)?)
     })
 }
 
@@ -2721,6 +2711,78 @@ mod tests {
             json!({"name": "design", "prefix": "dd", "label": "design document", "pulled": false}),
         );
         json!(v)
+    }
+
+    /// D44, class `class_iso_times_out_of_range_are_refused_never_panic` (every caller): each reader that turns a date or
+    /// time string into seconds in the daily run and the pull side (`chatkey::secs_of_iso` = the adapter `last` and the
+    /// drop-folder `since`, `fetched::check_since`, `to_utc_iso`, `parse_iso_z`, `digest::run_secs`, `chatkey::pt_day_bounds`,
+    /// `make_doc::local_date`) refuses an out-of-range month, day (common-year 02-29, 02-30, 04-31) or time with its own
+    /// refusal, never a panic; the near-misses (2030-12-31T23:59:59Z, 2028-02-29) are accepted by all of them.
+    #[test]
+    fn class_iso_times_out_of_range_are_refused_never_panic() {
+        type Probe = (&'static str, fn(&str) -> bool);
+        let caught = |f: &dyn Fn() -> bool| std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).ok();
+        // each probe: does the reader ACCEPT the value? (`None` from `caught` = it panicked)
+        let iso: [Probe; 5] = [
+            ("secs_of_iso", |t| tks_pull::chatkey::secs_of_iso(t).is_some()),
+            ("check_since", |t| tks_pull::fetched::check_since(t).is_ok()),
+            ("to_utc_iso", |t| to_utc_iso(t).is_some()),
+            ("parse_iso_z", |t| parse_iso_z(t).is_some()),
+            ("local_date", |t| {
+                tks_pull::make_doc::local_date(t, "America/Los_Angeles").is_ok()
+            }),
+        ];
+        let stamp: [Probe; 1] = [("run_secs", |t| crate::digest::run_secs(t).is_some())];
+        let day: [Probe; 1] = [("pt_day_bounds", |t| tks_pull::chatkey::pt_day_bounds(t).is_some())];
+        let bad_days = [
+            "2030-00-10",
+            "2030-13-10",
+            "2030-99-10",
+            "2026-13-45",
+            "2030-05-00",
+            "2030-05-32",
+            "2029-02-29",
+            "2031-02-29",
+            "2030-02-30",
+            "2030-04-31",
+        ];
+        let bad_times = ["24:00:00", "23:60:00", "23:59:60", "99:99:99"];
+        let good = [
+            ("2030-12-31", "23:59:59"),
+            ("2028-02-29", "12:00:00"),
+            ("2029-02-28", "00:00:00"),
+            ("2031-04-30", "08:30:15"),
+        ];
+        let mut bad: Vec<String> = Vec::new();
+        let mut check = |probes: &[Probe], t: &str, want: bool| {
+            for (name, f) in probes {
+                match caught(&|| f(t)) {
+                    None => bad.push(format!("{name}({t:?}): PANIC")),
+                    Some(got) if got != want => {
+                        bad.push(format!("{name}({t:?}): accepted {got}, want {want}"));
+                    }
+                    Some(_) => {}
+                }
+            }
+        };
+        let compact = |d: &str, t: &str| format!("{}T{}Z", d.replace('-', ""), t.replace(':', ""));
+        for d in bad_days {
+            check(&iso, &format!("{d}T12:00:00Z"), false);
+            check(&stamp, &compact(d, "12:00:00"), false);
+            check(&day, &d.replace('-', ""), false);
+        }
+        check(&[iso[1]], "2026-13-45", false);
+        for t in bad_times {
+            check(&iso, &format!("2030-06-15T{t}Z"), false);
+            check(&stamp, &compact("2030-06-15", t), false);
+        }
+        for (d, t) in good {
+            check(&iso, &format!("{d}T{t}Z"), true);
+            check(&stamp, &compact(d, t), true);
+            check(&day, &d.replace('-', ""), true);
+            check(&[iso[1]], d, true);
+        }
+        assert!(bad.is_empty(), "{} readers wrong:\n{}", bad.len(), bad.join("\n"));
     }
 
     #[test]

@@ -62,35 +62,16 @@ pub fn pt_day_bounds(day: &str) -> Option<(i64, i64)> {
         day.get(4..6)?.parse().ok()?,
         day.get(6..8)?.parse().ok()?,
     );
-    let start_utc = crate::tz::days_from_civil(y, m, d) * 86_400;
+    let start_utc = crate::tz::days_from_civil(y, m, d)? * 86_400;
     let at = |t: i64| t - pt_offset(t - pt_offset(t));
     Some((at(start_utc), at(start_utc + 86_400)))
 }
 
-/// A `ts` from an ISO time (`Z` or offset), for comparing with message times.
+/// A `ts` from an ISO time (`Z` or offset), for comparing with message times; `None` when it is no date or time, including an
+/// out-of-range month, day, hour, minute or second (D44: [`tks_dates::tz::iso_secs`], never a panic).
 #[must_use]
 pub fn secs_of_iso(iso: &str) -> Option<i64> {
-    let z = crate::pystr::strip(iso);
-    let day = z.get(..10)?;
-    let (y, m, d) = (
-        day.get(..4)?.parse().ok()?,
-        day.get(5..7)?.parse().ok()?,
-        day.get(8..10)?.parse().ok()?,
-    );
-    let mut t = crate::tz::days_from_civil(y, m, d) * 86_400;
-    if z.len() >= 19 {
-        t += z.get(11..13)?.parse::<i64>().ok()? * 3600
-            + z.get(14..16)?.parse::<i64>().ok()? * 60
-            + z.get(17..19)?.parse::<i64>().ok()?;
-        let rest = z
-            .get(19..)?
-            .trim_start_matches(|c: char| c == '.' || c.is_ascii_digit());
-        if rest.len() >= 6 && (rest.starts_with('+') || rest.starts_with('-')) {
-            let off = rest.get(1..3)?.parse::<i64>().ok()? * 3600 + rest.get(4..6)?.parse::<i64>().ok()? * 60;
-            t += if rest.starts_with('+') { -off } else { off };
-        }
-    }
-    Some(t)
+    crate::tz::iso_secs(iso)
 }
 
 // ------------------------------------------------------------------------------------------------ keys

@@ -128,6 +128,11 @@ fn parse_rule(s: &str) -> Option<Rule> {
     if let Some(r) = date.strip_prefix('M') {
         let p: Vec<i64> = r.split('.').map(str::parse).collect::<Result<_, _>>().ok()?;
         let [m, w, d] = p[..] else { return None };
+        // D44: a POSIX `Mm.w.d` rule names month 1..12, week 1..5, weekday 0..6; another one is no rule (it would index past
+        // DAYS_BEFORE_MONTH)
+        if !(1..=12).contains(&m) || !(1..=5).contains(&w) || !(0..=6).contains(&d) {
+            return None;
+        }
         return Some(Rule::Calendar { m, w, d, secs });
     }
     let (julian, n) = date.strip_prefix('J').map_or((false, date), |n| (true, n));
@@ -311,13 +316,59 @@ impl Zone {
     }
 }
 
-/// Days since 1970-01-01 of a proleptic Gregorian date (1970-01-01 is 0).
+/// Days since 1970-01-01 of a proleptic Gregorian date (1970-01-01 is 0); `None` when `m`/`d` name no day of the year `y`
+/// (month 00 or 13+, day 00 or past the month's last day, leap years counted). D44: never a panic.
 #[must_use]
-pub fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
-    days_before_year(y)
-        + DAYS_BEFORE_MONTH[usize::try_from(m).unwrap_or(1)]
-        + i64::from(m > 2 && is_leap(y))
-        + d
+pub fn days_from_civil(y: i64, m: i64, d: i64) -> Option<i64> {
+    if !(1..=12).contains(&m) || d < 1 || d > days_in_month(y, m) {
+        return None;
+    }
+    Some(
+        days_before_year(y)
+            + DAYS_BEFORE_MONTH[usize::try_from(m).ok()?]
+            + i64::from(m > 2 && is_leap(y))
+            + d,
+    )
+}
+
+/// UTC seconds of a calendar date and a wall time; `None` when the date is no day ([`days_from_civil`]) or the time is out of
+/// range (hour 24+, minute or second 60+, any negative part). D44: the one range check of every hand-written time parser.
+#[must_use]
+pub fn civil_secs(y: i64, m: i64, d: i64, h: i64, mi: i64, s: i64) -> Option<i64> {
+    if !(0..=23).contains(&h) || !(0..=59).contains(&mi) || !(0..=59).contains(&s) {
+        return None;
+    }
+    Some(days_from_civil(y, m, d)? * 86_400 + h * 3600 + mi * 60 + s)
+}
+
+/// A `ts` (UTC seconds) from an ISO date or time (`YYYY-MM-DD`, `YYYY-MM-DDTHH:MM:SS[.f][Z|±HH:MM]`), the reader of
+/// `tks_pull::chatkey::secs_of_iso`. The date part must be a real calendar day ([`crate::is_iso_date_str`]) and the time in range;
+/// anything else is `None` (D44), never a panic. Surrounding whitespace (`str.strip`) is ignored.
+#[must_use]
+pub fn iso_secs(iso: &str) -> Option<i64> {
+    let z = iso.trim_matches(tks_textnorm::is_py_space);
+    let day = z.get(..10)?;
+    if !crate::is_iso_date_str(day) {
+        return None;
+    }
+    let (y, m, d) = (
+        day[..4].parse().ok()?,
+        day[5..7].parse().ok()?,
+        day[8..10].parse().ok()?,
+    );
+    if z.len() < 19 {
+        return Some(days_from_civil(y, m, d)? * 86_400);
+    }
+    let num = |a: usize, b: usize| z.get(a..b)?.parse::<i64>().ok();
+    let mut t = civil_secs(y, m, d, num(11, 13)?, num(14, 16)?, num(17, 19)?)?;
+    let rest = z
+        .get(19..)?
+        .trim_start_matches(|c: char| c == '.' || c.is_ascii_digit());
+    if rest.len() >= 6 && (rest.starts_with('+') || rest.starts_with('-')) {
+        let off = rest.get(1..3)?.parse::<i64>().ok()? * 3600 + rest.get(4..6)?.parse::<i64>().ok()? * 60;
+        t += if rest.starts_with('+') { -off } else { off };
+    }
+    Some(t)
 }
 
 /// The date of a day number since 1970-01-01.
@@ -380,8 +431,148 @@ mod tests {
     fn civil_round_trip() {
         for z in [-1000, 0, 1, 20_000, 30_000] {
             let (y, m, d) = civil_from_days(z);
-            assert_eq!(days_from_civil(y, m, d), z);
+            assert_eq!(days_from_civil(y, m, d), Some(z));
         }
+    }
+
+    /// D44, class `class_iso_times_out_of_range_are_refused_never_panic`: every date/time reader of this crate
+    /// ([`days_from_civil`], [`civil_secs`], [`iso_secs`], the TZ-string `Mm.w.d` rule) refuses a month 00/13/99, a day 00/32,
+    /// 02-29 of a common year, 02-30, 04-31, hour 24, minute 60, second 60 (and the parse in every surface form: date only, `Z`,
+    /// offset, fraction, space) with `None`, never a panic; near-misses (the last second of 2030, a leap day, month and year ends)
+    /// are read as the calendar says.
+    #[test]
+    #[allow(clippy::too_many_lines)] // one table per entry point and surface form
+    fn class_iso_times_out_of_range_are_refused_never_panic() {
+        use chrono::{NaiveDate, NaiveTime};
+        let call = |what: &str, f: &dyn Fn() -> Option<i64>| -> Result<Option<i64>, String> {
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).map_err(|_| format!("{what}: PANIC"))
+        };
+        let mut bad: Vec<String> = Vec::new();
+        let bad_days = [
+            (2030_i64, 0_i64, 10_i64),
+            (2030, 13, 10),
+            (2030, 99, 10),
+            (2026, 13, 45),
+            (2030, 5, 0),
+            (2030, 5, 32),
+            (2029, 2, 29),
+            (2031, 2, 29),
+            (2030, 2, 30),
+            (2030, 4, 31),
+            (2031, 9, 31),
+        ];
+        let bad_times = [
+            (24_i64, 0_i64, 0_i64),
+            (23, 60, 0),
+            (23, 59, 60),
+            (99, 99, 99),
+            (25, 30, 30),
+        ];
+        let good_days = [
+            (2030_i64, 12_i64, 31_i64),
+            (2028, 2, 29),
+            (2029, 2, 28),
+            (2031, 4, 30),
+            (2030, 1, 1),
+            (2031, 12, 1),
+        ];
+        let forms = |y: i64, m: i64, d: i64, h: i64, mi: i64, se: i64| {
+            let day = format!("{y:04}-{m:02}-{d:02}");
+            vec![
+                format!("{day}T{h:02}:{mi:02}:{se:02}Z"),
+                format!("{day}T{h:02}:{mi:02}:{se:02}+02:00"),
+                format!("{day} {h:02}:{mi:02}:{se:02}.250Z"),
+                format!("  {day}T{h:02}:{mi:02}:{se:02}-07:00\n"),
+            ]
+        };
+        for (y, m, d) in bad_days {
+            let r = call("days_from_civil", &|| days_from_civil(y, m, d));
+            if r != Ok(None) {
+                bad.push(format!("days_from_civil({y}, {m}, {d}) = {r:?}"));
+            }
+            let r = call("civil_secs", &|| civil_secs(y, m, d, 12, 0, 0));
+            if r != Ok(None) {
+                bad.push(format!("civil_secs({y}-{m}-{d} 12:00) = {r:?}"));
+            }
+            let mut texts = forms(y, m, d, 12, 0, 0);
+            texts.push(format!("{y:04}-{m:02}-{d:02}"));
+            for t in texts {
+                let r = call("iso_secs", &|| iso_secs(&t));
+                if r != Ok(None) {
+                    bad.push(format!("iso_secs({t:?}) = {r:?}"));
+                }
+            }
+        }
+        for (h, mi, se) in bad_times {
+            let r = call("civil_secs", &|| civil_secs(2030, 6, 15, h, mi, se));
+            if r != Ok(None) {
+                bad.push(format!("civil_secs(2030-06-15 {h}:{mi}:{se}) = {r:?}"));
+            }
+            for t in forms(2030, 6, 15, h, mi, se) {
+                let r = call("iso_secs", &|| iso_secs(&t));
+                if r != Ok(None) {
+                    bad.push(format!("iso_secs({t:?}) = {r:?}"));
+                }
+            }
+        }
+        for (y, m, d) in good_days {
+            let nd = NaiveDate::from_ymd_opt(
+                i32::try_from(y).unwrap(),
+                u32::try_from(m).unwrap(),
+                u32::try_from(d).unwrap(),
+            )
+            .unwrap();
+            let midnight = nd.and_time(NaiveTime::MIN).and_utc().timestamp();
+            let last = midnight + 86_399;
+            for (what, got, want) in [
+                (
+                    "days_from_civil",
+                    call("", &|| days_from_civil(y, m, d).map(|z| z * 86_400)),
+                    midnight,
+                ),
+                ("civil_secs", call("", &|| civil_secs(y, m, d, 23, 59, 59)), last),
+                (
+                    "iso_secs date",
+                    call("", &|| iso_secs(&format!("{y:04}-{m:02}-{d:02}"))),
+                    midnight,
+                ),
+            ] {
+                if got != Ok(Some(want)) {
+                    bad.push(format!("{what} {y}-{m}-{d}: {got:?}, want {want}"));
+                }
+            }
+            for (t, want) in
+                forms(y, m, d, 23, 59, 59)
+                    .into_iter()
+                    .zip([last, last - 7200, last, last + 7 * 3600])
+            {
+                let r = call("iso_secs", &|| iso_secs(&t));
+                if r != Ok(Some(want)) {
+                    bad.push(format!("iso_secs({t:?}) = {r:?}, want {want}"));
+                }
+            }
+        }
+        // the TZ string of a zone file: a `Mm.w.d` rule outside month 1..12 / week 1..5 / weekday 0..6 is no rule
+        for rule in [
+            "PST8PDT,M13.2.0,M11.1.0",
+            "PST8PDT,M0.2.0,M11.1.0",
+            "PST8PDT,M3.6.0,M11.1.0",
+            "PST8PDT,M3.2.7,M11.1.0",
+        ] {
+            let r = std::panic::catch_unwind(|| parse_tz(rule).map(|a| matches!(a, After::Dst { .. })));
+            if !matches!(r, Ok(None)) {
+                bad.push(format!("parse_tz({rule:?}) = {r:?}"));
+            }
+        }
+        if !matches!(parse_tz("PST8PDT,M3.2.0,M11.1.0"), Some(After::Dst { .. })) {
+            bad.push("parse_tz of the Pacific rule is refused".into());
+        }
+        assert!(
+            bad.is_empty(),
+            "{} refusals missing:\n{}",
+            bad.len(),
+            bad.join("\n")
+        );
     }
 
     #[test]
@@ -390,9 +581,9 @@ mod tests {
             return;
         };
         // 2026-12-09T20:30Z is PST (UTC-8); 2026-07-01T12:00Z is PDT (UTC-7)
-        let ts = days_from_civil(2026, 12, 9) * 86_400 + 20 * 3600 + 1800;
+        let ts = days_from_civil(2026, 12, 9).unwrap() * 86_400 + 20 * 3600 + 1800;
         assert_eq!(z.offset_at(ts, 2026), -8 * 3600);
-        let ts = days_from_civil(2026, 7, 1) * 86_400 + 12 * 3600;
+        let ts = days_from_civil(2026, 7, 1).unwrap() * 86_400 + 12 * 3600;
         assert_eq!(z.offset_at(ts, 2026), -7 * 3600);
     }
 
@@ -405,7 +596,7 @@ mod tests {
             return;
         }
         let at = |y: i64, m: i64, d: i64, hh: i64, mm: i64, off_h: i64| {
-            days_from_civil(y, m, d) * 86_400 + hh * 3600 + mm * 60 - off_h * 3600
+            days_from_civil(y, m, d).unwrap() * 86_400 + hh * 3600 + mm * 60 - off_h * 3600
         };
         for (y, m, d, off, next) in [
             (2029_i64, 1_i64, 14_i64, -8_i64, "2029-01-15"),

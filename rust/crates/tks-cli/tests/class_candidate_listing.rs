@@ -631,3 +631,58 @@ fn class_fetched_document_matches_its_source() {
     }
     assert!(bad.is_empty(), "{bad:#?}");
 }
+
+/// D44, class `class_iso_times_out_of_range_are_refused_never_panic` (CLI): `tks daily candidates --since` with an
+/// out-of-range month, day or time exits 2 with the D17 refusal (never exit 101, a panic), and never reaches the adapter; the
+/// near-misses (a leap day, the last second of a year) list.
+#[test]
+fn class_iso_times_out_of_range_are_refused_never_panic() {
+    let list = vec![json!({"key": "tk-301", "last": "2030-04-02T01:00:00Z", "title": "Fernhill rota"})];
+    let data =
+        json!({"serves": [["mail", "email"], ["tickets", "ticket"]], "list": {"tickets": list}, "fetch": {}});
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let (ws, path, _) = setup(root, &data, ("none", r"\bnever_[0-9]{40}\b"));
+    let (code, out, err) = daily(&ws, root, &path, &["begin"]);
+    assert_eq!(code, 0, "begin: {out} {err}");
+    let mut bad: Vec<String> = Vec::new();
+    for s in [
+        "2026-13-45",
+        "2026-02-30T00:00:00Z",
+        "2030-00-10",
+        "2030-99-01T08:00:00Z",
+        "2030-05-32",
+        "2029-02-29",
+        "2031-04-31T10:00:00+02:00",
+        "2030-06-15T24:00:00Z",
+        "2030-06-15T23:60:00Z",
+        "2030-06-15T23:59:60Z",
+    ] {
+        let (code, out, err) = daily(
+            &ws,
+            root,
+            &path,
+            &["candidates", "--source", "tickets", "--since", s],
+        );
+        let said = format!("{out}{err}");
+        if code != 2 || !said.contains("is not a date or an ISO time") || !said.contains(s) {
+            bad.push(format!("--since {s:?}: exit {code} {out} {err}"));
+        }
+    }
+    let asked = std::fs::read_to_string(root.join("bin").join("stub-adapter.since")).unwrap_or_default();
+    if !asked.is_empty() {
+        bad.push(format!("the adapter was asked with {asked:?}"));
+    }
+    for s in ["2028-02-29", "2030-12-31T23:59:59Z"] {
+        let (code, out, err) = daily(
+            &ws,
+            root,
+            &path,
+            &["candidates", "--source", "tickets", "--since", s],
+        );
+        if code != 0 {
+            bad.push(format!("--since {s:?} (a real time): exit {code} {out} {err}"));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}

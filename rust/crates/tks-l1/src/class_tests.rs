@@ -1591,7 +1591,7 @@ fn class_today_is_the_users_local_day() {
     use tks_dates::tz::{civil_from_days, days_from_civil};
     let day = |s: &str| {
         let n = |a: usize, b: usize| s[a..b].parse::<i64>().unwrap();
-        days_from_civil(n(0, 4), n(5, 7), n(8, 10))
+        days_from_civil(n(0, 4), n(5, 7), n(8, 10)).unwrap()
     };
     let shift = |s: &str, k: i64| {
         let (y, m, dd) = civil_from_days(day(s) + k);

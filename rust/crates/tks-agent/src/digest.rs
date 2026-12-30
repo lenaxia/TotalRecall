@@ -96,12 +96,8 @@ pub(crate) fn run_secs(run_id: &str) -> Option<i64> {
     if run_id.len() < 16 || run_id.as_bytes().get(8) != Some(&b'T') {
         return None;
     }
-    Some(
-        tks_pull::tz::days_from_civil(n(0, 4)?, n(4, 6)?, n(6, 8)?) * 86_400
-            + n(9, 11)? * 3600
-            + n(11, 13)? * 60
-            + n(13, 15)?,
-    )
+    // D44: a stamp with an out-of-range month, day or time is no stamp
+    tks_pull::tz::civil_secs(n(0, 4)?, n(4, 6)?, n(6, 8)?, n(9, 11)?, n(11, 13)?, n(13, 15)?)
 }
 
 /// One earlier posted digest (DG-3).

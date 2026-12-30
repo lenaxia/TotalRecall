@@ -75,8 +75,8 @@ answer `fetch` without a preceding `hello` in the same process. `take` only fetc
 * `--since T`: the start of the listing window. Without an explicit `tks daily candidates --since`, it is the source's last mark
   (`pull_state.json` `last_pull`) **minus one day**, so consecutive windows overlap by a day. For a source with `window: day` (the
   default for `email` and `meeting_summary`) `T` is a date `YYYY-MM-DD`; otherwise it is `YYYY-MM-DDTHH:MM:SSZ`. An owner's
-  explicit `--since` must be a date `YYYY-MM-DD` or an ISO time (`YYYY-MM-DDTHH:MM:SS...`); anything else is refused before the
-  adapter runs. It is passed as written (cut to its first ten characters for a day-window source).
+  explicit `--since` must be a date `YYYY-MM-DD` or an ISO time (`YYYY-MM-DDTHH:MM:SS...`) that names a real day and time (no
+  month 00 or 13, no 02-30, no hour 24 or minute/second 60); anything else is refused before the adapter runs. It is passed as written (cut to its first ten characters for a day-window source).
 * `--until U`: only to a source whose hello says `until: true`, and only when the owner passed `tks daily candidates --until`; `U`
   is an ISO time. The listing should end at `U`.
 * `--known FILE`: [`known`](#the-known-file): the items already stored as documents.

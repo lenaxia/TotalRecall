@@ -88,7 +88,15 @@ fn chrono_free_parse(s: &str) -> Option<i64> {
         num(14, 16)?,
         num(17, 19)?,
     );
-    if !(1..=12).contains(&mo) || !(1..=31).contains(&d) || h > 23 || mi > 59 || se > 59 {
+    // D44: the day must exist in its month (02-30, 04-31 and a common year's 02-29 are no day), as `tks_dates::tz::civil_secs`
+    let leap = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0);
+    let last = match mo {
+        2 if leap => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    };
+    if !(1..=12).contains(&mo) || !(1..=last).contains(&d) || h > 23 || mi > 59 || se > 59 {
         return None;
     }
     // days from civil (Howard Hinnant)

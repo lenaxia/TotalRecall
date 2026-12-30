@@ -164,7 +164,9 @@ pub fn local_date(received_at: &str, tzname: &str) -> PResult<String> {
     if h > 23 || mi > 59 || se > 59 {
         return Err(PullError::Value("time out of range".into()));
     }
-    let mut ts = tz::days_from_civil(y, mo, d) * 86_400 + h * 3600 + mi * 60 + se;
+    let Some(mut ts) = tz::civil_secs(y, mo, d, h, mi, se) else {
+        return Err(PullError::Value("time out of range".into()));
+    };
     if let Some(zone) = g(7)
         && zone != "Z"
     {

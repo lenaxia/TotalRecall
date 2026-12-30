@@ -519,3 +519,32 @@ fn long_lived_reader_survives_a_writer_run() {
         "a reader's change token moves when another connection commits"
     );
 }
+
+/// D44, class `class_iso_times_out_of_range_are_refused_never_panic` (the store's `TKS_FIXED_NOW` reader): a clock value with a
+/// month 00/13, a day 00/32, a common year's 02-29, 02-30, 04-31, hour 24, minute or second 60 is no timestamp (`None`, never a
+/// panic, never a day rolled into the next month); the last second of 2030 and a leap day read as the calendar says.
+#[test]
+fn class_iso_times_out_of_range_are_refused_never_panic() {
+    for bad in [
+        "2030-00-10T12:00:00Z",
+        "2030-13-10T12:00:00Z",
+        "2030-05-00T12:00:00Z",
+        "2030-05-32T12:00:00Z",
+        "2029-02-29T12:00:00Z",
+        "2031-02-29T12:00:00Z",
+        "2030-02-30T12:00:00Z",
+        "2030-04-31T12:00:00Z",
+        "2030-06-15T24:00:00Z",
+        "2030-06-15T23:60:00Z",
+        "2030-06-15T23:59:60Z",
+    ] {
+        assert_eq!(
+            std::panic::catch_unwind(|| chrono_free_parse(bad)).ok(),
+            Some(None),
+            "{bad}"
+        );
+    }
+    assert_eq!(chrono_free_parse("2030-12-31T23:59:59Z"), Some(1_924_991_999));
+    assert_eq!(chrono_free_parse("2028-02-29T00:00:00Z"), Some(1_835_395_200));
+    assert_eq!(chrono_free_parse("2031-04-30T08:30:15Z"), Some(1_935_304_215));
+}

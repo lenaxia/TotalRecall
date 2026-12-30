@@ -1632,13 +1632,16 @@ type Row<'a> = &'a Map<String, Value>;
 const CLOSE_DAYS: i64 = 14;
 
 /// Seconds since the epoch of an ISO timestamp with `Z` or an offset (`2030-01-02T03:04:05-08:00`); a timestamp without a zone is
-/// read as UTC. `None` when it does not parse.
+/// read as UTC. `None` when it does not parse, or (D44) its hour, minute or second is out of range.
 fn epoch(ts: &str) -> Option<i64> {
     let day = crate::my_asks::day_number(ts.get(..10)?)?;
     let rest = ts.get(11..).unwrap_or("");
     let num = |a: usize, b: usize| rest.get(a..b).and_then(|x| x.parse::<i64>().ok());
     let (h, m) = (num(0, 2).unwrap_or(0), num(3, 5).unwrap_or(0));
     let sec = num(6, 8).unwrap_or(0);
+    if !(0..=23).contains(&h) || !(0..=59).contains(&m) || !(0..=59).contains(&sec) {
+        return None;
+    }
     let zone = rest.get(8..).unwrap_or("");
     let zone = zone.trim_start_matches(|c: char| c == '.' || c.is_ascii_digit());
     let off = match zone.chars().next() {
@@ -3074,5 +3077,37 @@ mod accessor_tests {
             .collect();
         assert_eq!(defs.len(), 1, "accessors of the registry's people: {defs:?}");
         assert!(defs[0].contains("fn registry_people(&self)"), "{defs:?}");
+    }
+}
+
+#[cfg(test)]
+mod epoch_tests {
+    /// D44, class `class_iso_times_out_of_range_are_refused_never_panic` (the message-time reader of the ask evidence): a time with
+    /// an out-of-range month or day (`day_number`) or hour 24 / minute 60 / second 60 is no time (`None`, never a panic, never rolled
+    /// into the next day); the last second of 2030 in `Z` and an offset, a leap day, and a date without a time read as before.
+    #[test]
+    fn class_iso_times_out_of_range_are_refused_never_panic() {
+        for bad in [
+            "2030-00-10T12:00:00Z",
+            "2030-13-10T12:00:00Z",
+            "2030-05-32T12:00:00Z",
+            "2029-02-29T12:00:00Z",
+            "2030-02-30T12:00:00Z",
+            "2030-04-31T12:00:00-07:00",
+            "2030-06-15T24:00:00Z",
+            "2030-06-15T23:60:00Z",
+            "2030-06-15T23:59:60+02:00",
+        ] {
+            assert_eq!(
+                std::panic::catch_unwind(|| super::epoch(bad)).ok(),
+                Some(None),
+                "{bad}"
+            );
+        }
+        // the reader counts from its own day origin, so the near-misses are checked relative to each other
+        let e = |t: &str| super::epoch(t).unwrap();
+        assert_eq!(e("2030-12-31T23:59:59Z") - e("2030-12-31"), 86_399);
+        assert_eq!(e("2030-12-31T15:59:59-08:00"), e("2030-12-31T23:59:59Z"));
+        assert_eq!(e("2028-03-01") - e("2028-02-29"), 86_400);
     }
 }

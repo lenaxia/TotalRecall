@@ -37,6 +37,13 @@ A few rules shape the public interfaces and are worth knowing before changing th
   (`class_idempotency_keys_are_per_operation_and_receipts_are_own`). Every document writer stores the text without meeting-bridge
   credentials (`class_every_document_write_path_redacts_credentials`), and a document date is an ASCII calendar day
   (`class_document_dates_are_real_calendar_days`).
+- **A time that names no instant is refused, never a panic.** Every reader that turns a date or time string into seconds
+  (`tks_dates::tz::days_from_civil`, `civil_secs`, `iso_secs` = `chatkey::secs_of_iso`, the daily `to_utc_iso` / run-id stamps,
+  the store's `TKS_FIXED_NOW`, the ask evidence's message times, a zone file's `Mm.w.d` rule) refuses a month 00 or 13+, a day 00 or
+  past the month's last day (leap years counted), hour 24+, minute or second 60+, and each caller answers with its own refusal:
+  `tks daily candidates --since 2026-13-45` exits 2 `--since "2026-13-45" is not a date or an ISO time` (D44). Class test
+  `class_iso_times_out_of_range_are_refused_never_panic` (tks-dates, tks-agent, tks-store, tks-asks, tks-cli); e2e
+  `e2e_daily_since_out_of_range_refused`.
 - **A policy round trip keeps every key; one reader decides what a policy value means.** `WorkspacePolicies` keeps the object
   it read: a key it does not model (at the top level and in `privacy`, `retention`, `poc`, `recall`, `threads`) is written back
   verbatim, a modelled key that was present with its current value; `poc.precheck` and `poc.entities` are typed, checked and kept;

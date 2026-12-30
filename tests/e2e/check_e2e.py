@@ -18,7 +18,8 @@ answer or its JSON; each `never` phrase must not. Tools:
 Assertions whose expectation is a rule rather than a phrase (marks, decided items, the digest's shape, the fake model's calls, the
 review answer and its undo, front matter, a second finish, the undecided-mark variant) have a scripted check (CUSTOM). After the
 last run, `e2e_fix_undo_keeps_later_write` (MUST, D06) runs on a copy of the workspace, and `e2e_policy_write_keeps_every_key`
-(MUST, D07/D31) on a fresh one. Any
+(MUST, D07/D31) on a fresh one. Before the first run's first `candidates --since`, `e2e_daily_since_out_of_range_refused`
+(MUST, D44) sends that command out-of-range `--since` values: each exits 2 with the D17 refusal (never 101, a panic). Any
 other assertion whose phrases are prose or whose arguments name a placeholder is reported as `manual` (none today). Exit 1 when a MUST assertion fails; SHOULD failures are
 listed with their notes.
 """
@@ -396,6 +397,24 @@ CUSTOM = {"E-TK-5": c_tk5, "E-MK-1": c_mk1, "E-MD-6": c_misses, "E-DG-5": c_dg5,
           "E-SEC-1": c_sec1}
 
 
+BAD_SINCE = ["2026-13-45", "2026-02-30T00:00:00Z", "2030-00-10", "2029-02-29", "2031-04-31T08:00:00Z",
+             "2030-06-15T24:00:00Z", "2030-06-15T23:60:00Z", "2030-06-15T23:59:60Z"]
+
+
+def c_since_out_of_range(argv: list, env: dict) -> tuple:
+    """D44: `tks daily candidates --since <out-of-range month, day or time>` exits 2 with the D17 refusal, never 101 (a panic);
+    run before the real listing, so a value the base accepts cannot change what the run lists"""
+    i = argv.index("--since")
+    bad = []
+    for v in BAD_SINCE:
+        p = subprocess.run([*argv[:i + 1], v, *argv[i + 2:]], env=env, capture_output=True, text=True, timeout=300,
+                           stdin=subprocess.DEVNULL)
+        said = p.stdout + p.stderr
+        if p.returncode != 2 or "is not a date or an ISO time" not in said or v not in said:
+            bad.append(f"{v}: exit {p.returncode} {(p.stdout + p.stderr).strip()[-120:]!r}")
+    return ("fail", "; ".join(bad)[:600]) if bad else ("pass", "")
+
+
 def c_policy_write_keeps_every_key(tks: str, env: dict, tmp: Path) -> tuple:
     """e2e_policy_write_keeps_every_key (D07, D31): `tks init DIR --policies FILE` writes the policies of a live-shaped file (the
     `poc` keys precheck, derive, idempotency_days, leases, owner, owner_roles, passes, sources_auto, sources_auto_max; threads)
@@ -606,6 +625,7 @@ def main() -> int:
     by_run: dict = {}
     taken: set = set()
     listed2: dict = {}
+    since_probe = None
     for s in steps:
         by_run.setdefault(s[0], []).append(s)
     for rid in sorted(by_run):
@@ -624,6 +644,11 @@ def main() -> int:
                 t = datetime.strptime(env["TKS_FIXED_NOW"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
                 os.utime(ws / "inbox" / "design" / fname, (t, t))
                 continue
+            if since_probe is None and isinstance(argv, list) and name.startswith("candidates-") and "--since" in argv:
+                since_probe = c_since_out_of_range(argv, env)
+                results.append({"run": rid, "id": "e2e_daily_since_out_of_range_refused", "level": "MUST",
+                                "verdict": since_probe[0], "detail": since_probe[1],
+                                "note": "an out-of-range --since is refused with exit 2, never a panic (D44)"})
             if isinstance(argv, tuple) and argv[0] == "take":
                 keys = listed.get((rid, argv[1]), [])
                 if not keys:

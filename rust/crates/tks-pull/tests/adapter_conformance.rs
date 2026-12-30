@@ -156,14 +156,9 @@ const TABLE: &[(&str, &str, V)] = &[
         V::Err("\"last\" must be an ISO time or null"),
     ),
     ("null_last", "fetch", V::Ok("6 candidates")),
-    (
-        "bad_last",
-        "fetch",
-        V::AsIs(
-            "ADP-6 (D15): a `last` only secs_of_iso reads is accepted",
-            "6 candidates",
-        ),
-    ),
+    // ADP-6: since D44 `secs_of_iso` reads a date only with `-` separators and in range (the rule `to_utc_iso` applies), so a
+    // `last` of `2030/03/04 09:00` is a protocol error, as the TEST-PLAN expects
+    ("bad_last", "list", V::Err("\"last\" must be an ISO time or null")),
     ("offset_last", "fetch", V::Ok("6 candidates")),
     ("missing_key", "list", V::Err("one-line \"key\"")),
     ("multiline_key", "list", V::Err("one-line \"key\"")),
@@ -354,7 +349,18 @@ fn adapter_conformance_since_bad() {
     ] {
         assert!(tks_pull::fetched::check_since(ok).is_ok(), "{ok}");
     }
-    for bad in ["yesterday", "", "03/01/2030", "2030-3-1", "--config", "20300301"] {
+    // D44: a date or time out of range is refused too (it panicked on 2026-13-45 and accepted 2026-02-30)
+    for bad in [
+        "yesterday",
+        "",
+        "03/01/2030",
+        "2030-3-1",
+        "--config",
+        "20300301",
+        "2026-13-45",
+        "2026-02-30T00:00:00Z",
+        "2030-06-15T24:00:00Z",
+    ] {
         let e = tks_pull::fetched::check_since(bad).unwrap_err();
         assert!(e.contains(&format!("{bad:?}")), "{bad}: {e}");
     }
