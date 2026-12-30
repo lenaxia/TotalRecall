@@ -1,0 +1,43 @@
+{
+ "slot": "lantern|target_date",
+ "status": "NO_EVIDENCE",
+ "confirmed": false,
+ "subject_resolution": {
+  "surface": "lantern",
+  "entity_id": "lantern",
+  "name": "Lantern",
+  "how": "id"
+ },
+ "unconfirmed": [
+  {
+   "fact_id": "11aa22bb33cc44dd55ee66ff",
+   "predicate": "target_date",
+   "object": "2030-07-15",
+   "confirmed": false,
+   "source_doc": "doc_1b2c3d4e5f60718293a4b5c6.md",
+   "flags": []
+  }
+ ],
+ "note": "no confirmed evidence; unconfirmed (staged) facts exist, see `unconfirmed`",
+ "values": [
+  {
+   "value": "2030-06-30",
+   "object": "2030-06-30",
+   "valid_from": "2030-04-02",
+   "role": "unconfirmed",
+   "confirmed": false,
+   "fact_id": "c0ffee00aa11bb22cc33dd44",
+   "source_doc": "doc_0a1b2c3d4e5f60718293a4b5.md",
+   "doc_title": "Lantern plan",
+   "doc_date": "2030-04-02",
+   "fidelity": "DESIGN_DOC",
+   "mode": "OBSERVATION",
+   "flags": [
+    "unconfirmed"
+   ],
+   "quote": "Lantern GA target is 2030-06-30.",
+   "quote_truncated": false
+  }
+ ],
+ "headline": "1 target_date value, newest 2030-07-15 (doc_1b2c3d4e5f60718293a4b5c6 2030-05-01, unconfirmed)"
+}

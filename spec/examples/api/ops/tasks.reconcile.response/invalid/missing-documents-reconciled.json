@@ -1,0 +1,19 @@
+{
+  "auto_decisions": [],
+  "clarifications_opened": 0,
+  "complete": true,
+  "derived_facts": 0,
+  "facts_staged": 0,
+  "facts_stored": 0,
+  "issues": [],
+  "owners_fixed_by_layout": 0,
+  "owners_unverified": 0,
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_d5f1c981e4e14fd4",
+    "idempotency_key": "conf-0011",
+    "replayed": false
+  },
+  "records_merged": 0,
+  "records_stored": 0
+}

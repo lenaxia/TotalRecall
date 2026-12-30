@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/facts.search.request.schema.json",
+  "title": "facts.search request",
+  "description": "Ranked word search over facts, staged facts, commitments and document titles. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:222",
+  "x-operation": "facts.search",
+  "x-mutating": false,
+  "x-shape": "spec",
+  "type": "object",
+  "properties": {
+    "text": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string",
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1048"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "kind": {
+      "description": "Row kinds. A comma-separated string or a list; values are trimmed and case-insensitive.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^(\\s*([Ff][Aa][Cc][Tt]|[Ss][Tt][Aa][Gg][Ee][Dd]|[Cc][Oo][Mm][Mm][Ii][Tt][Mm][Ee][Nn][Tt]|[Dd][Oo][Cc][Uu][Mm][Ee][Nn][Tt])\\s*)?(,(\\s*([Ff][Aa][Cc][Tt]|[Ss][Tt][Aa][Gg][Ee][Dd]|[Cc][Oo][Mm][Mm][Ii][Tt][Mm][Ee][Nn][Tt]|[Dd][Oo][Cc][Uu][Mm][Ee][Nn][Tt])\\s*)?)*$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\s*([Ff][Aa][Cc][Tt]|[Ss][Tt][Aa][Gg][Ee][Dd]|[Cc][Oo][Mm][Mm][Ii][Tt][Mm][Ee][Nn][Tt]|[Dd][Oo][Cc][Uu][Mm][Ee][Nn][Tt])\\s*$"
+          }
+        }
+      ],
+      "x-source": "rust/crates/tks-engine/src/read.rs:4793"
+    },
+    "since": {
+      "$ref": "../common.schema.json#/$defs/date_opt"
+    },
+    "until": {
+      "$ref": "../common.schema.json#/$defs/date_opt"
+    },
+    "doc": {
+      "$ref": "../common.schema.json#/$defs/doc_spec"
+    },
+    "owner": {
+      "$ref": "../common.schema.json#/$defs/string_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:4814"
+    },
+    "stated_by": {
+      "$ref": "../common.schema.json#/$defs/string_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:4816"
+    },
+    "status": {
+      "description": "Commitment statuses. A comma-separated string or a list; values are trimmed and case-insensitive.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^(\\s*([Oo][Pp][Ee][Nn]|[Pp][Ll][Aa][Nn][Nn][Ee][Dd]|[Dd][Oo][Nn][Ee]|[Bb][Ll][Oo][Cc][Kk][Ee][Dd]|[Hh][Ee][Dd][Gg][Ee][Dd])\\s*)?(,(\\s*([Oo][Pp][Ee][Nn]|[Pp][Ll][Aa][Nn][Nn][Ee][Dd]|[Dd][Oo][Nn][Ee]|[Bb][Ll][Oo][Cc][Kk][Ee][Dd]|[Hh][Ee][Dd][Gg][Ee][Dd])\\s*)?)*$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\s*([Oo][Pp][Ee][Nn]|[Pp][Ll][Aa][Nn][Nn][Ee][Dd]|[Dd][Oo][Nn][Ee]|[Bb][Ll][Oo][Cc][Kk][Ee][Dd]|[Hh][Ee][Dd][Gg][Ee][Dd])\\s*$"
+          }
+        }
+      ],
+      "x-source": "rust/crates/tks-engine/src/read.rs:4796"
+    },
+    "unconfirmed": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-engine/src/read.rs:4801"
+    },
+    "predicate": {
+      "$ref": "../common.schema.json#/$defs/string_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:4803"
+    },
+    "possible_hr": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-engine/src/read.rs:4802"
+    },
+    "match": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "auto",
+            "all",
+            "any"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-engine/src/read.rs:4789"
+    },
+    "limit": {
+      "$ref": "../common.schema.json#/$defs/limit_clamped"
+    },
+    "offset": {
+      "$ref": "../common.schema.json#/$defs/offset"
+    },
+    "detail": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-engine/src/read.rs:4800"
+    },
+    "include_weak": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "compact": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "include_history": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,23 @@
+{
+  "events": [
+    {
+      "event_id": "junk-0001",
+      "line": 11,
+      "status": "junk",
+      "entity_id": null,
+      "surface": null,
+      "actor": null,
+      "decided_at": "2030-03-03T08:00:00Z",
+      "reverted": false,
+      "event": {
+        "status": "junk",
+        "event_id": "junk-0001",
+        "claim_key": "clm_0123456789abcdef01234567",
+        "reason": "wrong owner",
+        "created_at": "2030-03-03T08:00:00Z"
+      }
+    }
+  ],
+  "total": 3,
+  "next_offset": null
+}

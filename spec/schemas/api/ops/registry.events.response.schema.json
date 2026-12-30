@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/registry.events.response.schema.json",
+  "title": "registry.events result",
+  "description": "The registry decisions, newest first. Inferred from 24 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. 24 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:476",
+  "x-operation": "registry.events",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "actor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "decided_at": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "entity_id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "event": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "actor": {
+                "type": "string"
+              },
+              "audit_id": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "decided_at": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "decision_id": {
+                "type": "string"
+              },
+              "entity_id": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "event_id": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "array"
+              },
+              "log_lines": {
+                "type": "array"
+              },
+              "members": {
+                "type": "array"
+              },
+              "rule": {
+                "type": "object"
+              },
+              "status": {
+                "type": "string"
+              },
+              "surface": {
+                "type": "string"
+              },
+              "surface_key": {
+                "type": "string"
+              },
+              "touched": {
+                "type": "object"
+              },
+              "type": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "auto": {
+                "type": "boolean"
+              },
+              "kind": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "aliases": {
+                "type": "array"
+              },
+              "basis": {
+                "type": "string"
+              },
+              "flagged": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "removal_id": {
+                "type": "string"
+              },
+              "unbound": {
+                "type": "object"
+              },
+              "name": {
+                "type": "string"
+              },
+              "new_entity_id": {
+                "type": "string"
+              },
+              "split_id": {
+                "type": "string"
+              },
+              "claim_key": {
+                "type": "string"
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "op": {
+                "type": "string"
+              },
+              "reverts": {
+                "type": "array"
+              },
+              "migrated": {
+                "type": "string"
+              },
+              "definition": {
+                "type": "string"
+              },
+              "external_refs": {
+                "type": "array"
+              },
+              "detail": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "target_decision_id": {
+                "type": "string"
+              },
+              "decisions": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "x-extensible": true,
+                "x-map": "keys are data (names, ids, slots)"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "reverted": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "surface": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "next_offset": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "total": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "events",
+    "next_offset",
+    "total"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

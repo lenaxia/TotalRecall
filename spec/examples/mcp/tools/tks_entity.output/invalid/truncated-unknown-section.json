@@ -1,0 +1,313 @@
+{
+  "actions": [],
+  "actions_as_of": "2030-11-05",
+  "actions_possibly_stale": {
+    "count": 0,
+    "rows": []
+  },
+  "counts": {
+    "actions": 0,
+    "actions_possibly_stale": 0,
+    "decisions": 2,
+    "documents": 4,
+    "records": 6,
+    "related": 3,
+    "relations": 2,
+    "relations_confirmed": 2,
+    "risks": 0,
+    "timeline": 3
+  },
+  "decision_records": [
+    {
+      "doc_date": "2030-10-15",
+      "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "kind": "decision",
+      "observed_at": "2030-10-15",
+      "quote": "Decision reversed: we will use canvas covers for Lantern instead of linen covers.",
+      "rec_id": "205f25d156378217",
+      "roles": [
+        "subject",
+        "mention"
+      ],
+      "status": "done",
+      "text": "use canvas covers instead of linen covers"
+    },
+    {
+      "doc_date": "2030-10-01",
+      "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+      "kind": "decision",
+      "observed_at": "2030-10-01",
+      "quote": "Decision: we will use linen covers for Lantern.",
+      "rec_id": "210e91de893069d7",
+      "roles": [
+        "subject",
+        "mention"
+      ],
+      "status": "done",
+      "text": "use linen covers"
+    }
+  ],
+  "decisions": [
+    "a2-02efa44f27121864d410b4ea",
+    "d2-00000007-efa652f24b7bbb52b5815266"
+  ],
+  "doc_titles": {
+    "doc_cec3faa3fca94cfcaa7b3fdd": "Lantern weekly",
+    "doc_dd39dcb6b1c5bdfab7a6fea2": "Lantern weekly",
+    "doc_f588f13b5f4a2497666d7410": "Lantern status"
+  },
+  "documents": [
+    {
+      "date": "2030-10-15",
+      "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "gist": [
+        {
+          "due": "2030-10-30",
+          "kind": "action",
+          "owner": "ivo",
+          "quote": "Ivo Marsh will order canvas covers by 2030-10-30.",
+          "rec_id": "2eb6b74b05d45cfb",
+          "roles": [
+            "subject"
+          ],
+          "status": "open",
+          "text": "order canvas covers"
+        }
+      ],
+      "kind": "STT_SUMMARY",
+      "possible_hr": false,
+      "records": 2,
+      "roles": {
+        "fact": 2,
+        "mention": 1,
+        "subject": 2
+      },
+      "score": 4.082,
+      "title": "Lantern weekly"
+    },
+    {
+      "date": "2030-10-01",
+      "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+      "gist": [
+        {
+          "due": "2030-10-10",
+          "kind": "action",
+          "owner": "tess",
+          "quote": "Tess Quill will send the Lantern budget by 2030-10-10.",
+          "rec_id": "3bb9d963733c6f81",
+          "roles": [
+            "subject",
+            "mention"
+          ],
+          "status": "open",
+          "text": "send the Lantern budget"
+        }
+      ],
+      "kind": "STT_SUMMARY",
+      "possible_hr": false,
+      "records": 2,
+      "roles": {
+        "fact": 2,
+        "mention": 2,
+        "subject": 2
+      },
+      "score": 4.082,
+      "title": "Lantern weekly"
+    },
+    {
+      "date": "2030-11-01",
+      "doc_id": "doc_f588f13b5f4a2497666d7410",
+      "gist": [],
+      "gist_facts": [
+        {
+          "confirmed": true,
+          "fact_id": "2e72c6647b07daa287ca3278",
+          "predicate": "target_date",
+          "quote": "Status table: Lantern launch target 2030-11-15.",
+          "role": "current",
+          "value": "2030-11-15"
+        }
+      ],
+      "kind": "STT_SUMMARY",
+      "possible_hr": false,
+      "records": 0,
+      "roles": {
+        "fact": 2
+      },
+      "score": 2.683,
+      "title": "Lantern status"
+    },
+    {
+      "date": "2030-11-03",
+      "doc_id": "doc_54a38d3c606a78f2fc861150",
+      "gist": [
+        {
+          "due": "2030-11-20",
+          "kind": "action",
+          "quote": "Please review the Lantern net contract by 11/20.",
+          "rec_id": "49347c59f41ae2b2",
+          "roles": [
+            "subject",
+            "mention"
+          ],
+          "status": "open",
+          "text": "review the Lantern net contract"
+        }
+      ],
+      "kind": "RAW_TRANSCRIPT",
+      "possible_hr": false,
+      "records": 2,
+      "roles": {
+        "mention": 1,
+        "project": 1,
+        "subject": 1
+      },
+      "score": 2.475,
+      "title": "Net contract"
+    }
+  ],
+  "entity": {
+    "aliases": [
+      "Lantern",
+      "KF"
+    ],
+    "definition": null,
+    "entity_id": "lantern",
+    "external_refs": [],
+    "name": "Lantern",
+    "type": "Project"
+  },
+  "fact_counts": {
+    "as_object": 2,
+    "as_subject": 4
+  },
+  "related": [
+    {
+      "doc_ids": [
+        "doc_54a38d3c606a78f2fc861150",
+        "doc_cec3faa3fca94cfcaa7b3fdd"
+      ],
+      "docs": 2,
+      "entity_id": "tess",
+      "fact": false,
+      "layer": "co_mention",
+      "name": "Tess Quill",
+      "newest_date": "2030-11-03",
+      "newest_doc": "doc_54a38d3c606a78f2fc861150",
+      "rank": 2.0,
+      "score": 0.4371,
+      "type": "Person",
+      "weight": 1.7484
+    },
+    {
+      "doc_ids": [
+        "doc_54a38d3c606a78f2fc861150"
+      ],
+      "docs": 1,
+      "entity_id": "beacon",
+      "fact": false,
+      "layer": "co_mention",
+      "name": "Beacon Relay",
+      "newest_date": "2030-11-03",
+      "newest_doc": "doc_54a38d3c606a78f2fc861150",
+      "rank": 1.0,
+      "score": 0.4924,
+      "type": "Service",
+      "weight": 0.9847
+    },
+    {
+      "doc_ids": [
+        "doc_f588f13b5f4a2497666d7410"
+      ],
+      "docs": 1,
+      "entity_id": "orchard-api",
+      "fact": false,
+      "layer": "co_mention",
+      "name": "Orchard API",
+      "newest_date": "2030-11-01",
+      "newest_doc": "doc_f588f13b5f4a2497666d7410",
+      "rank": 0.8,
+      "score": 0.3428,
+      "type": "Project",
+      "weight": 0.9697
+    }
+  ],
+  "relations": [
+    {
+      "confirmed": true,
+      "doc_date": "2030-10-01",
+      "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+      "fact_id": "1d6c481acfa3cc5d172a7852",
+      "mode": "OBSERVATION",
+      "other": "ada",
+      "other_name": "Ada Brook",
+      "predicate": "owns",
+      "quote": "Ada Brook owns Lantern.",
+      "relation": "owned_by",
+      "role": "current",
+      "valid_from": "2030-10-01",
+      "weight": 2.386
+    },
+    {
+      "confirmed": true,
+      "doc_date": "2030-10-15",
+      "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "fact_id": "8ee124d9f895f427335c0157",
+      "mode": "OBSERVATION",
+      "other": "ivo",
+      "other_name": "Ivo Marsh",
+      "predicate": "owns",
+      "quote": "Ivo Marsh now owns Lantern.",
+      "relation": "owned_by",
+      "role": "current",
+      "valid_from": "2030-10-15",
+      "weight": 1.693
+    }
+  ],
+  "resolution": {
+    "how": "id",
+    "surface": "lantern"
+  },
+  "risks": [],
+  "timeline": [
+    {
+      "confirmed": true,
+      "doc_date": "2030-11-01",
+      "doc_id": "doc_f588f13b5f4a2497666d7410",
+      "fact_id": "2e72c6647b07daa287ca3278",
+      "mode": "OBSERVATION",
+      "predicate": "target_date",
+      "quote": "Status table: Lantern launch target 2030-11-15.",
+      "role": "current",
+      "valid_from": "2030-11-01",
+      "value": "2030-11-15"
+    },
+    {
+      "confirmed": true,
+      "doc_date": "2030-10-15",
+      "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "fact_id": "aab38f941313619bf7b621b4",
+      "mode": "OBSERVATION",
+      "predicate": "target_date",
+      "quote": "Lantern launch slips to 2030-12-01.",
+      "role": "superseded",
+      "valid_from": "2030-10-15",
+      "value": "2030-12-01"
+    },
+    {
+      "confirmed": true,
+      "doc_date": "2030-10-01",
+      "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+      "fact_id": "282117859e0c40cfb9cce85b",
+      "mode": "OBSERVATION",
+      "predicate": "target_date",
+      "quote": "Lantern launch target is 2030-11-15.",
+      "role": "superseded",
+      "valid_from": "2030-10-01",
+      "value": "2030-11-15"
+    }
+  ],
+  "truncated": [
+    "gist"
+  ]
+}

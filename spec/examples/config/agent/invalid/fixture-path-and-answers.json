@@ -1,0 +1,7 @@
+{
+  "transport": {
+    "type": "fixture",
+    "path": "answers.json",
+    "answers": {}
+  }
+}

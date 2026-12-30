@@ -1,0 +1,11 @@
+{
+ "sources": [
+  {
+   "name": "m",
+   "kind": "email",
+   "adapter": {
+    "type": "drop_folder"
+   }
+  }
+ ]
+}

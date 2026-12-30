@@ -1,0 +1,20 @@
+{
+  "applied": [],
+  "candidates": {
+    "not": "a list"
+  },
+  "changed_docs": [],
+  "dry_run": true,
+  "evaluated": [],
+  "flagged": [],
+  "held": [],
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_a23cf564ab071cb4",
+    "idempotency_key": "conf-0010",
+    "replayed": false
+  },
+  "reevaluated": [],
+  "scanned_docs": [],
+  "skipped": []
+}

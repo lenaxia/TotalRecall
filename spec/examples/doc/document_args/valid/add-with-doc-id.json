@@ -1,0 +1,12 @@
+{
+  "external_key": "/data/notes/ada/2030-04-02-lantern.md",
+  "text": "Source: meeting-summary\nId: conv-0420\n\nDecisions\n",
+  "date": "2030-04-02",
+  "fidelity": "STT_SUMMARY",
+  "idempotency_key": "add-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "doc_id": "ms-20300402-01",
+  "title": "Lantern weekly sync",
+  "flags": [
+    "draft"
+  ]
+}

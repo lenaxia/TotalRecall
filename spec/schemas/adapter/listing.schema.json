@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/adapter/listing.schema.json",
+  "title": "what the run keeps of a listing",
+  "description": "`sources.<name>` of the daily run's state after `candidates` (and `source --status`). Not read by adapters; for operators and tests.",
+  "x-source": "rust/crates/tks-agent/src/daily.rs:958",
+  "type": "object",
+  "properties": {
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "last": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "channel": {}
+        },
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "last"
+        ]
+      }
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "listed": {
+      "const": true
+    },
+    "listed_last": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "PW-1: the newest listed `last` the mark may move to when the listing was cut."
+    },
+    "per_channel": {
+      "const": true
+    },
+    "channels": {
+      "type": "object"
+    },
+    "held": {
+      "type": "array"
+    },
+    "dropped_by_list": {
+      "type": "object"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "skipped",
+        "error"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 120
+    }
+  },
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "other steps of the run add keys",
+  "required": [
+    "candidates",
+    "truncated",
+    "listed",
+    "listed_last",
+    "dropped_by_list"
+  ]
+}

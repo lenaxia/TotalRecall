@@ -1,0 +1,53 @@
+{
+  "empty_reason": null,
+  "items": [
+    {
+      "attempts": 0,
+      "created_at": "2030-12-09T09:00:00Z",
+      "depends_on": [],
+      "doc_id": "doc_372eec13d861e6f205331989",
+      "inputs": {
+        "chunk": null,
+        "doc_id": "doc_372eec13d861e6f205331989",
+        "kind": "categorize_document",
+        "scope": "12",
+        "stage": "pass1",
+        "step": "pass1"
+      },
+      "kind": "categorize_document",
+      "lease": {
+        "acquired_at": "2030-12-09T09:00:00Z",
+        "expires_at": "2030-12-09T09:30:00Z",
+        "extensions": 0,
+        "heartbeat_at": null,
+        "lease_id": "lse_8771bf42a6b4e7a9",
+        "work_item_id": "wi_569ccf4cec8c350c",
+        "worker_id": "w1"
+      },
+      "max_attempts": 3,
+      "priority": 60,
+      "prompt": {
+        "chars": 1276,
+        "estimated_tokens": 344,
+        "text": "[tks.passes guide_version=2.33a7be | pass1 | doc doc_372eec13d861e6f205331989 | step 897e8db9]\nDocument doc_372eec13d861e6f205331989: type=DESIGN_DOC; observed_at=2030-11-09 (resolve relative dates against it)\nFIRST READER: categorize the document and tell later readers what they are looking at.\n\n## Chunks (use these ids)\nc001  prose  chars 0-231  | Beacon Relay architecture\n\n## The whole document (232 characters)\n\"\"\"# Beacon Relay architecture\n\n## Parts\n\nThe Beacon Relay is part of the Lantern. The Beacon Relay replaces the manual valves.\n\n## Order\n\nThe Lantern is blocked on the Beacon Relay. Ivo Marsh owns the Beacon Relay.\n\"\"\"\n\nREPLY FORMAT: Reply with ONE JSON object: category (text), category_type (meeting_notes|email_thread|ticket|design_doc|plan_or_schedule|status_report|chat|contract|log_or_alert|other), purpose, topics [{name, chunks[]}], key_terms [{term, kind_guess, definition, definition_form, expansion, quote}], expected_item_kinds [{kind (actions|decisions|blockers|milestones|events|risks|ownership|dependencies|status_changes|dates), min, max}], reading_notes, suggested_chunking [offsets]. Term enums: kind_guess person|team|service|project|concept|place|date_term|unknown; definition_form explicit|inferred. Rules: guide.\n",
+        "untrusted_spans": []
+      },
+      "response_schema": {
+        "id": "CategorizeDocumentResponse",
+        "version": 1
+      },
+      "state": "leased",
+      "state_digest": "29e2c71aaaa678429799b6f60d6a756e0fcab738f68bbd4c4e648fd22213abca",
+      "step_token": "897e8db9",
+      "template_id": "categorize_document",
+      "template_version": 1,
+      "work_item_id": "wi_569ccf4cec8c350c"
+    }
+  ],
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_92814cedd8bcea07",
+    "idempotency_key": "conf-0005",
+    "replayed": false
+  }
+}

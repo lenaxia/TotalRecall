@@ -1,0 +1,10 @@
+{
+  "status": 429,
+  "content_type": "application/json; charset=utf-8",
+  "retry_after": 5,
+  "body": {
+    "code": "RATE_LIMITED",
+    "details": null,
+    "retryable": true
+  }
+}

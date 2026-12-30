@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/http/reply.schema.json",
+  "title": "HTTP reply",
+  "description": "One HTTP answer as the conformance case http.exchange records it: status, content type, Retry-After and the body. The server adds no wrapper: a 200 body is the L1 result object, any other status carries the error envelope (error.schema.json); every reply has Content-Type application/json; charset=utf-8 and Cache-Control: no-store. The recorded body of an error keeps only code, details and retryable (the harness projection). GET /healthz answers 200 {\"ok\": true} (no authentication).",
+  "x-source": "rust/crates/tks-http/src/server.rs:431",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "integer",
+      "enum": [
+        200,
+        400,
+        401,
+        403,
+        404,
+        409,
+        413,
+        422,
+        423,
+        429,
+        500,
+        501,
+        503
+      ]
+    },
+    "content_type": {
+      "const": "application/json; charset=utf-8"
+    },
+    "retry_after": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "the Retry-After header value (decimal seconds): the envelope's retry_after_seconds when > 0 (5 for the per-minute limit, 1 for too many connections); null when absent"
+    },
+    "body": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "status",
+    "content_type",
+    "retry_after",
+    "body"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "not": {
+              "const": 200
+            }
+          }
+        },
+        "additionalProperties": true,
+        "x-reason": "constraint fragment: it names some keys, the enclosing schema closes the object"
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "#/$defs/error_projection"
+          }
+        },
+        "additionalProperties": true,
+        "x-reason": "constraint fragment: it names some keys, the enclosing schema closes the object"
+      }
+    }
+  ],
+  "$defs": {
+    "error_projection": {
+      "description": "The error body as recorded: a full envelope or the harness projection {code, details, retryable}.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "../common.schema.json#/$defs/error_code"
+        },
+        "details": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        },
+        "retry_after_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "issues": {
+          "type": "array"
+        },
+        "docs": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "details",
+        "retryable"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

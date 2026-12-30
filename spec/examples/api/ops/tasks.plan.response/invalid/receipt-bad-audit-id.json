@@ -1,0 +1,21 @@
+{
+  "by_kind": {
+    "categorize_document": 0,
+    "clarify_group": 0,
+    "derive": 0,
+    "extract_chunk": 0,
+    "extract_links": 0,
+    "extract_relations": 0,
+    "lookup": 0,
+    "review_chunk": 0
+  },
+  "created": 0,
+  "existing": 0,
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_NOT-HEX",
+    "idempotency_key": "conf-0010",
+    "replayed": false
+  },
+  "work_item_ids": []
+}

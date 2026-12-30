@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_query.input.schema.json",
+  "title": "tks_query arguments",
+  "description": "The arguments of `tks_query` (operation `facts.query`) in the owner, full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:183",
+  "x-profiles": [
+    "owner",
+    "full"
+  ],
+  "x-operation": "facts.query",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "Everything known about an entity, surface or phrase: facts and commitments, each with its quote.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "entity, surface or phrase"
+    },
+    "predicate": {
+      "type": "string",
+      "enum": [
+        "uses",
+        "owns",
+        "reports_to",
+        "member_of",
+        "status",
+        "target_date",
+        "replaces",
+        "part_of",
+        "depends_on",
+        "related_to"
+      ]
+    },
+    "doc": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "include_unconfirmed": {
+      "type": "boolean"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "compact": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "text"
+  ]
+}

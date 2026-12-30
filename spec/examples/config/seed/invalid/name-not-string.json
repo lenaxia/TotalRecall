@@ -1,0 +1,11 @@
+{
+  "people": {
+    "person:ada-brook": {
+      "type": "Person",
+      "name": [
+        "Ada"
+      ],
+      "aliases": []
+    }
+  }
+}

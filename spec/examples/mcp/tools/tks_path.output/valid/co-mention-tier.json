@@ -1,0 +1,45 @@
+{
+  "source": {
+    "entity_id": "ada",
+    "name": "Ada Brook",
+    "type": "Person"
+  },
+  "target": {
+    "entity_id": "orchard-api",
+    "name": "Orchard API",
+    "type": "Service"
+  },
+  "max_hops": 3,
+  "status": "FOUND",
+  "tier": "co_mention",
+  "paths": [
+    {
+      "hops": [
+        {
+          "source": "ada",
+          "target": "orchard-api",
+          "predicate": "co_mention",
+          "confirmed": false,
+          "status": "co_mention",
+          "layer": "co_mention",
+          "fact": false,
+          "weight": 1.5,
+          "score": 0.6,
+          "docs": 2,
+          "doc_ids": [
+            "doc_aa11",
+            "doc_bb22"
+          ],
+          "evidence": [],
+          "source_name": "Ada Brook",
+          "target_name": "Orchard API",
+          "step_from": "ada",
+          "step_to": "orchard-api",
+          "text": "Ada Brook co_mention Orchard API"
+        }
+      ],
+      "length": 1,
+      "confirmed": false
+    }
+  ]
+}

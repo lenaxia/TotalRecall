@@ -1,0 +1,863 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/config/policies.schema.json",
+  "title": "Workspace policies (`workspace.json` `policies`)",
+  "description": "What `WorkspacePolicies::from_value` accepts, plus the `poc` sub-objects other crates read straight from the file (`poc.entities`, `poc.precheck`). Missing keys take the defaults. Unknown keys are ignored at the top level and in privacy, retention, poc, recall and threads; an unknown key in auto_promotion, lease or poc.backlog is refused (INVALID_REQUEST `workspace.json: ...`), as is a wrong-typed value the typed reader checks. `to_value` writes back only the keys it models: `poc.entities` and `poc.precheck` are dropped by a rewrite.",
+  "x-source": "rust/crates/tks-workspace/src/policies.rs:244",
+  "type": "object",
+  "additionalProperties": true,
+  "x-extensible": true,
+  "$defs": {
+    "absent": {
+      "enum": [
+        null,
+        false,
+        0,
+        "",
+        []
+      ],
+      "description": "a falsy non-object value reads as an absent section (defaults)"
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": true,
+      "x-extensible": true,
+      "properties": {
+        "blocked_flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "documents with one of these flags are left out of the relations (links) plan (any strings are accepted)",
+          "default": [
+            "possible_hr"
+          ],
+          "x-source": "rust/crates/tks-tasks/src/tasks.rs:1077"
+        },
+        "max_context_chars": {
+          "type": "integer",
+          "description": "parsed and written back; no crate reads it",
+          "default": 500
+        },
+        "keep_text": {
+          "type": "boolean",
+          "description": "parsed and written back; no crate reads it",
+          "default": true
+        }
+      }
+    },
+    "auto_promotion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "auto.run promotes (env TKS_AUTO=0 for an environment workspace)",
+          "default": true,
+          "x-source": "rust/crates/tks-autopromote/src/run.rs:935"
+        },
+        "min_confidence_alias": {
+          "type": "number",
+          "description": "no range check",
+          "default": 0.85,
+          "x-source": "rust/crates/tks-review/src/pack.rs:40"
+        },
+        "min_confidence_entity": {
+          "type": "number",
+          "description": "no range check",
+          "default": 0.9,
+          "x-source": "rust/crates/tks-autopromote/src/run.rs:320"
+        },
+        "min_agreeing_documents": {
+          "type": "integer",
+          "description": "",
+          "default": 2,
+          "x-source": "rust/crates/tks-autopromote/src/run.rs:321"
+        }
+      }
+    },
+    "lease": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default_seconds": {
+          "type": "integer",
+          "description": "no range check on read; clamped to 30..3600 when a lease is taken",
+          "default": 1800,
+          "x-source": "rust/crates/tks-tasks/src/tasks.rs:762"
+        },
+        "max_attempts": {
+          "type": "integer",
+          "description": "no range check (0 accepted)",
+          "default": 3,
+          "x-source": "rust/crates/tks-tasks/src/tasks.rs:515"
+        },
+        "independent_review": {
+          "type": "boolean",
+          "description": "",
+          "default": true,
+          "x-source": "rust/crates/tks-tasks/src/docstate.rs:214"
+        }
+      }
+    },
+    "retention": {
+      "type": "object",
+      "additionalProperties": true,
+      "x-extensible": true,
+      "properties": {
+        "keep_responses_days": {
+          "type": "integer",
+          "description": "retention of work_item_responses (prune)",
+          "default": 90,
+          "x-source": "rust/crates/tks-tasks/src/prune.rs:42"
+        },
+        "idempotency_days": {
+          "description": "IGNORED here: the replay window is read from poc.idempotency_days"
+        }
+      }
+    },
+    "backlog": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "description": "truthiness; the backlog rules run (CB-1)",
+          "default": true
+        },
+        "concept_max_docs": {
+          "type": "integer",
+          "description": "",
+          "default": 1
+        },
+        "typed_name_max_docs": {
+          "type": "integer",
+          "description": "",
+          "default": 2
+        },
+        "named_phrase_max_docs": {
+          "type": "integer",
+          "description": "",
+          "default": 3
+        },
+        "descriptive_concept": {
+          "description": "truthiness",
+          "default": false
+        },
+        "work_item_concept": {
+          "description": "truthiness",
+          "default": false
+        },
+        "typed_name": {
+          "description": "truthiness",
+          "default": false
+        },
+        "identifier_concept": {
+          "description": "truthiness",
+          "default": false
+        },
+        "form_variant_alias": {
+          "description": "truthiness",
+          "default": true
+        },
+        "near_duplicate_alias": {
+          "description": "truthiness",
+          "default": true
+        },
+        "task_phrase_guard": {
+          "description": "truthiness",
+          "default": true
+        },
+        "owns_min_docs": {
+          "type": "integer",
+          "description": "",
+          "default": 1
+        },
+        "head_noun_type": {
+          "description": "truthiness",
+          "default": true
+        },
+        "task_verbs": {
+          "type": "array",
+          "description": "words; non-empty replaces the built-in action verbs of the task-phrase lexicon (lower-cased); items read as text",
+          "default": []
+        },
+        "identifier_regex": {
+          "description": "any value, read as text: the identifier pattern",
+          "default": "^[A-Za-z][A-Za-z0-9]{0,15}-\\d{4,}$"
+        },
+        "min_acronym_len": {
+          "type": "integer",
+          "description": "also the precheck's short-acronym bound",
+          "default": 5
+        },
+        "work_verbs": {
+          "type": "array",
+          "description": "non-empty replaces the built-in work verbs (lower-cased)",
+          "default": []
+        },
+        "work_nouns": {
+          "type": "array",
+          "description": "non-empty replaces the built-in work nouns (lower-cased)",
+          "default": []
+        },
+        "confidence": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "x-extensible": true,
+          "description": "rule -> confidence, merged over the defaults (descriptive_concept 0.9, form_variant_alias 0.9, identifier_concept 0.95, near_duplicate_alias 0.85, typed_name 0.85, work_item_concept 0.85)"
+        },
+        "weights": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "x-extensible": true,
+          "description": "payoff part -> weight, merged over the defaults (closed 0.5, fact 1, fact_alone 3, owner 4, query 5, recent 2, subject 1)"
+        },
+        "recent_days": {
+          "type": "integer",
+          "description": "",
+          "default": 30
+        },
+        "dormant_days": {
+          "type": "integer",
+          "description": "",
+          "default": 30
+        },
+        "daily_review": {
+          "type": "integer",
+          "description": "items per review pack",
+          "default": 20
+        },
+        "query_log": {
+          "description": "truthiness; read tools append to <corpus_out>/query_log.jsonl (also read raw by tks-cli api.rs:375)",
+          "default": false
+        }
+      },
+      "x-source": "rust/crates/tks-workspace/src/backlog_policy.rs:152"
+    },
+    "passes": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "PassConfig field -> integer (sorted pairs); an unknown field name is refused",
+      "x-source": "rust/crates/tks-workspace/src/policies.rs:443",
+      "properties": {
+        "chunk_target": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "chunk_hard_max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "table_row_group": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "overlap_max_chars": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "min_chunk": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "min_adopted_piece": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "lead_in_max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "pass1_fulltext_max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "pass1_head_chars": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "pass1_tail_chars": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "pass1_sample_budget": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "rolling_terms_cap": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "rolling_records_cap": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "rolling_records_chars": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "entity_lines_cap": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "prompt_budget_chars": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "meta_text_max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "compact": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "compact_budget_chars": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "compact_terms_cap": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "compact_records_cap": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "compact_records_chars": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "compact_entity_cap": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "compact_notes_max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "relations": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "recategorize_revisions": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+            }
+          ],
+          "description": "an integer, or text that parses as one"
+        }
+      }
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-source": "rust/crates/tks-anchors/src/lib.rs:63",
+      "description": "read raw by tks-anchors; not modelled by WorkspacePolicies (a manifest rewrite drops it)",
+      "properties": {
+        "anchors": {
+          "type": "string",
+          "description": "`off` turns provisional anchor entities off (creation and read side); any other text keeps them on; a non-string is ignored",
+          "default": "provisional"
+        },
+        "anchor_kinds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "identifier kinds to create (default every kind: login, work_item, ticket, queue (or the site's queue kind), channel, service_name, acronym, first_name, plus the site profile's anchor kinds); non-string items are dropped"
+        }
+      }
+    },
+    "precheck": {
+      "type": "object",
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-source": "rust/crates/tks-review/src/precheck.rs:108",
+      "description": "read raw by tks-review; not modelled by WorkspacePolicies (a manifest rewrite drops it)",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "master switch of auto_resolve/prefill/promote (a value of another type is ignored: the default is used)",
+          "default": false
+        },
+        "auto_resolve": {
+          "type": "boolean",
+          "description": " (a value of another type is ignored: the default is used)",
+          "default": false
+        },
+        "prefill": {
+          "type": "boolean",
+          "description": " (a value of another type is ignored: the default is used)",
+          "default": false
+        },
+        "promote": {
+          "type": "boolean",
+          "description": " (a value of another type is ignored: the default is used)",
+          "default": false
+        },
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "clamped to 1..200 (a value of another type is ignored: the default is used)",
+          "default": 30
+        },
+        "min_confidence": {
+          "type": "number",
+          "description": " (a value of another type is ignored: the default is used)",
+          "default": 0.8
+        },
+        "promote_min_docs": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "raised to at least 2 (a value of another type is ignored: the default is used)",
+          "default": 2
+        },
+        "promote_min_confidence": {
+          "type": "number",
+          "description": " (a value of another type is ignored: the default is used)",
+          "default": 0.85
+        },
+        "choices": {
+          "type": "boolean",
+          "description": "independent of enabled (RA-2) (a value of another type is ignored: the default is used)",
+          "default": false
+        },
+        "proposals": {
+          "type": "boolean",
+          "description": "independent of enabled (RA-1) (a value of another type is ignored: the default is used)",
+          "default": false
+        }
+      }
+    },
+    "poc": {
+      "type": "object",
+      "additionalProperties": true,
+      "x-extensible": true,
+      "properties": {
+        "derive": {
+          "type": "boolean",
+          "description": "reconcile derives facts (env TKS_DERIVE=0 overrides)",
+          "default": true,
+          "x-source": "rust/crates/tks-passes-cli/src/passes.rs:383"
+        },
+        "idempotency_days": {
+          "type": "integer",
+          "description": "replay window of idempotency keys",
+          "default": 7,
+          "x-source": "rust/crates/tks-workspace/src/idempotency.rs:98"
+        },
+        "leases": {
+          "type": "string",
+          "enum": [
+            "off",
+            "on"
+          ],
+          "description": "",
+          "default": "off",
+          "x-source": "rust/crates/tks-passes-cli/src/passes.rs:686"
+        },
+        "sources_auto": {
+          "description": "ignored since SP-3; written as true"
+        },
+        "sources_auto_max": {
+          "description": "ignored since SP-3; written as null"
+        },
+        "owner": {
+          "description": "entity id of the workspace owner (the reader); any truthy value, read as text; env TKS_OWNER when there is no workspace.json",
+          "x-source": "rust/crates/tks-asks/src/view.rs:100"
+        },
+        "owner_roles": {
+          "type": "array",
+          "description": "roles the owner holds (`manager`, `team lead`); items read as text; a non-list is ignored",
+          "default": [],
+          "x-source": "rust/crates/tks-asks/src/addressee.rs:423"
+        },
+        "backlog": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/backlog"
+            },
+            {
+              "$ref": "#/$defs/absent"
+            }
+          ]
+        },
+        "passes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/passes"
+            },
+            {
+              "$ref": "#/$defs/absent"
+            }
+          ]
+        },
+        "derive_rule_version": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "derive rule set; null = built-in (env TKS_DERIVE_RULE_VERSION)",
+          "x-source": "rust/crates/tks-passes-cli/src/passes.rs:122"
+        },
+        "promote_gate": {
+          "description": "truthiness; extract promote holds facts failing a fresh check (PG-1)",
+          "default": true,
+          "x-source": "rust/crates/tks-triage/src/promote.rs:39"
+        },
+        "entities": {
+          "$ref": "#/$defs/entities"
+        },
+        "precheck": {
+          "$ref": "#/$defs/precheck"
+        },
+        "corpus_dir": {
+          "description": "NOT read here: the layout keys live in the manifest's top-level `poc`"
+        }
+      }
+    },
+    "recall": {
+      "type": "object",
+      "additionalProperties": true,
+      "x-extensible": true,
+      "properties": {
+        "relational_block": {
+          "type": "boolean",
+          "description": "tks_recall adds the person/topic block (G1P-1); written only when true",
+          "default": false,
+          "x-source": "rust/crates/tks-recall/src/relational.rs:1777"
+        },
+        "newer_state": {
+          "type": "boolean",
+          "description": "tks_recall shows newer states of a blocked row (NS-5); written only when false",
+          "default": true,
+          "x-source": "rust/crates/tks-recall/src/newer.rs:115"
+        }
+      }
+    },
+    "threads": {
+      "type": "object",
+      "additionalProperties": true,
+      "x-extensible": true,
+      "properties": {
+        "status_lines": {
+          "type": "boolean",
+          "description": "passes threadrows adds status_line rows (WX-5); also read for environment workspaces",
+          "default": false,
+          "x-source": "rust/crates/tks-passes-cli/src/passes.rs:1252"
+        }
+      }
+    }
+  },
+  "properties": {
+    "privacy": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/privacy"
+        },
+        {
+          "$ref": "#/$defs/absent"
+        }
+      ]
+    },
+    "auto_promotion": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/auto_promotion"
+        },
+        {
+          "$ref": "#/$defs/absent"
+        }
+      ]
+    },
+    "agent_answers": {
+      "type": "string",
+      "enum": [
+        "queue_for_human",
+        "allow",
+        "deny"
+      ],
+      "description": "validated and written back; no crate reads it",
+      "default": "queue_for_human"
+    },
+    "lease": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/lease"
+        },
+        {
+          "$ref": "#/$defs/absent"
+        }
+      ]
+    },
+    "retention": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/retention"
+        },
+        {
+          "$ref": "#/$defs/absent"
+        }
+      ]
+    },
+    "sources": {
+      "description": "ignored since SP-3 (lookup sources removed); written as []"
+    },
+    "poc": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/poc"
+        },
+        {
+          "$ref": "#/$defs/absent"
+        }
+      ]
+    },
+    "recall": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/recall"
+        },
+        {
+          "$ref": "#/$defs/absent"
+        }
+      ]
+    },
+    "threads": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/threads"
+        },
+        {
+          "$ref": "#/$defs/absent"
+        }
+      ]
+    },
+    "derive": {
+      "description": "IGNORED at this level: the switch is poc.derive"
+    }
+  }
+}

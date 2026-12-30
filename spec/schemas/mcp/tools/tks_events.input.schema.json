@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_events.input.schema.json",
+  "title": "tks_events arguments",
+  "description": "The arguments of `tks_events` (operation `registry.events`) in the owner, full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:452",
+  "x-profiles": [
+    "owner",
+    "full"
+  ],
+  "x-operation": "registry.events",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "The registry decisions (answers, aliases, new entities, splits, retypes, dismissals), newest last, with their event ids.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "event kind, e.g. alias, new_entity, split, junk"
+    },
+    "entity_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

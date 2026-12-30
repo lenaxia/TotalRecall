@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/clarifications.pack.response.schema.json",
+  "title": "clarifications.pack result",
+  "description": "Review questions for the top groups plus the index that maps answers back. Top-level keys as the code writes them (one json! literal). 13 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1332",
+  "x-operation": "clarifications.pack",
+  "x-inferred": false,
+  "type": "object",
+  "properties": {
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "kind all / commitment packs add keys",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "choices": {}
+        }
+      }
+    },
+    "index": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "kind all / commitment packs add keys",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "focus": {
+      "description": "kind all with min_docs > 1"
+    },
+    "open": {
+      "description": "kind all with min_docs > 1"
+    }
+  },
+  "required": [
+    "questions",
+    "index"
+  ],
+  "additionalProperties": false
+}

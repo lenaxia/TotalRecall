@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/facts.history.request.schema.json",
+  "title": "facts.history request",
+  "description": "How a slot changed (slot), date slips, owner changes, decision chains. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:348",
+  "x-operation": "facts.history",
+  "x-mutating": false,
+  "x-shape": "spec",
+  "type": "object",
+  "properties": {
+    "view": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "slot",
+            "slips",
+            "owners",
+            "decisions"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-history/src/views.rs:1325"
+    },
+    "text": {
+      "$ref": "../common.schema.json#/$defs/loose_text",
+      "x-source": "rust/crates/tks-history/src/views.rs:1333"
+    },
+    "predicate": {
+      "$ref": "../common.schema.json#/$defs/any",
+      "x-source": "rust/crates/tks-history/src/views.rs:1342"
+    },
+    "as_of": {
+      "$ref": "../common.schema.json#/$defs/date_opt"
+    },
+    "since": {
+      "$ref": "../common.schema.json#/$defs/date_opt"
+    },
+    "until": {
+      "$ref": "../common.schema.json#/$defs/date_opt"
+    },
+    "doc": {
+      "$ref": "../common.schema.json#/$defs/any",
+      "x-source": "rust/crates/tks-history/src/views.rs:1349"
+    },
+    "revision": {
+      "$ref": "../common.schema.json#/$defs/any",
+      "x-source": "rust/crates/tks-history/src/views.rs:1350"
+    },
+    "only_changed": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-history/src/views.rs:1372"
+    },
+    "include_unconfirmed": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "limit": {
+      "$ref": "../common.schema.json#/$defs/limit_clamped",
+      "x-source": "rust/crates/tks-history/src/views.rs:287"
+    },
+    "offset": {
+      "$ref": "../common.schema.json#/$defs/offset_loose",
+      "x-source": "rust/crates/tks-history/src/util.rs:86"
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "anyOf": [
+          {
+            "not": {
+              "required": [
+                "view"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "view": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "const": "slot"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "view"
+            ],
+            "additionalProperties": true,
+            "x-reason": "constraint fragment: it names some keys, the enclosing schema closes the object"
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": true,
+        "x-reason": "constraint fragment: it names some keys, the enclosing schema closes the object"
+      },
+      "description": "view slot (the default) needs text (the subject)"
+    }
+  ],
+  "x-rules-source": "rust/crates/tks-history/src/views.rs:1338"
+}

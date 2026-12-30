@@ -1,0 +1,7 @@
+{
+  "date": "2030-10-15",
+  "external_key": "mtg/lantern-2",
+  "fidelity": "STT_SUMMARY",
+  "text": "Source: meeting-summary\nSubject: Lantern weekly\nDate: 2030-10-15\n\nLantern launch slips to 2030-12-01.\n\nIvo Marsh now owns Lantern.\n\nDecision reversed: we will use steel nets for Lantern instead of copper nets.\n\nIvo Marsh will order steel nets by 2030-10-30.\n",
+  "idempotency_key": "ex-2030-0003"
+}

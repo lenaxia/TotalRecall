@@ -1,0 +1,42 @@
+{
+  "questions": [
+    {
+      "id": "m0",
+      "text": "Commitment (action, open, doc_0123456789abcdef01234567): send the lantern budget | quote: \"Ivo Marsh will send the lantern budget.\" | now: owner=-, due=-. Reported: owner_missing. Proposed: owner=Ivo Marsh",
+      "choices": [
+        "Apply the proposed correction",
+        "Keep the record as it is",
+        "Hide it (noise)",
+        "Skip"
+      ]
+    }
+  ],
+  "index": [
+    {
+      "id": "m0",
+      "members": [
+        "rec01"
+      ],
+      "head": "commitment:rec01",
+      "type_guess": null,
+      "choices": [
+        {
+          "label": "Apply the proposed correction",
+          "answer": "cfix:apply:rec01"
+        },
+        {
+          "label": "Keep the record as it is",
+          "answer": "cfix:keep:rec01"
+        },
+        {
+          "label": "Hide it (noise)",
+          "answer": "cfix:hide:rec01"
+        },
+        {
+          "label": "Skip",
+          "answer": "skip"
+        }
+      ]
+    }
+  ]
+}

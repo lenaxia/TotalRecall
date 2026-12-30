@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_search.full.output.schema.json",
+  "title": "tks_search structuredContent with full: true (the facts.search result)",
+  "description": "The structuredContent of a tks_search call with `full: true` (and of the search tools of the spec and legacy catalogues): the facts.search result, after the identifier text fallback in the daily family. With `compact: true` every quote, quotes and quote_truncated key is removed. Absent for a client older than 2025-06-18 and on an error result.",
+  "x-source": "rust/crates/tks-engine/src/read.rs:4752",
+  "x-profiles": [
+    "daily",
+    "owner",
+    "full"
+  ],
+  "x-operation": "facts.search",
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string"
+    },
+    "parsed": {
+      "type": "object",
+      "properties": {
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "alternatives": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "required": [
+              "text",
+              "alternatives"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "units",
+        "excluded"
+      ],
+      "additionalProperties": false
+    },
+    "match": {
+      "enum": [
+        "auto",
+        "all",
+        "any"
+      ]
+    },
+    "relaxed": {
+      "type": "boolean"
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "total_complete": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "limit_applied": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    },
+    "index": {
+      "type": "object",
+      "properties": {
+        "stamp": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "stamp",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "collapsed": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "rows folded into an earlier row with the same text"
+    },
+    "slot_values": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/slot_group"
+      }
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "description": "why nothing was searched (no searchable terms)"
+    },
+    "text_fallback": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "daily family only: the first N rows are passage rows"
+    }
+  },
+  "required": [
+    "query",
+    "parsed",
+    "match",
+    "relaxed",
+    "total",
+    "total_complete",
+    "limit_applied",
+    "offset",
+    "truncated",
+    "rows",
+    "index"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "row": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "fact",
+            "staged",
+            "commitment",
+            "document",
+            "passage"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "score": {
+          "type": "number"
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "doc_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc_kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote_truncated": {
+          "type": "boolean"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "confirmed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "row flags (auto, derived, possible_hr, unconfirmed, ...)"
+        },
+        "matched": {
+          "type": "object",
+          "properties": {
+            "units": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "via_registry": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "via_entity": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "units",
+            "via_registry",
+            "via_entity"
+          ],
+          "additionalProperties": false
+        },
+        "complete": {
+          "type": "boolean",
+          "description": "every unit of the query matched the row"
+        },
+        "subject": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "predicate": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "object": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "record_kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "due": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner_entity_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner_surface": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stated_by": {
+          "type": "string"
+        },
+        "stated_at": {},
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "x-extensible": true,
+          "description": "document rows: rows of the document by kind"
+        },
+        "also": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/also"
+          }
+        },
+        "also_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "doc_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "commitment_row": {
+          "type": "object",
+          "description": "detail: true only"
+        },
+        "fact_row": {
+          "type": "object",
+          "description": "detail: true only"
+        },
+        "derived": {
+          "const": "text_fallback",
+          "description": "passage rows only"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "doc_id",
+        "text"
+      ],
+      "additionalProperties": true,
+      "x-reason": "rows of a revised document carry the revision keys of rt.rev.info (revision, older_revision, withdrawn_in_revision, ...), added by another module; passage rows carry only kind, id, doc_id, doc_date, doc_title, text and derived",
+      "x-source": "rust/crates/tks-engine/src/read.rs:4636"
+    },
+    "also": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "fact",
+            "staged",
+            "commitment"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "row flags (auto, derived, possible_hr, unconfirmed, ...)"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "doc_id",
+        "date",
+        "summary"
+      ],
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-engine/src/read.rs:4923"
+    },
+    "slot_group": {
+      "type": "object",
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "description": "<entity id or ~surface key>|<predicate>"
+        },
+        "subject": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subject_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "predicate": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "description": "the slot view's verdict (RESOLVED, CONTESTED, NO_EVIDENCE, ...)"
+        },
+        "answer": {},
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "slot",
+        "subject",
+        "subject_name",
+        "predicate",
+        "status"
+      ],
+      "additionalProperties": true,
+      "x-reason": "the rest of the object is the slot view (retrieve.rs slot_view), whose keys depend on its verdict",
+      "x-source": "rust/crates/tks-engine/src/retrieve.rs:1160"
+    }
+  }
+}

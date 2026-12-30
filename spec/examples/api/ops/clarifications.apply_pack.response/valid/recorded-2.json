@@ -1,0 +1,14 @@
+{
+  "applied": 2,
+  "errors": [],
+  "facts_promoted": 0,
+  "owners_bound": 0,
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_9d66b07987e89816",
+    "idempotency_key": "conf-0010",
+    "replayed": false
+  },
+  "skipped": 0,
+  "unanswered": 0
+}

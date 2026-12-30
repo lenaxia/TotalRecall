@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/adapter/message.schema.json",
+  "title": "one line of adapter output",
+  "description": "Any one non-blank line an adapter prints: a JSON object whose `type` is one of the six message types. Which types a request may answer: hello -> one hello; list -> candidates then one summary; fetch -> one document; any -> error, log.",
+  "x-source": "rust/crates/tks-pull/src/adapter.rs:191",
+  "oneOf": [
+    {
+      "$ref": "hello.schema.json"
+    },
+    {
+      "$ref": "candidate.schema.json"
+    },
+    {
+      "$ref": "summary.schema.json"
+    },
+    {
+      "$ref": "document.schema.json"
+    },
+    {
+      "$ref": "error.schema.json"
+    },
+    {
+      "$ref": "log.schema.json"
+    }
+  ]
+}

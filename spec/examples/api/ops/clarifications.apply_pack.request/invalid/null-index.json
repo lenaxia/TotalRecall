@@ -1,0 +1,10 @@
+{
+  "index": null,
+  "answers": [
+    {
+      "id": "q1",
+      "choice": "Lantern"
+    }
+  ],
+  "idempotency_key": "ex-2030-0001"
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/doc/header_block.schema.json",
+  "title": "Header block (parsed)",
+  "description": "The map `header_block` returns: the leading run of `Key: value` lines of the document body (after the front matter), at most 40 lines, CRLF read as LF, each line stripped, stopping at the first line that does not match `^[A-Za-z][A-Za-z0-9_-]{0,30}:[ \\t]*(.*)$` (a blank line ends it). Keys are casefolded (so ASCII lower case: `^[a-z][a-z0-9_-]{0,30}$`), the first occurrence of a key wins, values are stripped. Any key is kept; the ones listed here are the ones some code gives meaning to. Only `kind` and `source` are read from THIS map (declared_kind); `subject`, `from`, `date`, `sent`, `created`, `meeting date`, `attendees`, ... are found by separate line scans of the first lines of the text (guess_title, guess_kind, guess_date), which do not stop at a blank line.",
+  "x-source": "rust/crates/tks-agent/src/add.rs:95",
+  "type": "object",
+  "maxProperties": 40,
+  "additionalProperties": {
+    "type": "string",
+    "pattern": "^(\\S(.*\\S)?)?$"
+  },
+  "x-extensible": true,
+  "properties": {
+    "source": {
+      "type": "string",
+      "pattern": "^(\\S(.*\\S)?)?$",
+      "description": "make-doc writes the kind's header source (`design`, `email`, `meeting-summary`, `ticket`, `slack`, or an adapter's `header_source`); add maps it to an add kind through KIND_WORDS (whole value, else its first word)"
+    },
+    "kind": {
+      "type": "string",
+      "pattern": "^(\\S(.*\\S)?)?$",
+      "description": "a declared kind (KIND_WORDS); wins over `source`"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(\\S(.*\\S)?)?$",
+      "description": "written by make-doc (the source id, else the external key); not read"
+    },
+    "subject": {
+      "type": "string",
+      "pattern": "^(\\S(.*\\S)?)?$",
+      "description": "written by make-doc; guess_title takes the first `Subject:` line of the first 15 lines; with `from` it makes guess_kind say mail"
+    },
+    "from": {
+      "type": "string",
+      "pattern": "^(\\S(.*\\S)?)?$",
+      "description": "written by make-doc (`unknown` when there is no sender)"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^(\\S(.*\\S)?)?$",
+      "description": "written by make-doc (YYYY-MM-DD); guess_date reads `date`/`sent`/`created`/`meeting date` lines of the first 40 lines (ISO date, else an RFC 2822 date)"
+    },
+    "assignee": {
+      "type": "string",
+      "pattern": "^(\\S(.*\\S)?)?$",
+      "description": "tickets; written when non-empty"
+    },
+    "requester": {
+      "type": "string",
+      "pattern": "^(\\S(.*\\S)?)?$",
+      "description": "tickets; written when non-empty"
+    },
+    "channel": {
+      "type": "string",
+      "pattern": "^(\\S(.*\\S)?)?$",
+      "description": "slack; written when non-empty"
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^(\\S(.*\\S)?)?$",
+      "description": "slack; written when non-empty"
+    }
+  }
+}

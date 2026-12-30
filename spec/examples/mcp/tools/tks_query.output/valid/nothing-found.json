@@ -1,0 +1,16 @@
+{
+ "query": "Tess Quill",
+ "predicate": "owns",
+ "include_unconfirmed": false,
+ "include_weak": true,
+ "entities": [],
+ "facts": [],
+ "commitments": [],
+ "counts": {
+  "facts_confirmed": 0,
+  "facts_unconfirmed": 0,
+  "commitments": 0,
+  "commitments_unconfirmed": 0
+ },
+ "truncated": false
+}

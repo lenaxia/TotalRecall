@@ -1,0 +1,18 @@
+{
+  "aliases": [
+    "LT"
+  ],
+  "allow_unspecific": true,
+  "entity_id": "lantern",
+  "evidence": [
+    {
+      "doc": "mtg/lantern-1",
+      "quote": "Decision: we will use copper nets for Lantern."
+    }
+  ],
+  "name": "Lantern Nets",
+  "new_entity_id": "lantern-nets",
+  "reason": "two things",
+  "type": "Project",
+  "idempotency_key": "ex-2030-0003"
+}

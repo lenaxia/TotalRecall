@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/config/seed.schema.json",
+  "title": "Registry seed (`<corpus>/seed.json`)",
+  "description": "The entities and aliases the registry starts from, replayed (with registry_log.jsonl) on every writable open. A two-level object in FILE order: group name -> entity id -> entity. Required file (`tks init` writes `{}`); NOT_FOUND when missing, INVALID_REQUEST when not a two-level object or an entity lacks `aliases` (a list), `type` or `name` (strings). Other entity keys are ignored; non-string aliases are dropped; for a duplicate entity id the later one in file order is applied last.",
+  "x-source": "rust/crates/tks-engine/src/seed.rs:46",
+  "type": "object",
+  "x-extensible": true,
+  "additionalProperties": {
+    "type": "object",
+    "x-extensible": true,
+    "additionalProperties": {
+      "type": "object",
+      "additionalProperties": true,
+      "x-extensible": true,
+      "required": [
+        "type",
+        "name",
+        "aliases"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "entity type (Person, Service, Team, ...)"
+        },
+        "name": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

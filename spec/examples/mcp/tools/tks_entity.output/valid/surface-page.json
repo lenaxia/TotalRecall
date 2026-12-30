@@ -1,0 +1,74 @@
+{
+  "candidates": [],
+  "counts": {
+    "documents": 2,
+    "documents_literal": 2,
+    "documents_text": 0,
+    "rows": 2,
+    "rows_literal": 2
+  },
+  "documents": [
+    {
+      "date": "2030-10-15",
+      "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "kind": "STT_SUMMARY",
+      "matches": 1,
+      "possible_hr": false,
+      "rows": [
+        {
+          "confirmed": true,
+          "date": "2030-10-15",
+          "due": null,
+          "flags": [
+            "auto"
+          ],
+          "id": "205f25d156378217",
+          "kind": "commitment",
+          "owner": null,
+          "quote": "Decision reversed: we will use canvas covers for Lantern instead of linen covers.",
+          "quote_truncated": false,
+          "record_kind": "decision",
+          "status": "done",
+          "text": "use canvas covers instead of linen covers"
+        }
+      ],
+      "title": "Lantern weekly"
+    },
+    {
+      "date": "2030-10-01",
+      "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+      "kind": "STT_SUMMARY",
+      "matches": 1,
+      "possible_hr": false,
+      "rows": [
+        {
+          "confirmed": true,
+          "date": "2030-10-01",
+          "due": null,
+          "flags": [
+            "auto"
+          ],
+          "id": "210e91de893069d7",
+          "kind": "commitment",
+          "owner": null,
+          "quote": "Decision: we will use linen covers for Lantern.",
+          "quote_truncated": false,
+          "record_kind": "decision",
+          "status": "done",
+          "text": "use linen covers"
+        }
+      ],
+      "title": "Lantern weekly"
+    }
+  ],
+  "entity": null,
+  "page": "surface",
+  "resolution": {
+    "how": null,
+    "status": "unresolved",
+    "surface": "linen covers"
+  },
+  "surface": "linen covers",
+  "truncated": [],
+  "variants": []
+}

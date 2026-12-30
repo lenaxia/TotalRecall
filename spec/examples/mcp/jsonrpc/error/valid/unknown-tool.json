@@ -1,0 +1,19 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "error": {
+    "code": -32602,
+    "message": "INVALID_REQUEST: unknown tool 'tks_weather'",
+    "data": {
+      "code": "INVALID_REQUEST",
+      "message": "unknown tool 'tks_weather'",
+      "retryable": false,
+      "retry_after_seconds": null,
+      "issues": [],
+      "docs": null,
+      "details": {
+        "tool": "tks_weather"
+      }
+    }
+  }
+}

@@ -1,0 +1,942 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_history.output.schema.json",
+  "title": "tks_history structuredContent",
+  "description": "The facts.history result, unchanged. One schema, a oneOf over the views (facts_history, views.rs:1324): view slot (the default; the result has no `view` key: subject, current value, episodes newest first, counts, paging), views slips and owners (change events of target_date or owner; `view` is slips or owner_history) and view decisions (decision records with what superseded them). Absent when the tool fails (an unknown view, view slot without text, a slips/owners text that names no entity: INVALID_REQUEST).",
+  "x-source": "rust/crates/tks-history/src/views.rs:1324",
+  "x-operation": "facts.history",
+  "x-profiles": [
+    "full"
+  ],
+  "oneOf": [
+    {
+      "$ref": "#/$defs/slot_view"
+    },
+    {
+      "$ref": "#/$defs/changes_view"
+    },
+    {
+      "$ref": "#/$defs/decisions_view"
+    }
+  ],
+  "$defs": {
+    "slot_view": {
+      "type": "object",
+      "properties": {
+        "subject": {
+          "type": "object",
+          "properties": {
+            "entity_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "surface": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "entity_id",
+            "name",
+            "surface"
+          ],
+          "additionalProperties": false
+        },
+        "predicate": {
+          "type": "string",
+          "minLength": 1,
+          "description": "as asked (default target_date); owner reads owns facts from the object side"
+        },
+        "as_of": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "current": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/current"
+            }
+          ]
+        },
+        "episodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/episode"
+          }
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "statements": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "changes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "restated": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "restated_old": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "evidence": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unconfirmed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "contested": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "statements",
+            "changes",
+            "restated",
+            "restated_old",
+            "evidence",
+            "unconfirmed",
+            "contested"
+          ],
+          "additionalProperties": false
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "item": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "rule": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "label",
+            "rule"
+          ],
+          "additionalProperties": false
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "string"
+              },
+              "rule": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "current": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/current"
+                  }
+                ]
+              },
+              "changes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "episodes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/episode"
+                },
+                "maxItems": 5
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/stmt"
+                },
+                "maxItems": 1
+              }
+            },
+            "required": [
+              "item",
+              "rule",
+              "current",
+              "changes",
+              "episodes"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "items_truncated": {
+          "const": true
+        },
+        "announced": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stmt"
+          },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "doc_scope": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": true,
+              "x-reason": "the document-scope meta of doc_rows (tks-history/src/docdiff.rs); not pinned here"
+            }
+          ]
+        }
+      },
+      "required": [
+        "subject",
+        "predicate",
+        "as_of",
+        "current",
+        "episodes",
+        "counts",
+        "total",
+        "offset",
+        "truncated"
+      ],
+      "additionalProperties": false,
+      "title": "view slot",
+      "description": "slot_history (views.rs:354); this view carries no `view` key"
+    },
+    "changes_view": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "enum": [
+            "slips",
+            "owner_history"
+          ]
+        },
+        "predicate": {
+          "enum": [
+            "target_date",
+            "owner"
+          ]
+        },
+        "subject": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "entity_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "entity_id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "since": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "until": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as_of": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": "string"
+              },
+              "subject_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "old": {},
+              "new": {},
+              "changed_on": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "stated_on": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "doc_id": {
+                "type": "string"
+              },
+              "doc_title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "fact_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "old_since": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "confirmed": {
+                "type": "boolean"
+              },
+              "delta_days": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "contested": {
+                "const": true
+              },
+              "old_name": {
+                "type": "string"
+              },
+              "new_name": {
+                "type": "string"
+              },
+              "item": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject",
+              "subject_name",
+              "old",
+              "new",
+              "changed_on",
+              "stated_on",
+              "doc_id",
+              "doc_title",
+              "quote",
+              "fact_id",
+              "old_since",
+              "confirmed"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "subjects": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "later": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "earlier": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "days_total": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "subjects"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "view",
+        "predicate",
+        "subject",
+        "since",
+        "until",
+        "as_of",
+        "changes",
+        "total",
+        "offset",
+        "truncated",
+        "counts"
+      ],
+      "additionalProperties": false,
+      "title": "views slips and owners",
+      "description": "change_events (views.rs:584): view `owners` answers with view owner_history; later/earlier/days_total only for slips"
+    },
+    "decisions_view": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "const": "decisions"
+        },
+        "subject": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "entity_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "surface": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "entity_id",
+                "name",
+                "surface"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "as_of": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rec_id": {
+                "type": "string"
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "stated_on": {
+                "type": "string"
+              },
+              "doc_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "doc_title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subject": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "revision": {},
+              "withdrawn_in_revision": {},
+              "superseded_by": {
+                "$ref": "#/$defs/dec_link"
+              },
+              "supersedes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rec_id": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "basis": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "rec_id",
+                    "text",
+                    "basis"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "state": {
+                "enum": [
+                  "active",
+                  "superseded"
+                ]
+              }
+            },
+            "required": [
+              "rec_id",
+              "text",
+              "status",
+              "stated_on",
+              "doc_id",
+              "doc_title",
+              "quote",
+              "subject",
+              "state"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "superseded": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "superseded"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "view",
+        "subject",
+        "as_of",
+        "decisions",
+        "total",
+        "offset",
+        "truncated",
+        "counts"
+      ],
+      "additionalProperties": false,
+      "title": "view decisions",
+      "description": "decision_chains (views.rs:1169), newest first"
+    },
+    "current": {
+      "type": "object",
+      "properties": {
+        "value": {},
+        "name": {
+          "type": "string"
+        },
+        "since": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_stated": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_doc_id": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "settled",
+            "contested"
+          ]
+        },
+        "mixed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "contested_by": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stmt"
+          },
+          "maxItems": 3
+        },
+        "item": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "since",
+        "doc_id",
+        "last_stated",
+        "last_doc_id",
+        "state"
+      ],
+      "additionalProperties": false,
+      "description": "current_out (tks-history/src/views.rs:199)"
+    },
+    "stmt": {
+      "type": "object",
+      "properties": {
+        "value": {},
+        "name": {
+          "type": "string"
+        },
+        "valid_from": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stated_on": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "doc_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "enum": [
+            "initial",
+            "change",
+            "restated",
+            "restated_old",
+            "evidence",
+            null
+          ]
+        },
+        "fact_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "revision": {
+          "type": "integer"
+        },
+        "withdrawn_in_revision": {
+          "type": "integer"
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {}
+        },
+        "mode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "valid_from",
+        "stated_on",
+        "doc_id",
+        "doc_title",
+        "role",
+        "fact_id",
+        "confirmed"
+      ],
+      "additionalProperties": false,
+      "description": "stmt_out (tks-history/src/views.rs:105): one statement of a slot value"
+    },
+    "episode": {
+      "type": "object",
+      "properties": {
+        "value": {},
+        "name": {
+          "type": "string"
+        },
+        "since": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stated_in": {
+          "$ref": "#/$defs/stmt"
+        },
+        "restated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "restated_in": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stmt"
+          }
+        },
+        "stale_restatements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stmt"
+          }
+        },
+        "superseded_by": {
+          "type": "object",
+          "properties": {
+            "value": {},
+            "name": {
+              "type": "string"
+            },
+            "on": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "doc_id": {
+              "type": "string"
+            },
+            "fact_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "on",
+            "doc_id",
+            "fact_id"
+          ],
+          "additionalProperties": false
+        },
+        "until": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contested": {
+          "const": true
+        },
+        "mixed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "contested_by": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stmt"
+          },
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "value",
+        "since",
+        "stated_in",
+        "restated",
+        "restated_in"
+      ],
+      "additionalProperties": false,
+      "description": "episode_out (views.rs:137): one run of a value, newest first"
+    },
+    "dec_link": {
+      "type": "object",
+      "properties": {
+        "rec_id": {
+          "type": "string"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "on": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "basis": {
+          "type": "string"
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cue": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "rec_id",
+        "text",
+        "on",
+        "doc_id",
+        "basis",
+        "quote"
+      ],
+      "additionalProperties": false,
+      "description": "the decision that supersedes this one (views.rs:1250)"
+    }
+  }
+}

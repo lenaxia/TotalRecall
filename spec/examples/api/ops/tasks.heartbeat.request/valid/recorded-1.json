@@ -1,0 +1,6 @@
+{
+  "extend_seconds": 120,
+  "lease_id": "placeholder-00000000",
+  "work_item_id": "placeholder-00000000",
+  "idempotency_key": "ex-2030-0003"
+}

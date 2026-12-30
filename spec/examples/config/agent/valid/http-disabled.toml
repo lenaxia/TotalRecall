@@ -1,0 +1,15 @@
+workspace = "~/tks-ws"
+
+[transport]
+type = "http"
+base_url = "https://models.example.org/v1"
+model = "m-1"
+api_key = "${MODEL_API_KEY}"
+allow_network = false
+
+[drain]
+workers = 2
+
+[defaults]
+fidelity = "RAW_TRANSCRIPT"
+flags = ["draft"]

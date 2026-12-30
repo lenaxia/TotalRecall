@@ -1,0 +1,17 @@
+{
+ "kind": "ticket",
+ "external_key": "TKT-0042",
+ "title": "orchard-api returns 502",
+ "date": "2030-02-30",
+ "requester": "Quill, Tess",
+ "assignee": "orchard-oncall",
+ "description": "Requests fail after the deploy.",
+ "entries": [
+  {
+   "author": "Marsh, Ivo",
+   "at": "2030-05-02T10:00:00Z",
+   "type": "worklog",
+   "text": "rolled back"
+  }
+ ]
+}

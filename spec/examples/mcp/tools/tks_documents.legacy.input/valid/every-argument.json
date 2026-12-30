@@ -1,0 +1,11 @@
+{
+  "title": "Lantern weekly",
+  "date_from": "lantern",
+  "date_to": "lantern",
+  "kind": "lantern",
+  "source_type": "lantern",
+  "possible_hr": true,
+  "with_rows": true,
+  "limit": 10,
+  "offset": 1
+}

@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/workspace.capabilities.response.schema.json",
+  "title": "workspace.capabilities result",
+  "description": "What this server implements: spec version, operation lists, work-item kinds, limits. Top-level keys as the code writes them (one json! literal). 1 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1216",
+  "x-operation": "workspace.capabilities",
+  "x-inferred": false,
+  "type": "object",
+  "properties": {
+    "spec_version": {
+      "const": "1.0.0-draft.1"
+    },
+    "supported_majors": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "storage_schema_version": {
+      "type": "integer"
+    },
+    "ontology_version": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "implementation": {
+      "const": "tks-rust"
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "spec-shaped operations, sorted"
+    },
+    "poc_shaped": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "facade-shaped operations, sorted"
+    },
+    "extensions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^poc\\."
+      },
+      "description": "the poc.* operations"
+    },
+    "work_item_kinds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "request_bytes": {
+          "const": 2097152
+        },
+        "document_chars": {
+          "const": 1048576
+        },
+        "idempotency_key": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "request_bytes",
+        "document_chars",
+        "idempotency_key"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "spec_version",
+    "supported_majors",
+    "storage_schema_version",
+    "ontology_version",
+    "implementation",
+    "operations",
+    "poc_shaped",
+    "extensions",
+    "work_item_kinds",
+    "limits"
+  ],
+  "additionalProperties": false
+}

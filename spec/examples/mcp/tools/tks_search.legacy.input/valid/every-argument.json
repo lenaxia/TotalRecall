@@ -1,0 +1,22 @@
+{
+  "text": "lantern rollout",
+  "kind": [
+    "fact"
+  ],
+  "since": "lantern",
+  "until": "lantern",
+  "doc": "lantern",
+  "owner": "Ada Brook",
+  "stated_by": "Ivo Marsh",
+  "status": [
+    "lantern"
+  ],
+  "unconfirmed": true,
+  "predicate": "lantern",
+  "match": "auto",
+  "limit": 10,
+  "offset": 1,
+  "detail": true,
+  "include_history": true,
+  "compact": true
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/poc.apply_response.request.schema.json",
+  "title": "poc.apply_response request",
+  "description": "Legacy facade: apply an extraction response to a document. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; mutating: idempotency_key is required (Dispatcher.require_keys, on by default) and `actor` is accepted.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:492",
+  "x-operation": "poc.apply_response",
+  "x-mutating": true,
+  "x-shape": "poc",
+  "type": "object",
+  "properties": {
+    "doc_id": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string",
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1112"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/any",
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1128"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "idempotency_key": {
+      "$ref": "../common.schema.json#/$defs/idempotency_key"
+    },
+    "actor": {
+      "$ref": "../common.schema.json#/$defs/actor_any"
+    }
+  },
+  "required": [
+    "doc_id",
+    "response",
+    "idempotency_key"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "meeting_bridge_domains": [
+    "bridge.example.net"
+  ],
+  "author_label_pattern": "^svc:([a-z-]+)$"
+}

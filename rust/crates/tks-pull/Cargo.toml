@@ -19,6 +19,7 @@ unicode-general-category = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }
+tks-schema = { workspace = true }
 
 [lints]
 workspace = true

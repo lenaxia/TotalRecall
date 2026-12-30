@@ -1,0 +1,35 @@
+{
+  "suggest": {
+    "operation": "poc.resolve_clarification",
+    "args": {
+      "surface": "lamp grid",
+      "action": "new:Concept:lamp-grid"
+    }
+  },
+  "page": "surface",
+  "surface": "lamp grid",
+  "entity": null,
+  "resolution": {
+    "surface": "lamp grid",
+    "status": "provisional",
+    "how": "provisional"
+  },
+  "variants": [],
+  "candidates": [],
+  "documents": [
+    {
+      "doc_id": "doc_aa11"
+    }
+  ],
+  "counts": {
+    "documents": 1
+  },
+  "provisional": {
+    "entity_id": "anchor:term:lamp-grid",
+    "name": "lamp grid",
+    "docs": 1,
+    "doc_ids": [
+      "doc_aa11"
+    ]
+  }
+}

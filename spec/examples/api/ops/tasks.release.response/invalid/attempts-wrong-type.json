@@ -1,0 +1,11 @@
+{
+  "attempts": "seven",
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_1ca714f7d15c1ae8",
+    "idempotency_key": "conf-0005",
+    "replayed": false
+  },
+  "state": "needs_attention",
+  "work_item_id": "wi_71ea6a3a84eed243"
+}

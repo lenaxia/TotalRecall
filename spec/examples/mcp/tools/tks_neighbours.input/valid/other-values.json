@@ -1,0 +1,8 @@
+{
+  "entity": "Ada Brook",
+  "kinds": [
+    "orchard-api"
+  ],
+  "mentions": false,
+  "max_nodes": 2
+}

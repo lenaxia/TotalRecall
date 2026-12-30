@@ -1,0 +1,11 @@
+{
+  "next_cursor": null,
+  "totals": {
+    "auto_review": 0,
+    "clarification_groups": 0,
+    "contested_slots": 0,
+    "held_facts": 0,
+    "stale_decisions": 0,
+    "type_conflicts": 0
+  }
+}

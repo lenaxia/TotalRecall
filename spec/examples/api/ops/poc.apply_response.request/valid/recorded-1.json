@@ -1,0 +1,23 @@
+{
+  "doc_id": "k1",
+  "response": {
+    "facts": [
+      {
+        "assertion_mode": "OBSERVATION",
+        "object": "lantern",
+        "object_kind": "entity",
+        "predicate": "owns",
+        "qualifiers": {},
+        "quote": "Ada Brook owns Lantern.",
+        "subject": "ada",
+        "supersedes": null,
+        "time_resolution": "EXPLICIT_DATE",
+        "valid_from": "2030-11-01"
+      }
+    ],
+    "unresolved_mentions": [
+      "Lantern Farn"
+    ]
+  },
+  "idempotency_key": "ex-2030-0003"
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/entities.search.response.schema.json",
+  "title": "entities.search result",
+  "description": "Entities by name. Inferred from 9 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. 9 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:323",
+  "x-operation": "entities.search",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "docs": {
+            "type": "integer"
+          },
+          "entity": {
+            "type": "object",
+            "properties": {
+              "definition": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "entity_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          },
+          "how": {
+            "type": "string"
+          },
+          "provenance_note": {
+            "type": "null"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "score": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "query": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "matches",
+    "query"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

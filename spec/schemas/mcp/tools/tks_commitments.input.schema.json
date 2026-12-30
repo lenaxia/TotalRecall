@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_commitments.input.schema.json",
+  "title": "tks_commitments arguments",
+  "description": "The arguments of `tks_commitments` (operation `commitments.query`) in the daily, owner, full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:320",
+  "x-profiles": [
+    "daily",
+    "owner",
+    "full"
+  ],
+  "x-operation": "commitments.query",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "Actions, decisions, risks and milestones with filters. What a person must do: for_person (+ status open, order due).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "kind": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "action",
+            "decision",
+            "blocker",
+            "milestone",
+            "event",
+            "risk"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "action",
+              "decision",
+              "blocker",
+              "milestone",
+              "event",
+              "risk"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "status": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "open",
+            "done",
+            "blocked",
+            "planned",
+            "hedged"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done",
+              "blocked",
+              "planned",
+              "hedged"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "for_person": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "what this person owns or was asked to do"
+    },
+    "due_after": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "due_before": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "overdue": {
+      "type": "boolean",
+      "description": "not done, due before as_of (as_of required)"
+    },
+    "as_of": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "since": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "until": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "doc": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "order": {
+      "type": "string",
+      "enum": [
+        "observed",
+        "due",
+        "relevance"
+      ]
+    },
+    "group_by": {
+      "type": "string",
+      "enum": [
+        "doc",
+        "owner",
+        "entity"
+      ],
+      "description": "counts instead of rows"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "compact": {
+      "type": "boolean"
+    }
+  }
+}

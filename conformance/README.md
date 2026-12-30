@@ -68,7 +68,7 @@ File `cases/<function>.jsonl`; every line is one case:
 | `chunker.chunk_document` | `text, config{overrides}, forced_breaks[]?` | the chunk plan (`chunks[]`, `outline[]`, `stats`, `meta_text`, `adopted_breaks`); `config` holds only the `PassConfig` fields that differ from `MANIFEST.json` -> `pass_config_defaults` |
 | `retrieve.surface_vs_entity` | `surface, entity_id, type_guess, weak, registry[{entity_id,type,name,aliases[]}]` | `null` or `{kind, score_q3, score_ref, reasons[]}` |
 | `ontology.slot_key`, `ontology.canonical_qualifiers` | `subject, predicate, qualifiers` / `qualifiers` | string / sorted `k=v` list |
-| `search.tokenize`, `search.stem` | `text` / `token` | list of strings / string (`loose_key`, 99 stop words, no one-letter tokens; docs/INTERFACE.md 9.12) |
+| `search.tokenize`, `search.stem` | `text` / `token` | list of strings / string (`loose_key`, 99 stop words, no one-letter tokens; docs/api.md) |
 | `search.parse_query`, `search.expand_query` | `text` (+ `registry[{entity_id,name,aliases[]}]`) | `{units[{text, alternatives[[stem]], modes[phrase\|all]}], excluded[[stem]]}` |
 | `search.part` | `tf, dl, total_dl, n_rows, df` | `{avgdl_q4, idf_q4, part_q4}` (integers: `quantise(x, 4)`; only `+ - * /` and `sqrt` produce them) |
 | `search.rank` | `query, rows[{id,kind,body[],entity[],title[],context[]}], match?, registry?` | `[{id, kind, score_q4, complete}]` in result order |

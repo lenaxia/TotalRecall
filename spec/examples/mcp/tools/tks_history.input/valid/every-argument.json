@@ -1,0 +1,13 @@
+{
+  "view": "slot",
+  "text": "lantern rollout",
+  "predicate": "lantern",
+  "as_of": "2030-05-14",
+  "since": "2030-05-14",
+  "until": "2030-05-14",
+  "doc": "lantern",
+  "revision": 1,
+  "only_changed": true,
+  "limit": 10,
+  "offset": 0
+}

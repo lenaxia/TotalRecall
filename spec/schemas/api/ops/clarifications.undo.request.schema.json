@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/clarifications.undo.request.schema.json",
+  "title": "clarifications.undo request",
+  "description": "Revert one review decision (decision_id) or the last N (last). Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; mutating: idempotency_key is required (Dispatcher.require_keys, on by default) and `actor` is accepted.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:442",
+  "x-operation": "clarifications.undo",
+  "x-mutating": true,
+  "x-shape": "poc",
+  "type": "object",
+  "properties": {
+    "decision_id": {
+      "$ref": "../common.schema.json#/$defs/string_or_null",
+      "x-source": "rust/crates/tks-review/src/ops.rs:344"
+    },
+    "last": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1548"
+    },
+    "idempotency_key": {
+      "$ref": "../common.schema.json#/$defs/idempotency_key"
+    },
+    "actor": {
+      "$ref": "../common.schema.json#/$defs/actor_any"
+    }
+  },
+  "required": [
+    "idempotency_key"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "required": [
+            "decision_id"
+          ],
+          "properties": {
+            "decision_id": {
+              "type": "string"
+            },
+            "last": {
+              "type": "null"
+            }
+          },
+          "additionalProperties": true,
+          "x-reason": "constraint fragment: it names some keys, the enclosing schema closes the object"
+        },
+        {
+          "required": [
+            "last"
+          ],
+          "properties": {
+            "last": {
+              "type": "integer"
+            },
+            "decision_id": {
+              "type": "null"
+            }
+          },
+          "additionalProperties": true,
+          "x-reason": "constraint fragment: it names some keys, the enclosing schema closes the object"
+        }
+      ],
+      "description": "exactly one of decision_id or last"
+    }
+  ],
+  "x-rules-source": "rust/crates/tks-l1/src/ops.rs:1539"
+}

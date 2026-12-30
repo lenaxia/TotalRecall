@@ -26,7 +26,7 @@
 //!
 //! A result type models what the server returns for the properties this SDK knows (every one defaults when absent) and keeps everything else in
 //! `extra`, so a server that adds a property never breaks a client. Operations whose result shape is not fixed (the `poc.*` extensions) return
-//! [`Reply`], the plain JSON object. `docs/INTERFACE.md` section 9 describes the operations; the drift test of this crate compares the typed
+//! [`Reply`], the plain JSON object. `docs/api.md` describes the operations; the drift test of this crate compares the typed
 //! request keys with the dispatcher table (`tks_l1::OPS`) and with the spec schemas.
 
 use crate::api::Request;

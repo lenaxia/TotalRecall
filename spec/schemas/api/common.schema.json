@@ -1,0 +1,1183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/common.schema.json",
+  "title": "api common definitions",
+  "description": "Shared definitions of the Level-1 API (requests, results, the error envelope), as the Rust code checks and writes them.",
+  "x-library": true,
+  "x-source": "rust/crates/tks-l1/src/ops.rs",
+  "$defs": {
+    "any": {
+      "description": "Any JSON value: the code reads the key leniently (or not at all) and never refuses it.",
+      "x-note": "the key is still subject to the unknown-key check of the dispatcher"
+    },
+    "ignored": {
+      "description": "Accepted by the dispatcher (listed in OPS) but never read by the handler.",
+      "x-note": "see notes/api-mismatches.md"
+    },
+    "flag": {
+      "description": "A flag read with Python truthiness: absent / null / false / 0 / \"\" / [] / {} mean false (or the default), anything else true. Send a boolean.",
+      "x-intended-type": "boolean"
+    },
+    "falsy": {
+      "description": "A value Python reads as false.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "const": false
+        },
+        {
+          "const": 0
+        },
+        {
+          "const": ""
+        },
+        {
+          "type": "array",
+          "maxItems": 0
+        },
+        {
+          "type": "object",
+          "maxProperties": 0
+        }
+      ]
+    },
+    "falsy_not_null": {
+      "description": "A falsy value other than null.",
+      "anyOf": [
+        {
+          "const": false
+        },
+        {
+          "const": 0
+        },
+        {
+          "const": ""
+        },
+        {
+          "type": "array",
+          "maxItems": 0
+        },
+        {
+          "type": "object",
+          "maxProperties": 0
+        }
+      ]
+    },
+    "bool_or_null": {
+      "description": "true, false, or null (= absent); any other type is INVALID_REQUEST.",
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "x-source": "rust/crates/tks-engine/src/read.rs:178"
+    },
+    "string": {
+      "description": "A string (any other type is INVALID_REQUEST `<key> must be a string`).",
+      "type": "string"
+    },
+    "strings": {
+      "description": "A list of strings.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "x-source": "rust/crates/tks-review/src/ops.rs:47"
+    },
+    "string_or_null": {
+      "description": "A string or null (= absent); any other type is INVALID_REQUEST.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-source": "rust/crates/tks-engine/src/read.rs:169"
+    },
+    "loose_text": {
+      "description": "Text the handler reads as a string; a value of another type is converted (Python str) or treated as absent, never refused. Send a string.",
+      "x-intended-type": "string"
+    },
+    "string_list": {
+      "description": "A list of strings or null (= absent).",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-l1/src/ops.rs:702"
+    },
+    "doc_id_list": {
+      "description": "A list of non-empty document ids or null (= absent).",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1193"
+    },
+    "int_or_null": {
+      "description": "An integer or null (a float or a boolean is INVALID_REQUEST).",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "x-source": "rust/crates/tks-l1/src/ops.rs:688"
+    },
+    "int_ge0_or_null": {
+      "description": "An integer >= 0 or null; 0 means the default.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1249"
+    },
+    "int_ge1_or_null": {
+      "description": "An integer >= 1 or null (= the default). Upper bounds that depend on the data (the current revision) are checked by the handler.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "loose_int": {
+      "description": "An integer read leniently (a numeric string parses, a falsy value or anything else gives the default); the handler clamps it to its range.",
+      "x-intended-type": "integer"
+    },
+    "limit_clamped": {
+      "description": "An integer >= 1 or null (= the operation's default); values above 200 are lowered to 200.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-search/src/args.rs:34"
+    },
+    "limit_1_200": {
+      "description": "An integer 1..200, or 0 / null for the default.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        {
+          "const": 0
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1241"
+    },
+    "offset": {
+      "description": "An integer >= 0 or null (= 0).",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-search/src/args.rs:48"
+    },
+    "offset_loose": {
+      "description": "`int(offset or 0)`: an integer >= 0, a boolean, a float (truncated) or a numeric string; null and \"\" are 0; a negative value is refused.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "number",
+          "exclusiveMinimum": -1
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*(\\+?[0-9]+)?\\s*$"
+        }
+      ],
+      "x-source": "rust/crates/tks-history/src/util.rs:86"
+    },
+    "cursor": {
+      "description": "A `next_cursor` value (`o<offset>`), \"\" or null (= the first page). It wins over `offset`.",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(o[0-9]+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-engine/src/read.rs:201"
+    },
+    "cursor_asks": {
+      "description": "commitments.asks: a `next_cursor` value (`o<offset>`); any falsy value is the first page.",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(o[0-9]+)?$"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "const": false
+        },
+        {
+          "const": 0
+        },
+        {
+          "const": ""
+        },
+        {
+          "type": "array",
+          "maxItems": 0
+        },
+        {
+          "type": "object",
+          "maxProperties": 0
+        }
+      ],
+      "x-source": "rust/crates/tks-asks/src/view.rs:1278"
+    },
+    "iso_date": {
+      "description": "A calendar date YYYY-MM-DD (checked as a real date).",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "format": "date",
+      "x-source": "rust/crates/tks-dates/src/lib.rs:207"
+    },
+    "date_opt": {
+      "description": "A calendar date YYYY-MM-DD, or \"\" / null (= absent).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/iso_date"
+        },
+        {
+          "const": ""
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-search/src/args.rs:24"
+    },
+    "nd_date": {
+      "description": "documents.put `date`: ten characters `DDDD-DD-DD` where D is a decimal digit; the calendar is not checked (2030-02-30 passes).",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1651",
+      "x-note": "the code accepts any Unicode decimal digit (category Nd); the pattern admits ASCII digits only"
+    },
+    "document_text": {
+      "description": "Document text with at least one non-space character; more than 1,048,576 characters is TOO_LARGE (not INVALID_REQUEST).",
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 1048576,
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1686"
+    },
+    "fidelity": {
+      "type": "string",
+      "enum": [
+        "DESIGN_DOC",
+        "RAW_TRANSCRIPT",
+        "STT_SUMMARY",
+        "DERIVED"
+      ],
+      "description": "How the text was produced."
+    },
+    "fidelity_opt": {
+      "description": "A fidelity, or a falsy value for the default STT_SUMMARY.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/fidelity"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "const": false
+        },
+        {
+          "const": 0
+        },
+        {
+          "const": ""
+        },
+        {
+          "type": "array",
+          "maxItems": 0
+        },
+        {
+          "type": "object",
+          "maxProperties": 0
+        }
+      ],
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1704"
+    },
+    "doc_flag": {
+      "type": "string",
+      "enum": [
+        "possible_hr",
+        "sensitive",
+        "draft",
+        "generated"
+      ],
+      "description": "A document flag; possible_hr is still accepted and dropped (HR-0)."
+    },
+    "doc_flags": {
+      "description": "A list of distinct document flags, or a falsy value (none).",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/doc_flag"
+          },
+          "uniqueItems": true,
+          "maxItems": 4
+        },
+        {
+          "type": "null"
+        },
+        {
+          "const": false
+        },
+        {
+          "const": 0
+        },
+        {
+          "const": ""
+        },
+        {
+          "type": "array",
+          "maxItems": 0
+        },
+        {
+          "type": "object",
+          "maxProperties": 0
+        }
+      ],
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1576"
+    },
+    "doc_spec": {
+      "description": "Which documents: a document id or title words, a list of them, or null (all). An empty list (or a list of blanks) is all.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ],
+      "x-source": "rust/crates/tks-engine/src/read.rs:887"
+    },
+    "include_doc": {
+      "description": "facts.query `include`: \"doc\" (the default when the key is absent), \"\" or null for bare rows; a list or comma string of the same.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^(\\s*[Dd][Oo][Cc]\\s*)?(,(\\s*[Dd][Oo][Cc]\\s*)?)*$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\s*[Dd][Oo][Cc]\\s*$"
+          }
+        }
+      ],
+      "x-source": "rust/crates/tks-engine/src/retrieve.rs:64"
+    },
+    "step_token": {
+      "description": "The work item's step token: 8 lower-case hex characters, or null.",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-l1/src/ops.rs:922"
+    },
+    "worker": {
+      "description": "Who leases: an id string, or an object with `id` (1..128 characters), `kind` (agent | script | human, default script) and `model`; other keys are ignored.",
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "agent",
+                "script",
+                "human"
+              ]
+            },
+            "model": {
+              "description": "recorded as given"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": true,
+          "x-extensible": true,
+          "x-reason": "worker_ref keeps id, kind and model and drops the rest"
+        }
+      ],
+      "x-source": "rust/crates/tks-tasks/src/tasks.rs:110"
+    },
+    "actor_any": {
+      "description": "Accepted on every mutating operation (the dispatcher adds it to the allowed keys); only tasks.submit reads it. Any value.",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:592"
+    },
+    "actor_submit": {
+      "description": "tasks.submit `actor`: null, or an object whose `id` (1..128 characters) names who wrote the answer when it is not the lease holder (the independent-review check). Other keys are ignored.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": true,
+          "x-extensible": true,
+          "x-reason": "only actor.id is read"
+        }
+      ],
+      "x-source": "rust/crates/tks-l1/src/ops.rs:934"
+    },
+    "idempotency_key": {
+      "description": "8..128 characters of [A-Za-z0-9._:-]. Required on every mutating operation; the same key with the same request replays the stored result, with a different request is IDEMPOTENCY_MISMATCH.",
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:516"
+    },
+    "clarification_action": {
+      "description": "`alias:<entity id>` | `new:<Type>:<entity id>` | `noise`.",
+      "type": "string",
+      "pattern": "^(alias:[\\s\\S]*|new:[^:]*:[\\s\\S]*|noise)$",
+      "x-source": "rust/crates/tks-engine/src/facade.rs:647"
+    },
+    "pack_index": {
+      "description": "The `index` of a clarifications.pack answer: entries with `id`, non-empty `members` and `choices` [{label, answer}]; `head` and `type_guess` are kept; other keys are ignored.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "minItems": 1
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "description": "read as a string (else \"\")"
+                },
+                "answer": {}
+              },
+              "additionalProperties": true,
+              "x-extensible": true,
+              "x-reason": "only label and answer are read"
+            }
+          },
+          "head": {},
+          "type_guess": {}
+        },
+        "required": [
+          "id",
+          "members",
+          "choices"
+        ],
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "only id, members, choices, head and type_guess are read"
+      },
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1394"
+    },
+    "pack_answers": {
+      "description": "Answers: entries with `id` and a truthy `choice` (a choice label) and/or `other` (free text).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "choice": {},
+          "other": {}
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "only id, choice and other are read"
+      },
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1414"
+    },
+    "receipt": {
+      "description": "The proof of one keyed call: added to the result of a mutating operation called with an idempotency_key. On a replay `replayed` is true and `at` is the time of the first call.",
+      "type": "object",
+      "properties": {
+        "idempotency_key": {
+          "$ref": "#/$defs/idempotency_key"
+        },
+        "replayed": {
+          "type": "boolean"
+        },
+        "audit_id": {
+          "$ref": "#/$defs/audit_id"
+        },
+        "at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "replayed",
+        "audit_id",
+        "at"
+      ],
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-tasks/src/facade.rs:23"
+    },
+    "audit_id": {
+      "description": "`aud_` + the first 16 hex of sha256(canonical JSON [\"audit\", operation, key, request_sha256]).",
+      "type": "string",
+      "pattern": "^aud_[0-9a-f]{16}$",
+      "x-source": "rust/crates/tks-workspace/src/idempotency.rs:57"
+    },
+    "timestamp": {
+      "description": "UTC time `YYYY-MM-DDTHH:MM:SSZ` (the workspace clock).",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$",
+      "format": "date-time"
+    },
+    "doc_id": {
+      "description": "A document id: `doc_` + 24 lower-case hex for documents.put; legacy facade documents keep the id their caller gave.",
+      "type": "string",
+      "minLength": 1
+    },
+    "entity_id": {
+      "description": "An entity id (the registry's slug, e.g. `lantern`; provisional ids start with `anchor:`).",
+      "type": "string",
+      "minLength": 1
+    },
+    "work_item_id": {
+      "type": "string",
+      "pattern": "^wi_[0-9a-f]{16}$",
+      "description": "`wi_` + 16 hex"
+    },
+    "next_cursor": {
+      "description": "The cursor of the next page (`o<offset>`), null on the last page.",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^o[0-9]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "document": {
+      "description": "A document as documents.put / get / flag return it (`_document_json`). `flags` is sorted, never holds possible_hr; `possible_hr` is therefore false; `state` is always active.",
+      "type": "object",
+      "properties": {
+        "doc_id": {
+          "$ref": "#/$defs/doc_id"
+        },
+        "external_key": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fidelity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/fidelity"
+            },
+            {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          ]
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "possible_hr": {
+          "type": "boolean"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/doc_flag"
+          }
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "const": "active"
+        }
+      },
+      "required": [
+        "doc_id",
+        "external_key",
+        "fidelity",
+        "date",
+        "title",
+        "possible_hr",
+        "flags",
+        "revision",
+        "state"
+      ],
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1629"
+    },
+    "error_code": {
+      "description": "Every code of the error registry (tks_core::ErrorCode, `spec/errors.json`).",
+      "type": "string",
+      "enum": [
+        "INVALID_REQUEST",
+        "VALIDATION_FAILED",
+        "UNAUTHENTICATED",
+        "FORBIDDEN",
+        "READ_ONLY",
+        "NOT_FOUND",
+        "WORKSPACE_EXISTS",
+        "WORKSPACE_LOCKED",
+        "IDEMPOTENCY_MISMATCH",
+        "SCHEMA_TOO_NEW",
+        "MIGRATION_REQUIRED",
+        "MIGRATION_FAILED",
+        "UNSUPPORTED_BACKEND",
+        "INVALID_POLICY",
+        "TOO_LARGE",
+        "RATE_LIMITED",
+        "UNSUPPORTED",
+        "PRIVACY_BLOCKED",
+        "SOURCE_UNAVAILABLE",
+        "LEASE_EXPIRED",
+        "LEASE_MISMATCH",
+        "WORK_ITEM_STATE",
+        "STEP_MISMATCH",
+        "STEP_TOKEN_MISMATCH",
+        "REVIEWER_NOT_INDEPENDENT",
+        "DOCUMENT_TEXT_CONFLICT",
+        "DOCUMENT_KEY_CONFLICT",
+        "WORKER_LIMIT",
+        "ENTITY_EXISTS",
+        "SLUG_TAKEN",
+        "DECISION_CONFLICT",
+        "AGENT_ANSWER_REJECTED",
+        "UNDO_BLOCKED",
+        "ALREADY_REVERTED",
+        "ALREADY_DISMISSED",
+        "NOT_DISMISSED",
+        "BAD_DATE",
+        "IMPORT_REJECTED",
+        "NOT_EMPTY",
+        "INTERNAL",
+        "SCHEMA_VIOLATION",
+        "JSON_PARSE",
+        "BAD_TYPE",
+        "QUOTE_NOT_VERBATIM",
+        "UNKNOWN_PREDICATE",
+        "BAD_ENUM_VALUE",
+        "BAD_QUALIFIER",
+        "ENDPOINT_TYPE_CONFLICT",
+        "ENTITY_ID_MISMATCH",
+        "DATE_UNRESOLVABLE",
+        "TIME_REQUIRES_DATE",
+        "RETRACTS_NOT_MULTI",
+        "STATUS_VALUE_INVALID",
+        "NOISE_SURFACE",
+        "TABLE_ROWS_UNCOVERED",
+        "COVERAGE_PROOF_MISMATCH",
+        "TERM_DEFINITION_MISSING",
+        "EXPANSION_NOT_IN_TEXT",
+        "CHUNK_LABEL_UNKNOWN",
+        "RANGE_INVALID",
+        "DERIVED_FROM_UNKNOWN",
+        "SCORE_RANGE",
+        "EMPTY_OBJECT",
+        "EMPTY_ANSWER",
+        "OWNER_UNVERIFIED",
+        "DUPLICATE_ITEM",
+        "UNKNOWN_KEYS"
+      ],
+      "x-source": "rust/crates/tks-core/src/error.rs:86"
+    },
+    "error_code_http_status": {
+      "description": "HTTP status of each code (the status an error envelope is sent with).",
+      "x-status": [
+        [
+          "INVALID_REQUEST",
+          400
+        ],
+        [
+          "VALIDATION_FAILED",
+          422
+        ],
+        [
+          "UNAUTHENTICATED",
+          401
+        ],
+        [
+          "FORBIDDEN",
+          403
+        ],
+        [
+          "READ_ONLY",
+          403
+        ],
+        [
+          "NOT_FOUND",
+          404
+        ],
+        [
+          "WORKSPACE_EXISTS",
+          409
+        ],
+        [
+          "WORKSPACE_LOCKED",
+          423
+        ],
+        [
+          "IDEMPOTENCY_MISMATCH",
+          409
+        ],
+        [
+          "SCHEMA_TOO_NEW",
+          409
+        ],
+        [
+          "MIGRATION_REQUIRED",
+          409
+        ],
+        [
+          "MIGRATION_FAILED",
+          500
+        ],
+        [
+          "UNSUPPORTED_BACKEND",
+          400
+        ],
+        [
+          "INVALID_POLICY",
+          422
+        ],
+        [
+          "TOO_LARGE",
+          413
+        ],
+        [
+          "RATE_LIMITED",
+          429
+        ],
+        [
+          "UNSUPPORTED",
+          501
+        ],
+        [
+          "PRIVACY_BLOCKED",
+          403
+        ],
+        [
+          "SOURCE_UNAVAILABLE",
+          503
+        ],
+        [
+          "LEASE_EXPIRED",
+          409
+        ],
+        [
+          "LEASE_MISMATCH",
+          409
+        ],
+        [
+          "WORK_ITEM_STATE",
+          409
+        ],
+        [
+          "STEP_MISMATCH",
+          409
+        ],
+        [
+          "STEP_TOKEN_MISMATCH",
+          409
+        ],
+        [
+          "REVIEWER_NOT_INDEPENDENT",
+          409
+        ],
+        [
+          "DOCUMENT_TEXT_CONFLICT",
+          409
+        ],
+        [
+          "DOCUMENT_KEY_CONFLICT",
+          409
+        ],
+        [
+          "WORKER_LIMIT",
+          429
+        ],
+        [
+          "ENTITY_EXISTS",
+          409
+        ],
+        [
+          "SLUG_TAKEN",
+          409
+        ],
+        [
+          "DECISION_CONFLICT",
+          409
+        ],
+        [
+          "AGENT_ANSWER_REJECTED",
+          403
+        ],
+        [
+          "UNDO_BLOCKED",
+          409
+        ],
+        [
+          "ALREADY_REVERTED",
+          409
+        ],
+        [
+          "ALREADY_DISMISSED",
+          409
+        ],
+        [
+          "NOT_DISMISSED",
+          409
+        ],
+        [
+          "BAD_DATE",
+          422
+        ],
+        [
+          "IMPORT_REJECTED",
+          422
+        ],
+        [
+          "NOT_EMPTY",
+          409
+        ],
+        [
+          "INTERNAL",
+          500
+        ],
+        [
+          "SCHEMA_VIOLATION",
+          422
+        ],
+        [
+          "JSON_PARSE",
+          422
+        ],
+        [
+          "BAD_TYPE",
+          422
+        ],
+        [
+          "QUOTE_NOT_VERBATIM",
+          422
+        ],
+        [
+          "UNKNOWN_PREDICATE",
+          422
+        ],
+        [
+          "BAD_ENUM_VALUE",
+          422
+        ],
+        [
+          "BAD_QUALIFIER",
+          422
+        ],
+        [
+          "ENDPOINT_TYPE_CONFLICT",
+          422
+        ],
+        [
+          "ENTITY_ID_MISMATCH",
+          422
+        ],
+        [
+          "DATE_UNRESOLVABLE",
+          422
+        ],
+        [
+          "TIME_REQUIRES_DATE",
+          422
+        ],
+        [
+          "RETRACTS_NOT_MULTI",
+          422
+        ],
+        [
+          "STATUS_VALUE_INVALID",
+          422
+        ],
+        [
+          "NOISE_SURFACE",
+          422
+        ],
+        [
+          "TABLE_ROWS_UNCOVERED",
+          422
+        ],
+        [
+          "COVERAGE_PROOF_MISMATCH",
+          422
+        ],
+        [
+          "TERM_DEFINITION_MISSING",
+          422
+        ],
+        [
+          "EXPANSION_NOT_IN_TEXT",
+          422
+        ],
+        [
+          "CHUNK_LABEL_UNKNOWN",
+          422
+        ],
+        [
+          "RANGE_INVALID",
+          422
+        ],
+        [
+          "DERIVED_FROM_UNKNOWN",
+          422
+        ],
+        [
+          "SCORE_RANGE",
+          422
+        ],
+        [
+          "EMPTY_OBJECT",
+          422
+        ],
+        [
+          "EMPTY_ANSWER",
+          422
+        ],
+        [
+          "OWNER_UNVERIFIED",
+          200
+        ],
+        [
+          "DUPLICATE_ITEM",
+          200
+        ],
+        [
+          "UNKNOWN_KEYS",
+          200
+        ]
+      ],
+      "x-retryable": [
+        "WORKSPACE_LOCKED",
+        "RATE_LIMITED",
+        "SOURCE_UNAVAILABLE",
+        "WORKER_LIMIT",
+        "INTERNAL"
+      ],
+      "x-issue-codes": [
+        "SCHEMA_VIOLATION",
+        "JSON_PARSE",
+        "BAD_TYPE",
+        "QUOTE_NOT_VERBATIM",
+        "UNKNOWN_PREDICATE",
+        "BAD_ENUM_VALUE",
+        "BAD_QUALIFIER",
+        "ENDPOINT_TYPE_CONFLICT",
+        "ENTITY_ID_MISMATCH",
+        "DATE_UNRESOLVABLE",
+        "TIME_REQUIRES_DATE",
+        "RETRACTS_NOT_MULTI",
+        "STATUS_VALUE_INVALID",
+        "NOISE_SURFACE",
+        "TABLE_ROWS_UNCOVERED",
+        "COVERAGE_PROOF_MISMATCH",
+        "TERM_DEFINITION_MISSING",
+        "EXPANSION_NOT_IN_TEXT",
+        "CHUNK_LABEL_UNKNOWN",
+        "RANGE_INVALID",
+        "DERIVED_FROM_UNKNOWN",
+        "SCORE_RANGE",
+        "EMPTY_OBJECT",
+        "EMPTY_ANSWER",
+        "OWNER_UNVERIFIED",
+        "DUPLICATE_ITEM",
+        "UNKNOWN_KEYS"
+      ]
+    },
+    "validation_issue": {
+      "description": "One problem of a submitted answer (`tks_core::ValidationIssue`, serde deny_unknown_fields). Its code is one of the issue codes (x-issue-codes).",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "code": {
+          "$ref": "#/$defs/error_code"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "fix": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "replace",
+                "remove",
+                "add",
+                "choose",
+                "requote",
+                "retry_later",
+                "none"
+              ]
+            },
+            "allowed_values": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "suggested_value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "instruction": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "allowed_values",
+            "suggested_value",
+            "instruction"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "path",
+        "code",
+        "severity",
+        "message",
+        "fix"
+      ],
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-core/src/error.rs:209"
+    }
+  }
+}

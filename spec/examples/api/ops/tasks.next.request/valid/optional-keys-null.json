@@ -1,0 +1,16 @@
+{
+  "worker": {
+    "id": "ada-laptop",
+    "kind": "agent",
+    "model": "m-1"
+  },
+  "idempotency_key": "ex-2030-0001",
+  "kinds": null,
+  "doc_id": null,
+  "doc_ids": null,
+  "exclude_doc_ids": null,
+  "max_items": null,
+  "lease_seconds": null,
+  "guide_version": null,
+  "reclaim_own": null
+}

@@ -1,0 +1,11 @@
+# synthetic
+workspace = "~/tks-ws"
+
+[transport]
+type = "command"
+argv = ["/usr/local/bin/ask-model", "--json"]
+prompt_via = "stdin"
+timeout_seconds = 600
+env_pass = ["HOME"]
+env = { MODEL_NAME = "local-model" }
+local = true

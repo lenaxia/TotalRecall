@@ -1,0 +1,9 @@
+{
+  "code": "RATE_LIMITED",
+  "message": "too many requests",
+  "retryable": true,
+  "retry_after_seconds": 5,
+  "issues": [],
+  "docs": null,
+  "details": null
+}

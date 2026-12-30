@@ -1,0 +1,16 @@
+{
+  "limit_applied": 20,
+  "match": "auto",
+  "note": "no searchable terms (only stop words, exclusions or punctuation)",
+  "offset": 0,
+  "parsed": {
+    "excluded": [],
+    "units": []
+  },
+  "query": "",
+  "relaxed": false,
+  "rows": [],
+  "total": 0,
+  "total_complete": 0,
+  "truncated": false
+}

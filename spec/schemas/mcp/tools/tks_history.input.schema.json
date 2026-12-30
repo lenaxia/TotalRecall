@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_history.input.schema.json",
+  "title": "tks_history arguments",
+  "description": "The arguments of `tks_history` (operation `facts.history`) in the full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:246",
+  "x-profiles": [
+    "full"
+  ],
+  "x-operation": "facts.history",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "Change over time. slot: every value of a slot, where stated, what superseded it; slips: target-date changes (old, new, days); owners: owner changes; decisions: what reversed them.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "view": {
+      "type": "string",
+      "enum": [
+        "slot",
+        "slips",
+        "owners",
+        "decisions"
+      ],
+      "description": "slot (default) | slips | owners | decisions"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "predicate": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "slot: target_date (default), status, owner, ..."
+    },
+    "as_of": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "since": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date",
+      "description": "changes on or after"
+    },
+    "until": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "doc": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "only_changed": {
+      "type": "boolean",
+      "description": "decisions: only superseded ones"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

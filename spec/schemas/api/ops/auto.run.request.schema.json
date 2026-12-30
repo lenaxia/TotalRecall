@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/auto.run.request.schema.json",
+  "title": "auto.run request",
+  "description": "Evaluate definitions and auto-promote what is over threshold. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; mutating: idempotency_key is required (Dispatcher.require_keys, on by default) and `actor` is accepted.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:450",
+  "x-operation": "auto.run",
+  "x-mutating": true,
+  "x-shape": "poc",
+  "type": "object",
+  "properties": {
+    "dry_run": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "doc_ids": {
+      "$ref": "../common.schema.json#/$defs/any",
+      "x-source": "rust/crates/tks-review/src/ops.rs:389"
+    },
+    "min_confidence": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "x-source": "rust/crates/tks-review/src/ops.rs:393"
+    },
+    "full": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-review/src/ops.rs:405"
+    },
+    "idempotency_key": {
+      "$ref": "../common.schema.json#/$defs/idempotency_key"
+    },
+    "actor": {
+      "$ref": "../common.schema.json#/$defs/actor_any"
+    }
+  },
+  "required": [
+    "idempotency_key"
+  ],
+  "additionalProperties": false
+}

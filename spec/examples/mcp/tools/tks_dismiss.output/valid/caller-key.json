@@ -1,0 +1,9 @@
+{
+  "dismissed": "clm_fedcba9876543210fedcba98",
+  "receipt": {
+    "idempotency_key": "ivo-fix-0001",
+    "replayed": false,
+    "audit_id": "aud_0000111122223333",
+    "at": "2031-01-15T17:30:00Z"
+  }
+}

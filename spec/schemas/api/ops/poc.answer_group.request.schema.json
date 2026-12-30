@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/poc.answer_group.request.schema.json",
+  "title": "poc.answer_group request",
+  "description": "Legacy facade: one answer for a group of surfaces. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; mutating: idempotency_key is required (Dispatcher.require_keys, on by default) and `actor` is accepted.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:509",
+  "x-operation": "poc.answer_group",
+  "x-mutating": true,
+  "x-shape": "poc",
+  "type": "object",
+  "properties": {
+    "members": {
+      "allOf": [
+        {
+          "type": "array",
+          "description": "the surfaces of the group (non-string items are dropped)",
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1485"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "answer": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string",
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1487"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "idempotency_key": {
+      "$ref": "../common.schema.json#/$defs/idempotency_key"
+    },
+    "actor": {
+      "$ref": "../common.schema.json#/$defs/actor_any"
+    }
+  },
+  "required": [
+    "members",
+    "answer",
+    "idempotency_key"
+  ],
+  "additionalProperties": false
+}

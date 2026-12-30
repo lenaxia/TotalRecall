@@ -1,0 +1,16 @@
+{
+  "document": {
+    "doc_id": "doc_0123456789abcdef01234567",
+    "external_key": "notes/lantern-sync",
+    "fidelity": "STT_SUMMARY",
+    "date": "2030-03-02",
+    "title": null,
+    "possible_hr": false,
+    "flags": [],
+    "revision": 1,
+    "state": "active"
+  },
+  "created": true,
+  "revision_changed": false,
+  "chunks": 0
+}

@@ -1,0 +1,15 @@
+{
+  "answers": [
+    {
+      "choice": "Apply the proposed correction",
+      "id": "m0"
+    },
+    {
+      "choice": "Keep the record as it is",
+      "id": "m1"
+    }
+  ],
+  "dry_run": true,
+  "index": [],
+  "idempotency_key": "ex-2030-0003"
+}

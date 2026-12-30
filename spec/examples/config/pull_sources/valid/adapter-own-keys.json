@@ -1,0 +1,39 @@
+{
+ "sources": [
+  {
+   "name": "mail",
+   "kind": "email",
+   "adapter": {
+    "type": "command",
+    "argv": [
+     "x"
+    ]
+   }
+  }
+ ],
+ "design_inbox": "~/inbox/design",
+ "owner_login": "abrook",
+ "lantern_mail": {
+  "folders": [
+   "Inbox"
+  ],
+  "page_size": 50
+ },
+ "skip_sender_patterns": [
+  "no-?reply"
+ ],
+ "owner_addresses": [
+  "ada@example.com"
+ ],
+ "skip_mail_rules": [
+  {
+   "sender": "^builds@example\\.com$",
+   "subject": "^\\[build\\]"
+  }
+ ],
+ "skip_ticket_rules": [
+  {
+   "title": "^Auto: "
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/documents.put.request.schema.json",
+  "title": "documents.put request",
+  "description": "Add a document or its next revision (same external_key); never returns the text. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; mutating: idempotency_key is required (Dispatcher.require_keys, on by default) and `actor` is accepted.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:67",
+  "x-operation": "documents.put",
+  "x-mutating": true,
+  "x-shape": "spec",
+  "type": "object",
+  "properties": {
+    "external_key": {
+      "allOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1675"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "text": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/document_text",
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1684"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "date": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/nd_date",
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1694"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "fidelity": {
+      "$ref": "../common.schema.json#/$defs/fidelity_opt",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1698"
+    },
+    "title": {
+      "$ref": "../common.schema.json#/$defs/loose_text",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1724"
+    },
+    "flags": {
+      "$ref": "../common.schema.json#/$defs/doc_flags",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1631"
+    },
+    "doc_id": {
+      "$ref": "../common.schema.json#/$defs/loose_text",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1723"
+    },
+    "revision": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1716"
+    },
+    "idempotency_key": {
+      "$ref": "../common.schema.json#/$defs/idempotency_key"
+    },
+    "actor": {
+      "$ref": "../common.schema.json#/$defs/actor_any"
+    }
+  },
+  "required": [
+    "external_key",
+    "text",
+    "date",
+    "idempotency_key"
+  ],
+  "additionalProperties": false
+}

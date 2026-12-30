@@ -1,0 +1,23 @@
+{
+  "as_of": null,
+  "counts": {
+    "changes": 0,
+    "contested": 0,
+    "evidence": 0,
+    "restated": 0,
+    "restated_old": 0,
+    "statements": 0,
+    "unconfirmed": 0
+  },
+  "current": null,
+  "episodes": [],
+  "offset": 0,
+  "predicate": "owner",
+  "subject": {
+    "entity_id": null,
+    "name": null,
+    "surface": "nobody"
+  },
+  "total": 0,
+  "truncated": false
+}

@@ -1,0 +1,76 @@
+{
+  "max_hops": 3,
+  "paths": [
+    {
+      "confirmed": true,
+      "hops": [
+        {
+          "confirmed": true,
+          "direction": "forward",
+          "evidence": [
+            {
+              "doc_date": "2030-10-01",
+              "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+              "doc_title": "Lantern weekly",
+              "fact_id": "1d6c481acfa3cc5d172a7852",
+              "mode": "OBSERVATION",
+              "possible_hr": false,
+              "quote": "Ada Brook owns Lantern."
+            }
+          ],
+          "evidence_count": 1,
+          "layer": "fact",
+          "predicate": "owns",
+          "relation": "owns",
+          "source": "ada",
+          "source_name": "Ada Brook",
+          "status": "confirmed",
+          "step_from": "ada",
+          "step_to": "lantern",
+          "target": "lantern",
+          "target_name": "Lantern",
+          "text": "Ada Brook owns Lantern"
+        },
+        {
+          "confirmed": true,
+          "direction": "inverse",
+          "evidence": [
+            {
+              "doc_date": "2030-10-15",
+              "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+              "doc_title": "Lantern weekly",
+              "fact_id": "8ee124d9f895f427335c0157",
+              "mode": "OBSERVATION",
+              "possible_hr": false,
+              "quote": "Ivo Marsh now owns Lantern."
+            }
+          ],
+          "evidence_count": 1,
+          "layer": "fact",
+          "predicate": "owns",
+          "relation": "owned_by",
+          "source": "ivo",
+          "source_name": "Ivo Marsh",
+          "status": "confirmed",
+          "step_from": "lantern",
+          "step_to": "ivo",
+          "target": "lantern",
+          "target_name": "Lantern",
+          "text": "Lantern owned_by Ivo Marsh"
+        }
+      ],
+      "length": 2
+    }
+  ],
+  "source": {
+    "entity_id": "ada",
+    "name": "Ada Brook",
+    "type": "Person"
+  },
+  "status": "FOUND",
+  "target": {
+    "entity_id": "ivo",
+    "name": "Ivo Marsh",
+    "type": "Person"
+  }
+}

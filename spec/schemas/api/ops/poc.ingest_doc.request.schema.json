@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/poc.ingest_doc.request.schema.json",
+  "title": "poc.ingest_doc request",
+  "description": "Legacy facade: queue a document for extraction (returns the prompt). Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; mutating: idempotency_key is required (Dispatcher.require_keys, on by default) and `actor` is accepted.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:484",
+  "x-operation": "poc.ingest_doc",
+  "x-mutating": true,
+  "x-shape": "poc",
+  "type": "object",
+  "properties": {
+    "text": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string",
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1048"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "source": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string",
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1108"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "date": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string",
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1109"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "doc_id": {
+      "$ref": "../common.schema.json#/$defs/loose_text",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1112"
+    },
+    "doc_type": {
+      "$ref": "../common.schema.json#/$defs/loose_text",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1111"
+    },
+    "idempotency_key": {
+      "$ref": "../common.schema.json#/$defs/idempotency_key"
+    },
+    "actor": {
+      "$ref": "../common.schema.json#/$defs/actor_any"
+    }
+  },
+  "required": [
+    "text",
+    "source",
+    "date",
+    "idempotency_key"
+  ],
+  "additionalProperties": false
+}

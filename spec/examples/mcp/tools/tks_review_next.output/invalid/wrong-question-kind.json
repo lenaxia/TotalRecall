@@ -1,0 +1,74 @@
+{
+  "questions": [
+    {
+      "choices": [
+        "Alias of Orchard API (1.00)",
+        "New Person",
+        "New Service",
+        "Same thing: merge variants",
+        "Noise / ignore",
+        "Skip"
+      ],
+      "effect": {
+        "by": {
+          "page": 1,
+          "slot": 1
+        },
+        "changes": 2,
+        "confirms": 5,
+        "held": 0,
+        "held_by": {},
+        "settles": 2,
+        "tier": 1
+      },
+      "id": "q0",
+      "keys": {
+        "a": "Alias of Orchard API (1.00)",
+        "e": "other",
+        "r": "Noise / ignore",
+        "s": "Skip"
+      },
+      "kind": "person",
+      "payoff": 27.0,
+      "quote": "Tess Quill owns Orchard API.",
+      "text": "Why: settles 2 items, changes 2 answers (slot values 1, entity pages 1). Orchard API / Orchrd API (unknown type, 5 doc(s))."
+    }
+  ],
+  "index": [
+    {
+      "choices": [
+        {
+          "answer": "alias:orchard-api",
+          "label": "Alias of Orchard API (1.00)"
+        },
+        {
+          "answer": "new:Person",
+          "label": "New Person"
+        },
+        {
+          "answer": "new:Service",
+          "label": "New Service"
+        },
+        {
+          "answer": "merge",
+          "label": "Same thing: merge variants"
+        },
+        {
+          "answer": "noise",
+          "label": "Noise / ignore"
+        },
+        {
+          "answer": "skip",
+          "label": "Skip"
+        }
+      ],
+      "head": "Orchard API",
+      "id": "q0",
+      "members": [
+        "Orchard API",
+        "Orchrd API"
+      ],
+      "type_guess": "unknown"
+    }
+  ]
+}

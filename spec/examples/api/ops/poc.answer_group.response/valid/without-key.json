@@ -1,0 +1,9 @@
+{
+  "action": "new",
+  "audit_id": "a2-d119ac26082b94797040a71c",
+  "entity_id": "lena",
+  "message": "Lena Voss: new Person lena (promoted 0 fact(s), bound 0 owner(s))",
+  "owners": 0,
+  "promoted": 0,
+  "subjects": 0
+}

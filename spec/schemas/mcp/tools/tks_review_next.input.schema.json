@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_review_next.input.schema.json",
+  "title": "tks_review_next arguments",
+  "description": "The arguments of `tks_review_next` (operation `clarifications.pack`) in the owner, full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:431",
+  "x-profiles": [
+    "owner",
+    "full"
+  ],
+  "x-operation": "clarifications.pack",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "The clarification questions worth answering now (unknown names), with evidence and choices, plus the index tks_review_answer needs.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "any",
+        "person",
+        "service",
+        "project",
+        "team",
+        "concept",
+        "unknown",
+        "commitment",
+        "all"
+      ],
+      "description": "person | service | project | team | concept | any"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    }
+  }
+}

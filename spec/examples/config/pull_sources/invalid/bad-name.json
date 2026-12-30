@@ -1,0 +1,14 @@
+{
+ "sources": [
+  {
+   "name": "Mail",
+   "kind": "email",
+   "adapter": {
+    "type": "command",
+    "argv": [
+     "x"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+  "include_staged": true,
+  "k": 2,
+  "max_hops": 3,
+  "source": "ivo",
+  "target": "lantern"
+}

@@ -1,0 +1,10 @@
+{
+ "version": 1,
+ "anchor_patterns": [
+  {
+   "kind": "repo",
+   "entity_type": "Widget",
+   "pattern": "/repos/(x)"
+  }
+ ]
+}

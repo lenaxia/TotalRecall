@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/clarifications.undo.response.schema.json",
+  "title": "clarifications.undo result",
+  "description": "Revert one review decision (decision_id) or the last N (last). Top-level keys as the code writes them (one json! literal). A mutating call with an idempotency_key also carries `receipt`. 2 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1534",
+  "x-operation": "clarifications.undo",
+  "x-inferred": false,
+  "type": "object",
+  "properties": {
+    "undone": {
+      "type": "array"
+    },
+    "audit_id": {
+      "type": "string",
+      "description": "decision_id form only"
+    },
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
+    }
+  },
+  "required": [
+    "undone"
+  ],
+  "additionalProperties": false
+}

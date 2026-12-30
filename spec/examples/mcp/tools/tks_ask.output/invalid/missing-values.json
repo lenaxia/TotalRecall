@@ -1,0 +1,43 @@
+{
+ "slot": "lantern|target_date",
+ "status": "RESOLVED",
+ "answer": "2030-06-30",
+ "as_of": "2030-04-02",
+ "why": {
+  "mode": "OBSERVATION",
+  "fidelity": "DESIGN_DOC",
+  "edge": false,
+  "source": "doc_0a1b2c3d4e5f60718293a4b5.md",
+  "shadowed": [
+   {
+    "object": "2030-05-31",
+    "until": "2030-03-01",
+    "source": "doc_2c3d4e5f60718293a4b5c6d7.md"
+   }
+  ]
+ },
+ "corroboration": 1,
+ "single_source": true,
+ "confirmed": true,
+ "subject_resolution": {
+  "surface": "lantern",
+  "entity_id": "lantern",
+  "name": "Lantern",
+  "how": "id"
+ },
+ "unconfirmed": [],
+ "history": {
+  "current": "2030-05-31",
+  "since": "2030-03-01",
+  "state": "contested",
+  "doc_id": "doc_2c3d4e5f60718293a4b5c6d7",
+  "note": "the slot history leaves this slot contested",
+  "contested_by": [
+   {
+    "value": "2030-06-30",
+    "doc_id": "doc_0a1b2c3d4e5f60718293a4b5",
+    "stated_on": "2030-04-02"
+   }
+  ]
+ }
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/commitments.asks.request.schema.json",
+  "title": "commitments.asks request",
+  "description": "What people asked a person to do, still open, most urgent first. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:285",
+  "x-operation": "commitments.asks",
+  "x-mutating": false,
+  "x-shape": "spec",
+  "type": "object",
+  "properties": {
+    "person": {
+      "$ref": "../common.schema.json#/$defs/loose_text",
+      "x-source": "rust/crates/tks-asks/src/view.rs:1243"
+    },
+    "as_of": {
+      "$ref": "../common.schema.json#/$defs/date_opt"
+    },
+    "include_done": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-asks/src/view.rs:1291"
+    },
+    "include_stale": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-asks/src/view.rs:1292"
+    },
+    "include_own": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-asks/src/view.rs:1296"
+    },
+    "include_involved": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-asks/src/view.rs:1299"
+    },
+    "include_lapsed": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-asks/src/view.rs:1300"
+    },
+    "include_waiting": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-asks/src/view.rs:1301"
+    },
+    "text": {
+      "$ref": "../common.schema.json#/$defs/string_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5338"
+    },
+    "limit": {
+      "$ref": "../common.schema.json#/$defs/limit_clamped"
+    },
+    "cursor": {
+      "$ref": "../common.schema.json#/$defs/cursor_asks",
+      "x-source": "rust/crates/tks-asks/src/view.rs:1278"
+    },
+    "max_bytes": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-asks/src/view.rs:1267"
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

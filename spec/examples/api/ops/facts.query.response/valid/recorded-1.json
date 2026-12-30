@@ -1,0 +1,24 @@
+{
+  "commitments": [],
+  "counts": {
+    "commitments": 0,
+    "commitments_unconfirmed": 0,
+    "facts_confirmed": 0,
+    "facts_unconfirmed": 0
+  },
+  "entities": [
+    {
+      "entity_id": "fern",
+      "how": "name",
+      "name": "Fern Garden",
+      "score": 1.0,
+      "type": "Project"
+    }
+  ],
+  "facts": [],
+  "include_unconfirmed": true,
+  "include_weak": false,
+  "predicate": null,
+  "query": "Fern Garden",
+  "truncated": false
+}

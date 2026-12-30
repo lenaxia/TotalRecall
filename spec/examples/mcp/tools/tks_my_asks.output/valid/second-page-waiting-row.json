@@ -1,0 +1,54 @@
+{
+ "person": "ivo",
+ "as_of": "2030-11-06",
+ "asks": [
+  {
+   "asked_by": null,
+   "band": "waiting",
+   "copies": [],
+   "days": 3,
+   "due": "2030-11-09",
+   "due_confidence": null,
+   "due_display": "2030-11-09",
+   "due_end": null,
+   "kind": "action",
+   "quote": "Tess, can you update the orchard-api runbook by Monday?",
+   "rec_id": "bb01",
+   "role": "waiting",
+   "source": {
+    "date": "2030-11-02",
+    "doc_id": "doc_00000000000000000000b001",
+    "title": "Ops chat"
+   },
+   "status": "open",
+   "text": "update the orchard-api runbook",
+   "owner": "Tess Quill"
+  }
+ ],
+ "counts": {
+  "overdue": 1,
+  "lapsed": 0,
+  "due_soon": 0,
+  "upcoming": 0,
+  "undated": 0,
+  "answered": 0,
+  "involves": 0,
+  "stale": 0,
+  "done": 0,
+  "waiting": 1
+ },
+ "overdue_older": 1,
+ "total": 2,
+ "listed": [
+  "overdue",
+  "due_soon",
+  "upcoming",
+  "undated",
+  "waiting"
+ ],
+ "collapsed": 2,
+ "truncated": false,
+ "next_cursor": null,
+ "offset": 1,
+ "own": 0
+}

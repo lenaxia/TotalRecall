@@ -1,0 +1,14 @@
+{
+ "sources": [
+  {
+   "name": "m",
+   "kind": "fax",
+   "adapter": {
+    "type": "command",
+    "argv": [
+     "x"
+    ]
+   }
+  }
+ ]
+}

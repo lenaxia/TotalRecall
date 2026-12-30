@@ -1,0 +1,13 @@
+{
+  "kind": [
+    "decision"
+  ],
+  "owner": "Ivo Marsh",
+  "for_person": "Ada Brook",
+  "due_before": "2031-02-03",
+  "as_of": "2031-02-03",
+  "until": "2031-02-03",
+  "order": "due",
+  "limit": 2,
+  "compact": false
+}

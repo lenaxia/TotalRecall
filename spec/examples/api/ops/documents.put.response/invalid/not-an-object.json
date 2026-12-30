@@ -1,0 +1,24 @@
+[
+  {
+    "chunks": 0,
+    "created": true,
+    "document": {
+      "date": "2030-11-21",
+      "doc_id": "doc_3e300e6b7415edecd4d5e256",
+      "external_key": "note/x",
+      "fidelity": "STT_SUMMARY",
+      "flags": [],
+      "possible_hr": false,
+      "revision": 1,
+      "state": "active",
+      "title": null
+    },
+    "receipt": {
+      "at": "2030-12-09T09:00:00Z",
+      "audit_id": "aud_867bd1c43a6986f6",
+      "idempotency_key": "conf-0006",
+      "replayed": false
+    },
+    "revision_changed": false
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "confirmed": true,
+  "corroborated_only": [],
+  "members": [
+    {
+      "since": "2030-10-01",
+      "source": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+      "who": "ada"
+    }
+  ],
+  "removed": [],
+  "slot": "?|owns|object=lantern",
+  "status": "SET",
+  "subject_resolution": {
+    "entity_id": "lantern",
+    "how": "id",
+    "name": "Lantern",
+    "surface": "lantern"
+  },
+  "unconfirmed": [],
+  "values": [
+    {
+      "confirmed": true,
+      "doc_date": "2030-10-01",
+      "doc_title": "Lantern weekly",
+      "fact_id": "1d6c481acfa3cc5d172a7852",
+      "fidelity": "STT_SUMMARY",
+      "flags": [],
+      "mode": "OBSERVATION",
+      "object": "lantern",
+      "quote": "Ada Brook owns Lantern.",
+      "quote_truncated": false,
+      "role": "current",
+      "source_doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+      "valid_from": "2030-10-01",
+      "value": "ada",
+      "who": "ada"
+    }
+  ]
+}

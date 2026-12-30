@@ -1,0 +1,16 @@
+{
+  "max_hops": "seven",
+  "paths": [],
+  "source": {
+    "entity_id": "ada",
+    "name": "Ada Brook",
+    "type": "Person"
+  },
+  "status": "NO_PATH",
+  "target": {
+    "entity_id": "ivo",
+    "name": "Ivo Marsh",
+    "type": "Person"
+  },
+  "tier": null
+}

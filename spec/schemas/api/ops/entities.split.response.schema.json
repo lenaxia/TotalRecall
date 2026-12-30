@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/entities.split.response.schema.json",
+  "title": "entities.split result",
+  "description": "Split aliases off an entity into a new one. Inferred from 4 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. A mutating call with an idempotency_key also carries `receipt`. 4 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:459",
+  "x-operation": "entities.split",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "event": {
+      "type": "object",
+      "properties": {
+        "actor": {
+          "type": "null"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "basis": {
+          "type": "string"
+        },
+        "decided_at": {
+          "type": "string"
+        },
+        "entity_id": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "doc": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          }
+        },
+        "flagged": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "new_entity_id": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "split_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "actor",
+        "aliases",
+        "basis",
+        "decided_at",
+        "entity_id",
+        "evidence",
+        "flagged",
+        "kind",
+        "name",
+        "new_entity_id",
+        "reason",
+        "split_id",
+        "status"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "moved": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "note": {
+      "type": "string"
+    },
+    "rebind_needed": {
+      "type": "boolean"
+    },
+    "rebound": {
+      "type": "object",
+      "properties": {
+        "commitments": {
+          "type": "integer"
+        },
+        "staged": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "commitments",
+        "staged"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
+    },
+    "split_id": {
+      "type": "string"
+    },
+    "created": {
+      "type": "boolean"
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "missing": {
+      "type": "array"
+    }
+  },
+  "required": [
+    "moved",
+    "rebound"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

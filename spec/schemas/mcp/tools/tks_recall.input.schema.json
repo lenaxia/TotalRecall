@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_recall.input.schema.json",
+  "title": "tks_recall arguments",
+  "description": "The arguments of `tks_recall` in the daily, owner and full profiles: a schema written in catalogue.rs (not taken from the spec). `cursor` is the `page.next_cursor` of the previous page for the same question, as_of and limit; `full` changes the structuredContent (the page instead of the row index).",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:1062",
+  "x-profiles": [
+    "daily",
+    "owner",
+    "full"
+  ],
+  "x-operation": "facts.recall",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "Start here for a question in words. Runs the searches an answer needs (the question, its rare words alone and in pairs, the named entities' owner / target-date / decision history, the reader's asks, the best documents again), merges them and returns one page of cited rows (30 by default, up to 40) of at most about 12 KB. `answer` comes first: an owner, target-date or status question gets the slot's own answer (the newest value, then every value with when it was stated), and named entities their owner / date / decision changes. Then one group per document: its id, date, title and a one-line summary once, its rows newest first (claim, status, owner, due, its own date, the quote when it adds to the claim). An open item comes with `later`: later rows on it that report it done or happened; check them and the newest document before calling anything still open, overdue or absent. Keep the default limit: a smaller one is raised to 30, and the page is cut by bytes, not rows. No document fills a page while others match; the newest matching document is always on the first page; documents that did not fit are listed under `also matched`. When `next page` says more rows remain, call tks_recall again with the same question and that `cursor`. Read the next page, or call tks_recall again naming the subject or document, for an owner, date, what-changed or cross-source question, a list or several-part question, or whenever a point is still missing. Then read the full text (tks_document, include_text: true) of the 3 to 5 most relevant documents, always including the newest one on the topic, and answer every part (facts, decisions, dates, owners, reasons, current status), newest state first; tks_search (rare words) finds more.",
+  "type": "object",
+  "properties": {
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "the question, in words"
+    },
+    "as_of": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "YYYY-MM-DD: only documents up to then"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 40,
+      "description": "rows on the page: 30 by default and at least (a smaller value is raised), at most 40; the page stops at about 12 KB either way"
+    },
+    "full": {
+      "type": "boolean",
+      "description": "every field of each row in structuredContent (default: the rows by id; the text block has the claims)"
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "the `next_cursor` of the previous page (same question, as_of and limit): the next page"
+    }
+  },
+  "required": [
+    "question"
+  ],
+  "additionalProperties": false
+}

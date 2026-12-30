@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/clarifications.apply_pack.response.schema.json",
+  "title": "clarifications.apply_pack result",
+  "description": "Apply the answers of a pack as decisions (audited, undoable). Top-level keys as the code writes them (one json! literal). A mutating call with an idempotency_key also carries `receipt`. 4 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1380",
+  "x-operation": "clarifications.apply_pack",
+  "x-inferred": false,
+  "type": "object",
+  "properties": {
+    "applied": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "skipped": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unanswered": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "commitment-fix errors keep their own keys",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "facts_promoted": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "owners_bound": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
+    }
+  },
+  "required": [
+    "applied",
+    "skipped",
+    "unanswered",
+    "errors",
+    "facts_promoted",
+    "owners_bound"
+  ],
+  "additionalProperties": false
+}

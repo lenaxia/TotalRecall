@@ -1,0 +1,38 @@
+[
+  {
+    "current_revision": 2,
+    "doc_id": "doc_d42fea1ca8affc44023a68e9",
+    "external_key": "design/beacon",
+    "newer": {
+      "date": "2030-11-20",
+      "revision": 2
+    },
+    "older": {
+      "date": "2030-11-20",
+      "revision": 2
+    },
+    "rows": {
+      "added": [],
+      "changed": [],
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "withdrawn": 0
+      },
+      "truncated": false,
+      "withdrawn": []
+    },
+    "text": {
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 4
+      },
+      "offset": 0,
+      "sections": [],
+      "total": 0,
+      "truncated": false
+    }
+  }
+]

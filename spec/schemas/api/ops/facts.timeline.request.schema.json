@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/facts.timeline.request.schema.json",
+  "title": "facts.timeline request",
+  "description": "Dated statements about a subject, by document. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:331",
+  "x-operation": "facts.timeline",
+  "x-mutating": false,
+  "x-shape": "poc",
+  "type": "object",
+  "properties": {
+    "text": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/loose_text",
+          "x-source": "rust/crates/tks-history/src/timeline.rs:405"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "docs": {
+      "$ref": "../common.schema.json#/$defs/limit_clamped",
+      "x-source": "rust/crates/tks-history/src/timeline.rs:400"
+    },
+    "per_doc": {
+      "$ref": "../common.schema.json#/$defs/limit_clamped",
+      "x-source": "rust/crates/tks-history/src/timeline.rs:401"
+    },
+    "include_unconfirmed": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "since": {
+      "$ref": "../common.schema.json#/$defs/date_opt"
+    },
+    "until": {
+      "$ref": "../common.schema.json#/$defs/date_opt"
+    },
+    "compact": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "as_of": {
+      "$ref": "../common.schema.json#/$defs/date_opt"
+    },
+    "history": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-history/src/timeline.rs:404"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false
+}

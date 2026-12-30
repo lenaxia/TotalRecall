@@ -1,0 +1,11 @@
+{
+  "code": "UNSUPPORTED",
+  "message": "operation \"documents.shred\" is not implemented by this server",
+  "retryable": false,
+  "retry_after_seconds": null,
+  "issues": [],
+  "docs": null,
+  "details": {
+    "operation": "documents.shred"
+  }
+}

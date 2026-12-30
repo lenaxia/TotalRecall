@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_doc_diff.input.schema.json",
+  "title": "tks_doc_diff arguments",
+  "description": "The arguments of `tks_doc_diff` (operation `documents.diff`) in the daily, owner, full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:270",
+  "x-profiles": [
+    "daily",
+    "owner",
+    "full"
+  ],
+  "x-operation": "documents.diff",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "What changed between two versions of a document: changed lines by section, and facts / records added, withdrawn or changed. Versions: tks_document / documents.revisions.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "doc_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "from_rev": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "default to_rev - 1"
+    },
+    "to_rev": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "default the current version"
+    },
+    "include_rows": {
+      "type": "boolean"
+    },
+    "max_sections": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "doc_id"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "jsonrpc": "2.0",
+  "id": "call-9",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n \"facts\": 4,\n \"staged\": 1,\n \"entities\": 6,\n \"pending\": 2,\n \"contested\": 0\n}"
+      }
+    ]
+  }
+}

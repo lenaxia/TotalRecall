@@ -1,0 +1,6 @@
+{
+  "kind": "person",
+  "min_docs": 2,
+  "limit": 20,
+  "offset": 0
+}

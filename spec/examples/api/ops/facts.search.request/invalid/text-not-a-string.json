@@ -1,0 +1,23 @@
+{
+  "text": 123,
+  "kind": "fact,commitment",
+  "since": "2030-01-01",
+  "until": "2030-12-31",
+  "doc": "lantern weekly",
+  "owner": "Ada Brook",
+  "stated_by": "Tess Quill",
+  "status": [
+    "open",
+    "planned"
+  ],
+  "unconfirmed": false,
+  "predicate": "owns",
+  "possible_hr": false,
+  "match": "all",
+  "limit": 20,
+  "offset": 0,
+  "detail": false,
+  "include_weak": false,
+  "compact": true,
+  "include_history": false
+}

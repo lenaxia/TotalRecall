@@ -1,0 +1,23 @@
+{
+  "matches": [
+    {
+      "docs": 1,
+      "entity": {
+        "definition": null,
+        "entity_id": "ivo",
+        "name": "Ivo Marsh",
+        "type": "Person"
+      },
+      "how": "first_name",
+      "provenance_note": null,
+      "reasons": [
+        "spelling similarity 1.00 [Marsh, Ivo]",
+        "prefix of the other form",
+        "first name of 'Marsh, Ivo'",
+        "all words of 'rask' appear in the other form"
+      ],
+      "score": 0.84
+    }
+  ],
+  "query": "Marsh"
+}

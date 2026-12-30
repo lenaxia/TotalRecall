@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/jsonrpc/error.schema.json",
+  "title": "JSON-RPC error response",
+  "description": "A refused call. -32602: INVALID_REQUEST, an unknown tool, arguments that are not an object, or arguments the tool's input schema refuses (up to 20 issues; an unknown argument names what the tool accepts and which tools take that key); -32000: any other error of the operation (NOT_FOUND, READ_ONLY, ...), with the envelope in `data`; -32601: an unknown method, without `data`. `message` is `<CODE>: <message>` for -32602 and -32000. A line that is not a JSON object gets no answer at all (no -32700), and a notification (`notifications/...`) none either.",
+  "x-source": "rust/crates/tks-mcp/src/server.rs:350",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "jsonrpc",
+    "id",
+    "error"
+  ],
+  "properties": {
+    "jsonrpc": {
+      "const": "2.0"
+    },
+    "id": {
+      "description": "the request's `id`, copied unchanged (any JSON value; null when the request had none)",
+      "x-source": "rust/crates/tks-mcp/src/server.rs:323"
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            -32602,
+            -32000,
+            -32601
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "data": {
+          "$ref": "#/$defs/envelope"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32601
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": true,
+            "x-reason": "a condition"
+          },
+          "then": {
+            "not": {
+              "required": [
+                "data"
+              ]
+            },
+            "properties": {
+              "message": {
+                "type": "string",
+                "pattern": "^unknown method "
+              }
+            },
+            "additionalProperties": true,
+            "x-reason": "a condition over the error object; its shape is stated above"
+          },
+          "else": {
+            "required": [
+              "data"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32602
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": true,
+            "x-reason": "a condition"
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "code": {
+                    "const": "INVALID_REQUEST"
+                  }
+                },
+                "additionalProperties": true,
+                "x-reason": "a condition over data; its shape is the envelope"
+              }
+            },
+            "additionalProperties": true,
+            "x-reason": "a condition over the error object; its shape is stated above"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32000
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": true,
+            "x-reason": "a condition"
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "not": {
+                  "properties": {
+                    "code": {
+                      "const": "INVALID_REQUEST"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": true,
+                  "x-reason": "a condition"
+                }
+              }
+            },
+            "additionalProperties": true,
+            "x-reason": "a condition over the error object; its shape is stated above"
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "retryable",
+        "retry_after_seconds",
+        "issues",
+        "docs",
+        "details"
+      ],
+      "x-source": "rust/crates/tks-sdk/src/error.rs:93; rust/crates/tks-mcp/src/server.rs:157",
+      "description": "the spec Error envelope: all seven keys; `details` null when empty",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "description": "a code of spec/errors.json, e.g. INVALID_REQUEST, NOT_FOUND"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "retry_after_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "docs": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "details": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true,
+          "x-extensible": true,
+          "description": "MCP refusals: {tool} (the requested name, any JSON value); an unknown argument adds accepted (the tool's argument names) and elsewhere (per unknown key, the other tools that take it)",
+          "properties": {
+            "tool": {},
+            "accepted": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "elsewhere": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "x-extensible": true
+            }
+          }
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "code",
+        "severity",
+        "message",
+        "fix"
+      ],
+      "x-source": "rust/crates/tks-mcp/src/server.rs:205",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "JSON pointer of the argument, \"\" for the arguments object"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "description": "SCHEMA_VIOLATION for an MCP argument check; an operation's own issues keep their codes"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "fix": {
+          "description": "null for an MCP argument check; an operation may give a value"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/tasks.next.request.schema.json",
+  "title": "tasks.next request",
+  "description": "Lease the next work item(s) to a worker. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; mutating: idempotency_key is required (Dispatcher.require_keys, on by default) and `actor` is accepted.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:137",
+  "x-operation": "tasks.next",
+  "x-mutating": true,
+  "x-shape": "spec",
+  "type": "object",
+  "properties": {
+    "worker": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/worker",
+          "x-source": "rust/crates/tks-tasks/src/tasks.rs:110"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "kinds": {
+      "$ref": "../common.schema.json#/$defs/string_list"
+    },
+    "doc_id": {
+      "$ref": "../common.schema.json#/$defs/loose_text",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:855"
+    },
+    "doc_ids": {
+      "$ref": "../common.schema.json#/$defs/doc_id_list",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1193"
+    },
+    "exclude_doc_ids": {
+      "$ref": "../common.schema.json#/$defs/doc_id_list",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1193"
+    },
+    "max_items": {
+      "$ref": "../common.schema.json#/$defs/int_or_null",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:866"
+    },
+    "lease_seconds": {
+      "$ref": "../common.schema.json#/$defs/int_or_null",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:896"
+    },
+    "guide_version": {
+      "$ref": "../common.schema.json#/$defs/ignored",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:854"
+    },
+    "reclaim_own": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:888"
+    },
+    "idempotency_key": {
+      "$ref": "../common.schema.json#/$defs/idempotency_key"
+    },
+    "actor": {
+      "$ref": "../common.schema.json#/$defs/actor_any"
+    }
+  },
+  "required": [
+    "worker",
+    "idempotency_key"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "not": {
+        "required": [
+          "doc_id",
+          "doc_ids"
+        ],
+        "properties": {
+          "doc_id": {
+            "not": {
+              "type": "null"
+            }
+          },
+          "doc_ids": {
+            "not": {
+              "type": "null"
+            }
+          }
+        },
+        "additionalProperties": true,
+        "x-reason": "constraint fragment: it names some keys, the enclosing schema closes the object"
+      },
+      "description": "give doc_id or doc_ids, not both"
+    }
+  ],
+  "x-rules-source": "rust/crates/tks-l1/src/ops.rs:855"
+}

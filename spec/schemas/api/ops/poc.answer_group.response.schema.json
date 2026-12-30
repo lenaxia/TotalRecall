@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/poc.answer_group.response.schema.json",
+  "title": "poc.answer_group result",
+  "description": "Legacy facade: one answer for a group of surfaces. Top-level keys as the code writes them (one json! literal). A mutating call with an idempotency_key also carries `receipt`. 7 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1482",
+  "x-operation": "poc.answer_group",
+  "x-inferred": false,
+  "type": "object",
+  "properties": {
+    "action": {
+      "type": "string"
+    },
+    "entity_id": {
+      "type": "string"
+    },
+    "audit_id": {
+      "type": "string"
+    },
+    "promoted": {
+      "type": "integer"
+    },
+    "owners": {
+      "type": "integer"
+    },
+    "subjects": {
+      "type": "integer"
+    },
+    "message": {
+      "type": "string"
+    },
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
+    }
+  },
+  "required": [
+    "action",
+    "entity_id",
+    "audit_id",
+    "promoted",
+    "owners",
+    "subjects",
+    "message"
+  ],
+  "additionalProperties": false
+}

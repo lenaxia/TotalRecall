@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_entity.input.schema.json",
+  "title": "tks_entity arguments",
+  "description": "The arguments of `tks_entity` (operation `entities.get`) in the daily, owner, full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:222",
+  "x-profiles": [
+    "daily",
+    "owner",
+    "full"
+  ],
+  "x-operation": "entities.get",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "The page of one entity (relations, open actions fresh first, decisions, risks, timeline, documents), or for a phrase that is no entity its topic page: every quote that names it, by document. Give exactly one of: `entity_id` or `surface`.",
+  "x-advertised": "tools/list shows this schema with the top-level oneOf folded away (MCP-1, catalogue.rs `advertised`) and the rule appended to the description; calls are still validated against the oneOf (server.rs `request`).",
+  "type": "object",
+  "oneOf": [
+    {
+      "required": [
+        "entity_id"
+      ]
+    },
+    {
+      "required": [
+        "surface"
+      ]
+    }
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "entity_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "as_of": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "include_unconfirmed": {
+      "type": "boolean"
+    },
+    "compact": {
+      "type": "boolean"
+    },
+    "doc": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "relations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "actions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "decisions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "risks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "timeline": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "documents": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "related": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "rows_per_doc": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 10000000
+        }
+      },
+      "description": "per-section caps (lifts the 18 KB cut)"
+    },
+    "surface": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^\\S(.*\\S)?$",
+      "description": "name, alias, login, 'Last, First' or any phrase"
+    }
+  }
+}

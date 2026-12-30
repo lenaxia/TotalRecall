@@ -1,0 +1,24 @@
+{
+  "index": [
+    {
+      "id": "c1",
+      "members": [
+        "Ada Brook"
+      ],
+      "head": "Ada Brook",
+      "type_guess": "lantern",
+      "choices": [
+        {
+          "label": "lantern",
+          "answer": "lantern"
+        }
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "id": "c1"
+    }
+  ],
+  "idempotency_key": "has space !"
+}

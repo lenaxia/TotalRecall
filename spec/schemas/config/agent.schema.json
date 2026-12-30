@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/config/agent.schema.json",
+  "title": "Agent configuration (`tks-agent.toml`)",
+  "description": "The Level-2 agent's one config file: `--config`, else env TKS_AGENT_CONFIG, else `<workspace>/tks-agent.toml`. TOML (or JSON when the name ends in .json), mode 0600 or stricter (refused otherwise). `${NAME}` / `${NAME:-default}` are expanded in every string after the key check; an unset name without a default is refused. Unknown top-level keys are refused, as are unknown keys in client, drain, budget, safety and defaults; a section that is not a table is ignored. Relative paths are relative to the config file's directory.",
+  "x-source": "rust/crates/tks-agent/src/config.rs:304",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "workspace": {
+      "type": "string",
+      "description": "workspace root (`--workspace` wins)"
+    },
+    "state_dir": {
+      "type": "string",
+      "description": "default <workspace>/.tks-agent, else $XDG_STATE_HOME/tks-agent"
+    },
+    "client": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "inprocess",
+            "http"
+          ],
+          "default": "inprocess"
+        },
+        "url": {
+          "type": "string"
+        },
+        "token_env": {
+          "type": "string",
+          "description": "name of the env variable holding the token"
+        },
+        "timeout_seconds": {
+          "type": "number",
+          "default": 120
+        }
+      }
+    },
+    "transport": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "command"
+            },
+            "argv": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              },
+              "description": "no shell is used"
+            },
+            "prompt_via": {
+              "type": "string",
+              "enum": [
+                "stdin",
+                "file",
+                "arg"
+              ],
+              "default": "stdin"
+            },
+            "timeout_seconds": {
+              "type": "number"
+            },
+            "max_output_bytes": {
+              "type": "number"
+            },
+            "max_prompt_chars": {
+              "type": "number"
+            },
+            "max_arg_chars": {
+              "type": "number"
+            },
+            "env_pass": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "env": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "x-extensible": true
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "local": {
+              "description": "truthy only when the program never sends text off this machine"
+            }
+          },
+          "required": [
+            "type",
+            "argv"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "fixture"
+            },
+            "path": {
+              "type": "string",
+              "description": "JSON file of answers, relative to the config file"
+            },
+            "answers": {
+              "type": "object",
+              "additionalProperties": true,
+              "x-extensible": true
+            },
+            "latency": {
+              "type": "number"
+            },
+            "local": {
+              "description": "truthy only when the program never sends text off this machine"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "description": "`path` or `answers`; with `path`, `answers` is not allowed",
+          "not": {
+            "required": [
+              "path",
+              "answers"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "queue"
+            },
+            "dir": {
+              "type": "string",
+              "description": "relative to the config file"
+            },
+            "timeout_seconds": {
+              "type": "number",
+              "default": 3600
+            },
+            "poll_seconds": {
+              "type": "number",
+              "default": 2
+            },
+            "local": {
+              "description": "truthy only when the program never sends text off this machine"
+            }
+          },
+          "required": [
+            "type",
+            "dir"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "http"
+            },
+            "base_url": {
+              "type": "string",
+              "pattern": "^https?://"
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "api_key": {
+              "type": "string",
+              "description": "use `${ENV}`; never a literal key"
+            },
+            "allow_network": {
+              "type": "boolean",
+              "description": "must be true or the transport refuses to start"
+            },
+            "timeout_seconds": {
+              "type": "number"
+            },
+            "max_output_bytes": {
+              "type": "number"
+            },
+            "temperature": {
+              "type": "number"
+            },
+            "system": {
+              "type": "string"
+            },
+            "extra_headers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "x-extensible": true
+            },
+            "max_prompt_chars": {
+              "type": "number"
+            },
+            "local": {
+              "description": "truthy only when the program never sends text off this machine"
+            }
+          },
+          "required": [
+            "type",
+            "base_url",
+            "model"
+          ]
+        }
+      ],
+      "description": "the model transport; nothing is enabled by default",
+      "x-source": "rust/crates/tks-agent/src/transports.rs:1012"
+    },
+    "drain": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workers": {
+          "type": "number",
+          "minimum": 1,
+          "default": 1
+        },
+        "lease_seconds": {
+          "type": "number",
+          "default": 900
+        },
+        "max_item_tries": {
+          "type": "number",
+          "default": 3
+        },
+        "backoff_base_seconds": {
+          "type": "number",
+          "default": 2.0
+        },
+        "backoff_max_seconds": {
+          "type": "number",
+          "default": 60.0
+        },
+        "poll_seconds": {
+          "type": "number",
+          "default": 1.0
+        },
+        "heartbeat": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_steps": {
+          "type": "number"
+        },
+        "max_chars": {
+          "type": "number"
+        },
+        "max_tokens": {
+          "type": "number"
+        },
+        "max_wall_seconds": {
+          "type": "number"
+        }
+      }
+    },
+    "passes": {
+      "type": "object",
+      "additionalProperties": true,
+      "x-extensible": true,
+      "description": "PassConfig overrides for the in-process client (e.g. `review = 1`); keys are not checked at load"
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allow_hr": {
+          "type": "boolean",
+          "default": false
+        },
+        "blocked_flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "debug_dir": {
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fidelity": {
+          "type": "string",
+          "enum": [
+            "DESIGN_DOC",
+            "RAW_TRANSCRIPT",
+            "STT_SUMMARY",
+            "DERIVED"
+          ],
+          "default": "STT_SUMMARY",
+          "description": "ingest's fidelity when neither --fidelity nor front matter gives one"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "possible_hr",
+              "sensitive",
+              "draft",
+              "generated"
+            ]
+          },
+          "default": [],
+          "description": "flags every ingested document gets"
+        }
+      }
+    }
+  }
+}

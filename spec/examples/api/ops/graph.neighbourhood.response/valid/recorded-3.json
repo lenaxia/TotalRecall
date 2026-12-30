@@ -1,0 +1,110 @@
+{
+  "counts": {
+    "co_mentions": 0,
+    "confirmed": 3,
+    "edges": 3,
+    "nodes": 3,
+    "staged": 0
+  },
+  "depth": 1,
+  "edges": [
+    {
+      "confirmed": true,
+      "direction": "inverse",
+      "evidence": [
+        {
+          "doc_date": "2030-11-02",
+          "doc_id": "doc_372eec13d861e6f205331989",
+          "doc_title": "Beacon Relay architecture",
+          "fact_id": "cc9998314c4cae579670de52",
+          "mode": "OBSERVATION",
+          "possible_hr": false,
+          "quote": "The Lantern depends on the Beacon Relay."
+        }
+      ],
+      "evidence_count": 1,
+      "layer": "fact",
+      "predicate": "depends_on",
+      "relation": "needed_by",
+      "source": "lantern",
+      "source_name": "Lantern",
+      "status": "confirmed",
+      "target": "beacon",
+      "target_name": "Beacon Relay"
+    },
+    {
+      "confirmed": true,
+      "direction": "inverse",
+      "evidence": [
+        {
+          "doc_date": "2030-11-02",
+          "doc_id": "doc_372eec13d861e6f205331989",
+          "doc_title": "Beacon Relay architecture",
+          "fact_id": "28b556d52d2dc1faae7ec49a",
+          "mode": "OBSERVATION",
+          "possible_hr": false,
+          "quote": "Ivo Marsh owns the Beacon Relay."
+        }
+      ],
+      "evidence_count": 1,
+      "layer": "fact",
+      "predicate": "owns",
+      "relation": "owned_by",
+      "source": "ivo",
+      "source_name": "Ivo Marsh",
+      "status": "confirmed",
+      "target": "beacon",
+      "target_name": "Beacon Relay"
+    },
+    {
+      "confirmed": true,
+      "direction": "forward",
+      "evidence": [
+        {
+          "doc_date": "2030-11-02",
+          "doc_id": "doc_372eec13d861e6f205331989",
+          "doc_title": "Beacon Relay architecture",
+          "fact_id": "f7b41611b6e5270c8f2321b1",
+          "mode": "OBSERVATION",
+          "possible_hr": false,
+          "quote": "The Beacon Relay is part of the Lantern."
+        }
+      ],
+      "evidence_count": 1,
+      "layer": "fact",
+      "predicate": "part_of",
+      "relation": "part_of",
+      "source": "beacon",
+      "source_name": "Beacon Relay",
+      "status": "confirmed",
+      "target": "lantern",
+      "target_name": "Lantern"
+    }
+  ],
+  "entity": {
+    "entity_id": "beacon",
+    "name": "Beacon Relay",
+    "type": "Service"
+  },
+  "nodes": [
+    {
+      "distance": 0,
+      "entity_id": "beacon",
+      "name": "Beacon Relay",
+      "type": "Service"
+    },
+    {
+      "distance": 1,
+      "entity_id": "lantern",
+      "name": "Lantern",
+      "type": "Project"
+    },
+    {
+      "distance": 1,
+      "entity_id": "ivo",
+      "name": "Ivo Marsh",
+      "type": "Person"
+    }
+  ],
+  "truncated": false
+}

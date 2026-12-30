@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_stats.input.schema.json",
+  "title": "tks_stats arguments",
+  "description": "The arguments of `tks_stats` (operation `workspace.stats`) in the full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:466",
+  "x-profiles": [
+    "full"
+  ],
+  "x-operation": "workspace.stats",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "Counts: facts, staged facts, entities, open clarifications, contested slots.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {}
+}

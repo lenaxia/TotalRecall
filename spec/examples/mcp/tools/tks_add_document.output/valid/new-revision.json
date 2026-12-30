@@ -1,0 +1,42 @@
+{
+  "document": {
+    "doc_id": "doc_0123456789abcdef01234567",
+    "external_key": "notes/lantern-sync",
+    "fidelity": "STT_SUMMARY",
+    "date": "2030-03-02",
+    "title": "Lantern sync",
+    "possible_hr": false,
+    "flags": [
+      "draft"
+    ],
+    "revision": 2,
+    "state": "active"
+  },
+  "created": false,
+  "revision_changed": true,
+  "chunks": 0,
+  "receipt": {
+    "idempotency_key": "mcp-0a1b2c3d4e5f60718293a4b5c6d7e8f901234567",
+    "replayed": false,
+    "audit_id": "aud_1f2e3d4c5b6a7980",
+    "at": "2030-03-04T09:00:00Z"
+  },
+  "revision_diff": {
+    "revision": 2,
+    "previous_revision": 1,
+    "unchanged": false,
+    "text_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "chunks": {
+      "new": 1,
+      "changed": 1,
+      "unchanged": 3,
+      "removed": 0,
+      "total": 5
+    },
+    "state_seeded": true,
+    "answers_reused": 4,
+    "warnings": [
+      "anchor_date_before_previous_revision"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "entity_id": "ent_lantern",
+  "as_of": "2030-05-14",
+  "include_unconfirmed": true,
+  "compact": true,
+  "doc": "lantern",
+  "revision": 1,
+  "limits": {}
+}

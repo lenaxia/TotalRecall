@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "content_type": "application/json; charset=utf-8",
+  "retry_after": null,
+  "body": {
+    "contested": 0,
+    "entities": 6,
+    "facts": 0,
+    "pending": 0,
+    "staged": 0
+  }
+}

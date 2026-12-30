@@ -1,0 +1,20 @@
+{
+  "text": "lantern rollout",
+  "kind": "action",
+  "status": "open",
+  "owner": "Ada Brook",
+  "subject": "lantern",
+  "for_person": "Tess Quill",
+  "due_after": "2030-05-14",
+  "due_before": "2030-05-14",
+  "overdue": true,
+  "as_of": "2030-05-14",
+  "since": "2030-05-14",
+  "until": "2030-05-14",
+  "doc": "lantern",
+  "order": "observed",
+  "group_by": "doc",
+  "limit": 10,
+  "offset": 0,
+  "compact": true
+}

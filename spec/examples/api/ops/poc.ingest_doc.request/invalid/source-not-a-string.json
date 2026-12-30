@@ -1,0 +1,8 @@
+{
+  "text": "Ada Brook owns Lantern.",
+  "source": 123,
+  "date": "2030-03-04",
+  "idempotency_key": "ex-2030-0001",
+  "doc_id": "lantern-notes-1",
+  "doc_type": "STT_SUMMARY"
+}

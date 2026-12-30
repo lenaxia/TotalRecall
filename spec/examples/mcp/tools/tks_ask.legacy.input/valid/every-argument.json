@@ -1,0 +1,11 @@
+{
+  "subject": "lantern",
+  "predicate": "lantern",
+  "as_of": "lantern",
+  "via_object": true,
+  "include_unconfirmed": true,
+  "include_weak": true,
+  "doc": "lantern",
+  "include_history": true,
+  "compact": true
+}

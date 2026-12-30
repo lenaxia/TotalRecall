@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_events.output.schema.json",
+  "title": "tks_events structuredContent",
+  "description": "The result of registry.events (tks_registry::events::listing): one page of registry-log events, NEWEST first, with the total and the next offset. Reverted events and revert events are left out (the MCP tool does not offer include_reverted). Present on every successful call. Not keyed (a read): no receipt.",
+  "x-source": "rust/crates/tks-registry/src/events.rs:389",
+  "x-profiles": [
+    "owner",
+    "full"
+  ],
+  "x-operation": "registry.events",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "events": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/event_row"
+      }
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "events matching the filters, all pages"
+    },
+    "next_offset": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "description": "offset of the next page; null on the last page"
+    }
+  },
+  "required": [
+    "events",
+    "total",
+    "next_offset"
+  ],
+  "$defs": {
+    "event_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-registry/src/events.rs:380",
+      "description": "one registry-log line; status, entity_id, surface and actor are copied from the event (null when it has none), decided_at falls back to created_at",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the event's own event_id, or a legacy id from its line and text (`rev-` + hex)"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entity_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "surface": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decided_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reverted": {
+          "type": "boolean"
+        },
+        "event": {
+          "type": "object",
+          "additionalProperties": true,
+          "x-reason": "the event exactly as written in the registry log; its keys depend on status and writer"
+        }
+      },
+      "required": [
+        "event_id",
+        "line",
+        "status",
+        "entity_id",
+        "surface",
+        "actor",
+        "decided_at",
+        "reverted",
+        "event"
+      ]
+    }
+  }
+}

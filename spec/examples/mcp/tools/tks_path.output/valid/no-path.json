@@ -1,0 +1,17 @@
+{
+  "source": {
+    "entity_id": "ada",
+    "name": "Ada Brook",
+    "type": "Person"
+  },
+  "target": {
+    "entity_id": "orchard-api",
+    "name": "Orchard API",
+    "type": "Service"
+  },
+  "max_hops": 2,
+  "status": "NO_PATH",
+  "tier": null,
+  "paths": [],
+  "as_of": "2031-01-10"
+}

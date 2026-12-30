@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/poc.harvest.response.schema.json",
+  "title": "poc.harvest result",
+  "description": "Legacy facade: unresolved surfaces with counts. Top-level keys as the code writes them (one json! literal). 2 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-engine/src/facade.rs:566",
+  "x-operation": "poc.harvest",
+  "x-inferred": false,
+  "type": "object",
+  "properties": {
+    "surfaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "surface": {
+            "type": "string"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "docs": {}
+        },
+        "required": [
+          "surface",
+          "n",
+          "docs"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "surfaces"
+  ],
+  "additionalProperties": false
+}

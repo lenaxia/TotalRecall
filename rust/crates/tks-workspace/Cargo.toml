@@ -16,6 +16,7 @@ serde_json = { workspace = true }
 chrono = { workspace = true }
 
 [dev-dependencies]
+tks-schema = { workspace = true }
 tempfile = { workspace = true }
 
 [lints]

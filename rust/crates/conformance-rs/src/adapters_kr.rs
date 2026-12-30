@@ -46,7 +46,7 @@ fn other(e: impl std::fmt::Display) -> Fault {
     Fault::new(FaultKind::Other, e.to_string())
 }
 
-/// `retrieve.order_values`: the fact ids of `entries`, newest first (docs/INTERFACE.md 9.4b).
+/// `retrieve.order_values`: the fact ids of `entries`, newest first (docs/api.md).
 fn r_order_values(i: &Value) -> Result<Value, Fault> {
     let entries = i
         .get("entries")

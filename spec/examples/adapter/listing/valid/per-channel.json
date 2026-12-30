@@ -1,0 +1,21 @@
+{
+ "candidates": [
+  {
+   "key": "sl-C0LANTERN1-1897546531.090109",
+   "last": "2030-02-18T14:02:11-08:00",
+   "channel": "C0LANTERN1"
+  }
+ ],
+ "truncated": false,
+ "listed": true,
+ "listed_last": "2030-03-04T17:15:00Z",
+ "dropped_by_list": {
+  "automated_sender": 3
+ },
+ "per_channel": true,
+ "channels": {
+  "C0LANTERN1": "1897546531.090109"
+ },
+ "held": [],
+ "status": "ok"
+}

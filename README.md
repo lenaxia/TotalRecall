@@ -34,7 +34,7 @@ tks --workspace ~/tks-ws asks                                   # what people as
 tks --workspace ~/tks-ws entity "Billing Service"               # relations, open actions, decisions, timeline
 tks --workspace ~/tks-ws history slips --since 2030-01-01       # every target-date change in a window
 tks mcp --workspace ~/tks-ws                                    # stdio MCP server with the daily tools
-tks serve --workspace ~/tks-ws                                  # HTTP API (spec/openapi.yaml), bound to 127.0.0.1
+tks serve --workspace ~/tks-ws                                  # HTTP API (docs/api.md), bound to 127.0.0.1
 ```
 
 `tks` with no argument lists every command. Example model-transport configurations are in `docs/examples/`.
@@ -50,16 +50,16 @@ configuration; see [docs/sop/daily.md](docs/sop/daily.md) for the run procedure.
 
 Organisation-specific words (your mail domain, your document tools, the word your team writes before a ticket number, the shapes of
 your infrastructure identifiers) come from an optional **site profile**, a JSON file named by `TKS_SITE`
-(`rust/crates/tks-site`). Without one only the generic rules apply.
+(`rust/crates/tks-site`; every key: [spec/site-profile.md](spec/site-profile.md)). Without one only the generic rules apply.
 
 ## Layout
 
 | path | what |
 |---|---|
 | `rust/` | the implementation: a Cargo workspace whose `tks` binary is the CLI, the HTTP and MCP servers, the agent and the daily run |
-| `spec/` | the normative interface: JSON schemas, OpenAPI, MCP tools, errors, DDL, the source-adapter protocol ([spec/README.md](spec/README.md)) |
+| `spec/` | the interface: JSON schemas of the protocol, config and tool shapes (tested against the code), the source-adapter protocol, the site profile, OpenAPI, errors, DDL ([spec/README.md](spec/README.md)); `python3 spec/validate.py` checks it |
 | `conformance/` | language-neutral function cases and scenarios the implementation is checked against ([conformance/README.md](conformance/README.md)) |
-| `docs/` | the design overview ([docs/DESIGN.md](docs/DESIGN.md)), design notes, the daily-run procedure, example configurations |
+| `docs/` | the design overview ([docs/DESIGN.md](docs/DESIGN.md)), the API ([docs/api.md](docs/api.md)), MCP tools, workspace configuration, document format, word lists, design notes, the daily-run procedure, example configurations |
 
 ## Privacy
 

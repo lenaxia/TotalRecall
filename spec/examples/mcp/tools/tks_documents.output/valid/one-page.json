@@ -1,0 +1,76 @@
+{
+ "items": [
+  {
+   "doc_id": "doc_0000000000000000000000a1",
+   "title": "Orchard valves",
+   "date": "2030-11-05",
+   "date_basis": "date",
+   "created": null,
+   "modified": null,
+   "kind": "RAW_TRANSCRIPT",
+   "fidelity": "RAW_TRANSCRIPT",
+   "source_type": "email",
+   "age": null,
+   "flags": [],
+   "possible_hr": false,
+   "revision": 1,
+   "state": "active",
+   "in_manifest": true,
+   "counts": {
+    "facts": 0,
+    "staged": 0,
+    "commitments": 1
+   }
+  },
+  {
+   "doc_id": "doc_0000000000000000000000a2",
+   "title": "Lantern status",
+   "date": "2030-11-01",
+   "date_basis": "date",
+   "created": null,
+   "modified": null,
+   "kind": "STT_SUMMARY",
+   "fidelity": "STT_SUMMARY",
+   "source_type": "meeting-summary",
+   "age": null,
+   "flags": [],
+   "possible_hr": false,
+   "revision": 1,
+   "state": "active",
+   "in_manifest": true,
+   "counts": {
+    "facts": 2,
+    "staged": 2,
+    "commitments": 1
+   },
+   "commitments_stated_by": 1
+  },
+  {
+   "doc_id": "doc_0000000000000000000000a3",
+   "title": null,
+   "date": null,
+   "date_basis": null,
+   "created": null,
+   "modified": null,
+   "kind": null,
+   "fidelity": null,
+   "source_type": null,
+   "age": null,
+   "flags": [],
+   "possible_hr": false,
+   "revision": 1,
+   "state": "active",
+   "in_manifest": false,
+   "counts": {
+    "facts": 1,
+    "staged": 0,
+    "commitments": 0
+   }
+  }
+ ],
+ "total": 3,
+ "limit_applied": 50,
+ "offset": 0,
+ "truncated": false,
+ "next_cursor": null
+}

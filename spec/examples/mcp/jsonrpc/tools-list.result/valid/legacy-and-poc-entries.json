@@ -1,0 +1,29 @@
+{
+  "jsonrpc": "2.0",
+  "id": "list-1",
+  "result": {
+    "tools": [
+      {
+        "name": "tks_pending",
+        "description": "Pending clarification questions.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "tks_poc_harvest",
+        "description": "proof-of-concept extension poc.harvest (facade shapes)",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      }
+    ]
+  }
+}

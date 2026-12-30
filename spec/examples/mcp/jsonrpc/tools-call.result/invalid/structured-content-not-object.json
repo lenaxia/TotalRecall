@@ -1,0 +1,16 @@
+{
+  "jsonrpc": "2.0",
+  "id": 5,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "facts 4, staged 1, entities 6, pending 2, contested 0"
+      }
+    ],
+    "structuredContent": [
+      1,
+      2
+    ]
+  }
+}

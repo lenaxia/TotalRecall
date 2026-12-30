@@ -1,0 +1,19 @@
+{
+  "as_of": 7,
+  "asks": [],
+  "collapsed": 0,
+  "counts": {
+    "done": 0,
+    "due_soon": 0,
+    "overdue": 0,
+    "stale": 0,
+    "undated": 0,
+    "upcoming": 0
+  },
+  "next_cursor": null,
+  "offset": 0,
+  "own": 0,
+  "person": "ada",
+  "total": 0,
+  "truncated": false
+}

@@ -1,0 +1,15 @@
+{
+  "text": "lantern rollout",
+  "kind": "fact",
+  "since": "2030-05-14",
+  "until": "2030-05-14",
+  "doc": "lantern",
+  "owner": "Ada Brook",
+  "stated_by": "Ivo Marsh",
+  "status": "open",
+  "predicate": "uses",
+  "limit": 10,
+  "offset": 0,
+  "compact": true,
+  "full": true
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/adapter/document.schema.json",
+  "title": "document message",
+  "description": "The answer to `fetch`: exactly one document message (log lines aside). The client checks that `meta` is an object and `body_html` is a string or null; `meta` is then written to a metadata file and read by make-doc (document_meta), whose refusal records the item as an error. A non-null `body_html` replaces `meta.body_html`, so it is the body of a design_doc or meeting_summary and is ignored for email, ticket and slack.",
+  "x-source": "rust/crates/tks-pull/src/adapter.rs:353",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "document"
+    },
+    "meta": {
+      "$ref": "document_meta.schema.json"
+    },
+    "body_html": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "other document keys are ignored",
+  "required": [
+    "type",
+    "meta"
+  ]
+}

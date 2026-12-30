@@ -1,0 +1,9 @@
+{
+  "text": "lantern rollout",
+  "docs": 1,
+  "per_doc": 1,
+  "since": "lantern",
+  "until": "lantern",
+  "include_unconfirmed": true,
+  "compact": true
+}

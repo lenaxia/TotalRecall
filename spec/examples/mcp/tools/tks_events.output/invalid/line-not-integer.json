@@ -1,0 +1,25 @@
+{
+  "events": [
+    {
+      "event_id": "rev-93c87b8786267bb93a09e94c",
+      "line": "12",
+      "status": "alias",
+      "entity_id": "lantern",
+      "surface": "Lanturn",
+      "actor": "local",
+      "decided_at": "2030-03-04T09:00:00Z",
+      "reverted": false,
+      "event": {
+        "actor": "local",
+        "decided_at": "2030-03-04T09:00:00Z",
+        "entity_id": "lantern",
+        "event_id": "rev-93c87b8786267bb93a09e94c",
+        "kind": null,
+        "status": "alias",
+        "surface": "Lanturn"
+      }
+    }
+  ],
+  "total": 1,
+  "next_offset": null
+}

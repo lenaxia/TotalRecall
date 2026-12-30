@@ -1,0 +1,36 @@
+{
+ "doc_id": "doc_0000000000000000000000c1",
+ "external_key": null,
+ "current_revision": 1,
+ "older": {
+  "revision": 1,
+  "date": null
+ },
+ "newer": {
+  "revision": 1,
+  "date": null
+ },
+ "text": {
+  "sections": [],
+  "counts": {
+   "changed": 0,
+   "added": 0,
+   "removed": 0,
+   "unchanged": 4
+  },
+  "total": 0,
+  "offset": 0,
+  "truncated": false
+ },
+ "rows": {
+  "changed": [],
+  "added": [],
+  "withdrawn": [],
+  "counts": {
+   "changed": 0,
+   "added": 0,
+   "withdrawn": 0
+  },
+  "truncated": false
+ }
+}

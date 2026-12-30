@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_timeline.legacy.input.schema.json",
+  "title": "tks_timeline arguments (legacy)",
+  "description": "The arguments of the proof-of-concept tool `tks_timeline` (operation `facts.timeline`) in the legacy and all profiles, as data/legacy-tools.json states them (compiled in unchanged). A separate variant because the daily-family `tks_timeline` has a different schema under the same name.",
+  "x-source": "rust/crates/tks-mcp/data/legacy-tools.json",
+  "x-profiles": [
+    "legacy",
+    "all"
+  ],
+  "x-operation": "facts.timeline",
+  "x-annotations": [],
+  "x-tool-description": "How a thing changed over time: every status / target_date value (confirmed and staged, with its fold role: current, superseded, evidence, unconfirmed) and the dated milestone / decision / event records about a surface or entity, grouped by document in date order, superseded dates marked. `headline` summarises the values.",
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "docs": {
+      "type": "integer",
+      "default": 10
+    },
+    "per_doc": {
+      "type": "integer",
+      "default": 5
+    },
+    "since": {
+      "type": "string"
+    },
+    "until": {
+      "type": "string"
+    },
+    "include_unconfirmed": {
+      "type": "boolean",
+      "default": true
+    },
+    "compact": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "additionalProperties": true,
+  "x-reason": "the legacy schema states no additionalProperties, so the server's validator accepts unknown arguments and passes them to the operation (no UA-1 refusal)"
+}

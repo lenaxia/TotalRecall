@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "org_mail_domains": [
+  "corp.example.com",
+  "Example.ORG"
+ ],
+ "doc_tool_sources": [
+  "wikiplus"
+ ],
+ "ticket_sources": [
+  "tracker"
+ ],
+ "ticket_id_words": [
+  "tkt"
+ ],
+ "record_words": [
+  "postmortem"
+ ],
+ "away_words": [
+  "afk"
+ ],
+ "artifact_words": [
+  "rfc"
+ ],
+ "ticket_field_words": [
+  "owning team"
+ ],
+ "object_shapes": [
+  {
+   "slot": "zone",
+   "pattern": "\\bzone-[a-z]{2}[0-9]\\b"
+  },
+  {
+   "slot": "rack",
+   "pattern": "\\brk[0-9]{3}\\b",
+   "scope": "siblings"
+  }
+ ],
+ "anchor_patterns": [
+  {
+   "kind": "repo",
+   "entity_type": "Service",
+   "pattern": "/repos/([A-Za-z][A-Za-z0-9_.-]{2,80})",
+   "name": "camel"
+  },
+  {
+   "kind": "team_queue",
+   "entity_type": "Team",
+   "pattern": "queues/([a-z][a-z0-9-]+)",
+   "name": "slug"
+  }
+ ],
+ "queue_kind": "team_queue"
+}

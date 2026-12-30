@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/config/pull_state.schema.json",
+  "title": "config/pull_state.json",
+  "description": "The pull marks. A missing file is `{\"version\": 1, \"sources\": {}}`. Written by the daily run's `finish` and `tks pull state set` (indent 1, sorted keys, mode 0600, under `pull_state.json.lock`); unknown keys are kept.",
+  "x-source": "rust/crates/tks-pull/src/state.rs:83",
+  "type": "object",
+  "properties": {
+    "version": {
+      "description": "Written as 1; not checked on read."
+    },
+    "sources": {
+      "type": "object",
+      "x-extensible": true,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "last_pull": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "const": ""
+              },
+              {
+                "$ref": "../adapter/common.schema.json#/$defs/utc_z"
+              }
+            ],
+            "description": "The mark; the next window starts one day before it. Empty or null: never pulled."
+          },
+          "seen": {
+            "type": "array",
+            "description": "Doc ids (or keys) written at this mark, newest last; at most 2000 are kept on write."
+          },
+          "channels": {
+            "type": "object",
+            "x-extensible": true,
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "per_channel: channel -> newest handled chat ts; a value that is no ts never moves."
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "other source keys are kept by advance"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "unknown top-level keys survive advance (conformance pull_state.advance 'unknown top-level keys survive')"
+}

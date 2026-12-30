@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_dismiss.output.schema.json",
+  "title": "tks_dismiss structuredContent",
+  "description": "The result of facts.dismiss (Tks::correct) with the receipt: the claim key that is now dismissed. Present on every successful call; a claim key that no fact or staged fact states and that is not already dismissed is refused with NOT_FOUND (a JSON-RPC error, no structuredContent). Dismissing an already dismissed claim succeeds again without a second registry event.",
+  "x-source": "rust/crates/tks-engine/src/facade.rs:512",
+  "x-profiles": [
+    "owner",
+    "full"
+  ],
+  "x-operation": "facts.dismiss",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "dismissed": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "the claim_key of the request"
+    },
+    "receipt": {
+      "$ref": "#/$defs/receipt"
+    }
+  },
+  "required": [
+    "dismissed",
+    "receipt"
+  ],
+  "$defs": {
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The proof of a keyed (idempotent) call, added by the keyed write path (tks-l1 Ctx::keyed, ops.rs:719; tks-engine Tks::keyed, facade.rs:143; JSON form tks-tasks facade.rs:23 receipt_json). The MCP server derives a key (`mcp-` + 40 hex of SHA-256 of the tool name and arguments) when the call gives none, so every successful mutating call carries one. replayed = true: the stored result of an earlier call with the same key and request was returned and nothing was written again; `at` is then the time of the first call.",
+      "x-source": "rust/crates/tks-workspace/src/idempotency.rs:27",
+      "properties": {
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+        },
+        "replayed": {
+          "type": "boolean"
+        },
+        "audit_id": {
+          "type": "string",
+          "pattern": "^aud_[0-9a-f]{16}$",
+          "description": "`aud_` + 16 hex of SHA-256 of [\"audit\", operation, key, request sha256]"
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+          "format": "date-time",
+          "description": "workspace clock, `%Y-%m-%dT%H:%M:%SZ`"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "replayed",
+        "audit_id",
+        "at"
+      ]
+    }
+  }
+}

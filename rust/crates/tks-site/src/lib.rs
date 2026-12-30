@@ -3,7 +3,8 @@
 //! The generic rules of TKS read documents of any organisation. Some readings need words only one organisation uses: the mail
 //! domain its logins live under, the names of its document tools, the word its people write before a ticket number, the shapes of
 //! its infrastructure identifiers. Those come from a site profile, a JSON file named by the environment variable `TKS_SITE`
-//! (schema: `spec/schemas/config/site.schema.json`). Without `TKS_SITE` the profile is empty and only the generic rules apply.
+//! (schema: `spec/schemas/config/site.schema.json`, every key: `spec/site-profile.md`). Without `TKS_SITE` the profile is empty and
+//! only the generic rules apply.
 //!
 //! ```json
 //! {"version": 1,
@@ -121,7 +122,7 @@ impl Site {
         for k in m.keys() {
             if !matches!(
                 k.as_str(),
-                "version" | "object_shapes" | "anchor_patterns" | "queue_kind"
+                "version" | "object_shapes" | "anchor_patterns" | "queue_kind" | "author_label_pattern"
             ) && !LISTS.contains(&k.as_str())
             {
                 return Err(SiteError(format!("unknown key {k:?}")));

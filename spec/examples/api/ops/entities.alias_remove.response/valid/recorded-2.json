@@ -1,0 +1,43 @@
+{
+  "event": {
+    "actor": null,
+    "aliases": [
+      "LT"
+    ],
+    "basis": "agent_suggestion",
+    "decided_at": "2030-12-09T09:00:00Z",
+    "entity_id": "lantern-nets",
+    "flagged": true,
+    "reason": "unspecific",
+    "removal_id": "alias_remove-656d4aac7453ae64cffe3cde",
+    "rule": {
+      "guard": "alias_guard",
+      "reasons": {
+        "LT": null
+      },
+      "word_sources": [
+        "/usr/share/hunspell/en_US.dic"
+      ]
+    },
+    "status": "alias_remove",
+    "unbound": {
+      "commitments": [],
+      "staged": []
+    }
+  },
+  "missing": [],
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_cba4c67cc907148a",
+    "idempotency_key": "conf-0009",
+    "replayed": false
+  },
+  "removal_id": "alias_remove-656d4aac7453ae64cffe3cde",
+  "removed": [
+    "LT"
+  ],
+  "unbound": {
+    "commitments": [],
+    "staged": []
+  }
+}

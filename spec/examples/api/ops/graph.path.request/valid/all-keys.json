@@ -1,0 +1,9 @@
+{
+  "source": "lantern",
+  "target": "orchard-api",
+  "max_hops": 3,
+  "include_staged": true,
+  "mentions": false,
+  "k": 3,
+  "as_of": "2030-06-30"
+}

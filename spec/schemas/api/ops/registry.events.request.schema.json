@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/registry.events.request.schema.json",
+  "title": "registry.events request",
+  "description": "The registry decisions, newest first. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:476",
+  "x-operation": "registry.events",
+  "x-mutating": false,
+  "x-shape": "poc",
+  "type": "object",
+  "properties": {
+    "status": {
+      "$ref": "../common.schema.json#/$defs/any",
+      "x-source": "rust/crates/tks-review/src/ops.rs:140"
+    },
+    "entity_id": {
+      "$ref": "../common.schema.json#/$defs/any",
+      "x-source": "rust/crates/tks-review/src/ops.rs:141"
+    },
+    "include_reverted": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-review/src/ops.rs:142"
+    },
+    "limit": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        {
+          "const": true
+        }
+      ],
+      "description": "1..200 (a boolean counts as 0/1, so true is 1); null is refused",
+      "x-source": "rust/crates/tks-review/src/ops.rs:121"
+    },
+    "offset": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "boolean"
+        }
+      ],
+      "description": ">= 0 (a boolean counts as 0/1); null is refused",
+      "x-source": "rust/crates/tks-review/src/ops.rs:125"
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

@@ -1,0 +1,14 @@
+{
+  "person": "Ada Brook",
+  "as_of": "2030-05-14",
+  "include_done": true,
+  "include_stale": true,
+  "text": "lantern rollout",
+  "limit": 10,
+  "cursor": "p2.30.0a1b2c3d",
+  "include_involved": "lantern",
+  "include_lapsed": "lantern",
+  "include_own": "lantern",
+  "include_waiting": "lantern",
+  "max_bytes": 6000
+}

@@ -1,0 +1,9 @@
+{
+ "kind": "meeting_summary",
+ "external_key": "conv-2030-11",
+ "subject": "Planning sync",
+ "received_at": "2030-12-09T03:00:00Z",
+ "tz": "Europe/Berlin",
+ "body_text": "Decisions\n\nAda will own Relay",
+ "default_from": "Notes Bot"
+}

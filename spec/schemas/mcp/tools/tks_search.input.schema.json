@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_search.input.schema.json",
+  "title": "tks_search arguments",
+  "description": "The arguments of `tks_search` (operation `facts.search`) in the daily, owner, full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602. `full` is added by the Rust server (RC-1): without it structuredContent holds lean rows.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:197",
+  "x-profiles": [
+    "daily",
+    "owner",
+    "full"
+  ],
+  "x-operation": "facts.search",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "Ranked word search over facts, staged facts, commitments and document titles; \"quoted\" = phrase, -word excludes. Use for topics and for the rare words of a question. Rows are lean (claim, date, owner, status, due, short quote; titles once in `docs`); full: true for every field. Give `doc` only when the question names that document: a guessed document hides the rows that answer.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "kind": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "fact",
+            "staged",
+            "commitment",
+            "document"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "staged",
+              "commitment",
+              "document"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        }
+      ],
+      "description": "fact | staged | commitment | document"
+    },
+    "since": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "until": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "doc": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "commitment owner"
+    },
+    "stated_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "who wrote the sentence"
+    },
+    "status": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "open",
+            "done",
+            "blocked",
+            "planned",
+            "hedged"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done",
+              "blocked",
+              "planned",
+              "hedged"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        }
+      ],
+      "description": "commitment status"
+    },
+    "predicate": {
+      "type": "string",
+      "enum": [
+        "uses",
+        "owns",
+        "reports_to",
+        "member_of",
+        "status",
+        "target_date",
+        "replaces",
+        "part_of",
+        "depends_on",
+        "related_to"
+      ]
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "compact": {
+      "type": "boolean"
+    },
+    "full": {
+      "type": "boolean",
+      "description": "every field of the operation's rows (default: lean rows)"
+    }
+  },
+  "required": [
+    "text"
+  ]
+}

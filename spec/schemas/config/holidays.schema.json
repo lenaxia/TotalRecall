@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/config/holidays.schema.json",
+  "title": "Holiday calendar (`<workspace root>/config/holidays.json`)",
+  "description": "Replaces the built-in holiday calendar of the anchored relative-date resolver (`the Monday after the holiday week`). Optional; installed by `tks passes` for the workspace root. A file that does not parse, has no `holidays` list, or has a bad entry is an error and the built-in calendar stays. Unknown keys (`version`, `note`, ...) are ignored. Rules, never years.",
+  "x-source": "rust/crates/tks-dates/src/anchored.rs:303",
+  "type": "object",
+  "additionalProperties": true,
+  "x-extensible": true,
+  "required": [
+    "holidays"
+  ],
+  "$defs": {
+    "rule": {
+      "type": "string",
+      "pattern": "^\\s*(?:0*[0-9]{1,2}-0*[0-9]{1,2}|[A-Za-z0-9]+\\s+[A-Za-z]+\\.*\\s+[Oo][Ff]\\s+[A-Za-z]{3}\\S*)(?:\\s+[+-][0-9]+)?\\s*$",
+      "description": "`MM-DD` (checked against 2024, so 02-29 is allowed), or `<1st..5th|first..fifth|last> <weekday> of <month>` (case ignored; weekday `mon`..`sunday`, `tues`, `weds`, `thur(s)`, dots allowed; month = its first three letters), then optionally `+N` / `-N` days. The pattern checks the shape; the words are checked by `parse_day_of`.",
+      "x-source": "rust/crates/tks-dates/src/anchored.rs:168"
+    }
+  },
+  "properties": {
+    "holidays": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "x-extensible": true,
+        "required": [
+          "name",
+          "date"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "non-blank; matched lower-cased"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "other spellings (trimmed, lower-cased); a non-string item is an error; a non-list value is ignored"
+          },
+          "date": {
+            "$ref": "#/$defs/rule"
+          },
+          "through": {
+            "$ref": "#/$defs/rule",
+            "description": "last day of a multi-day period (first such day on or after date); a non-string value is ignored"
+          },
+          "major": {
+            "type": "boolean",
+            "default": false,
+            "description": "what `the holidays` / `the holiday week` refer to; a non-boolean reads as false"
+          }
+        }
+      }
+    }
+  }
+}

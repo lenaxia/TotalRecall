@@ -1,0 +1,5 @@
+{
+  "surface": "Ada Brook",
+  "action": "alias",
+  "idempotency_key": "mcp-example-key-0001"
+}

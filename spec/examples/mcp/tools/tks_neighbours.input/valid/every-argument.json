@@ -1,0 +1,11 @@
+{
+  "entity": "lantern",
+  "depth": 1,
+  "kinds": [
+    "lantern"
+  ],
+  "include_staged": true,
+  "mentions": true,
+  "as_of": "2030-05-14",
+  "max_nodes": 1
+}

@@ -1,0 +1,16 @@
+workspace = "."
+state_dir = ".tks-agent"
+
+[client]
+mode = "inprocess"
+
+[transport]
+type = "queue"
+dir = "queue"
+poll_seconds = 5
+
+[passes]
+review = 1
+
+[budget]
+max_steps = 200

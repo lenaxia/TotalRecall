@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_timeline.input.schema.json",
+  "title": "tks_timeline arguments",
+  "description": "The arguments of `tks_timeline` (operation `facts.timeline`) in the full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:239",
+  "x-profiles": [
+    "full"
+  ],
+  "x-operation": "facts.timeline",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "How a thing changed: status / target_date values and dated records by document; for an entity the history of target date, status and owner and its decision chains.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "entity or surface"
+    },
+    "docs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "per_doc": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "since": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "until": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "compact": {
+      "type": "boolean"
+    },
+    "as_of": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    }
+  },
+  "required": [
+    "text"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_path.input.schema.json",
+  "title": "tks_path arguments",
+  "description": "The arguments of `tks_path` (operation `graph.path`) in the full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:305",
+  "x-profiles": [
+    "full"
+  ],
+  "x-operation": "graph.path",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "How two entities are related: the shortest paths, each hop with its quote; NO_PATH when nothing connects them.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "max_hops": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6
+    },
+    "include_staged": {
+      "type": "boolean"
+    },
+    "mentions": {
+      "type": "boolean"
+    },
+    "k": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "as_of": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    }
+  },
+  "required": [
+    "source",
+    "target"
+  ]
+}

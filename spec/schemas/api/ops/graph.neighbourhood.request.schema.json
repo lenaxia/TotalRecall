@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/graph.neighbourhood.request.schema.json",
+  "title": "graph.neighbourhood request",
+  "description": "The graph around one entity. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:377",
+  "x-operation": "graph.neighbourhood",
+  "x-mutating": false,
+  "x-shape": "poc",
+  "type": "object",
+  "properties": {
+    "entity": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/loose_text",
+          "x-source": "rust/crates/tks-history/src/graph.rs:478"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "depth": {
+      "$ref": "../common.schema.json#/$defs/loose_int",
+      "x-source": "rust/crates/tks-history/src/graph.rs:479"
+    },
+    "kinds": {
+      "$ref": "../common.schema.json#/$defs/any",
+      "x-source": "rust/crates/tks-history/src/graph.rs:367"
+    },
+    "include_staged": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "mentions": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "as_of": {
+      "$ref": "../common.schema.json#/$defs/any",
+      "x-source": "rust/crates/tks-history/src/graph.rs:469"
+    },
+    "max_nodes": {
+      "$ref": "../common.schema.json#/$defs/loose_int",
+      "x-source": "rust/crates/tks-history/src/graph.rs:481"
+    }
+  },
+  "required": [
+    "entity"
+  ],
+  "additionalProperties": false
+}

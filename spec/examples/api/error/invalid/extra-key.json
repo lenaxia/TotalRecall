@@ -1,0 +1,15 @@
+{
+  "code": "INVALID_REQUEST",
+  "message": "unknown request key(s): colour",
+  "retryable": false,
+  "retry_after_seconds": null,
+  "issues": [],
+  "docs": null,
+  "details": {
+    "path": "colour",
+    "unknown": [
+      "colour"
+    ]
+  },
+  "status": 400
+}

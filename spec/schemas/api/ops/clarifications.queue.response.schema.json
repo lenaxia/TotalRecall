@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/clarifications.queue.response.schema.json",
+  "title": "clarifications.queue result",
+  "description": "Ranked groups of unknown names (facade shape). Top-level keys as the code writes them (one json! literal). 4 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1292",
+  "x-operation": "clarifications.queue",
+  "x-inferred": false,
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "type_guess": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "impact": {
+            "type": "number"
+          },
+          "docs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "facts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "facts_alone": {},
+          "owners": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "subjects": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entity_id": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number"
+                },
+                "band": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reasons": {
+                  "type": "array"
+                }
+              },
+              "required": [
+                "entity_id",
+                "score",
+                "band",
+                "reasons"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "quote": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "doc": {},
+                "source": {}
+              },
+              "required": [
+                "quote",
+                "doc",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "members",
+          "type_guess",
+          "impact",
+          "docs",
+          "facts",
+          "facts_alone",
+          "owners",
+          "subjects",
+          "suggestions",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "next_cursor": {
+      "type": "null"
+    },
+    "totals": {
+      "type": "object",
+      "properties": {
+        "clarification_groups": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "contested_slots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "type_conflicts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "auto_review": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale_decisions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "held_facts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "clarification_groups",
+        "contested_slots",
+        "type_conflicts",
+        "auto_review",
+        "stale_decisions",
+        "held_facts"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "items",
+    "next_cursor",
+    "totals"
+  ],
+  "additionalProperties": false
+}

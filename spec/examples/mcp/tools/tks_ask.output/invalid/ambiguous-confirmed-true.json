@@ -1,0 +1,14 @@
+{
+ "status": "AMBIGUOUS_SUBJECT",
+ "slot": "Ada|owns",
+ "confirmed": true,
+ "unconfirmed": [],
+ "subject_resolution": {
+  "surface": "Ada",
+  "entity_id": null,
+  "name": null,
+  "how": "ambiguous"
+ },
+ "candidates": [],
+ "note": "'Ada' names 2 entities; ask again with one entity_id"
+}

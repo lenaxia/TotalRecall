@@ -1,0 +1,38 @@
+{
+  "chunks": 0,
+  "created": false,
+  "document": {
+    "date": "2030-11-20",
+    "doc_id": "doc_d42fea1ca8affc44023a68e9",
+    "external_key": "design/beacon",
+    "fidelity": "DESIGN_DOC",
+    "flags": [],
+    "possible_hr": false,
+    "revision": 2,
+    "state": "active",
+    "title": null
+  },
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_4040f5cf4b292730",
+    "idempotency_key": "conf-0011",
+    "replayed": false
+  },
+  "revision_changed": true,
+  "revision_diff": {
+    "answers_reused": 0,
+    "chunks": {
+      "changed": 1,
+      "new": 0,
+      "removed": 0,
+      "total": 1,
+      "unchanged": 0
+    },
+    "previous_revision": 1,
+    "revision": 2,
+    "state_seeded": true,
+    "text_sha256": "9f3774cf17bbd2596c7d12c0b3264279695c01d74ddd9b2744f04a3980e4b4c0",
+    "unchanged": false,
+    "warnings": []
+  }
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "extensions": [
+      "poc.answer_group",
+      "poc.apply_response",
+      "poc.harvest",
+      "poc.ingest_doc",
+      "poc.pending",
+      "poc.promote",
+      "poc.prune_idempotency",
+      "poc.resolve_clarification"
+    ],
+    "implementation": "tks-rust",
+    "limits": {
+      "document_chars": 1048576,
+      "idempotency_key": [
+        8,
+        128
+      ],
+      "request_bytes": 2097152
+    },
+    "ontology_version": 5,
+    "operations": [
+      "clarifications.apply_pack",
+      "clarifications.pack",
+      "commitments.asks",
+      "commitments.query",
+      "documents.diff",
+      "documents.flag",
+      "documents.get",
+      "documents.list",
+      "documents.put",
+      "documents.revisions",
+      "facts.history",
+      "facts.search",
+      "tasks.get",
+      "tasks.heartbeat",
+      "tasks.next",
+      "tasks.plan",
+      "tasks.reconcile",
+      "tasks.release",
+      "tasks.requeue",
+      "tasks.status",
+      "tasks.submit",
+      "workspace.capabilities"
+    ],
+    "poc_shaped": [
+      "auto.revert",
+      "auto.run",
+      "clarifications.queue",
+      "clarifications.undo",
+      "entities.alias_remove",
+      "entities.get",
+      "entities.retype",
+      "entities.search",
+      "entities.split",
+      "facts.ask",
+      "facts.dismiss",
+      "facts.query",
+      "facts.restore",
+      "facts.timeline",
+      "graph.export",
+      "graph.neighbourhood",
+      "graph.path",
+      "registry.events",
+      "registry.undo",
+      "workspace.stats"
+    ],
+    "spec_version": "1.0.0-draft.1",
+    "storage_schema_version": 6,
+    "supported_majors": [
+      1
+    ],
+    "work_item_kinds": [
+      "categorize_document",
+      "extract_chunk",
+      "review_chunk",
+      "extract_relations",
+      "extract_links"
+    ]
+  }
+]

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_entities.output.schema.json",
+  "title": "tks_entities structuredContent",
+  "description": "The entities.search result, unchanged: the query text and the entities it may refer to, best first (by how: id, name, alias, first_name, likely_variant, possible_variant; then score, documents, id), at most `limit` (default 10, at most 50). When the workspace has provisional entities (an anchors sidecar with the policy on) and some match, `provisional` lists them (tks-anchors/src/lib.rs:791). Absent when the tool fails.",
+  "x-source": "rust/crates/tks-history/src/entity.rs:1847",
+  "x-operation": "entities.search",
+  "x-profiles": [
+    "full"
+  ],
+  "type": "object",
+  "properties": {
+    "query": {
+      "description": "the `text` argument as given",
+      "type": "string"
+    },
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entity": {
+            "type": "object",
+            "properties": {
+              "entity_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "definition": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "entity_id",
+              "type",
+              "name",
+              "definition"
+            ],
+            "additionalProperties": false
+          },
+          "how": {
+            "enum": [
+              "id",
+              "name",
+              "alias",
+              "first_name",
+              "likely_variant",
+              "possible_variant"
+            ]
+          },
+          "score": {
+            "type": "number"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10
+          },
+          "provenance_note": {
+            "description": "the registry provenance note of the entity, or null",
+            "type": [
+              "string",
+              "object",
+              "null"
+            ]
+          },
+          "docs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "entity",
+          "how",
+          "score",
+          "reasons",
+          "provenance_note",
+          "docs"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 50
+    },
+    "provisional": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": true,
+        "x-reason": "a provisional-entity match built by the anchors crate (tks-anchors/src/lib.rs, Pending::matches); not pinned here"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "query",
+    "matches"
+  ],
+  "additionalProperties": false
+}

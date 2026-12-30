@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/config/pull_sources.schema.json",
+  "title": "config/pull_sources.json",
+  "description": "The workspace's source list and the shared pull settings. A missing file is {}. The base reads `sources`, `design_inbox` and `owner_login`, and fills `skip_sender_patterns` and `owner_addresses` with defaults; every other top-level key is free for adapters (they read this file from `--config`).",
+  "x-source": "rust/crates/tks-pull/src/fetch.rs:64",
+  "type": "object",
+  "properties": {
+    "sources": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "../adapter/common.schema.json#/$defs/source_name"
+          },
+          "kind": {
+            "$ref": "../adapter/common.schema.json#/$defs/source_kind"
+          },
+          "adapter": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "drop_folder"
+                  }
+                },
+                "additionalProperties": true,
+                "x-extensible": true,
+                "x-reason": "other keys are ignored",
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "command"
+                  },
+                  "argv": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Program and leading arguments; a leading `~/` in the program is expanded."
+                  },
+                  "timeout_seconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "list and fetch timeout (overrides both keys below); not hello."
+                  },
+                  "hello_timeout_seconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 30
+                  },
+                  "list_timeout_seconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 900
+                  },
+                  "fetch_timeout_seconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 300
+                  }
+                },
+                "additionalProperties": true,
+                "x-extensible": true,
+                "x-reason": "other adapter keys are ignored (adapter.rs:104)",
+                "required": [
+                  "type",
+                  "argv"
+                ]
+              }
+            ]
+          },
+          "window": {
+            "enum": [
+              "day",
+              "time"
+            ],
+            "description": "`day`: `--since` is a date (default for email and meeting_summary); `time`: an ISO time."
+          },
+          "label": {
+            "type": "string",
+            "description": "What one document is, in the digest (default per kind)."
+          },
+          "pulled": {
+            "type": "boolean",
+            "description": "Named in the digest when silent (default true for a command adapter, false for a drop folder)."
+          },
+          "add_kind": {
+            "$ref": "../adapter/common.schema.json#/$defs/add_kind",
+            "description": "`tks add --kind` of its documents (default `design` for a drop folder; none for an adapter)."
+          },
+          "header_source": {
+            "$ref": "../adapter/common.schema.json#/$defs/short_word",
+            "description": "Drop folder: the `Source:` line of its documents."
+          },
+          "name_prefix": {
+            "$ref": "../adapter/common.schema.json#/$defs/name_prefix",
+            "description": "The doc-id prefix the digest uses; a drop folder's documents also get it as file prefix."
+          },
+          "folder": {
+            "type": "string",
+            "description": "Drop folder: its directory (default `design_inbox`, else ~/tks-inbox/design)."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "kind",
+          "adapter"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "properties": {
+                    "type": {
+                      "const": "drop_folder"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": true,
+                  "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+                }
+              },
+              "required": [
+                "adapter"
+              ],
+              "additionalProperties": true,
+              "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+            },
+            "then": {
+              "properties": {
+                "kind": {
+                  "const": "design_doc"
+                }
+              },
+              "additionalProperties": true,
+              "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+            }
+          }
+        ],
+        "x-unique-key": "name"
+      },
+      "description": "The run's sources, in report order. Absent or null: one drop folder `design`. Names are unique."
+    },
+    "design_inbox": {
+      "type": "string",
+      "description": "The drop folder's directory when a source names no `folder`."
+    },
+    "owner_login": {
+      "type": "string",
+      "description": "`From:` of a drop-folder file without a `From:` header."
+    },
+    "skip_sender_patterns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Defaulted by load_sources; not read by the base."
+    },
+    "owner_addresses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Defaulted to []; not read by the base."
+    },
+    "skip_mail_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "Python regular expression, `re.search`, case-sensitive."
+          },
+          "sender": {
+            "type": "string",
+            "description": "Every sender must match."
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "other keys are ignored",
+        "required": [
+          "subject"
+        ]
+      },
+      "description": "Parsed only by `fetch::drop_rules`, which the base never calls."
+    },
+    "skip_ticket_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Python regular expression, `re.search`, case-sensitive."
+          },
+          "sender": {
+            "type": "string",
+            "description": "Every sender must match."
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "other keys are ignored",
+        "required": [
+          "title"
+        ]
+      },
+      "description": "As skip_mail_rules."
+    }
+  },
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "the adapters' own keys live here too (decision ADP-D6)"
+}

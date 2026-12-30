@@ -1,0 +1,19 @@
+{
+  "entity_id": "lantern",
+  "new_entity_id": 123,
+  "name": "Lantern Two",
+  "type": "Project",
+  "aliases": [
+    "L2"
+  ],
+  "reason": "two projects share the name",
+  "idempotency_key": "ex-2030-0001",
+  "evidence": [
+    {
+      "quote": "Lantern Two is a separate project.",
+      "doc_id": "doc_3f2a9c1e0b7d4a6f8e5c2b19"
+    }
+  ],
+  "dry_run": true,
+  "allow_unspecific": false
+}

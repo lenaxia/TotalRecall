@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_my_asks.output.schema.json",
+  "title": "tks_my_asks output (structuredContent)",
+  "description": "structuredContent of a tks_my_asks call: the commitments.asks result unchanged: what other people asked the person (default the workspace owner) to do, one row per ask (copies collapsed), banded against as_of, one page of at most limit rows within a byte budget. Keys from a fixed list (view.rs:1592-1613); overdue_older only when some overdue ask is more than 30 days late. Absent when the client negotiated a protocol older than 2025-06-18 or the call failed (BAD_REQUEST when person is missing and the workspace has no owner).",
+  "x-source": "rust/crates/tks-asks/src/view.rs:1618",
+  "x-profiles": [
+    "daily",
+    "owner",
+    "full"
+  ],
+  "x-operation": "commitments.asks",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "person",
+    "as_of",
+    "asks",
+    "counts",
+    "total",
+    "collapsed",
+    "truncated",
+    "next_cursor",
+    "offset",
+    "own",
+    "listed"
+  ],
+  "properties": {
+    "person": {
+      "type": "string",
+      "description": "the person asked for, else the workspace owner's entity id"
+    },
+    "as_of": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "the request's as_of, else the workspace's today"
+    },
+    "asks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ask"
+      },
+      "maxItems": 200
+    },
+    "counts": {
+      "type": "object",
+      "description": "asks per band before the listing filter: every band of BANDS, plus waiting with include_waiting",
+      "additionalProperties": false,
+      "required": [
+        "overdue",
+        "lapsed",
+        "due_soon",
+        "upcoming",
+        "undated",
+        "answered",
+        "involves",
+        "stale",
+        "done"
+      ],
+      "properties": {
+        "overdue": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lapsed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "due_soon": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "upcoming": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "undated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "involves": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "waiting": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "only with include_waiting"
+        }
+      }
+    },
+    "overdue_older": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "only when > 0: listed overdue asks due more than 30 days before as_of"
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "asks in the listed bands"
+    },
+    "collapsed": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "duplicate records folded into the listed asks (sum of their copies)"
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "next_cursor": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^o[0-9]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "own": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "the person's own open action items among the asks"
+    },
+    "listed": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/band"
+      },
+      "description": "the bands total counts, in listing order (AC-4)"
+    }
+  },
+  "$defs": {
+    "band": {
+      "enum": [
+        "overdue",
+        "lapsed",
+        "due_soon",
+        "upcoming",
+        "undated",
+        "answered",
+        "involves",
+        "waiting",
+        "stale",
+        "done"
+      ]
+    },
+    "nstr": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ask": {
+      "type": "object",
+      "description": "one ask: the newest record of a group of copies (my_asks.rs view_all, page drops observed_at and cuts text to 300 and quote to 400 characters)",
+      "x-source": "rust/crates/tks-asks/src/my_asks.rs:543",
+      "additionalProperties": true,
+      "x-reason": "the band rules (my_asks/band.rs) and the evidence derivation (tks-asks evidence) add conditional keys (closure, lapsed, involves, progress, conditional, stored_status, ...) whose inner shapes vary; the keys pinned here are the ones the code always writes and the conditional ones named in view_all / band.rs",
+      "required": [
+        "rec_id",
+        "kind",
+        "status",
+        "text",
+        "quote",
+        "due",
+        "due_end",
+        "due_display",
+        "due_confidence",
+        "role",
+        "asked_by",
+        "source",
+        "band",
+        "days",
+        "copies"
+      ],
+      "properties": {
+        "rec_id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/nstr"
+        },
+        "status": {
+          "$ref": "#/$defs/nstr"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 300,
+          "description": "cut to 300 characters (ending ...)"
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 400,
+          "description": "cut to 400 characters (ending ...)"
+        },
+        "due": {
+          "$ref": "#/$defs/nstr"
+        },
+        "due_end": {
+          "$ref": "#/$defs/nstr"
+        },
+        "due_display": {
+          "$ref": "#/$defs/nstr"
+        },
+        "due_confidence": {
+          "$ref": "#/$defs/nstr"
+        },
+        "role": {
+          "enum": [
+            "owner",
+            "addressee",
+            "own",
+            "waiting"
+          ],
+          "description": "owner: the person owns it; addressee: addressed to the person; own: the person's own action item; waiting: someone else's action the person requested (include_waiting)"
+        },
+        "asked_by": {
+          "$ref": "#/$defs/nstr",
+          "description": "who asked (stated_by, else the asker rule); null for the person's own rows and waiting rows"
+        },
+        "owner": {
+          "$ref": "#/$defs/nstr",
+          "description": "waiting rows only: the owner surface the person waits on"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "doc_id",
+            "title",
+            "date"
+          ],
+          "properties": {
+            "doc_id": {
+              "$ref": "#/$defs/nstr"
+            },
+            "title": {
+              "$ref": "#/$defs/nstr"
+            },
+            "date": {
+              "$ref": "#/$defs/nstr"
+            }
+          }
+        },
+        "band": {
+          "$ref": "#/$defs/band"
+        },
+        "days": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "day count between as_of and due as the band rule computes it; null when undated"
+        },
+        "copies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "description": "rec_ids of the duplicate records folded into this ask (the first 20)"
+        },
+        "copies_more": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "only when copies was cut at 20"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "only when a copy's document has flags"
+        },
+        "closure": {
+          "type": "object",
+          "additionalProperties": true,
+          "x-reason": "several derivation rules (thread, later record, meeting) build it",
+          "properties": {}
+        },
+        "stored_status": {
+          "type": "string",
+          "description": "set when a stored done status is reopened by the view"
+        },
+        "conditional": {
+          "const": true
+        },
+        "involves": {
+          "description": "band involves: why the ask only involves the person"
+        },
+        "progress": {
+          "description": "a later message reports progress"
+        },
+        "lapsed": {
+          "description": "band lapsed: the short-horizon window that passed"
+        }
+      }
+    }
+  }
+}

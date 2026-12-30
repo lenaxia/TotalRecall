@@ -1,0 +1,11 @@
+{
+  "text": "Lantern",
+  "docs": 5,
+  "per_doc": 0,
+  "include_unconfirmed": true,
+  "since": "2030-01-01",
+  "until": "2030-12-31",
+  "compact": true,
+  "as_of": "2030-06-30",
+  "history": true
+}

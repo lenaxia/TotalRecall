@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/facts.restore.request.schema.json",
+  "title": "facts.restore request",
+  "description": "Withdraw the dismissal of a claim. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; mutating: idempotency_key is required (Dispatcher.require_keys, on by default) and `actor` is accepted.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:433",
+  "x-operation": "facts.restore",
+  "x-mutating": true,
+  "x-shape": "poc",
+  "type": "object",
+  "properties": {
+    "claim_key": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string",
+          "x-source": "rust/crates/tks-review/src/ops.rs:336"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "reason": {
+      "$ref": "../common.schema.json#/$defs/ignored",
+      "x-source": "rust/crates/tks-review/src/ops.rs:328"
+    },
+    "idempotency_key": {
+      "$ref": "../common.schema.json#/$defs/idempotency_key"
+    },
+    "actor": {
+      "$ref": "../common.schema.json#/$defs/actor_any"
+    }
+  },
+  "required": [
+    "claim_key",
+    "idempotency_key"
+  ],
+  "additionalProperties": false
+}

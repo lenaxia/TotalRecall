@@ -1,0 +1,61 @@
+{
+  "as_of": null,
+  "current_revision": 2,
+  "doc_id": "doc_d42fea1ca8affc44023a68e9",
+  "document_revision": {
+    "date": "2030-11-20",
+    "passages": [
+      {
+        "heading": "Beacon Relay plan",
+        "text": ""
+      },
+      {
+        "heading": "Scope",
+        "text": "The Beacon Relay replaces the manual valves. Ivo Marsh owns the Beacon Relay."
+      },
+      {
+        "heading": "Dates",
+        "text": "Beacon Relay GA moves to 2031-01-15."
+      }
+    ],
+    "revision": 2,
+    "rows": [
+      {
+        "id": "1f6b36a505a75d67fe4752de",
+        "kind": "fact",
+        "object": "2031-01-15",
+        "predicate": "target_date",
+        "quote": "Beacon Relay GA moves to 2031-01-15.",
+        "revision": 2,
+        "subject": "beacon"
+      },
+      {
+        "id": "37c9dad2292136d4c46e0885",
+        "kind": "fact",
+        "object": "beacon",
+        "predicate": "owns",
+        "quote": "Ivo Marsh owns the Beacon Relay.",
+        "revision": 2,
+        "subject": "ivo"
+      },
+      {
+        "due": null,
+        "id": "e734d7c549a97c62",
+        "kind": "record",
+        "owner": null,
+        "quote": "Rollout starts with row 4 of the Lantern.",
+        "record_kind": "action",
+        "revision": 2,
+        "status": "open",
+        "text": "start rollout with row 4"
+      }
+    ],
+    "rows_total": 3
+  },
+  "entity": {
+    "entity_id": "beacon",
+    "name": "Beacon Relay"
+  },
+  "page": "revision",
+  "query": "Beacon Relay"
+}

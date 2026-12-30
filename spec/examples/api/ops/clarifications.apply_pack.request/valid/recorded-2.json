@@ -1,0 +1,14 @@
+{
+  "answers": [
+    {
+      "choice": "Apply the proposed correction",
+      "id": "m0"
+    },
+    {
+      "id": "m1",
+      "other": "status: done; due: 2030-12-01"
+    }
+  ],
+  "index": [],
+  "idempotency_key": "ex-2030-0003"
+}

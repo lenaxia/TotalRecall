@@ -1,0 +1,83 @@
+[
+  {
+    "counts": {
+      "co_mentions": 0,
+      "confirmed": 3,
+      "edges": 3,
+      "nodes": 3,
+      "quotes_withheld": 0,
+      "staged": 0
+    },
+    "edges": [
+      {
+        "confirmed": true,
+        "evidence": [
+          {
+            "doc_date": "2030-11-02",
+            "doc_id": "doc_372eec13d861e6f205331989",
+            "fact_id": "28b556d52d2dc1faae7ec49a",
+            "mode": "OBSERVATION",
+            "quote": "Ivo Marsh owns the Beacon Relay."
+          }
+        ],
+        "layer": "fact",
+        "predicate": "owns",
+        "source": "ivo",
+        "status": "confirmed",
+        "target": "beacon"
+      },
+      {
+        "confirmed": true,
+        "evidence": [
+          {
+            "doc_date": "2030-11-02",
+            "doc_id": "doc_372eec13d861e6f205331989",
+            "fact_id": "f7b41611b6e5270c8f2321b1",
+            "mode": "OBSERVATION",
+            "quote": "The Beacon Relay is part of the Lantern."
+          }
+        ],
+        "layer": "fact",
+        "predicate": "part_of",
+        "source": "beacon",
+        "status": "confirmed",
+        "target": "lantern"
+      },
+      {
+        "confirmed": true,
+        "evidence": [
+          {
+            "doc_date": "2030-11-02",
+            "doc_id": "doc_372eec13d861e6f205331989",
+            "fact_id": "cc9998314c4cae579670de52",
+            "mode": "OBSERVATION",
+            "quote": "The Lantern depends on the Beacon Relay."
+          }
+        ],
+        "layer": "fact",
+        "predicate": "depends_on",
+        "source": "lantern",
+        "status": "confirmed",
+        "target": "beacon"
+      }
+    ],
+    "format": "json",
+    "nodes": [
+      {
+        "entity_id": "beacon",
+        "name": "Beacon Relay",
+        "type": "Service"
+      },
+      {
+        "entity_id": "lantern",
+        "name": "Lantern",
+        "type": "Project"
+      },
+      {
+        "entity_id": "ivo",
+        "name": "Ivo Marsh",
+        "type": "Person"
+      }
+    ]
+  }
+]

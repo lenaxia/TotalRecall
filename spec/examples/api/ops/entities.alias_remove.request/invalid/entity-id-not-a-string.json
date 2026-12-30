@@ -1,0 +1,9 @@
+{
+  "entity_id": 123,
+  "aliases": [
+    "L2"
+  ],
+  "reason": "the alias belongs to another team",
+  "idempotency_key": "ex-2030-0001",
+  "dry_run": true
+}

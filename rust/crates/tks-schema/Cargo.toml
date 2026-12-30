@@ -1,0 +1,15 @@
+[package]
+name = "tks-schema"
+description = "The JSON Schema 2020-12 subset the TKS spec uses (the port of spec/tools/minischema.py), and a reader of the published schema files under spec/schemas/ that resolves their relative references, so tests validate what the code really produces."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tks-core = { workspace = true }
+tks-dates = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

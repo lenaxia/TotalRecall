@@ -816,6 +816,7 @@ dependencies = [
  "tks-ontology",
  "tks-passes",
  "tks-review",
+ "tks-schema",
  "tks-store",
  "tks-tasks",
  "tks-textnorm",
@@ -844,6 +845,7 @@ dependencies = [
  "tks-dates",
  "tks-l1",
  "tks-recall",
+ "tks-schema",
  "tks-sdk",
  "tks-textnorm",
 ]
@@ -930,6 +932,7 @@ dependencies = [
  "tempfile",
  "tks-core",
  "tks-dates",
+ "tks-schema",
  "tks-site",
  "tks-store",
  "tks-textnorm",
@@ -1002,6 +1005,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "tks-schema"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "tks-core",
+ "tks-dates",
+]
+
+[[package]]
 name = "tks-sdk"
 version = "0.1.0"
 dependencies = [
@@ -1035,6 +1047,7 @@ dependencies = [
  "regex",
  "serde_json",
  "tempfile",
+ "tks-schema",
 ]
 
 [[package]]
@@ -1146,6 +1159,7 @@ dependencies = [
  "tks-core",
  "tks-dates",
  "tks-registry",
+ "tks-schema",
  "tks-store",
  "tks-textnorm",
 ]

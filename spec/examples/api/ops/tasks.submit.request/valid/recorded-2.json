@@ -1,0 +1,9 @@
+{
+  "lease_id": "placeholder-00000000",
+  "response": {
+    "facts": [],
+    "sentences_checked": 99
+  },
+  "work_item_id": "placeholder-00000000",
+  "idempotency_key": "ex-2030-0003"
+}

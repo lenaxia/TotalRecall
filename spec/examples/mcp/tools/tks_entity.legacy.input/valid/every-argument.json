@@ -1,0 +1,8 @@
+{
+  "entity_id": "ent_lantern",
+  "surface": "Ada Brook",
+  "as_of": "lantern",
+  "include_unconfirmed": true,
+  "compact": true,
+  "limits": {}
+}

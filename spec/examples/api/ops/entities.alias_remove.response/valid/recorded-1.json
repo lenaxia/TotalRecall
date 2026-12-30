@@ -1,0 +1,43 @@
+{
+  "dry_run": true,
+  "event": {
+    "actor": null,
+    "aliases": [
+      "tquill"
+    ],
+    "basis": "agent_suggestion",
+    "decided_at": "2030-12-09T09:00:00Z",
+    "entity_id": "tess",
+    "flagged": true,
+    "reason": "not her login",
+    "removal_id": "alias_remove-0872efe547a32e3494e31f7c",
+    "rule": {
+      "guard": "alias_guard",
+      "reasons": {
+        "tquill": null
+      },
+      "word_sources": [
+        "/usr/share/hunspell/en_US.dic"
+      ]
+    },
+    "status": "alias_remove",
+    "unbound": {
+      "commitments": [],
+      "staged": []
+    }
+  },
+  "missing": [],
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_f5ca62edd8dad005",
+    "idempotency_key": "conf-0008",
+    "replayed": false
+  },
+  "removed": [
+    "tquill"
+  ],
+  "unbound": {
+    "commitments": [],
+    "staged": []
+  }
+}

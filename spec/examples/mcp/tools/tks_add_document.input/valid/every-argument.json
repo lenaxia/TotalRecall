@@ -1,0 +1,11 @@
+{
+  "external_key": "notes/2030-05-14-lantern.md",
+  "text": "lantern rollout",
+  "fidelity": "DESIGN_DOC",
+  "date": "2030-05-14",
+  "title": "Lantern weekly",
+  "flags": [
+    "possible_hr"
+  ],
+  "idempotency_key": "mcp-example-key-0001"
+}

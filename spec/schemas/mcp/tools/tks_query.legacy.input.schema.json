@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_query.legacy.input.schema.json",
+  "title": "tks_query arguments (legacy)",
+  "description": "The arguments of the proof-of-concept tool `tks_query` (operation `facts.query`) in the legacy and all profiles, as data/legacy-tools.json states them (compiled in unchanged). `limit` 50 and `include` \"doc\" are added unless given (ArgMap::QueryDefaults). A separate variant because the daily-family `tks_query` has a different schema under the same name.",
+  "x-source": "rust/crates/tks-mcp/data/legacy-tools.json",
+  "x-profiles": [
+    "legacy",
+    "all"
+  ],
+  "x-operation": "facts.query",
+  "x-annotations": [],
+  "x-tool-description": "Everything known about an entity (name, alias, first name), an unresolved surface, or a free-text phrase: facts and commitments. Confirmed rows carry confirmed:true; staged facts come back confirmed:false with staged_status, reason, flags, endpoint surfaces, quote and match (alias|likely_variant|entity|surface|quote) + match_score. Commitments with an unresolved owner/subject carry owner_confirmed:false and the matcher's suggestion.",
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "predicate": {
+      "type": "string"
+    },
+    "doc": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "only rows from this document: an id, title words, or a list of them (union)"
+    },
+    "include": {
+      "type": "string",
+      "default": "doc",
+      "description": "'doc' (default) adds doc_title / doc_date / doc_kind to every row; '' = bare rows"
+    },
+    "include_unconfirmed": {
+      "type": "boolean",
+      "default": true,
+      "description": "false = clean-only view (confirmed facts; fully resolved commitments)"
+    },
+    "include_weak": {
+      "type": "boolean",
+      "default": false,
+      "description": "also admit possible_variant matches (0.60-0.85)"
+    },
+    "include_history": {
+      "type": "boolean",
+      "default": false,
+      "description": "also return rows a newer document revision withdrew (their quote is gone from the current text); they carry revision / older_revision / withdrawn_in_revision"
+    },
+    "compact": {
+      "type": "boolean",
+      "default": false,
+      "description": "drop the verbatim quotes from every row (list / count only)"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "additionalProperties": true,
+  "x-reason": "the legacy schema states no additionalProperties, so the server's validator accepts unknown arguments and passes them to the operation (no UA-1 refusal)"
+}

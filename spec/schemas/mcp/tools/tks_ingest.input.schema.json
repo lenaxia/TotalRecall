@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_ingest.input.schema.json",
+  "title": "tks_ingest arguments (legacy)",
+  "description": "The arguments of the proof-of-concept tool `tks_ingest` (operation `poc.ingest_doc`) in the legacy and all profiles, as data/legacy-tools.json states them (compiled in unchanged). A call without `idempotency_key` gets a derived one.",
+  "x-source": "rust/crates/tks-mcp/data/legacy-tools.json",
+  "x-profiles": [
+    "legacy",
+    "all"
+  ],
+  "x-operation": "poc.ingest_doc",
+  "x-annotations": [],
+  "x-tool-description": "Queue a document for fact extraction. Returns the extraction prompt (run it through any LLM, then tks_apply) and any pending questions.",
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "date": {
+      "type": "string"
+    },
+    "doc_type": {
+      "type": "string"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+      "description": "optional: without one, a key is derived from the tool name and the arguments"
+    }
+  },
+  "required": [
+    "text",
+    "source",
+    "date"
+  ],
+  "additionalProperties": true,
+  "x-reason": "the legacy schema states no additionalProperties, so the server's validator accepts unknown arguments and passes them to the operation (no UA-1 refusal)"
+}

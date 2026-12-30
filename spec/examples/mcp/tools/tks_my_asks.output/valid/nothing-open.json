@@ -1,0 +1,28 @@
+{
+ "person": "ada",
+ "as_of": "2031-01-10",
+ "asks": [],
+ "counts": {
+  "overdue": 0,
+  "lapsed": 0,
+  "due_soon": 0,
+  "upcoming": 0,
+  "undated": 0,
+  "answered": 0,
+  "involves": 0,
+  "stale": 0,
+  "done": 0
+ },
+ "total": 0,
+ "listed": [
+  "overdue",
+  "due_soon",
+  "upcoming",
+  "undated"
+ ],
+ "collapsed": 0,
+ "truncated": false,
+ "next_cursor": null,
+ "offset": 0,
+ "own": 0
+}

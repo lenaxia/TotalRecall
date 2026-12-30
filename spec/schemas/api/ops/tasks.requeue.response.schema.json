@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/tasks.requeue.response.schema.json",
+  "title": "tasks.requeue result",
+  "description": "Put a work item back in the queue. Inferred from 3 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. A mutating call with an idempotency_key also carries `receipt`. 3 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:178",
+  "x-operation": "tasks.requeue",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "attempts": {
+      "type": "integer"
+    },
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
+    },
+    "state": {
+      "type": "string"
+    },
+    "work_item_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "attempts",
+    "state",
+    "work_item_id"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

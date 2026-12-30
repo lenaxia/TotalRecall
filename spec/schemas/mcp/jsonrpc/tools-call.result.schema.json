@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/jsonrpc/tools-call.result.schema.json",
+  "title": "tools/call success response",
+  "description": "The answer to a successful `tools/call`. At protocol 2025-06-18: one text block (a short rendering, at most 2000 characters for most tools and for every mutating tool the compact JSON result cut to 2000; tks_recall up to 12000, lean tks_search up to 8000; a cut text ends with an ellipsis) plus `structuredContent` (the operation result, the recall index or the lean search rows; absent when the result is not a JSON object). For an older protocol: the text block alone, holding the whole result as JSON (indent 1, not cut). `isError` is never set: a failed call is a JSON-RPC error (error.schema.json).",
+  "x-source": "rust/crates/tks-mcp/src/server.rs:286",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "jsonrpc",
+    "id",
+    "result"
+  ],
+  "properties": {
+    "jsonrpc": {
+      "const": "2.0"
+    },
+    "id": {
+      "description": "the request's `id`, copied unchanged (any JSON value; null when the request had none)",
+      "x-source": "rust/crates/tks-mcp/src/server.rs:323"
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "content"
+      ],
+      "properties": {
+        "content": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/text_block"
+          }
+        },
+        "structuredContent": {
+          "type": "object",
+          "description": "per tool: schemas/mcp/tools/<tool>.output.schema.json"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "text"
+      ],
+      "properties": {
+        "type": {
+          "const": "text"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

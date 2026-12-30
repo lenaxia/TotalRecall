@@ -1,0 +1,34 @@
+{
+ "query": "lantern launch",
+ "total": 45,
+ "offset": 20,
+ "truncated": true,
+ "relaxed": true,
+ "next_offset": 22,
+ "rows": [
+  {
+   "kind": "staged",
+   "id": "11aa22bb33cc44dd55ee66ff",
+   "doc_id": "doc_0a1b2c3d4e5f60718293a4b5",
+   "date": "2030-04-02",
+   "text": "lantern launch slips",
+   "predicate": "status",
+   "flags": [
+    "unconfirmed"
+   ]
+  },
+  {
+   "kind": "commitment",
+   "id": "ab12cd34ef56ab78",
+   "doc_id": "doc_0a1b2c3d4e5f60718293a4b5",
+   "date": "2030-04-02",
+   "text": "announce the launch",
+   "record_kind": "event",
+   "stated_by": "Tess Quill",
+   "flags": []
+  }
+ ],
+ "docs": {
+  "doc_0a1b2c3d4e5f60718293a4b5": "Lantern plan"
+ }
+}

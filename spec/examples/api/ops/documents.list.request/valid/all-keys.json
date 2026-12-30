@@ -1,0 +1,17 @@
+{
+  "title": "lantern",
+  "date_from": "2030-01-01",
+  "date_to": "2031-12-31",
+  "kind": "STT_SUMMARY",
+  "fidelity": "STT_SUMMARY",
+  "source_type": "meeting",
+  "possible_hr": false,
+  "flags_any": [
+    "draft"
+  ],
+  "with_rows": true,
+  "state": "active",
+  "limit": 20,
+  "cursor": "o20",
+  "offset": 0
+}

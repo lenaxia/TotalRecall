@@ -1,0 +1,13 @@
+{
+  "code": "INVALID_REQUEST",
+  "retryable": false,
+  "retry_after_seconds": null,
+  "issues": [],
+  "docs": null,
+  "details": {
+    "path": "colour",
+    "unknown": [
+      "colour"
+    ]
+  }
+}

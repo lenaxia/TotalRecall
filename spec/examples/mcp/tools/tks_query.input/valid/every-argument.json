@@ -1,0 +1,8 @@
+{
+  "text": "lantern rollout",
+  "predicate": "uses",
+  "doc": "lantern",
+  "include_unconfirmed": true,
+  "limit": 10,
+  "compact": true
+}

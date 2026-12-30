@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/graph.neighbourhood.response.schema.json",
+  "title": "graph.neighbourhood result",
+  "description": "The graph around one entity. Inferred from 6 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. 6 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:377",
+  "x-operation": "graph.neighbourhood",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "counts": {
+      "type": "object",
+      "properties": {
+        "co_mentions": {
+          "type": "integer"
+        },
+        "confirmed": {
+          "type": "integer"
+        },
+        "edges": {
+          "type": "integer"
+        },
+        "nodes": {
+          "type": "integer"
+        },
+        "staged": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "co_mentions",
+        "confirmed",
+        "edges",
+        "nodes",
+        "staged"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "depth": {
+      "type": "integer"
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "confirmed": {
+            "type": "boolean"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "evidence_count": {
+            "type": "integer"
+          },
+          "layer": {
+            "type": "string"
+          },
+          "predicate": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "source_name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "target_name": {
+            "type": "string"
+          },
+          "doc_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "docs": {
+            "type": "integer"
+          },
+          "fact": {
+            "type": "boolean"
+          },
+          "score": {
+            "type": "number"
+          },
+          "weight": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "entity": {
+      "type": "object",
+      "properties": {
+        "entity_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity_id",
+        "name",
+        "type"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "distance": {
+            "type": "integer"
+          },
+          "entity_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "as_of": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "counts",
+    "depth",
+    "edges",
+    "entity",
+    "nodes",
+    "truncated"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

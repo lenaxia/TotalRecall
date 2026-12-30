@@ -1,0 +1,20 @@
+{
+ "kind": "slack",
+ "external_key": "sl-C0LANTERN1-1897546531.090109",
+ "date": "2030-02-18",
+ "channel": "#lantern",
+ "url": "https://chat.example.com/a/1",
+ "messages": [
+  {
+   "sender": "Quill, Tess <tess@example.com>",
+   "at": "2030-02-18T14:02:11-08:00",
+   "text": "can we ship Friday?"
+  },
+  {
+   "sender": "deploy-bot",
+   "at": "2030-02-18T14:03:00-08:00",
+   "text": "build 91 green",
+   "label": "bot"
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+  "lease": {
+    "max_attempts": 0
+  },
+  "privacy": {
+    "blocked_flags": [
+      "a",
+      "b"
+    ],
+    "keep_text": false
+  }
+}

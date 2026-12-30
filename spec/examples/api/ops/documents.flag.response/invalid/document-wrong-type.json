@@ -1,0 +1,13 @@
+{
+  "document": [
+    "not",
+    "an",
+    "object"
+  ],
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_24c69836b56a68c1",
+    "idempotency_key": "conf-0009",
+    "replayed": false
+  }
+}

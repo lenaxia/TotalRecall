@@ -1,5 +1,5 @@
 //! `tks/ask.py`: fold one slot and answer (`RESOLVED` | `CONTESTED` | `ONLY_EVIDENCE` | `DECOMPOSED` | `SET` | `NO_EVIDENCE`), then list
-//! the unconfirmed (staged) rows next to the answer and, for a recency-first predicate, every known value (`values`, docs/INTERFACE.md 9.4b).
+//! the unconfirmed (staged) rows next to the answer and, for a recency-first predicate, every known value (`values`, docs/api.md).
 //!
 //! The entry point is [`answer_with_unconfirmed`]; [`answer`], [`answer_set`], [`answer_set_forward`] and [`answer_via_object`] are the
 //! four folds it chooses from. A [`Scope`] is the reference's `DocScopedStore`: a read-only view of the store in which only the facts

@@ -1,0 +1,15 @@
+{
+ "candidates": [
+  {
+   "key": "k",
+   "last": null,
+   "title": "x"
+  }
+ ],
+ "truncated": false,
+ "listed": true,
+ "listed_last": "2030-03-04T17:15:00Z",
+ "dropped_by_list": {
+  "automated_sender": 3
+ }
+}

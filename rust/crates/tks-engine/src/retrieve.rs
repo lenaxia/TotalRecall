@@ -1,5 +1,5 @@
 //! `tks/retrieve.py`: retrieval over confirmed AND unconfirmed knowledge (`query` = `retrieve.search`, the unconfirmed rows of an `ask`),
-//! the ordered `values` of a recency-first slot (docs/INTERFACE.md 9.4b, D97) and the slot groups of a `query` / `search` result.
+//! the ordered `values` of a recency-first slot (docs/api.md, D97) and the slot groups of a `query` / `search` result.
 //!
 //! Rows are the unified fact rows of [`crate::read::fact_row`] (a `facts` row is `confirmed: true`, a `staged_facts` row `confirmed: false`),
 //! linked to the query by [`Retriever::match_endpoint`]. Every result is an ordered JSON value (insertion order of the reference).

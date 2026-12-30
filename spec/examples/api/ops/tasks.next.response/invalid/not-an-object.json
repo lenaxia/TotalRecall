@@ -1,0 +1,12 @@
+[
+  {
+    "empty_reason": "all_leased",
+    "items": [],
+    "receipt": {
+      "at": "2030-12-09T09:00:00Z",
+      "audit_id": "aud_358b002466095f34",
+      "idempotency_key": "conf-0013",
+      "replayed": false
+    }
+  }
+]

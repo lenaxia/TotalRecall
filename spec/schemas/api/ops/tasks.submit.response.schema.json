@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/tasks.submit.response.schema.json",
+  "title": "tasks.submit result",
+  "description": "Submit the answer of a leased work item. Inferred from 6 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. A mutating call with an idempotency_key also carries `receipt`. 6 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:162",
+  "x-operation": "tasks.submit",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "accepted": {
+      "type": "boolean"
+    },
+    "attempts_left": {
+      "type": "integer"
+    },
+    "attempts_used": {
+      "type": "integer"
+    },
+    "effects": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "properties": {
+        "clarifications_opened": {
+          "type": "integer"
+        },
+        "entities_proposed": {
+          "type": "integer"
+        },
+        "facts_staged": {
+          "type": "integer"
+        },
+        "facts_stored": {
+          "type": "integer"
+        },
+        "records_stored": {
+          "type": "integer"
+        },
+        "terms_recorded": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "clarifications_opened",
+        "entities_proposed",
+        "facts_staged",
+        "facts_stored",
+        "records_stored",
+        "terms_recorded"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "allowed_values": {
+                "type": "null"
+              },
+              "instruction": {
+                "type": "string"
+              },
+              "suggested_value": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "next_work_item_ids": {
+      "type": "array"
+    },
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
+    },
+    "state": {
+      "type": "string"
+    },
+    "warnings": {
+      "type": "array"
+    },
+    "work_item_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "accepted",
+    "attempts_left",
+    "attempts_used",
+    "effects",
+    "issues",
+    "next_work_item_ids",
+    "state",
+    "warnings",
+    "work_item_id"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

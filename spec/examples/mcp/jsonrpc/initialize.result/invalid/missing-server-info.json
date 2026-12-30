@@ -1,0 +1,13 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {
+      "tools": {
+        "listChanged": false
+      }
+    },
+    "instructions": "TKS: a personal knowledge store of facts, commitments and entities from documents; every answer carries its quote. Start a question with tks_recall: it runs several searches and returns cited evidence. Then read the full text (tks_document with include_text) of the 3 to 5 most relevant documents, always including the newest one on the topic, and answer every part of the question (facts, decisions, dates, owners, reasons, current status), newest state first. Before calling an item open, overdue or absent, read the newest document on it and the later rows on it (tks_recall `later`, or tks_search with `since`). Give a `doc` filter only for a document the question names. For one slot's value and how it changed, read the `answer` of tks_recall (the newest value, then every value with when it was stated). Keep tks_recall's default limit (its page is sized by bytes, and a smaller limit is raised). A question that asks for a list, several items, an owner, a date, what changed or about several sources: read every group of the page and its `newest status` lines, then read the next page (tks_recall with the page's `cursor`) or call tks_recall again for each subject or document a part of the question names (`also matched` lists documents that did not fit); a row marked [closed by ...], [updated by ...] or [newer state in ...] is not the current state, and a `later on <object>` line or mark is other news of that object, not that row's state, and an `other item:` line is another item's row; a document diff shows only what changed, so read that document's other rows for what still stands. When nothing on point comes back, say \"not found\" and what you searched; do not state that a fact does not exist."
+  }
+}

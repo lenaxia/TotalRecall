@@ -1,0 +1,12 @@
+{
+  "slot": "Atlantis|owns",
+  "status": "NO_EVIDENCE",
+  "subject_resolution": {
+    "entity_id": null,
+    "how": "as_given",
+    "name": null,
+    "surface": "Atlantis"
+  },
+  "unconfirmed": [],
+  "values": []
+}

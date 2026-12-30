@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_stats.output.schema.json",
+  "title": "tks_stats output (structuredContent)",
+  "description": "structuredContent of a tks_stats call: the workspace.stats result unchanged, five counts built from a fixed key list: confirmed facts, open staged facts, entities, pending clarifications and contested slots. Absent only when the client negotiated a protocol older than 2025-06-18 (the JSON then travels as the text block alone) or the call failed.",
+  "x-source": "rust/crates/tks-engine/src/facade.rs:504",
+  "x-profiles": ["full"],
+  "x-operation": "workspace.stats",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["facts", "staged", "entities", "pending", "contested"],
+  "properties": {
+    "facts": {"type": "integer", "minimum": 0, "description": "every row of the facts table"},
+    "staged": {"type": "integer", "minimum": 0, "description": "staged facts with status open"},
+    "entities": {"type": "integer", "minimum": 0, "description": "every registry entity"},
+    "pending": {"type": "integer", "minimum": 0, "description": "pending clarification questions (Tks::pending)"},
+    "contested": {"type": "integer", "minimum": 0, "description": "contested slots (Tks::contested)"}
+  }
+}

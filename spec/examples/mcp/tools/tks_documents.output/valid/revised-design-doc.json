@@ -1,0 +1,33 @@
+{
+ "items": [
+  {
+   "doc_id": "doc_0000000000000000000000b1",
+   "title": "Orchard API design",
+   "date": "2031-02-14",
+   "date_basis": "created-modified-midpoint",
+   "created": "2031-02-01",
+   "modified": "2031-02-27",
+   "kind": "DESIGN_DOC",
+   "fidelity": "DESIGN_DOC",
+   "source_type": null,
+   "age": null,
+   "flags": [
+    "draft"
+   ],
+   "possible_hr": false,
+   "revision": 3,
+   "state": "active",
+   "in_manifest": true,
+   "counts": {
+    "facts": 4,
+    "staged": 1,
+    "commitments": 0
+   }
+  }
+ ],
+ "total": 1,
+ "limit_applied": 50,
+ "offset": 0,
+ "truncated": false,
+ "next_cursor": null
+}

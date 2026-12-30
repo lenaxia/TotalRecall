@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/clarifications.queue.request.schema.json",
+  "title": "clarifications.queue request",
+  "description": "Ranked groups of unknown names (facade shape). Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:408",
+  "x-operation": "clarifications.queue",
+  "x-mutating": false,
+  "x-shape": "poc",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "$ref": "../common.schema.json#/$defs/loose_text",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1268"
+    },
+    "min_docs": {
+      "$ref": "../common.schema.json#/$defs/int_ge0_or_null",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1267"
+    },
+    "limit": {
+      "$ref": "../common.schema.json#/$defs/limit_1_200",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1242"
+    },
+    "offset": {
+      "$ref": "../common.schema.json#/$defs/int_ge0_or_null",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1267"
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

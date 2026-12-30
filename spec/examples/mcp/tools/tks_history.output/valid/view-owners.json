@@ -1,0 +1,35 @@
+{
+  "as_of": null,
+  "changes": [
+    {
+      "subject": "lantern",
+      "subject_name": "Lantern",
+      "old": "ada",
+      "new": "ivo",
+      "changed_on": "2030-10-15",
+      "stated_on": "2030-10-15",
+      "doc_id": "doc_dd39",
+      "doc_title": "Lantern weekly",
+      "quote": "Ivo Marsh now owns Lantern.",
+      "fact_id": "f8ee1",
+      "old_since": "2030-10-01",
+      "confirmed": true,
+      "old_name": "Ada Brook",
+      "new_name": "Ivo Marsh"
+    }
+  ],
+  "counts": {
+    "subjects": 1
+  },
+  "offset": 0,
+  "predicate": "owner",
+  "since": null,
+  "subject": {
+    "entity_id": "lantern",
+    "name": "Lantern"
+  },
+  "total": 1,
+  "truncated": false,
+  "until": null,
+  "view": "owner_history"
+}

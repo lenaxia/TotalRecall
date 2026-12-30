@@ -1,0 +1,13 @@
+{
+ "ids": [
+  "TKT-0099"
+ ],
+ "phrases": [],
+ "subjects": [
+  "^Personal:"
+ ],
+ "topics": {
+  "miner": "xmrig"
+ },
+ "secrets": {}
+}

@@ -1,0 +1,12 @@
+{
+  "person": "ada",
+  "as_of": "2030-06-30",
+  "include_done": false,
+  "include_stale": false,
+  "include_own": true,
+  "include_involved": false,
+  "include_lapsed": false,
+  "include_waiting": true,
+  "limit": 20,
+  "max_bytes": 12000
+}

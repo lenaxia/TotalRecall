@@ -1,0 +1,47 @@
+{
+  "matches": [
+    {
+      "entity": {
+        "entity_id": "lantern",
+        "type": "Project",
+        "name": "Lantern",
+        "definition": "The relay rollout at example.org"
+      },
+      "how": "id",
+      "score": 1.0,
+      "reasons": [
+        "the text is the entity id"
+      ],
+      "provenance_note": null,
+      "docs": 4
+    },
+    {
+      "docs": 1,
+      "entity": {
+        "definition": null,
+        "entity_id": "ivo",
+        "name": "Ivo Marsh",
+        "type": "Person"
+      },
+      "how": "first_name",
+      "provenance_note": null,
+      "reasons": [
+        "spelling similarity 1.00 [Marsh, Ivo]",
+        "prefix of the other form",
+        "first name of 'Marsh, Ivo'",
+        "all words of 'rask' appear in the other form"
+      ],
+      "score": 0.84
+    }
+  ],
+  "query": "Marsh",
+  "provisional": [
+    {
+      "entity": {
+        "entity_id": "anchor:term:lamp-grid",
+        "name": "lamp grid"
+      },
+      "how": "provisional_name"
+    }
+  ]
+}

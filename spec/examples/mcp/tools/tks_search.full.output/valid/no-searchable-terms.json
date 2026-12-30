@@ -1,0 +1,20 @@
+{
+ "query": "the and of",
+ "parsed": {
+  "units": [],
+  "excluded": []
+ },
+ "match": "auto",
+ "relaxed": false,
+ "total": 0,
+ "total_complete": 0,
+ "limit_applied": 20,
+ "offset": 0,
+ "truncated": false,
+ "rows": [],
+ "index": {
+  "stamp": "5f1c2a90",
+  "rows": 812
+ },
+ "note": "no searchable terms (only stop words, exclusions or punctuation)"
+}

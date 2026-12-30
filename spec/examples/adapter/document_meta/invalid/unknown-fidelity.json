@@ -1,0 +1,13 @@
+{
+ "kind": "design_doc",
+ "external_key": "https://docs.example.org/d/lantern-v2",
+ "title": "Lantern v2",
+ "date": "2031-01-12",
+ "body_html": "<h1>Lantern v2</h1><p>Ada owns the rollout.</p>",
+ "header_source": "wikiplus",
+ "name_prefix": "wp",
+ "flags": [
+  "draft"
+ ],
+ "fidelity": "GOLD"
+}

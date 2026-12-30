@@ -1,0 +1,113 @@
+{
+ "query": "lantern target -beta",
+ "parsed": {
+  "units": [
+   {
+    "text": "lantern",
+    "alternatives": [
+     [
+      "lantern"
+     ]
+    ]
+   },
+   {
+    "text": "target",
+    "alternatives": [
+     [
+      "target"
+     ],
+     [
+      "goal"
+     ]
+    ]
+   }
+  ],
+  "excluded": [
+   "beta"
+  ]
+ },
+ "match": "all",
+ "relaxed": false,
+ "total": 2,
+ "total_complete": 1,
+ "limit_applied": 5,
+ "offset": 0,
+ "truncated": false,
+ "rows": [
+  {
+   "kind": "passage",
+   "id": "doc_1b2c3d4e5f60718293a4b5c6@40",
+   "doc_id": "doc_1b2c3d4e5f60718293a4b5c6",
+   "doc_date": "2030-05-01",
+   "doc_title": "Lantern weekly",
+   "text": "lantern target moved",
+   "derived": "text_fallback"
+  },
+  {
+   "kind": "fact",
+   "id": "c0ffee00aa11bb22cc33dd44",
+   "score": 1.2,
+   "doc_id": "doc_0a1b2c3d4e5f60718293a4b5",
+   "doc_title": "Lantern plan",
+   "doc_date": "2030-04-02",
+   "doc_kind": "DESIGN_DOC",
+   "date": "2030-04-02",
+   "text": "lantern target_date 2030-06-30",
+   "summary": "lantern target_date 2030-06-30",
+   "confirmed": true,
+   "flags": [],
+   "matched": {
+    "units": [
+     "lantern",
+     "target"
+    ],
+    "via_registry": [],
+    "via_entity": [
+     "lantern"
+    ]
+   },
+   "subject": "lantern",
+   "predicate": "target_date",
+   "object": "2030-06-30",
+   "revision": 2,
+   "older_revision": false,
+   "complete": true,
+   "also": [
+    {
+     "kind": "fact",
+     "id": "d0ffee00aa11bb22cc33dd45",
+     "doc_id": "doc_2c3d4e5f60718293a4b5c6d7",
+     "date": "2030-03-01",
+     "summary": "lantern target_date 2030-06-30"
+    }
+   ],
+   "also_count": 1,
+   "doc_ids": [
+    "doc_0a1b2c3d4e5f60718293a4b5",
+    "doc_2c3d4e5f60718293a4b5c6d7"
+   ]
+  }
+ ],
+ "index": {
+  "stamp": "5f1c2a90",
+  "rows": 812
+ },
+ "collapsed": 1,
+ "text_fallback": 1,
+ "slot_values": [
+  {
+   "slot": "lantern|target_date",
+   "subject": "lantern",
+   "subject_name": "Lantern",
+   "predicate": "target_date",
+   "status": "RESOLVED",
+   "answer": "2030-06-30",
+   "values": [
+    {
+     "value": "2030-06-30",
+     "role": "current"
+    }
+   ]
+  }
+ ]
+}

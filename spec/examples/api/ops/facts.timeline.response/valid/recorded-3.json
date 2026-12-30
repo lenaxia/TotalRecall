@@ -1,0 +1,72 @@
+{
+  "as_of": "2030-10-05",
+  "counts": {
+    "documents": 1,
+    "records": 2,
+    "values": 3
+  },
+  "documents": [
+    {
+      "date": "2030-10-01",
+      "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+      "kind": "STT_SUMMARY",
+      "records": [
+        {
+          "due": "2030-10-10",
+          "kind": "action",
+          "owner": "tess",
+          "rec_id": "3bb9d963733c6f81",
+          "status": "open",
+          "text": "send the Lantern budget"
+        },
+        {
+          "due": null,
+          "kind": "decision",
+          "owner": null,
+          "rec_id": "210e91de893069d7",
+          "status": "done",
+          "text": "use copper nets"
+        }
+      ],
+      "records_total": 2,
+      "title": "Lantern weekly",
+      "values": [
+        {
+          "confirmed": true,
+          "doc_date": "2030-10-01",
+          "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+          "doc_title": "Lantern weekly",
+          "fact_id": "282117859e0c40cfb9cce85b",
+          "mode": "OBSERVATION",
+          "predicate": "target_date",
+          "role": "current",
+          "subject": "lantern",
+          "valid_from": "2030-10-01",
+          "value": "2030-11-15"
+        }
+      ]
+    }
+  ],
+  "entity": {
+    "entity_id": "lantern",
+    "name": "Lantern"
+  },
+  "headline": "3 target_date values; current 2030-11-15 (doc_f588f13b5f4a2497666d7410 2030-11-01, current)",
+  "query": "lantern",
+  "truncated": false,
+  "values": [
+    {
+      "confirmed": true,
+      "doc_date": "2030-10-01",
+      "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+      "doc_title": "Lantern weekly",
+      "fact_id": "282117859e0c40cfb9cce85b",
+      "mode": "OBSERVATION",
+      "predicate": "target_date",
+      "role": "current",
+      "subject": "lantern",
+      "valid_from": "2030-10-01",
+      "value": "2030-11-15"
+    }
+  ]
+}

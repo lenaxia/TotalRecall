@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/error.schema.json",
+  "title": "error envelope",
+  "description": "What every surface (the dispatcher, HTTP, the SDK) returns for a failed call: all seven properties, always present. `message` is never empty (the code when the message is) and cut at 500 characters; `retryable` is the registry flag of the code; `docs` is always null today; `details` is an object or null; `issues` lists ValidationIssue objects (empty for request errors). HTTP sends it with the code's status and, when retry_after_seconds > 0, a Retry-After header.",
+  "x-source": "rust/crates/tks-l1/src/error.rs:57",
+  "type": "object",
+  "properties": {
+    "code": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/error_code"
+        },
+        {
+          "const": "TRANSPORT"
+        }
+      ],
+      "description": "a registry code; TRANSPORT only in an SDK client's own error (the call did not reach the server or its answer was unreadable), never on the wire"
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "retry_after_seconds": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/validation_issue"
+      }
+    },
+    "docs": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "details": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/details"
+        }
+      ]
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "retryable",
+    "retry_after_seconds",
+    "issues",
+    "docs",
+    "details"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "details": {
+      "description": "Free-form context. Keys the code sets: `path` (the offending request key, dispatcher and package c), `field` (the same, from the read views), `unknown` (sorted unknown keys), `operation`, `pending`, `idempotency_key`, `doc_id`, `event_id`, `decision_id`, `audit_id`, `fix` (a hint text).",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "unknown": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "operation": {
+          "type": "string"
+        },
+        "pending": {
+          "type": "string"
+        },
+        "idempotency_key": {
+          "type": "string"
+        },
+        "fix": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "each failure adds its own context keys"
+    }
+  }
+}

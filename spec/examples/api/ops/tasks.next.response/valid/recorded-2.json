@@ -1,0 +1,16 @@
+{
+  "empty_reason": "all_leased",
+  "items": [],
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_dbfe0eeace420b3c",
+    "idempotency_key": "conf-0006",
+    "replayed": false
+  },
+  "waiting": [
+    {
+      "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "reason": "all_leased"
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/tasks.get.response.schema.json",
+  "title": "tasks.get result",
+  "description": "One work item; its prompt only with include_prompt. Inferred from 2 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. 2 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:129",
+  "x-operation": "tasks.get",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "work_item": {
+      "type": "object",
+      "properties": {
+        "attempts": {
+          "type": "integer"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "depends_on": {
+          "type": "array"
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "inputs": {
+          "type": "object",
+          "properties": {
+            "chunk": {
+              "type": "null"
+            },
+            "doc_id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "string"
+            },
+            "stage": {
+              "type": "string"
+            },
+            "step": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true,
+          "x-extensible": true,
+          "x-reason": "shape inferred from recorded results; other paths may add keys"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "lease": {
+          "type": "object",
+          "properties": {
+            "acquired_at": {
+              "type": "string"
+            },
+            "expires_at": {
+              "type": "string"
+            },
+            "extensions": {
+              "type": "integer"
+            },
+            "heartbeat_at": {
+              "type": "null"
+            },
+            "lease_id": {
+              "type": "string"
+            },
+            "work_item_id": {
+              "type": "string"
+            },
+            "worker_id": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true,
+          "x-extensible": true,
+          "x-reason": "shape inferred from recorded results; other paths may add keys"
+        },
+        "max_attempts": {
+          "type": "integer"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "prompt": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "chars": {
+              "type": "integer"
+            },
+            "estimated_tokens": {
+              "type": "integer"
+            },
+            "text": {
+              "type": "string"
+            },
+            "untrusted_spans": {
+              "type": "array"
+            }
+          },
+          "additionalProperties": true,
+          "x-extensible": true,
+          "x-reason": "shape inferred from recorded results; other paths may add keys"
+        },
+        "response_schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "version": {
+              "type": "integer"
+            }
+          },
+          "additionalProperties": true,
+          "x-extensible": true,
+          "x-reason": "shape inferred from recorded results; other paths may add keys"
+        },
+        "state": {
+          "type": "string"
+        },
+        "state_digest": {
+          "type": "string"
+        },
+        "step_token": {
+          "type": "string"
+        },
+        "template_id": {
+          "type": "string"
+        },
+        "template_version": {
+          "type": "integer"
+        },
+        "work_item_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "attempts",
+        "created_at",
+        "depends_on",
+        "doc_id",
+        "inputs",
+        "kind",
+        "lease",
+        "max_attempts",
+        "priority",
+        "prompt",
+        "response_schema",
+        "state",
+        "state_digest",
+        "step_token",
+        "template_id",
+        "template_version",
+        "work_item_id"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    }
+  },
+  "required": [
+    "work_item"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

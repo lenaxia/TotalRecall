@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/adapter/error.schema.json",
+  "title": "error message",
+  "description": "Ends any request. The first error line wins over the exit code and every other message. `code` must be one of the six codes; a missing or unknown code is a protocol error (AP-2). `refused` and `failed` are handled alike.",
+  "x-source": "rust/crates/tks-pull/src/adapter.rs:403",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "error"
+    },
+    "code": {
+      "$ref": "common.schema.json#/$defs/error_code"
+    },
+    "message": {
+      "type": "string",
+      "description": "Shown to the person (any value is printed as text)."
+    }
+  },
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "other keys are ignored",
+  "required": [
+    "type",
+    "code"
+  ]
+}

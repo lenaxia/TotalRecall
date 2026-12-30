@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/adapter/candidate.schema.json",
+  "title": "candidate message",
+  "description": "One item of a listing. `key` and `last` are checked by the client; every other field is passed to the agent deciding what to take and is otherwise unread, except `channel` (a per_channel source). `type` is removed and `handled` is overwritten by the run.",
+  "x-source": "rust/crates/tks-pull/src/adapter.rs:318",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "candidate"
+    },
+    "key": {
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/one_line"
+        }
+      ],
+      "description": "The item's key: passed back as `fetch --key`. Should be unique in the listing (not checked)."
+    },
+    "last": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "common.schema.json#/$defs/iso_time"
+        }
+      ],
+      "description": "The item's last activity, or null when unknown. Required (AP-1)."
+    },
+    "title": {
+      "type": "string"
+    },
+    "senders": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "string"
+    },
+    "preview": {
+      "type": "string"
+    },
+    "channel": {
+      "type": "string",
+      "description": "A per_channel source: the channel the item belongs to (a key of the summary's `channels`)."
+    },
+    "handled": {
+      "description": "Reserved: overwritten by the run (true when this run already decided the key)."
+    }
+  },
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "display fields are free",
+  "required": [
+    "type",
+    "key",
+    "last"
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_review_answer.input.schema.json",
+  "title": "tks_review_answer arguments",
+  "description": "The arguments of `tks_review_answer` (operation `clarifications.apply_pack`) in the owner, full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602. A call without `idempotency_key` gets one derived from the tool name and the arguments (`mcp-` + 40 hex of SHA-256), so the same call twice is one write.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:438",
+  "x-profiles": [
+    "owner",
+    "full"
+  ],
+  "x-operation": "clarifications.apply_pack",
+  "x-annotations": [
+    "idempotentHint"
+  ],
+  "x-tool-description": "Answer review questions: answers [{id, choice (a choice label), other}] and the index entries of those ids from tks_review_next.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "index": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^\\S(.*\\S)?$"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true
+          },
+          "head": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^\\S(.*\\S)?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type_guess": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "answer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                }
+              },
+              "required": [
+                "label",
+                "answer"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "id",
+          "members",
+          "head",
+          "type_guess",
+          "choices"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 200
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "choice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "other": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "maxItems": 200
+    },
+    "dry_run": {
+      "type": "boolean",
+      "description": "report what would happen"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+      "description": "optional; derived from the call when absent"
+    }
+  },
+  "required": [
+    "index",
+    "answers"
+  ]
+}

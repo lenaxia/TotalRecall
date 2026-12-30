@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/documents.revisions.request.schema.json",
+  "title": "documents.revisions request",
+  "description": "Every revision of a document, oldest first, with hashes and chunk counts. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:83",
+  "x-operation": "documents.revisions",
+  "x-mutating": false,
+  "x-shape": "spec",
+  "type": "object",
+  "properties": {
+    "doc_id": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string",
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1894"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "include_text": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    }
+  },
+  "required": [
+    "doc_id"
+  ],
+  "additionalProperties": false
+}

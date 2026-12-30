@@ -1,0 +1,5 @@
+{
+  "claim_key": 123,
+  "idempotency_key": "ex-2030-0001",
+  "reason": "dismissed by mistake"
+}

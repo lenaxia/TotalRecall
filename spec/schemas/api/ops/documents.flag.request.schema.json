@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/documents.flag.request.schema.json",
+  "title": "documents.flag request",
+  "description": "Add or remove document flags (sensitive, draft, generated; possible_hr is accepted and dropped). Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; mutating: idempotency_key is required (Dispatcher.require_keys, on by default) and `actor` is accepted.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:113",
+  "x-operation": "documents.flag",
+  "x-mutating": true,
+  "x-shape": "spec",
+  "type": "object",
+  "properties": {
+    "doc_id": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string",
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1959"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "add": {
+      "$ref": "../common.schema.json#/$defs/doc_flags",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1957"
+    },
+    "remove": {
+      "$ref": "../common.schema.json#/$defs/doc_flags",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1958"
+    },
+    "idempotency_key": {
+      "$ref": "../common.schema.json#/$defs/idempotency_key"
+    },
+    "actor": {
+      "$ref": "../common.schema.json#/$defs/actor_any"
+    }
+  },
+  "required": [
+    "doc_id",
+    "idempotency_key"
+  ],
+  "additionalProperties": false
+}

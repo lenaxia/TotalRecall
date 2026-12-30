@@ -1,0 +1,8 @@
+{
+  "exclude_doc_ids": [
+    "doc_000000000000000000000000"
+  ],
+  "max_items": 3,
+  "worker": "w1",
+  "idempotency_key": "ex-2030-0003"
+}

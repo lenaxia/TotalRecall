@@ -1,0 +1,35 @@
+{
+  "event": {
+    "actor": null,
+    "aliases": [
+      "LT"
+    ],
+    "basis": "agent_suggestion",
+    "decided_at": "2030-12-09T09:00:00Z",
+    "entity_id": "lantern",
+    "evidence": [],
+    "flagged": true,
+    "kind": "Project",
+    "name": "Lantern Nets",
+    "new_entity_id": "lantern-nets",
+    "reason": "two things",
+    "split_id": "split-58a782792bec1c020a056afb",
+    "status": "split"
+  },
+  "moved": [
+    "LT"
+  ],
+  "note": "commitment and staged rows whose surface is a moved alias now name lantern-nets; 0 confirmed fact(s) still name lantern (a fact id hashes its subject, so it is never rewritten): the next replay of the stored answers (rebuild-db, or a reconcile) binds them by their surface",
+  "rebind_needed": true,
+  "rebound": {
+    "commitments": 0,
+    "staged": 0
+  },
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_5a65ca81dc694892",
+    "idempotency_key": "conf-0015",
+    "replayed": false
+  },
+  "split_id": "split-58a782792bec1c020a056afb"
+}

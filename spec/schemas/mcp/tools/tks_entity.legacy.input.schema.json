@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_entity.legacy.input.schema.json",
+  "title": "tks_entity arguments (legacy)",
+  "description": "The arguments of the proof-of-concept tool `tks_entity` (operation `entities.get`) in the legacy and all profiles, as data/legacy-tools.json states them (compiled in unchanged). A separate variant because the daily-family `tks_entity` has a different schema under the same name.",
+  "x-source": "rust/crates/tks-mcp/data/legacy-tools.json",
+  "x-profiles": [
+    "legacy",
+    "all"
+  ],
+  "x-operation": "entities.get",
+  "x-annotations": [],
+  "x-tool-description": "The page of one entity (person, team, service, project): identity and aliases, owns / owned-by and other relations (staged ones marked confirmed=false), open actions it owes (soonest due first), decisions, risks / blockers, the timeline of its status / target_date values, and every document that links it (strongest first) with what it says; deduplicated, bounded, each row with its quote. Give entity_id or surface (a name, alias, login or `Last, First`).",
+  "type": "object",
+  "properties": {
+    "entity_id": {
+      "type": "string"
+    },
+    "surface": {
+      "type": "string"
+    },
+    "as_of": {
+      "type": "string"
+    },
+    "include_unconfirmed": {
+      "type": "boolean",
+      "default": true
+    },
+    "compact": {
+      "type": "boolean"
+    },
+    "limits": {
+      "type": "object",
+      "description": "per-section caps: relations, actions, decisions, risks, timeline, documents"
+    }
+  },
+  "additionalProperties": true,
+  "x-reason": "the legacy schema states no additionalProperties, so the server's validator accepts unknown arguments and passes them to the operation (no UA-1 refusal)"
+}

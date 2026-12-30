@@ -1,0 +1,11 @@
+{
+ "version": 1,
+ "anchor_patterns": [
+  {
+   "kind": "lab",
+   "entity_type": "Project",
+   "pattern": "lab-([0-9]+)",
+   "name": ""
+  }
+ ]
+}

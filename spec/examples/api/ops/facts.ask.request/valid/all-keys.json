@@ -1,0 +1,12 @@
+{
+  "subject": "lantern",
+  "predicate": "owns",
+  "as_of": "2030-06-30",
+  "via_object": false,
+  "include_unconfirmed": true,
+  "include_weak": false,
+  "doc": "lantern weekly",
+  "compact": true,
+  "include_history": false,
+  "revision": 1
+}

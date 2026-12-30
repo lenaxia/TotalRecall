@@ -12,6 +12,7 @@ tks-textnorm = { workspace = true }
 tks-sdk = { workspace = true }
 tks-l1 = { workspace = true }
 tks-dates = { workspace = true }
+tks-schema = { workspace = true }
 tks-recall = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
@@ -21,6 +22,7 @@ serde_json = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }
+tks-schema = { workspace = true }
 tks-core = { workspace = true }
 
 [lints]

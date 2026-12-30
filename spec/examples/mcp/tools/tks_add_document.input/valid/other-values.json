@@ -1,0 +1,9 @@
+{
+  "external_key": "https://wiki.example.com/orchard-api/plan",
+  "text": "orchard-api migration",
+  "fidelity": "RAW_TRANSCRIPT",
+  "date": "2031-02-03",
+  "flags": [
+    "sensitive"
+  ]
+}

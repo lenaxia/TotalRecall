@@ -1,0 +1,22 @@
+{
+ "type": "hello",
+ "protocol": "tks-source/1",
+ "adapter": "orchard-chat",
+ "version": "0.4",
+ "sources": [
+  {
+   "name": "chat",
+   "kinds": [
+    "slack"
+   ],
+   "marks": "per_channel",
+   "until": true
+  },
+  {
+   "name": "desk",
+   "kinds": [
+    "ticket"
+   ]
+  }
+ ]
+}

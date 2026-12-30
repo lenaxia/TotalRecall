@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/tasks.reconcile.response.schema.json",
+  "title": "tasks.reconcile result",
+  "description": "Merge the accepted steps of documents into the store (pass 4) and run auto-promotion. Top-level keys as the code writes them (one json! literal). A mutating call with an idempotency_key also carries `receipt`. 16 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:2054",
+  "x-operation": "tasks.reconcile",
+  "x-inferred": false,
+  "type": "object",
+  "properties": {
+    "dry_run": {
+      "const": true
+    },
+    "documents": {
+      "type": "array",
+      "description": "dry_run: the plan per document"
+    },
+    "documents_reconciled": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "facts_stored": {
+      "type": "integer"
+    },
+    "facts_staged": {
+      "type": "integer"
+    },
+    "records_stored": {
+      "type": "integer"
+    },
+    "records_merged": {
+      "type": "integer"
+    },
+    "derived_facts": {
+      "type": "integer"
+    },
+    "clarifications_opened": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "owners_unverified": {
+      "const": 0
+    },
+    "owners_fixed_by_layout": {
+      "const": 0
+    },
+    "auto_decisions": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "const": "error"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "path",
+          "code",
+          "severity",
+          "message",
+          "fix"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
+    }
+  },
+  "required": [
+    "documents_reconciled",
+    "facts_stored",
+    "facts_staged",
+    "records_stored",
+    "records_merged",
+    "derived_facts",
+    "clarifications_opened",
+    "owners_unverified",
+    "owners_fixed_by_layout",
+    "auto_decisions",
+    "issues",
+    "complete"
+  ],
+  "additionalProperties": false
+}

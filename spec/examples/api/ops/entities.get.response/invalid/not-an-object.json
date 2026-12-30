@@ -1,0 +1,52 @@
+[
+  {
+    "actions": [],
+    "actions_as_of": "2030-11-05",
+    "actions_possibly_stale": {
+      "count": 0,
+      "rows": []
+    },
+    "counts": {
+      "actions": 0,
+      "actions_possibly_stale": 0,
+      "decisions": 0,
+      "documents": 0,
+      "records": 0,
+      "related": 0,
+      "relations": 0,
+      "relations_confirmed": 0,
+      "risks": 0,
+      "timeline": 0
+    },
+    "decision_records": [],
+    "decisions": [
+      "split-legacy-1"
+    ],
+    "doc_titles": {},
+    "documents": [],
+    "entity": {
+      "aliases": [
+        "lantern-nets",
+        "LT"
+      ],
+      "definition": null,
+      "entity_id": "lantern-nets",
+      "external_refs": [],
+      "name": "Lantern Nets",
+      "type": "Project"
+    },
+    "fact_counts": {
+      "as_object": 0,
+      "as_subject": 0
+    },
+    "related": [],
+    "relations": [],
+    "resolution": {
+      "how": "id",
+      "surface": "lantern-nets"
+    },
+    "risks": [],
+    "timeline": [],
+    "truncated": []
+  }
+]

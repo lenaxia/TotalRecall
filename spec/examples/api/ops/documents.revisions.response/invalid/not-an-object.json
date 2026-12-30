@@ -1,0 +1,20 @@
+[
+  {
+    "current_revision": 1,
+    "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+    "external_key": "mtg/lantern-1",
+    "revisions": [
+      {
+        "anchor_date": "2030-10-01",
+        "chars": 236,
+        "current": true,
+        "ingested_at": "2030-12-09T09:00:00Z",
+        "raw_sha256": "616c1fc9fd09e5aa0318619d7c61b34f335687c6736f1419519af969aa6aec6b",
+        "revision": 1,
+        "supersedes_revision": null,
+        "text": "Source: meeting-summary\nSubject: Lantern weekly\nDate: 2030-10-01\n\nLantern launch target is 2030-11-15.\n\nAda Brook owns Lantern.\n\nDecision: we will use copper nets for Lantern.\n\nTess Quill will send the Lantern budget by 2030-10-10.\n",
+        "text_sha256": "0ff7383003f14c71c39f1e46c58a7177220b5a31c8905fb2e16ceb2d55a99058"
+      }
+    ]
+  }
+]

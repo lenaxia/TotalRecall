@@ -1,4 +1,4 @@
-//! `tks-l1`: Level 1 as a library (`docs/INTERFACE.md` section 1; the reference is `tks/l1_ops.py`).
+//! `tks-l1`: Level 1 as a library (`docs/api.md`; the reference is `tks/l1_ops.py`).
 //!
 //! A [`Dispatcher`] maps the wire operation names `<group>.<verb>` onto the Rust engine: a JSON object in, a JSON object out, failures as
 //! [`OpError`] whose [`OpError::envelope`] is the spec `Error` object. There is no transport here: the HTTP server, the MCP tools and

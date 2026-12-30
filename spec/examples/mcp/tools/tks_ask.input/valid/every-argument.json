@@ -1,0 +1,10 @@
+{
+  "subject": "lantern",
+  "predicate": "uses",
+  "as_of": "2030-05-14",
+  "via_object": true,
+  "include_unconfirmed": true,
+  "compact": true,
+  "doc": "lantern",
+  "revision": 1
+}

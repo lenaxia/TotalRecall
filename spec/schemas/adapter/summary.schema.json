@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/adapter/summary.schema.json",
+  "title": "summary message",
+  "description": "The last message of a listing (exactly one; nothing but log lines may follow). Every field is kept with the listing. The run sets `candidates`, `listed_last`, and may add to `dropped` (`decided_before`, `over_limit`) and set `truncated`, so an adapter's own values of `candidates` and `listed_last` are overwritten.",
+  "x-source": "rust/crates/tks-pull/src/adapter.rs:340",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "summary"
+    },
+    "dropped": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "x-extensible": true,
+      "description": "reason -> count of items left out before anyone saw them (default {}). Not checked by the client; a value that is not an object is replaced by {} when the run adds its own counts."
+    },
+    "truncated": {
+      "type": "boolean",
+      "default": false,
+      "description": "The adapter stopped its listing early; the mark then moves at most to the newest listed `last`. Read for truthiness."
+    },
+    "channels": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/chat_ts"
+      },
+      "x-extensible": true,
+      "description": "per_channel: channel -> the newest message time listed, as a chat ts (the run ignores a value that is no ts)."
+    },
+    "held": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "per_channel: channels whose mark must not move this run."
+    },
+    "candidates": {
+      "description": "Reserved: replaced by the run with the candidate messages."
+    },
+    "listed_last": {
+      "description": "Reserved: replaced by the run (the newest `last` the mark may move to)."
+    }
+  },
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "any other field is kept with the listing (adapter.rs:344-349)",
+  "required": [
+    "type"
+  ]
+}

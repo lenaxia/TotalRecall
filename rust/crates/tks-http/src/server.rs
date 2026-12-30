@@ -15,7 +15,7 @@ use subtle::ConstantTimeEq;
 use tks_core::ErrorCode;
 use tks_sdk::{Api, TksError};
 
-/// Request body limit (`docs/INTERFACE.md` section 6).
+/// Request body limit (`docs/api.md`).
 pub const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
 /// Response limit.
 pub const MAX_RESPONSE_BYTES: usize = 4 * 1024 * 1024;

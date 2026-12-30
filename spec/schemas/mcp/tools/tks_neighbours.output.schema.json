@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_neighbours.output.schema.json",
+  "title": "tks_neighbours structuredContent",
+  "description": "The graph.neighbourhood result, unchanged: the centre entity, the nodes reached within `depth` hops (with their distance), the edges walked (each with the walked direction and relation), counts and whether the node (max_nodes, default 60) or edge (200) cap cut it. `resolution` appears only when an endpoint resolved as a likely variant, `as_of` only when given. Absent (no structuredContent) when the tool fails: an entity that names no single entity is a NOT_FOUND error.",
+  "x-source": "rust/crates/tks-history/src/graph.rs:477",
+  "x-operation": "graph.neighbourhood",
+  "x-profiles": [
+    "full"
+  ],
+  "type": "object",
+  "properties": {
+    "entity": {
+      "$ref": "#/$defs/node"
+    },
+    "depth": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node_d"
+      },
+      "minItems": 1
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "nodes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "edges": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "confirmed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "staged": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "co_mentions": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "nodes",
+        "edges",
+        "confirmed",
+        "staged",
+        "co_mentions"
+      ],
+      "additionalProperties": false
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "resolution": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/variant_note"
+      },
+      "minItems": 1
+    },
+    "as_of": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "entity",
+    "depth",
+    "nodes",
+    "edges",
+    "counts",
+    "truncated"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "node": {
+      "type": "object",
+      "properties": {
+        "entity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "description": "the registry name, else the entity id",
+          "type": "string"
+        },
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "entity_id",
+        "name",
+        "type"
+      ],
+      "additionalProperties": false,
+      "description": "Graph::node (tks-history/src/graph.rs:167)"
+    },
+    "node_d": {
+      "type": "object",
+      "properties": {
+        "entity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "distance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "entity_id",
+        "name",
+        "type",
+        "distance"
+      ],
+      "additionalProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "predicate": {
+          "type": "string",
+          "minLength": 1,
+          "description": "an entity-valued ontology predicate (uses, owns, reports_to, member_of, replaces, part_of, depends_on, related_to) or co_mention"
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "confirmed",
+            "contested",
+            "staged",
+            "co_mention"
+          ]
+        },
+        "layer": {
+          "enum": [
+            "fact",
+            "co_mention"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "maxItems": 3
+        },
+        "evidence_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "two_cycle",
+              "type_conflict"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "fact": {
+          "const": false
+        },
+        "weight": {
+          "type": "number"
+        },
+        "score": {
+          "type": "number"
+        },
+        "docs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "doc_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_name": {
+          "type": "string"
+        },
+        "target_name": {
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "forward",
+            "inverse"
+          ]
+        },
+        "relation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the predicate read from the walked node: the predicate, or its inverse (owned_by, used_by, members, reports, replaced_by, has_part, needed_by, related_to)"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "predicate",
+        "confirmed",
+        "status",
+        "layer",
+        "evidence",
+        "source_name",
+        "target_name"
+      ],
+      "additionalProperties": false,
+      "description": "a fact, staged or co-mention edge (graph.rs:251, :313, :345) as edge_out (graph.rs:437) shows it; a fact edge has evidence_count, a co-mention edge fact/weight/score/docs/doc_ids and no direction/relation"
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fact_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "possible_hr": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "quote",
+        "doc_id",
+        "doc_date",
+        "doc_title",
+        "fact_id",
+        "mode",
+        "possible_hr"
+      ],
+      "additionalProperties": false,
+      "description": "evidence (tks-history/src/graph.rs:65), at most 3 per edge"
+    },
+    "variant_note": {
+      "type": "object",
+      "properties": {
+        "surface": {
+          "type": "string"
+        },
+        "entity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "how": {
+          "const": "likely_variant"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "surface",
+        "entity_id",
+        "name",
+        "how",
+        "reasons"
+      ],
+      "additionalProperties": false,
+      "description": "resolve_variant (tks-history/src/entity.rs:1072): an endpoint resolved as a likely transcript variant"
+    }
+  }
+}

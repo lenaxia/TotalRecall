@@ -1,0 +1,10 @@
+{
+ "version": 1,
+ "anchor_patterns": [
+  {
+   "kind": "Repo",
+   "entity_type": "Service",
+   "pattern": "/repos/(x)"
+  }
+ ]
+}

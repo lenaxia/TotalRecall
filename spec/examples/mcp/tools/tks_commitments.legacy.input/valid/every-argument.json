@@ -1,0 +1,31 @@
+{
+  "text": "lantern rollout",
+  "kind": [
+    "lantern"
+  ],
+  "status": [
+    "lantern"
+  ],
+  "owner": "Ada Brook",
+  "stated_by": "Ivo Marsh",
+  "subject": "lantern",
+  "for_person": "Tess Quill",
+  "unresolved_owner": true,
+  "has_owner": true,
+  "has_due": true,
+  "due_after": "lantern",
+  "due_before": "lantern",
+  "overdue": true,
+  "as_of": "lantern",
+  "since": "lantern",
+  "until": "lantern",
+  "doc": "lantern",
+  "include_unconfirmed": true,
+  "order": "observed",
+  "group_by": "doc",
+  "with_rows": true,
+  "limit": 10,
+  "offset": 1,
+  "include_history": true,
+  "compact": true
+}

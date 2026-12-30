@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/adapter/decided.schema.json",
+  "title": "the --decided file",
+  "description": "`decided-<source>.json` of the run directory: key -> the `last` (UTC) it was listed with, for candidates one of the 60 newest earlier runs decided (dropped, excluded, not_addressed, skipped, or written without an add error). An adapter that caps its listing should leave these out first; the run removes them anyway (`dropped.decided_before`).",
+  "x-source": "rust/crates/tks-agent/src/daily.rs:722",
+  "type": "object",
+  "x-extensible": true,
+  "additionalProperties": {
+    "$ref": "common.schema.json#/$defs/utc_z"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_neighbours.input.schema.json",
+  "title": "tks_neighbours arguments",
+  "description": "The arguments of `tks_neighbours` (operation `graph.neighbourhood`) in the full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:287",
+  "x-profiles": [
+    "full"
+  ],
+  "x-operation": "graph.neighbourhood",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "What an entity is connected to (owns, uses, member_of, depends_on, ...), every edge with its quotes.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "entity": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "depth": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "kinds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "description": "predicates or inverse names"
+    },
+    "include_staged": {
+      "type": "boolean"
+    },
+    "mentions": {
+      "type": "boolean",
+      "description": "add co-mention suggestions (never facts)"
+    },
+    "as_of": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "max_nodes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500
+    }
+  },
+  "required": [
+    "entity"
+  ]
+}

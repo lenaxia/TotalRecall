@@ -1,0 +1,35 @@
+[
+  {
+    "doc_id": "k1",
+    "ingested": 1,
+    "pending": [
+      {
+        "id": "Lantern Farn",
+        "options": [
+          "alias:<entity_id>",
+          "new:<Type>:<entity_id>",
+          "noise"
+        ],
+        "question": "What is 'Lantern Farn'? (first seen in k1) Possibly 'lantern' (possible_variant, 0.74).",
+        "suggestion": {
+          "band": "possible_variant",
+          "doc_count": 1,
+          "entity_id": "lantern",
+          "reasons": [
+            "spelling similarity 0.88 [Lantern]",
+            "short tokens 'farn' / 'farm' differ: capped at possible_variant"
+          ],
+          "score": 0.74
+        },
+        "type": "unknown_entity"
+      }
+    ],
+    "receipt": {
+      "at": "2030-12-09T09:00:00Z",
+      "audit_id": "aud_d726227b38360320",
+      "idempotency_key": "conf-0001",
+      "replayed": false
+    },
+    "staged": 0
+  }
+]

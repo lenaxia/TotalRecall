@@ -1,0 +1,8 @@
+{
+  "doc_id": "doc_000000000000000000000000",
+  "kinds": [
+    "categorize_document"
+  ],
+  "worker": "w2",
+  "idempotency_key": "ex-2030-0003"
+}

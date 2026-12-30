@@ -1,0 +1,8 @@
+{
+  "idempotency_key": "ex-2030-0001",
+  "doc_ids": [
+    "doc_3f2a9c1e0b7d4a6f8e5c2b19"
+  ],
+  "kinds": "extract_chunk",
+  "priority": 1
+}

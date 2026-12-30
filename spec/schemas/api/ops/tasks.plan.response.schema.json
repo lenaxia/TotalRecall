@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/tasks.plan.response.schema.json",
+  "title": "tasks.plan result",
+  "description": "Create the work items (steps) the named documents still need. Inferred from 81 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. A mutating call with an idempotency_key also carries `receipt`. 81 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:121",
+  "x-operation": "tasks.plan",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "by_kind": {
+      "type": "object",
+      "properties": {
+        "categorize_document": {
+          "type": "integer"
+        },
+        "clarify_group": {
+          "type": "integer"
+        },
+        "derive": {
+          "type": "integer"
+        },
+        "extract_chunk": {
+          "type": "integer"
+        },
+        "extract_links": {
+          "type": "integer"
+        },
+        "extract_relations": {
+          "type": "integer"
+        },
+        "lookup": {
+          "type": "integer"
+        },
+        "review_chunk": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "categorize_document",
+        "clarify_group",
+        "derive",
+        "extract_chunk",
+        "extract_links",
+        "extract_relations",
+        "lookup",
+        "review_chunk"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "created": {
+      "type": "integer"
+    },
+    "existing": {
+      "type": "integer"
+    },
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
+    },
+    "work_item_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "by_kind",
+    "created",
+    "existing",
+    "work_item_ids"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

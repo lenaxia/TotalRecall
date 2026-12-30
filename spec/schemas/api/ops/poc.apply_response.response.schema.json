@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/poc.apply_response.response.schema.json",
+  "title": "poc.apply_response result",
+  "description": "Legacy facade: apply an extraction response to a document. Inferred from 1 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. A mutating call with an idempotency_key also carries `receipt`. 1 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:492",
+  "x-operation": "poc.apply_response",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "doc_id": {
+      "type": "string"
+    },
+    "ingested": {
+      "type": "integer"
+    },
+    "pending": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "question": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": "object",
+            "properties": {
+              "band": {
+                "type": "string"
+              },
+              "doc_count": {
+                "type": "integer"
+              },
+              "entity_id": {
+                "type": "string"
+              },
+              "reasons": {
+                "type": "array"
+              },
+              "score": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
+    },
+    "staged": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "doc_id",
+    "ingested",
+    "pending",
+    "staged"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

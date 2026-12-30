@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/clarifications.pack.request.schema.json",
+  "title": "clarifications.pack request",
+  "description": "Review questions for the top groups plus the index that maps answers back. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:416",
+  "x-operation": "clarifications.pack",
+  "x-mutating": false,
+  "x-shape": "spec",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "$ref": "../common.schema.json#/$defs/loose_text",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1338"
+    },
+    "min_docs": {
+      "$ref": "../common.schema.json#/$defs/int_ge0_or_null",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1267"
+    },
+    "limit": {
+      "$ref": "../common.schema.json#/$defs/limit_1_200",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1242"
+    },
+    "offset": {
+      "$ref": "../common.schema.json#/$defs/int_ge0_or_null",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1267"
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

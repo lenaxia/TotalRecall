@@ -1,0 +1,92 @@
+{
+ "person": "ada",
+ "as_of": "2030/11/06",
+ "asks": [
+  {
+   "asked_by": "Marsh, Ivo",
+   "band": "upcoming",
+   "copies": [],
+   "days": 14,
+   "due": "2030-11-20",
+   "due_confidence": "high",
+   "due_display": "2030-11-20",
+   "due_end": null,
+   "kind": "action",
+   "quote": "Please review the orchard-api contract by 11/20.",
+   "rec_id": "49347c59f41ae2b2",
+   "role": "addressee",
+   "source": {
+    "date": "2030-11-03",
+    "doc_id": "doc_54a38d3c606a78f2fc861150",
+    "title": "API contract"
+   },
+   "status": "open",
+   "text": "review the orchard-api contract"
+  },
+  {
+   "asked_by": "Quill, Tess",
+   "band": "upcoming",
+   "copies": [],
+   "days": 19,
+   "due": "2030-11-25",
+   "due_confidence": null,
+   "due_display": "2030-11-25",
+   "due_end": null,
+   "kind": "action",
+   "quote": "Please sign off the lantern test plan by 2030-11-25.",
+   "rec_id": "c2139e06d07822e3",
+   "role": "addressee",
+   "source": {
+    "date": "2030-11-04",
+    "doc_id": "doc_725ff88c039717c2824ebfb3",
+    "title": "Test plan"
+   },
+   "status": "open",
+   "text": "sign off the lantern test plan"
+  },
+  {
+   "asked_by": "Marsh, Ivo",
+   "band": "undated",
+   "copies": [],
+   "days": null,
+   "due": null,
+   "due_confidence": null,
+   "due_display": null,
+   "due_end": null,
+   "kind": "action",
+   "quote": "Also, could you approve the lantern spare parts order by Friday?",
+   "rec_id": "3c1203786ac1cd2a",
+   "role": "addressee",
+   "source": {
+    "date": "2030-11-03",
+    "doc_id": "doc_54a38d3c606a78f2fc861150",
+    "title": "API contract"
+   },
+   "status": "open",
+   "text": "approve the lantern spare parts order"
+  }
+ ],
+ "counts": {
+  "overdue": 0,
+  "lapsed": 0,
+  "due_soon": 0,
+  "upcoming": 2,
+  "undated": 1,
+  "answered": 0,
+  "involves": 0,
+  "stale": 0,
+  "done": 0
+ },
+ "total": 3,
+ "listed": [
+  "overdue",
+  "due_soon",
+  "upcoming",
+  "undated"
+ ],
+ "collapsed": 0,
+ "truncated": false,
+ "next_cursor": null,
+ "offset": 0,
+ "own": 1
+}

@@ -1,0 +1,13 @@
+{
+  "event_ids": [
+    "junk-0fa272af5fe98a95102d689e"
+  ],
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_ef675f6f74852d52",
+    "idempotency_key": "conf-0013",
+    "replayed": false
+  },
+  "restored": "f5449b7e58e869112c154311",
+  "revert_id": "rev-63bd41c75d77144e58d45e10"
+}

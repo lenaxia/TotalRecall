@@ -1,0 +1,9 @@
+{
+  "status": 404,
+  "content_type": "application/json; charset=utf-8",
+  "retry_after": null,
+  "body": {
+    "details": null,
+    "retryable": false
+  }
+}

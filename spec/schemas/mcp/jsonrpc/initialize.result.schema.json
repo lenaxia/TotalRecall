@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/jsonrpc/initialize.result.schema.json",
+  "title": "initialize response",
+  "description": "The answer to `initialize`: the negotiated protocol version (the client's when the server speaks it, else the newest), the tools capability without list changes, the server name and version, and the answering guidance of the catalogue (one text per catalogue: `daily`, `owner`, and one shared by `full`, `spec`, `legacy`, `all`). A client that negotiates a version older than 2025-06-18 gets tool results as JSON text without structuredContent.",
+  "x-source": "rust/crates/tks-mcp/src/server.rs:325",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "jsonrpc",
+    "id",
+    "result"
+  ],
+  "properties": {
+    "jsonrpc": {
+      "const": "2.0"
+    },
+    "id": {
+      "description": "the request's `id`, copied unchanged (any JSON value; null when the request had none)",
+      "x-source": "rust/crates/tks-mcp/src/server.rs:323"
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "capabilities",
+        "serverInfo",
+        "instructions"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "enum": [
+            "2025-06-18",
+            "2025-03-26",
+            "2024-11-05"
+          ],
+          "x-source": "rust/crates/tks-mcp/src/server.rs:16"
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tools"
+          ],
+          "properties": {
+            "tools": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "listChanged"
+              ],
+              "properties": {
+                "listChanged": {
+                  "const": false
+                }
+              }
+            }
+          }
+        },
+        "serverInfo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "version"
+          ],
+          "x-source": "rust/crates/tks-mcp/src/catalogue.rs:508 (server_info, data/legacy-tools.json)",
+          "properties": {
+            "name": {
+              "const": "tks"
+            },
+            "version": {
+              "const": "0.7.0"
+            }
+          }
+        },
+        "instructions": {
+          "enum": [
+            "TKS: a personal knowledge store of facts, commitments and entities from documents; every answer carries its quote. Start a question with tks_recall: it runs several searches and returns cited evidence. Then read the full text (tks_document with include_text) of the 3 to 5 most relevant documents, always including the newest one on the topic, and answer every part of the question (facts, decisions, dates, owners, reasons, current status), newest state first. Before calling an item open, overdue or absent, read the newest document on it and the later rows on it (tks_recall `later`, or tks_search with `since`). Give a `doc` filter only for a document the question names. For one slot's value and how it changed, read the `answer` of tks_recall (the newest value, then every value with when it was stated). Keep tks_recall's default limit (its page is sized by bytes, and a smaller limit is raised). A question that asks for a list, several items, an owner, a date, what changed or about several sources: read every group of the page and its `newest status` lines, then read the next page (tks_recall with the page's `cursor`) or call tks_recall again for each subject or document a part of the question names (`also matched` lists documents that did not fit); a row marked [closed by ...], [updated by ...] or [newer state in ...] is not the current state, and a `later on <object>` line or mark is other news of that object, not that row's state, and an `other item:` line is another item's row; a document diff shows only what changed, so read that document's other rows for what still stands. When nothing on point comes back, say \"not found\" and what you searched; do not state that a fact does not exist.",
+            "TKS: a personal knowledge store of facts, commitments and entities from documents; every answer carries its quote. Start a question with tks_recall: it runs several searches and returns cited evidence. Then read the full text (tks_document with include_text) of the 3 to 5 most relevant documents, always including the newest one on the topic, and answer every part of the question (facts, decisions, dates, owners, reasons, current status), newest state first. Before calling an item open, overdue or absent, read the newest document on it and the later rows on it (tks_recall `later`, or tks_search with `since`). Give a `doc` filter only for a document the question names. For one slot's value and how it changed, read the `answer` of tks_recall (the newest value, then every value with when it was stated). Keep tks_recall's default limit (its page is sized by bytes, and a smaller limit is raised). A question that asks for a list, several items, an owner, a date, what changed or about several sources: read every group of the page and its `newest status` lines, then read the next page (tks_recall with the page's `cursor`) or call tks_recall again for each subject or document a part of the question names (`also matched` lists documents that did not fit); a row marked [closed by ...], [updated by ...] or [newer state in ...] is not the current state, and a `later on <object>` line or mark is other news of that object, not that row's state, and an `other item:` line is another item's row; a document diff shows only what changed, so read that document's other rows for what still stands. When nothing on point comes back, say \"not found\" and what you searched; do not state that a fact does not exist. tks_review_next lists the questions only the owner can answer.",
+            "TKS: a personal knowledge store of facts, commitments and entities from documents; every answer carries its quote. Start a question with tks_recall: it runs several searches and returns cited evidence. Then read the full text (tks_document with include_text) of the 3 to 5 most relevant documents, always including the newest one on the topic, and answer every part of the question (facts, decisions, dates, owners, reasons, current status), newest state first. Before calling an item open, overdue or absent, read the newest document on it and the later rows on it (tks_recall `later`, or tks_search with `since`). Give a `doc` filter only for a document the question names. Use tks_ask / tks_history / tks_timeline for one slot's value and how it changed. Keep tks_recall's default limit (its page is sized by bytes, and a smaller limit is raised). A question that asks for a list, several items, an owner, a date, what changed or about several sources: read every group of the page and its `newest status` lines, then read the next page (tks_recall with the page's `cursor`) or call tks_recall again for each subject or document a part of the question names (`also matched` lists documents that did not fit); a row marked [closed by ...], [updated by ...] or [newer state in ...] is not the current state, and a `later on <object>` line or mark is other news of that object, not that row's state, and an `other item:` line is another item's row; a document diff shows only what changed, so read that document's other rows for what still stands. When nothing on point comes back, say \"not found\" and what you searched; do not state that a fact does not exist. tks_review_next lists the questions only the owner can answer."
+          ],
+          "description": "instructions-rs-daily.txt, instructions-rs-owner.txt, instructions-rs-full.txt (tests/data); the full text is also the one of spec, legacy and all",
+          "x-source": "rust/crates/tks-mcp/src/server.rs:65"
+        }
+      }
+    }
+  }
+}

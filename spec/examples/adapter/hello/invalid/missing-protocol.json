@@ -1,0 +1,15 @@
+{
+ "type": "hello",
+ "adapter": "lantern-mail",
+ "version": "1.2.0",
+ "sources": [
+  {
+   "name": "mail",
+   "kinds": [
+    "email"
+   ],
+   "marks": "window",
+   "until": false
+  }
+ ]
+}

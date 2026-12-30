@@ -1,0 +1,51 @@
+{
+  "as_of": null,
+  "counts": {
+    "superseded": 1
+  },
+  "decisions": [
+    {
+      "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "doc_title": "Lantern weekly",
+      "quote": "Decision reversed: we will use canvas covers for Lantern instead of linen covers.",
+      "rec_id": "205f25d156378217",
+      "state": "active",
+      "stated_on": "2030-10-15",
+      "status": "done",
+      "subject": "lantern",
+      "supersedes": [
+        {
+          "basis": "cue",
+          "rec_id": "210e91de893069d7",
+          "text": "use linen covers"
+        }
+      ],
+      "text": "use canvas covers instead of linen covers"
+    },
+    {
+      "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+      "doc_title": "Lantern weekly",
+      "quote": "Decision: we will use linen covers for Lantern.",
+      "rec_id": "210e91de893069d7",
+      "state": "superseded",
+      "stated_on": "2030-10-01",
+      "status": "done",
+      "subject": "lantern",
+      "superseded_by": {
+        "basis": "cue",
+        "cue": "reversed",
+        "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+        "on": "2030-10-15",
+        "quote": "Decision reversed: we will use canvas covers for Lantern instead of linen covers.",
+        "rec_id": "205f25d156378217",
+        "text": "use canvas covers instead of linen covers"
+      },
+      "text": "use linen covers"
+    }
+  ],
+  "offset": 0,
+  "subject": null,
+  "total": 2,
+  "truncated": false,
+  "view": "decisions"
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/adapter/hello.schema.json",
+  "title": "hello message",
+  "description": "The answer to `hello --config DIR`: exactly one hello message (log lines aside). `protocol` must equal `tks-source/1`. `adapter` and `version` are shown as text and not checked. Unknown keys are ignored.",
+  "x-source": "rust/crates/tks-pull/src/adapter.rs:226",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "hello"
+    },
+    "protocol": {
+      "$ref": "common.schema.json#/$defs/protocol"
+    },
+    "adapter": {
+      "type": "string",
+      "description": "The adapter's name (any value is printed as text)."
+    },
+    "version": {
+      "type": "string",
+      "description": "The adapter's version (any value is printed as text)."
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "common.schema.json#/$defs/source_name",
+            "description": "A source of `pull_sources.json` this adapter serves. A bad name anywhere in the list refuses the whole hello."
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The source kinds it serves this source as; the run refuses the source when its configured `kind` is not listed (non-string entries are dropped).",
+            "x-source": "rust/crates/tks-pull/src/adapter.rs:72"
+          },
+          "marks": {
+            "enum": [
+              "window",
+              "per_channel"
+            ],
+            "default": "window",
+            "description": "`window`: one mark per source. `per_channel`: the summary carries `channels` and `held`, the run keeps a mark per channel and passes `--marks`. Absent (or not a string): `window`."
+          },
+          "until": {
+            "type": "boolean",
+            "default": false,
+            "description": "The listing takes `--until`. Read for truthiness."
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "unknown capability keys are ignored (adapter.rs:246-266)",
+        "required": [
+          "name"
+        ]
+      },
+      "description": "One entry per source it serves. A value that is not a list is read as an empty list (every source is then refused at `caps_for`)."
+    }
+  },
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "unknown hello keys are ignored",
+  "required": [
+    "type",
+    "protocol"
+  ]
+}

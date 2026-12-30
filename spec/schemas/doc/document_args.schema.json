@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/doc/document_args.schema.json",
+  "title": "documents.put request as add and ingest send it",
+  "description": "The arguments `tks agent add` and `tks agent ingest` send to Level 1 `documents.put`, checked against what `documents_put` and the dispatcher accept. The dispatcher refuses any key outside external_key, text, date, fidelity, title, flags, doc_id, revision, idempotency_key, actor. `ingest` never sends doc_id; `add` always does.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1674",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "external_key",
+    "text",
+    "date",
+    "fidelity",
+    "idempotency_key"
+  ],
+  "properties": {
+    "external_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "1..512 characters (code points)",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1676"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1048576,
+      "pattern": "\\S",
+      "description": "at least one non-whitespace character, at most 1,048,576 characters (TOO_LARGE above); newlines normalised to LF before storage",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1684"
+    },
+    "date": {
+      "$ref": "common.schema.json#/$defs/ymd"
+    },
+    "fidelity": {
+      "$ref": "common.schema.json#/$defs/fidelity",
+      "description": "documents.put defaults to STT_SUMMARY when absent; add and ingest always send one"
+    },
+    "title": {
+      "type": "string",
+      "description": "no length bound in the code; add's guessed title is cut to 200 characters; an empty title is ignored"
+    },
+    "flags": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/doc_flag"
+      },
+      "description": "distinct DOC_FLAGS; at most 8 after possible_hr is dropped; sent only when non-empty",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1576"
+    },
+    "doc_id": {
+      "type": "string",
+      "description": "add: `<prefix>-YYYYMMDD-NN` from free_id (prefix of the add kind); documents.put does not check its shape",
+      "x-source": "rust/crates/tks-agent/src/add.rs:320",
+      "examples": [
+        "ms-20300114-01"
+      ]
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "idempotency_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+      "description": "add: `add-<40 hex>`, ingest: `ing-<40 hex>`"
+    },
+    "actor": {
+      "description": "accepted on every mutating operation; add and ingest do not send it"
+    }
+  }
+}

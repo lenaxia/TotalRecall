@@ -1,0 +1,9 @@
+{
+  "dismissed": 7,
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_2f967df58863a6d0",
+    "idempotency_key": "conf-0013",
+    "replayed": false
+  }
+}

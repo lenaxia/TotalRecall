@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_neighbours.legacy.input.schema.json",
+  "title": "tks_neighbours arguments (legacy)",
+  "description": "The arguments of the proof-of-concept tool `tks_neighbours` (operation `graph.neighbourhood`) in the legacy and all profiles, as data/legacy-tools.json states them (compiled in unchanged). A separate variant because the daily-family `tks_neighbours` has a different schema under the same name.",
+  "x-source": "rust/crates/tks-mcp/data/legacy-tools.json",
+  "x-profiles": [
+    "legacy",
+    "all"
+  ],
+  "x-operation": "graph.neighbourhood",
+  "x-annotations": [],
+  "x-tool-description": "What an entity is connected to: the entities within `depth` hops and the edges that reach them (owns, uses, member_of, reports_to, replaces, part_of, depends_on, related_to and their inverses), computed from the folds; every edge with its quotes and documents and `confirmed` (false = a staged fact). `mentions` adds co-mention suggestions (layer co_mention, never facts). `kinds` filters by predicate or inverse name.",
+  "type": "object",
+  "properties": {
+    "entity": {
+      "type": "string",
+      "description": "an entity id, name, alias or login"
+    },
+    "depth": {
+      "type": "integer",
+      "default": 1
+    },
+    "kinds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "include_staged": {
+      "type": "boolean",
+      "default": true
+    },
+    "mentions": {
+      "type": "boolean",
+      "default": false
+    },
+    "as_of": {
+      "type": "string"
+    },
+    "max_nodes": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "entity"
+  ],
+  "additionalProperties": true,
+  "x-reason": "the legacy schema states no additionalProperties, so the server's validator accepts unknown arguments and passes them to the operation (no UA-1 refusal)"
+}

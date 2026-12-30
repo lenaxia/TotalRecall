@@ -1,0 +1,453 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_commitments.output.schema.json",
+  "title": "tks_commitments output (structuredContent)",
+  "description": "structuredContent of a tks_commitments call: the commitments.query result unchanged, nine keys from a fixed list. Rows form (no group_by): one page of commitment rows in `commitments`, `groups` null. Group form (group_by doc | owner | entity): `groups` lists the groups of every matching row, largest first, and `commitments` is empty (the MCP tool does not pass with_rows, which defaults to false with group_by), so truncated is false and next_cursor null. With compact: true every quote and quote_truncated key is removed. Absent when the client negotiated a protocol older than 2025-06-18 or the call failed.",
+  "x-source": "rust/crates/tks-engine/src/read.rs:5072",
+  "x-profiles": [
+    "daily",
+    "owner",
+    "full"
+  ],
+  "x-operation": "commitments.query",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "commitments",
+    "groups",
+    "total",
+    "limit_applied",
+    "offset",
+    "truncated",
+    "next_cursor",
+    "counts",
+    "order"
+  ],
+  "properties": {
+    "commitments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/row"
+      },
+      "maxItems": 200
+    },
+    "groups": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/group"
+          },
+          "maxItems": 200
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "null without group_by"
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "matching rows before paging (also in the group form)"
+    },
+    "limit_applied": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "description": "limit, default 50, clamped to 200"
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "next_cursor": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^o[0-9]+$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "o<offset of the next page> when truncated"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "confirmed",
+        "unconfirmed"
+      ],
+      "properties": {
+        "confirmed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unconfirmed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "order": {
+      "enum": [
+        "observed",
+        "due",
+        "relevance"
+      ],
+      "description": "the order applied: the request's, else relevance with text, else observed"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "groups": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "additionalProperties": true,
+        "x-reason": "a condition on the enclosing object, not a shape; the enclosing schema states its own additionalProperties"
+      },
+      "then": {
+        "properties": {
+          "commitments": {
+            "maxItems": 0
+          },
+          "truncated": {
+            "const": false
+          },
+          "next_cursor": {
+            "type": "null"
+          }
+        },
+        "additionalProperties": true,
+        "x-reason": "a condition on the enclosing object, not a shape; the enclosing schema states its own additionalProperties"
+      }
+    }
+  ],
+  "$defs": {
+    "nstr": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "row": {
+      "type": "object",
+      "description": "commitment_row (read.rs:2251) plus the document decoration (DocCatalog::info: doc_title, doc_date, doc_kind), score with text, and the owner / subject suggestions. Keys pinned here are the ones the code always writes plus the conditional ones it names; open because RevisionView::decorate and correction_fields add keys from stored row state.",
+      "x-source": "rust/crates/tks-engine/src/read.rs:2251",
+      "additionalProperties": true,
+      "x-reason": "RevisionView::decorate (revisions/rows.rs:292) copies the keys of the revision info map and correction_fields adds correction keys; both depend on stored state, so the row is kept open",
+      "required": [
+        "rec_id",
+        "kind",
+        "text",
+        "status",
+        "due",
+        "due_raw",
+        "due_end",
+        "due_confidence",
+        "source_doc",
+        "observed_at",
+        "date_basis",
+        "due_display",
+        "owner_surface",
+        "owner_entity_id",
+        "owner_name",
+        "owner_confirmed",
+        "owner_suggestion",
+        "subject_surface",
+        "subject_entity_id",
+        "subject_name",
+        "subject_confirmed",
+        "subject_suggestion",
+        "unresolved_endpoints",
+        "confirmed",
+        "doc_title",
+        "doc_date",
+        "doc_kind"
+      ],
+      "properties": {
+        "rec_id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/nstr",
+          "description": "as stored: action, decision, blocker, milestone, event, risk (the values the kind filter accepts)"
+        },
+        "text": {
+          "$ref": "#/$defs/nstr"
+        },
+        "status": {
+          "$ref": "#/$defs/nstr",
+          "description": "as stored: open, planned, done, blocked, hedged (the values the status filter accepts)"
+        },
+        "due": {
+          "$ref": "#/$defs/nstr"
+        },
+        "due_raw": {
+          "$ref": "#/$defs/nstr"
+        },
+        "due_end": {
+          "$ref": "#/$defs/nstr"
+        },
+        "due_confidence": {
+          "$ref": "#/$defs/nstr"
+        },
+        "source_doc": {
+          "$ref": "#/$defs/nstr"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/nstr"
+        },
+        "quote": {
+          "$ref": "#/$defs/nstr",
+          "description": "removed with compact: true"
+        },
+        "quote_truncated": {
+          "type": "boolean",
+          "description": "removed with compact: true"
+        },
+        "stated_by": {
+          "type": "string",
+          "description": "only when the record has one"
+        },
+        "stated_at": {
+          "description": "only with stated_by: the stored value (string or null)"
+        },
+        "addressee": {
+          "type": "string",
+          "description": "only when the record is an ask addressed to the workspace owner"
+        },
+        "closure": {
+          "type": "object",
+          "additionalProperties": true,
+          "x-reason": "built by the addressee closure rules (tks-asks), several shapes",
+          "properties": {}
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "only when the source document has flags"
+        },
+        "date_basis": {
+          "description": "the stored due_basis JSON parsed (an object), or null"
+        },
+        "due_display": {
+          "$ref": "#/$defs/nstr"
+        },
+        "owner_surface": {
+          "$ref": "#/$defs/nstr"
+        },
+        "owner_entity_id": {
+          "$ref": "#/$defs/nstr"
+        },
+        "owner_name": {
+          "$ref": "#/$defs/nstr"
+        },
+        "owner_confirmed": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "null when there is no owner surface"
+        },
+        "owner_suggestion": {
+          "$ref": "#/$defs/suggestion"
+        },
+        "subject_surface": {
+          "$ref": "#/$defs/nstr"
+        },
+        "subject_entity_id": {
+          "$ref": "#/$defs/nstr"
+        },
+        "subject_name": {
+          "$ref": "#/$defs/nstr"
+        },
+        "subject_confirmed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "subject_suggestion": {
+          "$ref": "#/$defs/suggestion"
+        },
+        "unresolved_endpoints": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "owner",
+              "subject"
+            ]
+          }
+        },
+        "project_entity_id": {
+          "type": "string",
+          "description": "only when the record has a project"
+        },
+        "project_name": {
+          "$ref": "#/$defs/nstr"
+        },
+        "project_basis": {
+          "description": "with project_entity_id: the stored value"
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "type": "string",
+          "description": "only when the record or its owner / subject entity has provenance"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "RevisionView::decorate, revised documents only"
+        },
+        "older_revision": {
+          "type": "integer",
+          "description": "RevisionView::decorate, revised documents only"
+        },
+        "withdrawn_in_revision": {
+          "type": "integer",
+          "description": "RevisionView::decorate, revised documents only"
+        },
+        "doc_title": {
+          "$ref": "#/$defs/nstr"
+        },
+        "doc_date": {
+          "$ref": "#/$defs/nstr"
+        },
+        "doc_kind": {
+          "$ref": "#/$defs/nstr"
+        },
+        "score": {
+          "type": "number",
+          "description": "only with text: the search score"
+        }
+      }
+    },
+    "suggestion": {
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "Retriever::suggestion: the best registry match of an unresolved surface (read.rs:1898)",
+          "additionalProperties": false,
+          "required": [
+            "entity_id",
+            "score",
+            "band",
+            "reasons"
+          ],
+          "properties": {
+            "entity_id": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number"
+            },
+            "band": {
+              "type": "string",
+              "not": {
+                "const": "new_concept"
+              }
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "group": {
+      "type": "object",
+      "description": "group_cands (read.rs:5136)",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "label",
+        "count",
+        "confirmed",
+        "unconfirmed",
+        "by_status",
+        "by_kind",
+        "due_min",
+        "due_max",
+        "rec_ids"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "doc: the document key; owner / entity: the entity id, ~<loose surface key>, or (none)"
+        },
+        "label": {
+          "type": "string",
+          "description": "the document title, the entity name, the surface, or (none)"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "confirmed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unconfirmed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_status": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "x-extensible": true,
+          "description": "status -> rows (None for a null status)"
+        },
+        "by_kind": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "x-extensible": true,
+          "description": "kind -> rows (None for a null kind)"
+        },
+        "due_min": {
+          "$ref": "#/$defs/nstr"
+        },
+        "due_max": {
+          "$ref": "#/$defs/nstr"
+        },
+        "rec_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "description": "the first 20 rec_ids of the group"
+        }
+      }
+    }
+  }
+}

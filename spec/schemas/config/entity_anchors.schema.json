@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/config/entity_anchors.schema.json",
+  "title": "Entity anchors configuration (`<corpus>/config/entity_anchors.json`)",
+  "description": "The workspace's service names for the provisional anchor scan (kind `service_name`). Optional file; unreadable or non-JSON = no names. Unknown keys are ignored. The on/off switch and the kinds are policies (`policies.poc.entities.anchors`, `anchor_kinds`), not this file.",
+  "x-source": "rust/crates/tks-anchors/src/lib.rs:77",
+  "type": "object",
+  "additionalProperties": true,
+  "x-extensible": true,
+  "properties": {
+    "service_names": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 2,
+        "pattern": "^\\S(.*\\S)?$"
+      },
+      "default": [],
+      "description": "names matched case-sensitively as whole words (first occurrence per document); a name shorter than 2 bytes after trimming is skipped; a name with surrounding spaces is searched as written; non-string items are dropped",
+      "x-source": "rust/crates/tks-anchors/src/scan.rs:508"
+    }
+  }
+}

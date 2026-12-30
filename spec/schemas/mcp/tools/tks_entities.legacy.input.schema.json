@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_entities.legacy.input.schema.json",
+  "title": "tks_entities arguments (legacy)",
+  "description": "The arguments of the proof-of-concept tool `tks_entities` (operation `entities.search`) in the legacy and all profiles, as data/legacy-tools.json states them (compiled in unchanged). A separate variant because the daily-family `tks_entities` has a different schema under the same name.",
+  "x-source": "rust/crates/tks-mcp/data/legacy-tools.json",
+  "x-profiles": [
+    "legacy",
+    "all"
+  ],
+  "x-operation": "entities.search",
+  "x-annotations": [],
+  "x-tool-description": "Find entities by text (id, name, alias, `Last, First`, first name, likely variants); best first.",
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limit": {
+      "type": "integer",
+      "default": 10
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "additionalProperties": true,
+  "x-reason": "the legacy schema states no additionalProperties, so the server's validator accepts unknown arguments and passes them to the operation (no UA-1 refusal)"
+}

@@ -1,0 +1,12 @@
+{
+  "audit_id": "aud_legacy00000001",
+  "event_id": "rev-e8e6ea8cfc80a5228921a751",
+  "message": "undid alias alias:orchard (Orchards, Orchard)",
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_8935ec18812b7824",
+    "idempotency_key": "conf-0014",
+    "replayed": false
+  },
+  "undone": "auto_confirmed"
+}

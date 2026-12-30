@@ -1,0 +1,9 @@
+{
+  "worker": {
+    "id": "ada-laptop",
+    "kind": "agent",
+    "model": "m-1"
+  },
+  "idempotency_key": "ex-2030-0001",
+  "colour": "blue"
+}

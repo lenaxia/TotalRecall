@@ -1,0 +1,42 @@
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "error": {
+    "code": -32602,
+    "message": "INVALID_REQUEST: tks_document: arguments do not match the input schema: unknown property 'docid'; tks_document accepts: doc_id, include_text, revision",
+    "data": {
+      "code": "INVALID_REQUEST",
+      "message": "tks_document: arguments do not match the input schema: unknown property 'docid'; tks_document accepts: doc_id, include_text, revision",
+      "retryable": false,
+      "retry_after_seconds": null,
+      "issues": [
+        {
+          "path": "",
+          "code": "SCHEMA_VIOLATION",
+          "severity": "error",
+          "message": "missing required property 'doc_id'",
+          "fix": null
+        },
+        {
+          "path": "",
+          "code": "SCHEMA_VIOLATION",
+          "severity": "error",
+          "message": "unknown property 'docid'",
+          "fix": null
+        }
+      ],
+      "docs": null,
+      "details": {
+        "tool": "tks_document",
+        "accepted": [
+          "doc_id",
+          "include_text",
+          "revision"
+        ],
+        "elsewhere": {
+          "docid": []
+        }
+      }
+    }
+  }
+}

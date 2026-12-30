@@ -1,0 +1,24 @@
+{
+  "limit_applied": 20,
+  "match": "auto",
+  "offset": 0,
+  "parsed": {
+    "excluded": [],
+    "units": [
+      {
+        "alternatives": [
+          [
+            "noth"
+          ]
+        ],
+        "text": "nothing"
+      }
+    ]
+  },
+  "query": "nothing at all",
+  "relaxed": false,
+  "rows": [],
+  "total": 0,
+  "total_complete": 0,
+  "truncated": false
+}

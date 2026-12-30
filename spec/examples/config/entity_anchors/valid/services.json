@@ -1,0 +1,7 @@
+{
+  "service_names": [
+    "lantern",
+    "orchard-api",
+    "Relay Hub"
+  ]
+}

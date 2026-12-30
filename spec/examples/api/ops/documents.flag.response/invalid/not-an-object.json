@@ -1,0 +1,21 @@
+[
+  {
+    "document": {
+      "date": "2030-10-01",
+      "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+      "external_key": "mtg/lantern-1",
+      "fidelity": "STT_SUMMARY",
+      "flags": [],
+      "possible_hr": false,
+      "revision": 1,
+      "state": "active",
+      "title": null
+    },
+    "receipt": {
+      "at": "2030-12-09T09:00:00Z",
+      "audit_id": "aud_24c69836b56a68c1",
+      "idempotency_key": "conf-0009",
+      "replayed": false
+    }
+  }
+]

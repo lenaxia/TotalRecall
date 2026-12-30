@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/entities.split.request.schema.json",
+  "title": "entities.split request",
+  "description": "Split aliases off an entity into a new one. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; mutating: idempotency_key is required (Dispatcher.require_keys, on by default) and `actor` is accepted.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:459",
+  "x-operation": "entities.split",
+  "x-mutating": true,
+  "x-shape": "poc",
+  "type": "object",
+  "properties": {
+    "entity_id": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "new_entity_id": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string",
+          "x-source": "rust/crates/tks-review/src/ops.rs:291"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "name": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string",
+          "x-source": "rust/crates/tks-review/src/ops.rs:292"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "type": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string",
+          "x-source": "rust/crates/tks-review/src/ops.rs:293"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "aliases": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/strings",
+          "x-source": "rust/crates/tks-review/src/ops.rs:283"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "reason": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "evidence": {
+      "$ref": "../common.schema.json#/$defs/any",
+      "x-source": "rust/crates/tks-review/src/ops.rs:284"
+    },
+    "dry_run": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "allow_unspecific": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-review/src/ops.rs:299"
+    },
+    "idempotency_key": {
+      "$ref": "../common.schema.json#/$defs/idempotency_key"
+    },
+    "actor": {
+      "$ref": "../common.schema.json#/$defs/actor_any"
+    }
+  },
+  "required": [
+    "entity_id",
+    "new_entity_id",
+    "name",
+    "type",
+    "aliases",
+    "reason",
+    "idempotency_key"
+  ],
+  "additionalProperties": false
+}

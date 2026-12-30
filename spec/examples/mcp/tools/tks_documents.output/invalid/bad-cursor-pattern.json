@@ -1,0 +1,31 @@
+{
+ "items": [
+  {
+   "doc_id": "doc_0000000000000000000000a1",
+   "title": "Orchard valves",
+   "date": "2030-11-05",
+   "date_basis": "date",
+   "created": null,
+   "modified": null,
+   "kind": "RAW_TRANSCRIPT",
+   "fidelity": "RAW_TRANSCRIPT",
+   "source_type": "email",
+   "age": null,
+   "flags": [],
+   "possible_hr": false,
+   "revision": 1,
+   "state": "active",
+   "in_manifest": true,
+   "counts": {
+    "facts": 0,
+    "staged": 0,
+    "commitments": 1
+   }
+  }
+ ],
+ "total": 3,
+ "limit_applied": 1,
+ "offset": 0,
+ "truncated": true,
+ "next_cursor": "p1"
+}

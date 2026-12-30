@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_ask.input.schema.json",
+  "title": "tks_ask arguments",
+  "description": "The arguments of `tks_ask` (operation `facts.ask`) in the full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:159",
+  "x-profiles": [
+    "full"
+  ],
+  "x-operation": "facts.ask",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "The folded answer for one slot (who owns X, status of Y) with the quote behind each value. 'who owns X' = subject X, via_object true.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "entity id or name / alias / login"
+    },
+    "predicate": {
+      "type": "string",
+      "enum": [
+        "uses",
+        "owns",
+        "reports_to",
+        "member_of",
+        "status",
+        "target_date",
+        "replaces",
+        "part_of",
+        "depends_on",
+        "related_to"
+      ]
+    },
+    "as_of": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date",
+      "description": "YYYY-MM-DD: only what was known then"
+    },
+    "via_object": {
+      "type": "boolean",
+      "description": "answer 'who <predicate> subject'"
+    },
+    "include_unconfirmed": {
+      "type": "boolean",
+      "description": "also staged facts (default true)"
+    },
+    "compact": {
+      "type": "boolean",
+      "description": "drop quotes"
+    },
+    "doc": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true
+        }
+      ],
+      "description": "only facts from these documents (id or title words)"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "with doc (one document): what that version said"
+    }
+  },
+  "required": [
+    "subject",
+    "predicate"
+  ]
+}

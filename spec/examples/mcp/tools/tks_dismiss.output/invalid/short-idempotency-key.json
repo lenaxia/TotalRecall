@@ -1,0 +1,9 @@
+{
+  "dismissed": "clm_0123456789abcdef01234567",
+  "receipt": {
+    "idempotency_key": "abc",
+    "replayed": false,
+    "audit_id": "aud_1f2e3d4c5b6a7980",
+    "at": "2030-03-04T09:00:00Z"
+  }
+}

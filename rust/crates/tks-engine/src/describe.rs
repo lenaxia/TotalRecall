@@ -1,4 +1,4 @@
-//! `facts.describe` (`spec/schemas/FactsDescribeRequest.json` -> `FactsDescribeResult.json`, docs/INTERFACE.md section on facts): one
+//! `facts.describe` (`spec/schemas/FactsDescribeRequest.json` -> `FactsDescribeResult.json`, docs/api.md): one
 //! claim in full. **The Python POC has no reference for this operation** (`tks/l1_ops.py` has no `facts.describe`; the facade only has
 //! `ask` / `query` / `search`), so this is written from the spec over the store and checked against the recorded results of
 //! `spec/examples/scenarios/operation-reference.json` and `spec/examples/valid/FactsDescribeResult.json` (see the tests).

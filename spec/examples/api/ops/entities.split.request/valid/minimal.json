@@ -1,0 +1,11 @@
+{
+  "entity_id": "lantern",
+  "new_entity_id": "lantern-two",
+  "name": "Lantern Two",
+  "type": "Project",
+  "aliases": [
+    "L2"
+  ],
+  "reason": "two projects share the name",
+  "idempotency_key": "ex-2030-0001"
+}

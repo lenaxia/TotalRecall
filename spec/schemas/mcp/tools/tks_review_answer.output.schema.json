@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_review_answer.output.schema.json",
+  "title": "tks_review_answer structuredContent",
+  "description": "The result of clarifications.apply_pack: how many answers were applied, skipped or unanswered, the per-question errors, and how many staged facts were promoted and owners bound. With dry_run nothing is written and the result has no receipt (the dry run is not keyed, ops.rs:1469); otherwise the receipt is present. Present on every successful call.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1380",
+  "x-profiles": [
+    "owner",
+    "full"
+  ],
+  "x-operation": "clarifications.apply_pack",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "applied": {
+      "$ref": "#/$defs/count"
+    },
+    "skipped": {
+      "$ref": "#/$defs/count"
+    },
+    "unanswered": {
+      "$ref": "#/$defs/count"
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the question id"
+          },
+          "error": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "id",
+          "error"
+        ]
+      }
+    },
+    "facts_promoted": {
+      "$ref": "#/$defs/count"
+    },
+    "owners_bound": {
+      "$ref": "#/$defs/count"
+    },
+    "receipt": {
+      "$ref": "#/$defs/receipt"
+    }
+  },
+  "required": [
+    "applied",
+    "skipped",
+    "unanswered",
+    "errors",
+    "facts_promoted",
+    "owners_bound"
+  ],
+  "$defs": {
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The proof of a keyed (idempotent) call, added by the keyed write path (tks-l1 Ctx::keyed, ops.rs:719; tks-engine Tks::keyed, facade.rs:143; JSON form tks-tasks facade.rs:23 receipt_json). The MCP server derives a key (`mcp-` + 40 hex of SHA-256 of the tool name and arguments) when the call gives none, so every successful mutating call carries one. replayed = true: the stored result of an earlier call with the same key and request was returned and nothing was written again; `at` is then the time of the first call.",
+      "x-source": "rust/crates/tks-workspace/src/idempotency.rs:27",
+      "properties": {
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+        },
+        "replayed": {
+          "type": "boolean"
+        },
+        "audit_id": {
+          "type": "string",
+          "pattern": "^aud_[0-9a-f]{16}$",
+          "description": "`aud_` + 16 hex of SHA-256 of [\"audit\", operation, key, request sha256]"
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+          "format": "date-time",
+          "description": "workspace clock, `%Y-%m-%dT%H:%M:%SZ`"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "replayed",
+        "audit_id",
+        "at"
+      ]
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

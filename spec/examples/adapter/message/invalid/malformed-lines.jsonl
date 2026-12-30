@@ -1,0 +1,3 @@
+{"type": "candidate", "key": "k"}
+{"type": "error", "code": "oops"}
+{"type": "hello", "protocol": "tks-source/2"}

@@ -1,0 +1,19 @@
+{
+  "jsonrpc": "2.0",
+  "id": "c-8",
+  "error": {
+    "code": -32000,
+    "message": "NOT_FOUND: no such document",
+    "data": {
+      "code": "NOT_FOUND",
+      "message": "no such document",
+      "retryable": false,
+      "retry_after_seconds": null,
+      "issues": [],
+      "docs": null,
+      "details": {
+        "doc_id": "doc_00112233445566778899aabb"
+      }
+    }
+  }
+}

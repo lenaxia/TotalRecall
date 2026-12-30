@@ -1,0 +1,39 @@
+{
+  "questions": [
+    {
+      "id": "c0",
+      "text": "Ada Brook / A. Brook (person?, 3 doc(s)).",
+      "choices": [
+        "New Person",
+        "Noise / ignore",
+        "Skip"
+      ],
+      "type": "choice"
+    }
+  ],
+  "index": [
+    {
+      "id": "c0",
+      "members": [
+        "Ada Brook",
+        "A. Brook"
+      ],
+      "head": "Ada Brook",
+      "type_guess": "person",
+      "choices": [
+        {
+          "label": "New Person",
+          "answer": "new:Person"
+        },
+        {
+          "label": "Noise / ignore",
+          "answer": "noise"
+        },
+        {
+          "label": "Skip",
+          "answer": "skip"
+        }
+      ]
+    }
+  ]
+}

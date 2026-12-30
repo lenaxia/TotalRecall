@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_my_asks.input.schema.json",
+  "title": "tks_my_asks arguments",
+  "description": "The arguments of `tks_my_asks` (operation `commitments.asks`) in the daily, owner, full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:350",
+  "x-profiles": [
+    "daily",
+    "owner",
+    "full"
+  ],
+  "x-operation": "commitments.asks",
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
+  "x-tool-description": "What people asked me to do and is still open, most urgent first, with due date, status, who asked and the source; copies collapsed.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "person": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "default: the workspace owner"
+    },
+    "as_of": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date",
+      "description": "YYYY-MM-DD (default today)"
+    },
+    "include_done": {
+      "type": "boolean"
+    },
+    "include_stale": {
+      "type": "boolean",
+      "description": "asks more than a year old"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "cursor": {
+      "description": "next_cursor of the previous page"
+    },
+    "include_involved": {
+      "description": "also asks that only involve me (someone else's action, a group ask, an unassigned owner)"
+    },
+    "include_lapsed": {
+      "description": "also short-horizon chat or meeting promises whose window passed days ago"
+    },
+    "include_own": {
+      "description": "my own action items too (default true; false = asks of me only)"
+    },
+    "include_waiting": {
+      "description": "also what I asked other people to do that is still open (band waiting, with the owner)"
+    },
+    "max_bytes": {}
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/adapter/known.schema.json",
+  "title": "the --known file",
+  "description": "`known.json` of the run directory, written at `begin` by `known_ids` scan: source id (the `Id:` line of a stored document) -> what the store has. An adapter may leave out an item whose `last` is a day before `modified`.",
+  "x-source": "rust/crates/tks-pull/src/state.rs:182",
+  "type": "object",
+  "x-extensible": true,
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string"
+      },
+      "external_key": {
+        "description": "The manifest's `source`, else the doc id."
+      },
+      "date": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "modified": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The manifest's `modified`, else `date`."
+      },
+      "source": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The document's `Source:` line."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "doc_id",
+      "external_key",
+      "date",
+      "modified",
+      "source"
+    ]
+  }
+}

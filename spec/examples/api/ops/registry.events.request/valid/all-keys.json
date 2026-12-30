@@ -1,0 +1,7 @@
+{
+  "status": "alias",
+  "entity_id": "lantern",
+  "include_reverted": false,
+  "limit": 50,
+  "offset": 0
+}

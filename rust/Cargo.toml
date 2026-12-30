@@ -7,6 +7,7 @@ members = [
     "crates/tks-site",
     "crates/tks-textnorm",
     "crates/tks-dates",
+    "crates/tks-schema",
     "crates/tks-candidates",
     "crates/tks-chunker",
     "crates/tks-matcher",
@@ -59,6 +60,7 @@ tks-core = { path = "crates/tks-core" }
 tks-site = { path = "crates/tks-site" }
 tks-textnorm = { path = "crates/tks-textnorm" }
 tks-dates = { path = "crates/tks-dates" }
+tks-schema = { path = "crates/tks-schema" }
 tks-candidates = { path = "crates/tks-candidates" }
 regex = "1"
 tks-chunker = { path = "crates/tks-chunker" }

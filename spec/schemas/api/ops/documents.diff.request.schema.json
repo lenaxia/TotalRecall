@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/documents.diff.request.schema.json",
+  "title": "documents.diff request",
+  "description": "What changed between two revisions of a document. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:369",
+  "x-operation": "documents.diff",
+  "x-mutating": false,
+  "x-shape": "spec",
+  "type": "object",
+  "properties": {
+    "doc_id": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/loose_text",
+          "x-source": "rust/crates/tks-history/src/docdiff.rs:679"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "from_rev": {
+      "$ref": "../common.schema.json#/$defs/int_ge1_or_null",
+      "x-source": "rust/crates/tks-history/src/docdiff.rs:706"
+    },
+    "to_rev": {
+      "$ref": "../common.schema.json#/$defs/int_ge1_or_null",
+      "x-source": "rust/crates/tks-history/src/docdiff.rs:706"
+    },
+    "include_rows": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-history/src/docdiff.rs:753"
+    },
+    "max_sections": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-history/src/docdiff.rs:712"
+    },
+    "offset": {
+      "$ref": "../common.schema.json#/$defs/offset",
+      "x-source": "rust/crates/tks-history/src/docdiff.rs:719"
+    }
+  },
+  "required": [
+    "doc_id"
+  ],
+  "additionalProperties": false
+}

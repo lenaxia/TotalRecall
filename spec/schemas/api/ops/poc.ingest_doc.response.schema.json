@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/poc.ingest_doc.response.schema.json",
+  "title": "poc.ingest_doc result",
+  "description": "Legacy facade: queue a document for extraction (returns the prompt). Inferred from 2 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. A mutating call with an idempotency_key also carries `receipt`. 2 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:484",
+  "x-operation": "poc.ingest_doc",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "doc_id": {
+      "type": "string"
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "date",
+        "file",
+        "type"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "pending": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "question": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": "object",
+            "properties": {
+              "band": {
+                "type": "string"
+              },
+              "doc_count": {
+                "type": "integer"
+              },
+              "entity_id": {
+                "type": "string"
+              },
+              "reasons": {
+                "type": "array"
+              },
+              "score": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "prompt": {
+      "type": "string"
+    },
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
+    }
+  },
+  "required": [
+    "doc_id",
+    "meta",
+    "pending",
+    "prompt"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

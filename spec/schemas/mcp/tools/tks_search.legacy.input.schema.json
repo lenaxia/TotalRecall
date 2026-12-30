@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_search.legacy.input.schema.json",
+  "title": "tks_search arguments (legacy)",
+  "description": "The arguments of the proof-of-concept tool `tks_search` (operation `facts.search`) in the legacy and all profiles, as data/legacy-tools.json states them (compiled in unchanged). A separate variant because the daily-family `tks_search` has a different schema under the same name.",
+  "x-source": "rust/crates/tks-mcp/data/legacy-tools.json",
+  "x-profiles": [
+    "legacy",
+    "all"
+  ],
+  "x-operation": "facts.search",
+  "x-annotations": [],
+  "x-tool-description": "Ranked token search over facts, staged facts, commitments and document titles. Words match in any order after stemming (\"migrations\" finds \"migrating\"); \"quoted words\" are a phrase; -word excludes; a name matches its registry aliases only. If no row has every word, the best rows with some words are returned (relaxed: true). Rows carry score, kind, doc id/title/date, the quote and flags (unconfirmed, derived, held, stale, ...). Use this when tks_query finds nothing or the question is about a topic, not an entity.",
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "fact",
+          "staged",
+          "commitment",
+          "document"
+        ]
+      }
+    },
+    "since": {
+      "type": "string",
+      "description": "YYYY-MM-DD, row date >= since"
+    },
+    "until": {
+      "type": "string",
+      "description": "YYYY-MM-DD, row date <= until"
+    },
+    "doc": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "document id, title words, or a list of them (union)"
+    },
+    "owner": {
+      "type": "string",
+      "description": "entity id, alias, name or first name"
+    },
+    "stated_by": {
+      "type": "string",
+      "description": "who WROTE the sentence (author of its correspondence block), matched like owner; separate from owner"
+    },
+    "status": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "commitment status: open planned done blocked hedged"
+    },
+    "unconfirmed": {
+      "type": "boolean"
+    },
+    "predicate": {
+      "type": "string"
+    },
+    "match": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "all",
+        "any"
+      ],
+      "default": "auto"
+    },
+    "limit": {
+      "type": "integer",
+      "default": 20,
+      "maximum": 200
+    },
+    "offset": {
+      "type": "integer"
+    },
+    "detail": {
+      "type": "boolean",
+      "description": "attach the full retrieval row under `row`"
+    },
+    "include_history": {
+      "type": "boolean",
+      "default": false,
+      "description": "also return rows a newer document revision withdrew (their quote is gone from the current text); they carry revision / older_revision / withdrawn_in_revision"
+    },
+    "compact": {
+      "type": "boolean",
+      "description": "drop the verbatim quotes from every row (list / count only)"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "additionalProperties": true,
+  "x-reason": "the legacy schema states no additionalProperties, so the server's validator accepts unknown arguments and passes them to the operation (no UA-1 refusal)"
+}

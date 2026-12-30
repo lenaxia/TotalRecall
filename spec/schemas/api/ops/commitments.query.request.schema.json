@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/commitments.query.request.schema.json",
+  "title": "commitments.query request",
+  "description": "Actions, decisions, risks, milestones with filters. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:248",
+  "x-operation": "commitments.query",
+  "x-mutating": false,
+  "x-shape": "spec",
+  "type": "object",
+  "properties": {
+    "text": {
+      "$ref": "../common.schema.json#/$defs/string_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5338"
+    },
+    "kind": {
+      "description": "Record kinds. A comma-separated string or a list; values are trimmed and case-insensitive.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^(\\s*([Aa][Cc][Tt][Ii][Oo][Nn]|[Bb][Ll][Oo][Cc][Kk][Ee][Rr]|[Dd][Ee][Cc][Ii][Ss][Ii][Oo][Nn]|[Ee][Vv][Ee][Nn][Tt]|[Mm][Ii][Ll][Ee][Ss][Tt][Oo][Nn][Ee]|[Rr][Ii][Ss][Kk])\\s*)?(,(\\s*([Aa][Cc][Tt][Ii][Oo][Nn]|[Bb][Ll][Oo][Cc][Kk][Ee][Rr]|[Dd][Ee][Cc][Ii][Ss][Ii][Oo][Nn]|[Ee][Vv][Ee][Nn][Tt]|[Mm][Ii][Ll][Ee][Ss][Tt][Oo][Nn][Ee]|[Rr][Ii][Ss][Kk])\\s*)?)*$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\s*([Aa][Cc][Tt][Ii][Oo][Nn]|[Bb][Ll][Oo][Cc][Kk][Ee][Rr]|[Dd][Ee][Cc][Ii][Ss][Ii][Oo][Nn]|[Ee][Vv][Ee][Nn][Tt]|[Mm][Ii][Ll][Ee][Ss][Tt][Oo][Nn][Ee]|[Rr][Ii][Ss][Kk])\\s*$"
+          }
+        }
+      ],
+      "x-source": "rust/crates/tks-engine/src/read.rs:5256"
+    },
+    "status": {
+      "description": "Record statuses. A comma-separated string or a list; values are trimmed and case-insensitive.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^(\\s*([Oo][Pp][Ee][Nn]|[Pp][Ll][Aa][Nn][Nn][Ee][Dd]|[Dd][Oo][Nn][Ee]|[Bb][Ll][Oo][Cc][Kk][Ee][Dd]|[Hh][Ee][Dd][Gg][Ee][Dd])\\s*)?(,(\\s*([Oo][Pp][Ee][Nn]|[Pp][Ll][Aa][Nn][Nn][Ee][Dd]|[Dd][Oo][Nn][Ee]|[Bb][Ll][Oo][Cc][Kk][Ee][Dd]|[Hh][Ee][Dd][Gg][Ee][Dd])\\s*)?)*$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\s*([Oo][Pp][Ee][Nn]|[Pp][Ll][Aa][Nn][Nn][Ee][Dd]|[Dd][Oo][Nn][Ee]|[Bb][Ll][Oo][Cc][Kk][Ee][Dd]|[Hh][Ee][Dd][Gg][Ee][Dd])\\s*$"
+          }
+        }
+      ],
+      "x-source": "rust/crates/tks-engine/src/read.rs:5267"
+    },
+    "owner": {
+      "$ref": "../common.schema.json#/$defs/string_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5319"
+    },
+    "stated_by": {
+      "$ref": "../common.schema.json#/$defs/string_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5321"
+    },
+    "subject": {
+      "$ref": "../common.schema.json#/$defs/string_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5336"
+    },
+    "for_person": {
+      "$ref": "../common.schema.json#/$defs/string_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5325"
+    },
+    "unresolved_owner": {
+      "$ref": "../common.schema.json#/$defs/bool_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5308"
+    },
+    "has_owner": {
+      "$ref": "../common.schema.json#/$defs/bool_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5307"
+    },
+    "has_due": {
+      "$ref": "../common.schema.json#/$defs/bool_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5309"
+    },
+    "due_after": {
+      "$ref": "../common.schema.json#/$defs/date_opt",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5268"
+    },
+    "due_before": {
+      "$ref": "../common.schema.json#/$defs/date_opt",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5269"
+    },
+    "overdue": {
+      "$ref": "../common.schema.json#/$defs/bool_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5273"
+    },
+    "as_of": {
+      "$ref": "../common.schema.json#/$defs/date_opt"
+    },
+    "since": {
+      "$ref": "../common.schema.json#/$defs/date_opt"
+    },
+    "until": {
+      "$ref": "../common.schema.json#/$defs/date_opt"
+    },
+    "doc_id": {
+      "$ref": "../common.schema.json#/$defs/doc_spec",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5248"
+    },
+    "doc": {
+      "$ref": "../common.schema.json#/$defs/doc_spec"
+    },
+    "include_unconfirmed": {
+      "$ref": "../common.schema.json#/$defs/bool_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5305"
+    },
+    "include_weak": {
+      "$ref": "../common.schema.json#/$defs/bool_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5304"
+    },
+    "order": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "observed",
+            "due",
+            "relevance"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-engine/src/read.rs:5286"
+    },
+    "group_by": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "doc",
+            "owner",
+            "entity"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-source": "rust/crates/tks-engine/src/read.rs:5279"
+    },
+    "with_rows": {
+      "$ref": "../common.schema.json#/$defs/bool_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5303"
+    },
+    "limit": {
+      "$ref": "../common.schema.json#/$defs/limit_clamped"
+    },
+    "offset": {
+      "$ref": "../common.schema.json#/$defs/offset"
+    },
+    "cursor": {
+      "$ref": "../common.schema.json#/$defs/cursor"
+    },
+    "compact": {
+      "$ref": "../common.schema.json#/$defs/bool_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5243"
+    },
+    "include_history": {
+      "$ref": "../common.schema.json#/$defs/bool_or_null",
+      "x-source": "rust/crates/tks-engine/src/read.rs:5244"
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "overdue"
+        ],
+        "properties": {
+          "overdue": {
+            "const": true
+          }
+        },
+        "additionalProperties": true,
+        "x-reason": "constraint fragment: it names some keys, the enclosing schema closes the object"
+      },
+      "then": {
+        "required": [
+          "as_of"
+        ],
+        "properties": {
+          "as_of": {
+            "$ref": "../common.schema.json#/$defs/iso_date"
+          }
+        },
+        "additionalProperties": true,
+        "x-reason": "constraint fragment: it names some keys, the enclosing schema closes the object"
+      },
+      "description": "overdue needs as_of (the clock is never read)"
+    }
+  ],
+  "x-rules-source": "rust/crates/tks-engine/src/read.rs:5274"
+}

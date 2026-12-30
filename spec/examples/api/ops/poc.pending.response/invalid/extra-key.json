@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "id": "Fern Garden",
+      "options": [
+        "alias:<entity_id>",
+        "new:<Type>:<entity_id>",
+        "noise"
+      ],
+      "question": "What is 'Fern Garden'? (first seen in doc_dd9476504aa68f3f0accc22c)",
+      "type": "unknown_entity"
+    },
+    {
+      "id": "Lena Voss",
+      "options": [
+        "alias:<entity_id>",
+        "new:<Type>:<entity_id>",
+        "noise"
+      ],
+      "question": "What is 'Lena Voss'? (first seen in doc_dd9476504aa68f3f0accc22c)",
+      "type": "unknown_entity"
+    }
+  ],
+  "colour": "blue"
+}

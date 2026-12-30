@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_add_document.input.schema.json",
+  "title": "tks_add_document arguments",
+  "description": "The arguments of `tks_add_document` (operation `documents.put`) in the owner, full profiles: exactly the inputSchema the server builds from spec/mcp-tools.json (cut to the tool's keys, $refs inlined, `actor` dropped) and checks every call against; an unknown argument is refused with -32602. A call without `idempotency_key` gets one derived from the tool name and the arguments (`mcp-` + 40 hex of SHA-256), so the same call twice is one write.",
+  "x-source": "rust/crates/tks-mcp/src/catalogue.rs:413",
+  "x-profiles": [
+    "owner",
+    "full"
+  ],
+  "x-operation": "documents.put",
+  "x-annotations": [
+    "idempotentHint"
+  ],
+  "x-tool-description": "Add (or revise) a document. Extraction runs later in the model step; the same text again is a no-op.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "external_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "stable source key (path, URL, ticket id)"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1048576
+    },
+    "fidelity": {
+      "type": "string",
+      "enum": [
+        "DESIGN_DOC",
+        "RAW_TRANSCRIPT",
+        "STT_SUMMARY",
+        "DERIVED"
+      ],
+      "description": "STT_SUMMARY (meeting notes), RAW_TRANSCRIPT, DESIGN_DOC, DERIVED"
+    },
+    "date": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 10,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date",
+      "description": "YYYY-MM-DD"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "possible_hr",
+          "sensitive",
+          "draft",
+          "generated"
+        ],
+        "x-extensible": true
+      },
+      "minItems": 0,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "description": "possible_hr for performance, pay, leave, health or hiring content"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+      "description": "optional; derived from the call when absent"
+    }
+  },
+  "required": [
+    "external_key",
+    "text",
+    "fidelity",
+    "date"
+  ]
+}

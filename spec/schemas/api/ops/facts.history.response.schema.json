@@ -1,0 +1,545 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/facts.history.response.schema.json",
+  "title": "facts.history result",
+  "description": "How a slot changed (slot), date slips, owner changes, decision chains. Inferred from 32 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. 32 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:348",
+  "x-operation": "facts.history",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "as_of": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "changes": {
+          "type": "integer"
+        },
+        "contested": {
+          "type": "integer"
+        },
+        "evidence": {
+          "type": "integer"
+        },
+        "restated": {
+          "type": "integer"
+        },
+        "restated_old": {
+          "type": "integer"
+        },
+        "statements": {
+          "type": "integer"
+        },
+        "unconfirmed": {
+          "type": "integer"
+        },
+        "days_total": {
+          "type": "integer"
+        },
+        "earlier": {
+          "type": "integer"
+        },
+        "later": {
+          "type": "integer"
+        },
+        "subjects": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "integer"
+        },
+        "superseded": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "current": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "properties": {
+        "doc_id": {
+          "type": "string"
+        },
+        "last_doc_id": {
+          "type": "string"
+        },
+        "last_stated": {
+          "type": "string"
+        },
+        "quote": {
+          "type": "string"
+        },
+        "since": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "contested_by": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "confirmed": {
+                "type": "boolean"
+              },
+              "doc_id": {
+                "type": "string"
+              },
+              "doc_title": {
+                "type": "string"
+              },
+              "fact_id": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "stated_on": {
+                "type": "string"
+              },
+              "valid_from": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          }
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "doc_id",
+        "last_doc_id",
+        "last_stated",
+        "quote",
+        "since",
+        "state",
+        "value"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "episodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "restated": {
+            "type": "integer"
+          },
+          "restated_in": {
+            "type": "array"
+          },
+          "since": {
+            "type": "string"
+          },
+          "stated_in": {
+            "type": "object",
+            "properties": {
+              "confirmed": {
+                "type": "boolean"
+              },
+              "doc_id": {
+                "type": "string"
+              },
+              "doc_title": {
+                "type": "string"
+              },
+              "fact_id": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "role": {
+                "type": "string"
+              },
+              "stated_on": {
+                "type": "string"
+              },
+              "valid_from": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "withdrawn_in_revision": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          },
+          "value": {
+            "type": "string"
+          },
+          "superseded_by": {
+            "type": "object",
+            "properties": {
+              "doc_id": {
+                "type": "string"
+              },
+              "fact_id": {
+                "type": "string"
+              },
+              "on": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          },
+          "until": {
+            "type": "string"
+          },
+          "contested": {
+            "type": "boolean"
+          },
+          "contested_by": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "stale_restatements": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "offset": {
+      "type": "integer"
+    },
+    "predicate": {
+      "type": "string"
+    },
+    "subject": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "properties": {
+        "entity_id": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "name": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "surface": {
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "required": [
+        "entity_id",
+        "name"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "total": {
+      "type": "integer"
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "doc_scope": {
+      "type": "object",
+      "properties": {
+        "current_revision": {
+          "type": "integer"
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer"
+        },
+        "revision_date": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "current_revision",
+        "doc_id",
+        "revision",
+        "revision_date"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "changed_on": {
+            "type": "string"
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "delta_days": {
+            "type": "integer"
+          },
+          "doc_id": {
+            "type": "string"
+          },
+          "doc_title": {
+            "type": "string"
+          },
+          "fact_id": {
+            "type": "string"
+          },
+          "new": {
+            "type": "string"
+          },
+          "old": {
+            "type": "string"
+          },
+          "old_since": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "stated_on": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "subject_name": {
+            "type": "string"
+          },
+          "contested": {
+            "type": "boolean"
+          },
+          "new_name": {
+            "type": "string"
+          },
+          "old_name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "since": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "until": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "view": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "changes": {
+            "type": "integer"
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "doc_id": {
+                "type": "string"
+              },
+              "last_doc_id": {
+                "type": "string"
+              },
+              "last_stated": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "since": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          },
+          "episodes": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "item": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "doc_id": {
+            "type": "string"
+          },
+          "doc_title": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "rec_id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "stated_on": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "supersedes": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "text": {
+            "type": "string"
+          },
+          "superseded_by": {
+            "type": "object",
+            "properties": {
+              "basis": {
+                "type": "string"
+              },
+              "cue": {
+                "type": "string"
+              },
+              "doc_id": {
+                "type": "string"
+              },
+              "on": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "rec_id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    }
+  },
+  "required": [
+    "as_of",
+    "counts",
+    "offset",
+    "subject",
+    "total",
+    "truncated"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

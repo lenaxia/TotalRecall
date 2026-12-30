@@ -1,0 +1,1347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_entity.output.schema.json",
+  "title": "tks_entity structuredContent",
+  "description": "The entities.get result, unchanged (anchors augment included). One of four shapes: the entity page of a resolved entity (no `page` key), the surface (topic) page of a phrase that names no single entity (page surface), the minimal page of a provisional entity (page surface, resolution.status provisional, no truncated), and the revision page when `doc` or `revision` is given (page revision). `compact` drops every quote, quotes and quote_truncated. Absent when the tool fails (an entity_id that names nothing, or a surface found nowhere: NOT_FOUND; both or neither of entity_id / surface: INVALID_REQUEST).",
+  "x-source": "rust/crates/tks-history/src/entity.rs:1353",
+  "x-operation": "entities.get",
+  "x-profiles": [
+    "daily",
+    "owner",
+    "full"
+  ],
+  "oneOf": [
+    {
+      "$ref": "#/$defs/entity_page"
+    },
+    {
+      "$ref": "#/$defs/surface_page"
+    },
+    {
+      "$ref": "#/$defs/provisional_page"
+    },
+    {
+      "$ref": "#/$defs/revision_page"
+    }
+  ],
+  "$defs": {
+    "entity_page": {
+      "type": "object",
+      "properties": {
+        "entity": {
+          "type": "object",
+          "properties": {
+            "entity_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "definition": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "external_refs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "source": {},
+                  "ext_id": {},
+                  "url": {},
+                  "name": {}
+                },
+                "required": [
+                  "source",
+                  "ext_id",
+                  "url",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "entity_id",
+            "type",
+            "name",
+            "aliases",
+            "definition",
+            "external_refs"
+          ],
+          "additionalProperties": false
+        },
+        "resolution": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string"
+            },
+            "how": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "surface",
+            "how"
+          ],
+          "additionalProperties": false
+        },
+        "fact_counts": {
+          "type": "object",
+          "properties": {
+            "as_subject": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "as_object": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "as_subject",
+            "as_object"
+          ],
+          "additionalProperties": false
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "description": "ids of the registry decisions about the entity (review_audit, auto_decisions, entity_audit)"
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vrow"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/crow"
+          }
+        },
+        "actions_possibly_stale": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/crow"
+              }
+            }
+          },
+          "required": [
+            "count",
+            "rows"
+          ],
+          "additionalProperties": false
+        },
+        "actions_as_of": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/crow"
+          }
+        },
+        "risks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/crow"
+          }
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vrow"
+          }
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/doc_entry"
+          }
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/related"
+          }
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "relations": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "relations_confirmed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "actions": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "actions_possibly_stale": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "decisions": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "risks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "timeline": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "documents": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "related": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "relations",
+            "relations_confirmed",
+            "actions",
+            "actions_possibly_stale",
+            "decisions",
+            "risks",
+            "timeline",
+            "documents",
+            "records",
+            "related"
+          ],
+          "additionalProperties": false
+        },
+        "doc_titles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "x-extensible": true,
+          "description": "doc_id -> title of every document a shown row cites"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "actions",
+              "decisions",
+              "documents",
+              "related",
+              "relations",
+              "risks",
+              "timeline"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "budget": {
+          "$ref": "#/$defs/budget"
+        },
+        "availability": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/crow"
+              },
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "count",
+            "rows"
+          ],
+          "additionalProperties": false
+        },
+        "as_of": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity",
+        "resolution",
+        "fact_counts",
+        "decisions",
+        "relations",
+        "actions",
+        "actions_possibly_stale",
+        "actions_as_of",
+        "decision_records",
+        "risks",
+        "timeline",
+        "documents",
+        "related",
+        "counts",
+        "doc_titles",
+        "truncated"
+      ],
+      "additionalProperties": false,
+      "title": "entity page",
+      "description": "entity_page (entity.rs:1576): a resolved entity; no `page` key"
+    },
+    "surface_page": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "const": "surface"
+        },
+        "surface": {
+          "type": "string"
+        },
+        "entity": {
+          "type": "null"
+        },
+        "resolution": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "unresolved",
+                "ambiguous"
+              ]
+            },
+            "how": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "surface",
+            "status",
+            "how"
+          ],
+          "additionalProperties": false
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "form": {},
+              "entity_id": {
+                "type": "string"
+              },
+              "how": {
+                "const": "likely_variant"
+              },
+              "reasons": {
+                "type": "array",
+                "items": {}
+              }
+            },
+            "required": [
+              "form",
+              "entity_id",
+              "how",
+              "reasons"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": true,
+            "x-reason": "a resolve_subject candidate (tks-engine/src/retrieve.rs:1210: entity_id, name, type, how, score, docs)"
+          },
+          "maxItems": 10
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "doc_id": {
+                "type": "string"
+              },
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kind": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "possible_hr": {
+                "type": "boolean"
+              },
+              "matches": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/surface_row"
+                }
+              },
+              "passages": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "doc_id",
+              "date",
+              "title",
+              "kind",
+              "possible_hr",
+              "matches",
+              "rows"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "documents": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "documents_literal": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "documents_text": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rows_literal": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "documents",
+            "documents_literal",
+            "documents_text",
+            "rows",
+            "rows_literal"
+          ],
+          "additionalProperties": false
+        },
+        "suggest": {
+          "$ref": "#/$defs/suggest"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "documents",
+              "rows"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "budget": {
+          "$ref": "#/$defs/budget"
+        },
+        "as_of": {
+          "type": "string"
+        },
+        "forms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provisional": {
+          "$ref": "#/$defs/provisional"
+        }
+      },
+      "required": [
+        "page",
+        "surface",
+        "entity",
+        "resolution",
+        "variants",
+        "candidates",
+        "documents",
+        "counts",
+        "truncated"
+      ],
+      "additionalProperties": false,
+      "title": "surface (topic) page",
+      "description": "surface_page (surface.rs:218): a phrase that names no single entity; forms / provisional / suggest also come from the anchors augment (tks-anchors/src/read.rs:158)"
+    },
+    "provisional_page": {
+      "type": "object",
+      "properties": {
+        "suggest": {},
+        "page": {
+          "const": "surface"
+        },
+        "surface": {
+          "type": "string"
+        },
+        "entity": {
+          "type": "null"
+        },
+        "resolution": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string"
+            },
+            "status": {
+              "const": "provisional"
+            },
+            "how": {
+              "const": "provisional"
+            }
+          },
+          "required": [
+            "surface",
+            "status",
+            "how"
+          ],
+          "additionalProperties": false
+        },
+        "variants": {
+          "type": "array",
+          "items": {},
+          "maxItems": 0
+        },
+        "candidates": {
+          "type": "array",
+          "items": {},
+          "maxItems": 0
+        },
+        "documents": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "doc_id": {}
+                },
+                "required": [
+                  "doc_id"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            }
+          ]
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "documents": {}
+          },
+          "required": [
+            "documents"
+          ],
+          "additionalProperties": false
+        },
+        "provisional": {
+          "$ref": "#/$defs/provisional"
+        }
+      },
+      "required": [
+        "suggest",
+        "page",
+        "surface",
+        "entity",
+        "resolution",
+        "variants",
+        "candidates",
+        "documents",
+        "counts",
+        "provisional"
+      ],
+      "additionalProperties": false,
+      "title": "provisional entity, minimal page",
+      "description": "minimal (tks-anchors/src/read.rs:50): a provisional entity whose forms no document row names"
+    },
+    "revision_page": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "const": "revision"
+        },
+        "query": {
+          "type": "string"
+        },
+        "entity": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/entity_ref"
+            }
+          ]
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "current_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "as_of": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "document_revision": {
+          "$ref": "#/$defs/side"
+        },
+        "now": {
+          "$ref": "#/$defs/side"
+        }
+      },
+      "required": [
+        "page",
+        "query",
+        "entity",
+        "doc_id",
+        "current_revision",
+        "as_of",
+        "document_revision"
+      ],
+      "additionalProperties": false,
+      "title": "revision page",
+      "description": "revision_page (tks-history/src/docdiff.rs:870): `doc` and / or `revision` given; `now` only when the asked revision is not the current one"
+    },
+    "crow": {
+      "type": "object",
+      "properties": {
+        "rec_id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "due": {
+          "type": "string"
+        },
+        "due_raw": {
+          "type": "string"
+        },
+        "due_end": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "owner_confirmed": {
+          "type": "boolean"
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "doc_date": {
+          "type": "string"
+        },
+        "observed_at": {
+          "type": "string"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "owner",
+              "addressee",
+              "subject",
+              "project",
+              "stated_by",
+              "mention"
+            ]
+          }
+        },
+        "quote": {
+          "type": "string"
+        },
+        "quote_truncated": {
+          "const": true
+        },
+        "stated_by": {
+          "type": "string"
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "stale",
+              "duplicate",
+              "superseded_duplicate"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "addressee": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "document flags (for example possible_hr), added by mark_doc_flags (tks-engine/src/read.rs:2208) to every row of a flagged document"
+        }
+      },
+      "required": [
+        "rec_id",
+        "kind",
+        "roles"
+      ],
+      "additionalProperties": true,
+      "x-reason": "rows are built in several places (crow entity.rs:166, vrow entity.rs:227, relations entity.rs:530, slot values) and slimmed (null keys dropped, entity.rs:1174); the keys listed are the ones pinned",
+      "description": "a commitment row (crow, entity.rs:166), slimmed; doc_title moved to doc_titles"
+    },
+    "vrow": {
+      "type": "object",
+      "properties": {
+        "value": {},
+        "role": {
+          "type": "string"
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "valid_from": {
+          "type": "string"
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "doc_date": {
+          "type": "string"
+        },
+        "fact_id": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "quote": {
+          "type": "string"
+        },
+        "quote_truncated": {
+          "const": true
+        },
+        "relation": {
+          "type": "string"
+        },
+        "qualifiers": {
+          "type": "object"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "document flags (for example possible_hr), added by mark_doc_flags (tks-engine/src/read.rs:2208) to every row of a flagged document"
+        },
+        "predicate": {
+          "type": "string"
+        },
+        "other": {
+          "type": "string"
+        },
+        "other_name": {
+          "type": "string"
+        },
+        "weight": {
+          "type": "number"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "confirmed"
+      ],
+      "additionalProperties": true,
+      "x-reason": "rows are built in several places (crow entity.rs:166, vrow entity.rs:227, relations entity.rs:530, slot values) and slimmed (null keys dropped, entity.rs:1174); the keys listed are the ones pinned",
+      "description": "a relation or timeline value (vrow, entity.rs:227, plus predicate / other / other_name / weight / label), slimmed"
+    },
+    "gist": {
+      "type": "object",
+      "properties": {
+        "rec_id": {},
+        "kind": {},
+        "status": {},
+        "text": {},
+        "due": {},
+        "owner": {},
+        "roles": {},
+        "quote": {},
+        "fact_id": {},
+        "relation": {},
+        "predicate": {},
+        "value": {},
+        "other": {},
+        "role": {},
+        "confirmed": {}
+      },
+      "required": [],
+      "additionalProperties": false,
+      "description": "in_doc (entity.rs:886): the GIST_KEYS of a row, nulls dropped"
+    },
+    "doc_entry": {
+      "type": "object",
+      "properties": {
+        "doc_id": {
+          "type": "string"
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "possible_hr": {
+          "type": "boolean"
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "x-extensible": true,
+          "description": "role -> number of links (owner, addressee, subject, project, stated_by, fact, mention)"
+        },
+        "score": {
+          "type": "number"
+        },
+        "records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gist": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gist"
+          },
+          "maxItems": 2
+        },
+        "gist_facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gist"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "doc_id",
+        "date",
+        "title",
+        "kind",
+        "possible_hr",
+        "roles",
+        "score",
+        "records",
+        "gist"
+      ],
+      "additionalProperties": false,
+      "description": "doc_entry (entity.rs:1417)"
+    },
+    "related": {
+      "type": "object",
+      "properties": {
+        "entity_id": {
+          "type": "string"
+        },
+        "docs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "weight": {
+          "type": "number"
+        },
+        "score": {
+          "type": "number"
+        },
+        "newest_doc": {
+          "type": "string"
+        },
+        "newest_date": {
+          "type": "string"
+        },
+        "doc_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2
+        },
+        "layer": {
+          "const": "co_mention"
+        },
+        "fact": {
+          "const": false
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "rank": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "entity_id",
+        "docs",
+        "weight",
+        "score",
+        "newest_doc",
+        "doc_ids",
+        "layer",
+        "fact",
+        "name",
+        "type",
+        "rank"
+      ],
+      "additionalProperties": false,
+      "description": "a co-mentioned entity (co_mentions, mention.rs:911, plus related, entity.rs:942)"
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cut": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "bytes",
+        "cut"
+      ],
+      "additionalProperties": false
+    },
+    "surface_row": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "fact",
+            "staged",
+            "commitment"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confirmed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote_truncated": {
+          "type": "boolean"
+        },
+        "subject": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "predicate": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "object": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "record_kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "due": {},
+        "owner": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "variant": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "date",
+        "confirmed"
+      ],
+      "additionalProperties": false,
+      "description": "surface_row (tks-history/src/surface.rs:40)"
+    },
+    "suggest": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "const": "poc.resolve_clarification"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string"
+            },
+            "action": {
+              "type": "string",
+              "pattern": "^(alias:.+|new:Concept:.+)$"
+            }
+          },
+          "required": [
+            "surface",
+            "action"
+          ],
+          "additionalProperties": false
+        },
+        "cli": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "args",
+        "cli",
+        "why"
+      ],
+      "additionalProperties": false,
+      "description": "the clarification the page suggests (surface.rs:516)"
+    },
+    "rev_row": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "record"
+            },
+            "id": {},
+            "record_kind": {},
+            "text": {},
+            "status": {},
+            "due": {},
+            "owner": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quote": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "integer"
+            },
+            "flags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true,
+              "description": "document flags (for example possible_hr), added by mark_doc_flags (tks-engine/src/read.rs:2208) to every row of a flagged document"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "record_kind",
+            "text",
+            "status",
+            "due",
+            "owner",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "fact",
+                "staged"
+              ]
+            },
+            "id": {},
+            "subject": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "predicate": {},
+            "object": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quote": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "integer"
+            },
+            "flags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true,
+              "description": "document flags (for example possible_hr), added by mark_doc_flags (tks-engine/src/read.rs:2208) to every row of a flagged document"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "subject",
+            "predicate",
+            "object",
+            "revision"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "row_out (tks-history/src/docdiff.rs:375); quote dropped by compact"
+    },
+    "side": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "passages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "heading": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "heading",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 8
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rev_row"
+          },
+          "maxItems": 8
+        },
+        "rows_total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "revision",
+        "date",
+        "passages",
+        "rows",
+        "rows_total"
+      ],
+      "additionalProperties": false,
+      "description": "one revision of the document: the passages and rows that name the subject (docdiff.rs:917)"
+    },
+    "entity_ref": {
+      "type": "object",
+      "properties": {
+        "entity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "entity_id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "provisional": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": true,
+      "x-reason": "the provisional-entity block of the anchors crate (tks-anchors/src/lib.rs, Pending::block: name, aliases, docs, doc_ids, ...); not pinned here"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "text": "Lantern",
+  "predicate": "owns",
+  "include_unconfirmed": true,
+  "include_weak": false,
+  "doc": "lantern weekly",
+  "limit": 10,
+  "include": "doc",
+  "compact": true,
+  "include_history": false
+}

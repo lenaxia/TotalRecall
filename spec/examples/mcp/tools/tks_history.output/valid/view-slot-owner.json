@@ -1,0 +1,79 @@
+{
+  "as_of": null,
+  "counts": {
+    "changes": 1,
+    "contested": 0,
+    "evidence": 0,
+    "restated": 0,
+    "restated_old": 0,
+    "statements": 2,
+    "unconfirmed": 0
+  },
+  "current": {
+    "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+    "last_doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+    "last_stated": "2030-10-15",
+    "name": "Ivo Marsh",
+    "quote": "Ivo Marsh now owns Lantern.",
+    "since": "2030-10-15",
+    "state": "settled",
+    "value": "ivo"
+  },
+  "episodes": [
+    {
+      "name": "Ivo Marsh",
+      "restated": 0,
+      "restated_in": [],
+      "since": "2030-10-15",
+      "stated_in": {
+        "confirmed": true,
+        "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+        "doc_title": "Lantern weekly",
+        "fact_id": "8ee124d9f895f427335c0157",
+        "name": "Ivo Marsh",
+        "quote": "Ivo Marsh now owns Lantern.",
+        "role": "change",
+        "stated_on": "2030-10-15",
+        "valid_from": "2030-10-15",
+        "value": "ivo"
+      },
+      "value": "ivo"
+    },
+    {
+      "name": "Ada Brook",
+      "restated": 0,
+      "restated_in": [],
+      "since": "2030-10-01",
+      "stated_in": {
+        "confirmed": true,
+        "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+        "doc_title": "Lantern weekly",
+        "fact_id": "1d6c481acfa3cc5d172a7852",
+        "name": "Ada Brook",
+        "quote": "Ada Brook owns Lantern.",
+        "role": "initial",
+        "stated_on": "2030-10-01",
+        "valid_from": "2030-10-01",
+        "value": "ada"
+      },
+      "superseded_by": {
+        "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+        "fact_id": "8ee124d9f895f427335c0157",
+        "name": "Ivo Marsh",
+        "on": "2030-10-15",
+        "value": "ivo"
+      },
+      "until": "2030-10-15",
+      "value": "ada"
+    }
+  ],
+  "offset": 0,
+  "predicate": "owner",
+  "subject": {
+    "entity_id": "lantern",
+    "name": "Lantern",
+    "surface": null
+  },
+  "total": 2,
+  "truncated": false
+}

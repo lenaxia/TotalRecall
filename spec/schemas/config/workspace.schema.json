@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/config/workspace.schema.json",
+  "title": "Workspace manifest (`<root>/workspace.json`)",
+  "description": "What `Workspace::open` accepts. Required: `name`, `location` (backend `sqlite` and a `path`, relative to the root) and `created_at`; all three must be strings. `policies` is checked by `WorkspacePolicies::from_value` (config/policies). The top-level `poc` holds the layout. `workspace_id`, `spec_version`, `storage_schema_version` and `ontology_version` are written by `Workspace::manifest` and not read back; any other top-level key is ignored. A non-JSON file is INVALID_REQUEST, a missing file NOT_FOUND, another backend UNSUPPORTED_BACKEND.",
+  "x-source": "rust/crates/tks-workspace/src/workspace.rs:220",
+  "type": "object",
+  "additionalProperties": true,
+  "x-extensible": true,
+  "required": [
+    "name",
+    "location",
+    "created_at"
+  ],
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "pattern": "^ws_[0-9a-f]{16}$",
+      "description": "written: `ws_` + 16 hex of sha256(canon([\"workspace\", name, created_at])); not read",
+      "x-source": "rust/crates/tks-workspace/src/workspace.rs:386"
+    },
+    "name": {
+      "type": "string",
+      "description": "any string; `tks init` uses the directory name. It also names out/<name>/ when the corpus directory is the root (FR-1)."
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": true,
+      "x-extensible": true,
+      "required": [
+        "backend",
+        "path"
+      ],
+      "properties": {
+        "backend": {
+          "const": "sqlite",
+          "description": "any other value: UNSUPPORTED_BACKEND"
+        },
+        "path": {
+          "type": "string",
+          "description": "database file, relative to the root (default written: out/tks.db)"
+        }
+      }
+    },
+    "policies": {
+      "$ref": "policies.schema.json"
+    },
+    "spec_version": {
+      "type": "string",
+      "description": "written (1.0.0-draft.1); not read"
+    },
+    "storage_schema_version": {
+      "type": "integer",
+      "description": "written; not read"
+    },
+    "ontology_version": {
+      "type": "integer",
+      "description": "written (3); not read"
+    },
+    "created_at": {
+      "type": "string",
+      "description": "written as an ISO UTC timestamp; read as any string; part of workspace_id"
+    },
+    "read_only": {
+      "type": "boolean",
+      "default": false,
+      "description": "true opens the workspace read-only (a value of another type reads as false)"
+    },
+    "poc": {
+      "type": "object",
+      "additionalProperties": true,
+      "x-extensible": true,
+      "description": "layout; a missing or non-string key takes the default",
+      "properties": {
+        "corpus_dir": {
+          "type": "string",
+          "default": "corpus",
+          "description": "relative to the root; `.` = the root itself (the live layout)"
+        },
+        "out_dir": {
+          "type": "string",
+          "default": "out",
+          "description": "relative to the root; holds the lock and the per-corpus working files (also read by tks-backup)"
+        },
+        "passes_out": {
+          "type": "string",
+          "description": "explicit passes base directory (relative to the root); written only when set"
+        }
+      }
+    }
+  }
+}

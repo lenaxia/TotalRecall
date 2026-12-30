@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/facts.restore.response.schema.json",
+  "title": "facts.restore result",
+  "description": "Withdraw the dismissal of a claim. Inferred from 3 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. A mutating call with an idempotency_key also carries `receipt`. 3 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:433",
+  "x-operation": "facts.restore",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "event_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
+    },
+    "restored": {
+      "type": "string"
+    },
+    "revert_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_ids",
+    "restored",
+    "revert_id"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

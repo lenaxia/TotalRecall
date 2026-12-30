@@ -1,0 +1,14 @@
+[
+  {
+    "audit_id": "a2-cf1fde6e3e58d33e7eb28550",
+    "receipt": {
+      "at": "2030-12-09T09:00:00Z",
+      "audit_id": "aud_5dac1777de9b0397",
+      "idempotency_key": "conf-0005",
+      "replayed": false
+    },
+    "undone": [
+      "undid new new:Concept:orchard-20431 (REEF-20431)"
+    ]
+  }
+]

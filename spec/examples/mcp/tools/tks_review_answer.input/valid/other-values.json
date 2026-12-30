@@ -1,0 +1,25 @@
+{
+  "index": [
+    {
+      "id": "q2",
+      "members": [
+        "orchard-api"
+      ],
+      "head": null,
+      "type_guess": "orchard-api",
+      "choices": [
+        {
+          "label": "orchard-api",
+          "answer": "orchard-api"
+        }
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "id": "q2",
+      "choice": "a new person"
+    }
+  ],
+  "idempotency_key": "client.retry:0002"
+}

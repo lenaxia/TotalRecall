@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/poc.pending.response.schema.json",
+  "title": "poc.pending result",
+  "description": "Legacy facade: pending clarification questions. Top-level keys as the code writes them (one json! literal). 7 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1136",
+  "x-operation": "poc.pending",
+  "x-inferred": false,
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "question kinds differ (confirm_fuzzy, ...)",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {}
+        }
+      }
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "additionalProperties": false
+}

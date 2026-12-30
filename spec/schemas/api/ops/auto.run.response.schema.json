@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/auto.run.response.schema.json",
+  "title": "auto.run result",
+  "description": "Evaluate definitions and auto-promote what is over threshold. Top-level keys as the code writes them (one json! literal). A mutating call with an idempotency_key also carries `receipt`. 3 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-review/src/ops.rs:466",
+  "x-operation": "auto.run",
+  "x-inferred": false,
+  "type": "object",
+  "properties": {
+    "candidates": {
+      "type": "array"
+    },
+    "applied": {
+      "type": "array"
+    },
+    "flagged": {
+      "type": "array"
+    },
+    "skipped": {
+      "type": "array"
+    },
+    "evaluated": {
+      "type": "array"
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "reevaluated": {
+      "type": "array"
+    },
+    "held": {
+      "type": "array"
+    },
+    "scanned_docs": {
+      "type": "array"
+    },
+    "changed_docs": {
+      "type": "array"
+    },
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
+    }
+  },
+  "required": [
+    "candidates",
+    "applied",
+    "flagged",
+    "skipped",
+    "evaluated",
+    "dry_run",
+    "reevaluated",
+    "held",
+    "scanned_docs",
+    "changed_docs"
+  ],
+  "additionalProperties": false
+}

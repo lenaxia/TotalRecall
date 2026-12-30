@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/config/alias_guard.schema.json",
+  "title": "Alias guard configuration (`<corpus>/config/alias_guard.json`)",
+  "description": "The dictionary and allow list the alias guard uses to call a one-word alias unspecific. Optional file. An unreadable file, a file that is not JSON, or JSON that is not an object is ignored silently (all defaults). Unknown keys are ignored. The built-in common-word list is always added to the words.",
+  "x-source": "rust/crates/tks-registry/src/alias_guard.rs:74",
+  "type": "object",
+  "additionalProperties": true,
+  "x-extensible": true,
+  "properties": {
+    "word_files": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": [
+        "/usr/share/hunspell/en_US.dic",
+        "/usr/share/dict/words"
+      ],
+      "description": "word list files (docs/word-lists.md). A relative path is relative to the config directory; `~` and `~/...` are the home directory. Files that do not exist are skipped. Present = replaces the default list (`[]` = no dictionary file, only the built-in words). A non-list value also gives no files (silently).",
+      "x-source": "rust/crates/tks-registry/src/alias_guard.rs:145"
+    },
+    "extra_words": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "more dictionary words (casefolded)"
+    },
+    "allow": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "aliases always allowed (casefolded match of the whole alias)"
+    },
+    "min_chars": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 3,
+      "description": "a single plain word shorter than this is unspecific; 0, a negative or non-integer value gives the default 3 (silently)"
+    }
+  }
+}

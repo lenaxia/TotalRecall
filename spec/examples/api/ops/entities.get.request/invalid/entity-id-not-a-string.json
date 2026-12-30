@@ -1,0 +1,11 @@
+{
+  "entity_id": 42,
+  "as_of": "2030-06-30",
+  "include_unconfirmed": true,
+  "limits": {
+    "actions": 10
+  },
+  "compact": true,
+  "doc": "lantern weekly",
+  "revision": 1
+}

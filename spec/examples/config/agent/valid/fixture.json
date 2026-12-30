@@ -1,0 +1,10 @@
+{
+  "workspace": "/srv/ws",
+  "transport": {
+    "type": "fixture",
+    "answers": {
+      "categorize": {}
+    },
+    "latency": 0.1
+  }
+}

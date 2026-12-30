@@ -1,0 +1,571 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/facts.query.response.schema.json",
+  "title": "facts.query result",
+  "description": "Everything known about an entity, surface or phrase. Inferred from 11 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. 11 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:205",
+  "x-operation": "facts.query",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "commitments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "addressee": {
+            "type": "string"
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "date_basis": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "basis": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "string"
+              },
+              "direction": {
+                "type": "string"
+              },
+              "direction_source": {
+                "type": "string"
+              },
+              "iso": {
+                "type": "string"
+              },
+              "raw": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "period": {
+                "type": "string"
+              },
+              "precision": {
+                "type": "string"
+              },
+              "time_resolution": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          },
+          "doc_date": {
+            "type": "string"
+          },
+          "doc_kind": {
+            "type": "string"
+          },
+          "doc_title": {
+            "type": "string"
+          },
+          "due": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "due_confidence": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "due_display": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "due_end": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "due_raw": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "match": {
+            "type": "string"
+          },
+          "match_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "match_score": {
+            "type": "number"
+          },
+          "matched_entity": {
+            "type": "string"
+          },
+          "matched_surface": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "observed_at": {
+            "type": "string"
+          },
+          "owner_confirmed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "owner_entity_id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "owner_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "owner_suggestion": {
+            "type": "null"
+          },
+          "owner_surface": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "project_basis": {
+            "type": "string"
+          },
+          "project_entity_id": {
+            "type": "string"
+          },
+          "project_name": {
+            "type": "string"
+          },
+          "query_resolution": {
+            "type": "object",
+            "properties": {
+              "how": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "quote_truncated": {
+            "type": "boolean"
+          },
+          "rec_id": {
+            "type": "string"
+          },
+          "source_doc": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "subject_confirmed": {
+            "type": "boolean"
+          },
+          "subject_entity_id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subject_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subject_suggestion": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "band": {
+                "type": "string"
+              },
+              "entity_id": {
+                "type": "string"
+              },
+              "reasons": {
+                "type": "array"
+              },
+              "score": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          },
+          "subject_surface": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "unresolved_endpoints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "commitments": {
+          "type": "integer"
+        },
+        "commitments_unconfirmed": {
+          "type": "integer"
+        },
+        "facts_confirmed": {
+          "type": "integer"
+        },
+        "facts_unconfirmed": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "commitments",
+        "commitments_unconfirmed",
+        "facts_confirmed",
+        "facts_unconfirmed"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entity_id": {
+            "type": "string"
+          },
+          "how": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "assertion_mode": {
+            "type": "string"
+          },
+          "claim_key": {
+            "type": "string"
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "date_basis": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "derive": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          },
+          "date_confidence": {
+            "type": "null"
+          },
+          "doc_date": {
+            "type": "string"
+          },
+          "doc_kind": {
+            "type": "string"
+          },
+          "doc_title": {
+            "type": "string"
+          },
+          "fact_id": {
+            "type": "string"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "match": {
+            "type": "string"
+          },
+          "match_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "match_score": {
+            "type": "number"
+          },
+          "matched_entity": {
+            "type": "string"
+          },
+          "matched_surface": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "object": {
+            "type": "string"
+          },
+          "object_display": {
+            "type": "string"
+          },
+          "object_entity_id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "object_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "object_surface": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "observed_at": {
+            "type": "string"
+          },
+          "predicate": {
+            "type": "string"
+          },
+          "qualifiers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "query_resolution": {
+            "type": "object",
+            "properties": {
+              "how": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "quote_truncated": {
+            "type": "boolean"
+          },
+          "quotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "source_doc": {
+            "type": "string"
+          },
+          "source_fidelity": {
+            "type": "string"
+          },
+          "staged_status": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subject": {
+            "type": "string"
+          },
+          "subject_entity_id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subject_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subject_surface": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "supersedes": {
+            "type": "null"
+          },
+          "unresolved_endpoints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "valid_from": {
+            "type": "string"
+          },
+          "valid_to": {
+            "type": "null"
+          },
+          "provenance": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "include_unconfirmed": {
+      "type": "boolean"
+    },
+    "include_weak": {
+      "type": "boolean"
+    },
+    "predicate": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "query": {
+      "type": "string"
+    },
+    "slot_values": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "predicate": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "subject_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "answer": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "truncated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "commitments",
+    "counts",
+    "entities",
+    "facts",
+    "include_unconfirmed",
+    "include_weak",
+    "predicate",
+    "query",
+    "truncated"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

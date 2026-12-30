@@ -1,0 +1,11 @@
+{
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_3d85cdf1211b74f9",
+    "idempotency_key": "conf-0013",
+    "replayed": false
+  },
+  "undone": {
+    "not": "a list"
+  }
+}

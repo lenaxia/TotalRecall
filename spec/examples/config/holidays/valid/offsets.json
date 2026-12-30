@@ -1,0 +1,14 @@
+{
+  "holidays": [
+    {
+      "name": "Winter Close",
+      "date": "12-24 -1",
+      "through": "01-01",
+      "major": true
+    },
+    {
+      "name": "Spring Day",
+      "date": "last mon of may"
+    }
+  ]
+}

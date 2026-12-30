@@ -1,0 +1,35 @@
+{
+  "as_of": null,
+  "changes": [
+    {
+      "changed_on": "2030-10-15",
+      "confirmed": true,
+      "contested": true,
+      "delta_days": 16,
+      "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "doc_title": "Lantern weekly",
+      "fact_id": "aab38f941313619bf7b621b4",
+      "new": "2030-12-01",
+      "old": "2030-11-15",
+      "old_since": "2030-10-01",
+      "quote": "Lantern launch slips to 2030-12-01.",
+      "stated_on": "2030-10-15",
+      "subject": "lantern",
+      "subject_name": "Lantern"
+    }
+  ],
+  "counts": {
+    "days_total": 16,
+    "earlier": 0,
+    "later": 1,
+    "subjects": 1
+  },
+  "offset": 0,
+  "predicate": "target_date",
+  "since": null,
+  "subject": null,
+  "total": 1,
+  "truncated": false,
+  "until": null,
+  "view": "slips"
+}

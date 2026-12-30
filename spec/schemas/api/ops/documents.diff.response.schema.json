@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/documents.diff.response.schema.json",
+  "title": "documents.diff result",
+  "description": "What changed between two revisions of a document. Inferred from 9 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. 9 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:369",
+  "x-operation": "documents.diff",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "current_revision": {
+      "type": "integer"
+    },
+    "doc_id": {
+      "type": "string"
+    },
+    "external_key": {
+      "type": "string"
+    },
+    "newer": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "date",
+        "revision"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "older": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "date",
+        "revision"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "rows": {
+      "type": "object",
+      "properties": {
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "due": {
+                "type": "null"
+              },
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "owner": {
+                "type": "null"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "record_kind": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "object": {
+                "type": "string"
+              },
+              "predicate": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          }
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "new": {
+                "type": "object"
+              },
+              "old": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          }
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "added": {
+              "type": "integer"
+            },
+            "changed": {
+              "type": "integer"
+            },
+            "withdrawn": {
+              "type": "integer"
+            }
+          },
+          "additionalProperties": true,
+          "x-extensible": true,
+          "x-reason": "shape inferred from recorded results; other paths may add keys"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "withdrawn": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "due": {
+                "type": "null"
+              },
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "owner": {
+                "type": "null"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "record_kind": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "object": {
+                "type": "string"
+              },
+              "predicate": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          }
+        }
+      },
+      "required": [
+        "added",
+        "changed",
+        "counts",
+        "truncated",
+        "withdrawn"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "text": {
+      "type": "object",
+      "properties": {
+        "counts": {
+          "type": "object",
+          "properties": {
+            "added": {
+              "type": "integer"
+            },
+            "changed": {
+              "type": "integer"
+            },
+            "removed": {
+              "type": "integer"
+            },
+            "unchanged": {
+              "type": "integer"
+            }
+          },
+          "additionalProperties": true,
+          "x-extensible": true,
+          "x-reason": "shape inferred from recorded results; other paths may add keys"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "added": {
+                "type": "array"
+              },
+              "changed": {
+                "type": "array"
+              },
+              "heading": {
+                "type": "string"
+              },
+              "removed": {
+                "type": "array"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          }
+        },
+        "total": {
+          "type": "integer"
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "counts",
+        "offset",
+        "sections",
+        "total",
+        "truncated"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    }
+  },
+  "required": [
+    "current_revision",
+    "doc_id",
+    "external_key",
+    "newer",
+    "older",
+    "text"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

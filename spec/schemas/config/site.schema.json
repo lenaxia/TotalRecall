@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/config/site.schema.json",
+  "title": "site profile (TKS_SITE)",
+  "description": "The site profile JSON file named by TKS_SITE. Unknown keys refuse it; a refused or unreadable profile is reported once on stderr and the empty profile is used. Patterns are Rust `regex` syntax (no look-around, no backreferences).",
+  "x-source": "rust/crates/tks-site/src/lib.rs:109",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "org_mail_domains": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "Mail domains whose local part is a login."
+    },
+    "doc_tool_sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "`Source:` names of document tools (their `Date:` is the last modification)."
+    },
+    "ticket_sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "`Source:` names that are ticket systems."
+    },
+    "ticket_id_words": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "Words written before a ticket id."
+    },
+    "record_words": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "Words naming a tracked record written with its number."
+    },
+    "away_words": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "Extra words that say a person is away."
+    },
+    "artifact_words": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "Extra singular words naming a kind of tracked item."
+    },
+    "ticket_field_words": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "Extra ticket field names a field-change notice names (`assignment team`, ...)."
+    },
+    "meeting_bridge_domains": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "Conferencing hosts whose URLs carry meeting passcodes, redacted before a document is stored (added to the base hosts)."
+    },
+    "object_shapes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pattern": {
+            "type": "string",
+            "minLength": 1,
+            "x-format": "rust-regex"
+          },
+          "scope": {
+            "enum": [
+              "all",
+              "siblings"
+            ],
+            "default": "all"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "slot",
+          "pattern"
+        ]
+      }
+    },
+    "anchor_patterns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z_]+$"
+          },
+          "entity_type": {
+            "enum": [
+              "Person",
+              "Service",
+              "Team",
+              "Project",
+              "Concept"
+            ]
+          },
+          "pattern": {
+            "type": "string",
+            "x-format": "rust-regex",
+            "description": "Must compile and have at least one capture group; the first names the entity."
+          },
+          "name": {
+            "enum": [
+              "",
+              "camel",
+              "slug"
+            ],
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "entity_type",
+          "pattern"
+        ]
+      }
+    },
+    "queue_kind": {
+      "type": "string",
+      "pattern": "^[a-z_]+$",
+      "description": "Anchor kind of a ticket's `Assignee:` queue (default `queue`)."
+    },
+    "author_label_pattern": {
+      "type": "string",
+      "minLength": 1,
+      "x-format": "rust-regex",
+      "description": "A machine author's label: the first capture group of this pattern when it matches the author (the pattern needs a capture group)."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "version"
+  ]
+}

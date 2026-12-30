@@ -1,0 +1,11 @@
+{
+ "candidates": [],
+ "truncated": true,
+ "listed": true,
+ "listed_last": null,
+ "dropped_by_list": {
+  "decided_before": 40
+ },
+ "status": "skipped",
+ "reason": "owner away"
+}

@@ -1,0 +1,41 @@
+{
+  "query": "valve audit",
+  "entity": null,
+  "headline": null,
+  "values": [],
+  "documents": [
+    {
+      "doc_id": "doc_aa11",
+      "date": "2030-05-02",
+      "title": "Ops review",
+      "kind": "STT_SUMMARY",
+      "values": [],
+      "records": [
+        {
+          "rec_id": "r1a2b3c4",
+          "kind": "action",
+          "status": "open",
+          "text": "schedule the valve audit",
+          "due": "2030-05-20",
+          "owner": "tess",
+          "quote": "Tess will schedule the valve audit by May 20.",
+          "quote_truncated": false,
+          "flags": [
+            "possible_hr"
+          ]
+        }
+      ],
+      "records_total": 1,
+      "flags": [
+        "possible_hr"
+      ]
+    }
+  ],
+  "counts": {
+    "documents": 1,
+    "values": 0,
+    "records": 1
+  },
+  "truncated": false,
+  "as_of": "2030-06-01"
+}

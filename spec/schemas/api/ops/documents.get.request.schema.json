@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/documents.get.request.schema.json",
+  "title": "documents.get request",
+  "description": "One document's metadata; its text and chunks only when asked; `revision` picks an older revision. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:75",
+  "x-operation": "documents.get",
+  "x-mutating": false,
+  "x-shape": "spec",
+  "type": "object",
+  "properties": {
+    "doc_id": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string",
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1821"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "include_text": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "include_chunks": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1855"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1 .. the current revision; null is refused (the key must be absent for the current one)",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1843"
+    }
+  },
+  "required": [
+    "doc_id"
+  ],
+  "additionalProperties": false
+}

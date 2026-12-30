@@ -1,0 +1,32 @@
+{
+  "text": "budget",
+  "kind": [
+    "action"
+  ],
+  "status": "open",
+  "owner": "Ada Brook",
+  "stated_by": "Tess Quill",
+  "subject": "lantern",
+  "for_person": "Ada Brook",
+  "unresolved_owner": false,
+  "has_owner": true,
+  "has_due": true,
+  "due_after": "2030-04-01",
+  "due_before": "2030-09-30",
+  "overdue": false,
+  "as_of": "2030-06-30",
+  "since": "2030-01-01",
+  "until": "2030-12-31",
+  "doc_id": "doc_3f2a9c1e0b7d4a6f8e5c2b19",
+  "doc": "lantern weekly",
+  "include_unconfirmed": true,
+  "include_weak": false,
+  "order": "due",
+  "group_by": "owner",
+  "with_rows": true,
+  "limit": 20,
+  "offset": 0,
+  "cursor": "o20",
+  "compact": true,
+  "include_history": false
+}

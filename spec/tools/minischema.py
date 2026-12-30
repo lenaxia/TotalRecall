@@ -111,7 +111,7 @@ def validate(instance, schema, reg: Registry, current: str, path: str = "") -> l
     if schema is False:
         return [(path, "schema is false")]
     for k in schema:
-        if k not in KNOWN and k not in ANNOTATIONS:
+        if k not in KNOWN and k not in ANNOTATIONS and not k.startswith("x-"):
             raise SchemaError(f"unsupported keyword {k!r} at {path or '/'} in {current}")
     if "$ref" in schema:
         target, fname = reg.resolve(schema["$ref"], current)

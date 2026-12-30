@@ -1,0 +1,17 @@
+{
+  "chunks": null,
+  "document": {
+    "date": "2030-10-01",
+    "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+    "external_key": "mtg/lantern-1",
+    "fidelity": "STT_SUMMARY",
+    "flags": [],
+    "possible_hr": false,
+    "revision": 1,
+    "state": "active",
+    "title": null
+  },
+  "revision": 1,
+  "text": null,
+  "colour": "blue"
+}

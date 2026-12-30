@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_ask.legacy.input.schema.json",
+  "title": "tks_ask arguments (legacy)",
+  "description": "The arguments of the proof-of-concept tool `tks_ask` (operation `facts.ask`) in the legacy and all profiles, as data/legacy-tools.json states them (compiled in unchanged). `qualifiers` is dropped before the call (ArgMap::DropQualifiers). A separate variant because the daily-family `tks_ask` has a different schema under the same name.",
+  "x-source": "rust/crates/tks-mcp/data/legacy-tools.json",
+  "x-profiles": [
+    "legacy",
+    "all"
+  ],
+  "x-operation": "facts.ask",
+  "x-annotations": [],
+  "x-tool-description": "Query grounded, temporal knowledge. Returns an answer shape (RESOLVED/CONTESTED/DECOMPOSED/SET/ONLY_EVIDENCE/NO_EVIDENCE, or AMBIGUOUS_SUBJECT with candidates) with provenance. The subject may be an entity id or a surface (name, alias, login, 'Last, First'); `subject_resolution` says how it was resolved. `values` lists every known fact of the slot, newest first, each with the verbatim `quote` (cite it), document id/title/date, fidelity and role (staged rows included); with nothing held or staged, `related_rows` holds up to 5 search hits (never an answer).",
+  "type": "object",
+  "properties": {
+    "subject": {
+      "type": "string",
+      "description": "an entity id, or a surface: name, alias, login, 'Last, First'. An ambiguous surface returns status AMBIGUOUS_SUBJECT with the candidates"
+    },
+    "predicate": {
+      "type": "string"
+    },
+    "as_of": {
+      "type": "string",
+      "description": "YYYY-MM-DD, folds truth as of this date"
+    },
+    "via_object": {
+      "type": "boolean",
+      "description": "query slots where subject-of-answer is unknown: 'who owns X' -> subject=X, via_object=true. Set predicates (uses, owns, member_of) answer a SET either way: without via_object the OBJECTS of the subject ('what does S use'), with it the SUBJECTS ('who uses X')"
+    },
+    "include_unconfirmed": {
+      "type": "boolean",
+      "default": true,
+      "description": "also return staged (unconfirmed) facts for the slot under `unconfirmed`, each with confirmed:false; they never change the answer status. false = confirmed facts only"
+    },
+    "include_weak": {
+      "type": "boolean",
+      "default": false,
+      "description": "also admit possible_variant (0.60-0.85) surface matches for unconfirmed rows"
+    },
+    "doc": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "fold only facts stated in this document: an id, title words, or a list of them (union)"
+    },
+    "include_history": {
+      "type": "boolean",
+      "default": false,
+      "description": "also return rows a newer document revision withdrew (their quote is gone from the current text); they carry revision / older_revision / withdrawn_in_revision"
+    },
+    "compact": {
+      "type": "boolean",
+      "default": false,
+      "description": "drop the verbatim quotes from every row (list / count only)"
+    }
+  },
+  "required": [
+    "subject",
+    "predicate"
+  ],
+  "additionalProperties": true,
+  "x-reason": "the legacy schema states no additionalProperties, so the server's validator accepts unknown arguments and passes them to the operation (no UA-1 refusal)"
+}

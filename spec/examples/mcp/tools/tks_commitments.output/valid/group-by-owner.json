@@ -1,0 +1,53 @@
+{
+ "commitments": [],
+ "groups": [
+  {
+   "key": "ivo",
+   "label": "Ivo Marsh",
+   "count": 2,
+   "confirmed": 2,
+   "unconfirmed": 0,
+   "by_status": {
+    "open": 1,
+    "done": 1
+   },
+   "by_kind": {
+    "action": 2
+   },
+   "due_min": "2030-10-30",
+   "due_max": "2030-11-12",
+   "rec_ids": [
+    "2eb6b74b05d45cfb",
+    "3c1203786ac1cd2a"
+   ]
+  },
+  {
+   "key": "(none)",
+   "label": "(none)",
+   "count": 1,
+   "confirmed": 0,
+   "unconfirmed": 1,
+   "by_status": {
+    "None": 1
+   },
+   "by_kind": {
+    "risk": 1
+   },
+   "due_min": null,
+   "due_max": null,
+   "rec_ids": [
+    "728d97531a448eaf"
+   ]
+  }
+ ],
+ "total": 3,
+ "limit_applied": 50,
+ "offset": 0,
+ "truncated": false,
+ "next_cursor": null,
+ "counts": {
+  "confirmed": 2,
+  "unconfirmed": 1
+ },
+ "order": "observed"
+}

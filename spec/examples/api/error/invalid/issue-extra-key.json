@@ -1,0 +1,28 @@
+{
+  "code": "INVALID_REQUEST",
+  "message": "unknown request key(s): colour",
+  "retryable": false,
+  "retry_after_seconds": null,
+  "issues": [
+    {
+      "path": "",
+      "code": "BAD_TYPE",
+      "severity": "error",
+      "message": "m",
+      "fix": {
+        "action": "none",
+        "allowed_values": null,
+        "suggested_value": null,
+        "instruction": "i"
+      },
+      "hint": "x"
+    }
+  ],
+  "docs": null,
+  "details": {
+    "path": "colour",
+    "unknown": [
+      "colour"
+    ]
+  }
+}

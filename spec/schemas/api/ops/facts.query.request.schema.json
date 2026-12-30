@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/facts.query.request.schema.json",
+  "title": "facts.query request",
+  "description": "Everything known about an entity, surface or phrase. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:205",
+  "x-operation": "facts.query",
+  "x-mutating": false,
+  "x-shape": "poc",
+  "type": "object",
+  "properties": {
+    "text": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/string",
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1036"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "predicate": {
+      "$ref": "../common.schema.json#/$defs/loose_text",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1017"
+    },
+    "include_unconfirmed": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "include_weak": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "doc": {
+      "$ref": "../common.schema.json#/$defs/doc_spec"
+    },
+    "limit": {
+      "$ref": "../common.schema.json#/$defs/int_ge1_or_null",
+      "x-source": "rust/crates/tks-engine/src/retrieve.rs:788"
+    },
+    "include": {
+      "$ref": "../common.schema.json#/$defs/include_doc",
+      "x-source": "rust/crates/tks-engine/src/retrieve.rs:64"
+    },
+    "compact": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "include_history": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false
+}

@@ -133,7 +133,7 @@ lines, and a recall check through the MCP server. Its procedure is [sop/daily.md
 | model transport | `tks-agent.toml` `[transport]` | a command, an HTTP endpoint or a file queue that answers prompts |
 | sources | `config/pull_sources.json` `sources` | source adapters ([protocol](../spec/source-adapter.md)) and drop folders |
 | MCP read policy | `tks pull mcp-read --policy FILE` / `TKS_MCP_POLICY` | the servers, tools and read actions an adapter may call |
-| exclusions | `config/excludes.toml` | keys, senders and subjects never ingested |
-| site profile | `TKS_SITE` (`tks-site`) | mail domains, document-tool and ticket-system names, ticket-id and record words, away words, identifier shapes, anchor patterns |
+| exclusions | `config/excludes.toml` ([spec/pull-config.md](../spec/pull-config.md)) | keys, ids, phrases, subjects, topics and secret patterns never ingested |
+| site profile | `TKS_SITE` (`tks-site`, [spec/site-profile.md](../spec/site-profile.md)) | mail domains, document-tool and ticket-system names, ticket-id and record words, away, artifact and ticket-field words, meeting-bridge hosts, identifier shapes, anchor patterns, queue kind, machine-author label |
 | pre-run check | the daily procedure's `guard` | a command that exits 0 when the sources' credentials are valid |
 | workspace policies | `workspace.json` `policies` | owner, roles, review size, pass settings |

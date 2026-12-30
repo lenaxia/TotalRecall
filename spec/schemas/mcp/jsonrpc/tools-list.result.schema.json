@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/jsonrpc/tools-list.result.schema.json",
+  "title": "tools/list response",
+  "description": "The answer to `tools/list`: every tool of the catalogue the server was started with (`--tools`, default `daily`), in catalogue order, with name, description, inputSchema and (except legacy tools) annotations. There is no outputSchema and no pagination (no `nextCursor`). daily lists 8 tools, owner 15, full 22; spec, legacy and all are the reference catalogues.",
+  "x-source": "rust/crates/tks-mcp/src/server.rs:333",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "jsonrpc",
+    "id",
+    "result"
+  ],
+  "properties": {
+    "jsonrpc": {
+      "const": "2.0"
+    },
+    "id": {
+      "description": "the request's `id`, copied unchanged (any JSON value; null when the request had none)",
+      "x-source": "rust/crates/tks-mcp/src/server.rs:323"
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tools"
+      ],
+      "properties": {
+        "tools": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/tool"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description",
+        "inputSchema"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^tks_[a-z0-9_]+$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inputSchema": {
+          "$ref": "#/$defs/inputSchema"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": true,
+      "x-reason": "a JSON Schema; its own keywords are not listed here (per tool: schemas/mcp/tools/<tool>.input.schema.json)",
+      "description": "MCP-1: always `type: object` with no oneOf / anyOf / allOf / not at the top level (a rule they stated is a sentence of the description)",
+      "properties": {
+        "type": {
+          "const": "object"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object"
+          },
+          "x-extensible": true
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": {
+          "type": "boolean"
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "oneOf"
+            ]
+          },
+          {
+            "required": [
+              "anyOf"
+            ]
+          },
+          {
+            "required": [
+              "allOf"
+            ]
+          },
+          {
+            "required": [
+              "not"
+            ]
+          }
+        ]
+      }
+    },
+    "annotations": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "the tool's hints. Daily-family tools keep only the true ones of the spec entry; spec tools all four; tks_poc_* only readOnlyHint; legacy tools have no annotations key.",
+      "properties": {
+        "readOnlyHint": {
+          "type": "boolean"
+        },
+        "destructiveHint": {
+          "type": "boolean"
+        },
+        "idempotentHint": {
+          "type": "boolean"
+        },
+        "openWorldHint": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

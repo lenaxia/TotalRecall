@@ -1,0 +1,8 @@
+{
+  "text": "Lantern",
+  "types": [
+    "Project"
+  ],
+  "limit": 10,
+  "include_weak": false
+}

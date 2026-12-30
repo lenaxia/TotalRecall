@@ -1,0 +1,531 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_doc_diff.output.schema.json",
+  "title": "tks_doc_diff output (structuredContent)",
+  "description": "structuredContent of a tks_doc_diff call: the documents.diff result unchanged: the document, the two revisions compared (older = from_rev, newer = to_rev), the line diff by section, and (unless include_rows is false) the facts and records added, withdrawn or changed between them. Absent when the client negotiated a protocol older than 2025-06-18 or the call failed (NOT_FOUND for an unknown document, BAD_REQUEST for a revision outside 1..current or max_sections outside 1..200).",
+  "x-source": "rust/crates/tks-history/src/docdiff.rs:676",
+  "x-profiles": [
+    "daily",
+    "owner",
+    "full"
+  ],
+  "x-operation": "documents.diff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "doc_id",
+    "external_key",
+    "current_revision",
+    "older",
+    "newer",
+    "text"
+  ],
+  "properties": {
+    "doc_id": {
+      "type": "string"
+    },
+    "external_key": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "the documents row's external_key"
+    },
+    "current_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "older": {
+      "$ref": "#/$defs/side"
+    },
+    "newer": {
+      "$ref": "#/$defs/side"
+    },
+    "text": {
+      "$ref": "#/$defs/text_diff"
+    },
+    "rows": {
+      "$ref": "#/$defs/row_diff",
+      "description": "present unless include_rows is false (absent, not null, then)"
+    }
+  },
+  "$defs": {
+    "side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "date"
+      ],
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "the revision's anchor_date, null when the revision row has none"
+        }
+      }
+    },
+    "text_diff": {
+      "type": "object",
+      "description": "text_diff(old, new, max_sections, offset): one entry per section that changed, a page of max_sections (default 40) from offset",
+      "x-source": "rust/crates/tks-history/src/docdiff.rs:293",
+      "additionalProperties": false,
+      "required": [
+        "sections",
+        "counts",
+        "total",
+        "offset",
+        "truncated"
+      ],
+      "properties": {
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/section"
+          },
+          "maxItems": 200
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "changed",
+            "added",
+            "removed",
+            "unchanged"
+          ],
+          "properties": {
+            "changed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "added": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "removed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unchanged": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "section entries before paging (changed + added + removed)"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "description": "a changed section has changed, removed and added (together at most 20 lines, lines_truncated counts the rest); an added section only added; a removed section only removed",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "heading"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "changed",
+            "added",
+            "removed"
+          ]
+        },
+        "heading": {
+          "type": "string",
+          "description": "the section heading, (top) before the first heading"
+        },
+        "old_heading": {
+          "type": "string",
+          "description": "changed sections whose heading differs: the older heading"
+        },
+        "changed": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/line_change"
+          }
+        },
+        "removed": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "a non-blank line, whitespace joined, cut to 300 characters (ending ... when cut)"
+          }
+        },
+        "added": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "a non-blank line, whitespace joined, cut to 300 characters (ending ... when cut)"
+          }
+        },
+        "lines_truncated": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "changed"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": true,
+            "x-reason": "a condition on the enclosing object, not a shape; the enclosing schema states its own additionalProperties"
+          },
+          "then": {
+            "required": [
+              "changed",
+              "removed",
+              "added"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "added"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": true,
+            "x-reason": "a condition on the enclosing object, not a shape; the enclosing schema states its own additionalProperties"
+          },
+          "then": {
+            "required": [
+              "added"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "changed"
+                  ]
+                },
+                {
+                  "required": [
+                    "removed"
+                  ]
+                },
+                {
+                  "required": [
+                    "old_heading"
+                  ]
+                },
+                {
+                  "required": [
+                    "lines_truncated"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "removed"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": true,
+            "x-reason": "a condition on the enclosing object, not a shape; the enclosing schema states its own additionalProperties"
+          },
+          "then": {
+            "required": [
+              "removed"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "changed"
+                  ]
+                },
+                {
+                  "required": [
+                    "added"
+                  ]
+                },
+                {
+                  "required": [
+                    "old_heading"
+                  ]
+                },
+                {
+                  "required": [
+                    "lines_truncated"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "line_change": {
+      "type": "object",
+      "description": "focus(old, new): both lines, or both cropped around the change when either is over 300 characters",
+      "additionalProperties": false,
+      "required": [
+        "old",
+        "new"
+      ],
+      "properties": {
+        "old": {
+          "type": "string"
+        },
+        "new": {
+          "type": "string"
+        }
+      }
+    },
+    "row_diff": {
+      "type": "object",
+      "description": "row_diff: rows of from_rev that to_rev no longer states (withdrawn), new rows (added), the same row stated differently (changed); each list at most 50",
+      "x-source": "rust/crates/tks-history/src/docdiff.rs:510",
+      "additionalProperties": false,
+      "required": [
+        "changed",
+        "added",
+        "withdrawn",
+        "counts",
+        "truncated"
+      ],
+      "properties": {
+        "changed": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/row_change"
+          }
+        },
+        "added": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/row"
+          }
+        },
+        "withdrawn": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/row"
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "changed",
+            "added",
+            "withdrawn"
+          ],
+          "properties": {
+            "changed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "added": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "withdrawn": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "truncated": {
+          "type": "boolean",
+          "description": "a list was cut at 50 (its count is the full number)"
+        }
+      }
+    },
+    "row_change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "old",
+        "new"
+      ],
+      "properties": {
+        "old": {
+          "$ref": "#/$defs/row"
+        },
+        "new": {
+          "$ref": "#/$defs/row"
+        }
+      }
+    },
+    "row": {
+      "description": "row_out(kind, r) (docdiff.rs:375): a commitment record or a fact / staged fact",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/record_row"
+        },
+        {
+          "$ref": "#/$defs/fact_row"
+        }
+      ]
+    },
+    "record_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "record_kind",
+        "text",
+        "status",
+        "due",
+        "owner",
+        "quote",
+        "revision"
+      ],
+      "properties": {
+        "kind": {
+          "const": "record"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "rec_id"
+        },
+        "record_kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "action, decision, risk, milestone, event, blocker"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "due": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "owner_entity_id, else owner_surface"
+        },
+        "quote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "fact_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "subject",
+        "predicate",
+        "object",
+        "quote",
+        "revision"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "fact",
+            "staged"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "fact_id"
+        },
+        "subject": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "subject_entity_id, else subject"
+        },
+        "predicate": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "object": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "object_entity_id, else object"
+        },
+        "quote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "claim_key": "placeholder-00000000",
+  "reason": "wrong owner",
+  "idempotency_key": "ex-2030-0003"
+}

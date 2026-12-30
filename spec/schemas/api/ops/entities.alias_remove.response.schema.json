@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/entities.alias_remove.response.schema.json",
+  "title": "entities.alias_remove result",
+  "description": "Remove aliases from an entity. Inferred from 4 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. A mutating call with an idempotency_key also carries `receipt`. 4 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:467",
+  "x-operation": "entities.alias_remove",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "event": {
+      "type": "object",
+      "properties": {
+        "actor": {
+          "type": "null"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "basis": {
+          "type": "string"
+        },
+        "decided_at": {
+          "type": "string"
+        },
+        "entity_id": {
+          "type": "string"
+        },
+        "flagged": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "removal_id": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "object",
+          "properties": {
+            "guard": {
+              "type": "string"
+            },
+            "reasons": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "null"
+              },
+              "x-extensible": true,
+              "x-map": "keys are data (names, ids, slots)"
+            },
+            "word_sources": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": true,
+          "x-extensible": true,
+          "x-reason": "shape inferred from recorded results; other paths may add keys"
+        },
+        "status": {
+          "type": "string"
+        },
+        "unbound": {
+          "type": "object",
+          "properties": {
+            "commitments": {
+              "type": "array"
+            },
+            "staged": {
+              "type": "array"
+            }
+          },
+          "additionalProperties": true,
+          "x-extensible": true,
+          "x-reason": "shape inferred from recorded results; other paths may add keys"
+        }
+      },
+      "required": [
+        "actor",
+        "aliases",
+        "basis",
+        "decided_at",
+        "entity_id",
+        "flagged",
+        "reason",
+        "removal_id",
+        "rule",
+        "status",
+        "unbound"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "missing": {
+      "type": "array"
+    },
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
+    },
+    "removal_id": {
+      "type": "string"
+    },
+    "removed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unbound": {
+      "type": "object",
+      "properties": {
+        "commitments": {
+          "type": "array"
+        },
+        "staged": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "commitments",
+        "staged"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "dry_run": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "event",
+    "missing",
+    "removed",
+    "unbound"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

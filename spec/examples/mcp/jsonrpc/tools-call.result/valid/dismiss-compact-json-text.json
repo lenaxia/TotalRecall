@@ -1,0 +1,21 @@
+{
+  "jsonrpc": "2.0",
+  "id": 12,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"dismissed\":\"ck_3f2a9c0d11e4\",\"receipt\":{\"idempotency_key\":\"mcp-0123456789abcdef0123456789abcdef01234567\",\"replayed\":false,\"audit_id\":\"aud_0011223344556677\",\"at\":\"2030-05-14T09:30:00Z\"}}"
+      }
+    ],
+    "structuredContent": {
+      "dismissed": "ck_3f2a9c0d11e4",
+      "receipt": {
+        "idempotency_key": "mcp-0123456789abcdef0123456789abcdef01234567",
+        "replayed": false,
+        "audit_id": "aud_0011223344556677",
+        "at": "2030-05-14T09:30:00Z"
+      }
+    }
+  }
+}

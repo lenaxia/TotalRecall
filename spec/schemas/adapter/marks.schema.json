@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/adapter/marks.schema.json",
+  "title": "the --marks file",
+  "description": "`marks-<source>.json` of the run directory, passed to a per_channel source: channel -> the newest message time handled (pull_state `channels` of the source), or {} when the owner passed `--since`.",
+  "x-source": "rust/crates/tks-agent/src/daily.rs:886",
+  "type": "object",
+  "x-extensible": true,
+  "additionalProperties": {
+    "$ref": "common.schema.json#/$defs/chat_ts"
+  }
+}

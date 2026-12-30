@@ -1,0 +1,714 @@
+{
+  "commitments": [
+    {
+      "addressee": "tess",
+      "confirmed": false,
+      "date_basis": {
+        "basis": "message-anchor:2030-11-03;direction=future(extractor)",
+        "confidence": "high",
+        "direction": "future",
+        "direction_source": "extractor",
+        "iso": "2030-11-20",
+        "raw": "11/20"
+      },
+      "doc_date": "2030-11-03",
+      "doc_kind": "RAW_TRANSCRIPT",
+      "doc_title": "Net contract",
+      "due": "2030-11-20",
+      "due_confidence": "high",
+      "due_display": "2030-11-20",
+      "due_end": null,
+      "due_raw": "11/20",
+      "kind": "action",
+      "match": "alias",
+      "match_reasons": [
+        "surface equals a registry form of lantern"
+      ],
+      "match_score": 1.0,
+      "matched_entity": "lantern",
+      "matched_surface": "Lantern",
+      "observed_at": "2030-11-03",
+      "owner_confirmed": null,
+      "owner_entity_id": null,
+      "owner_name": null,
+      "owner_suggestion": null,
+      "owner_surface": null,
+      "project_basis": "own",
+      "project_entity_id": "lantern",
+      "project_name": "Lantern",
+      "query_resolution": {
+        "how": "name",
+        "score": 1.0
+      },
+      "rec_id": "49347c59f41ae2b2",
+      "source_doc": "doc_54a38d3c606a78f2fc861150",
+      "status": "open",
+      "subject_confirmed": false,
+      "subject_entity_id": null,
+      "subject_name": null,
+      "subject_suggestion": {
+        "band": "likely_variant",
+        "entity_id": "lantern",
+        "reasons": [
+          "exact after normalisation (case/punctuation/plural) [Lantern]"
+        ],
+        "score": 1.0
+      },
+      "subject_surface": "Lantern",
+      "text": "review the Lantern net contract",
+      "unresolved_endpoints": [
+        "subject"
+      ]
+    },
+    {
+      "confirmed": false,
+      "date_basis": null,
+      "doc_date": "2030-10-15",
+      "doc_kind": "STT_SUMMARY",
+      "doc_title": "Lantern weekly",
+      "due": "2030-10-30",
+      "due_confidence": null,
+      "due_display": "2030-10-30",
+      "due_end": null,
+      "due_raw": null,
+      "kind": "action",
+      "match": "alias",
+      "match_reasons": [
+        "surface equals a registry form of lantern"
+      ],
+      "match_score": 1.0,
+      "matched_entity": "lantern",
+      "matched_surface": "Lantern",
+      "observed_at": "2030-10-15",
+      "owner_confirmed": true,
+      "owner_entity_id": "ivo",
+      "owner_name": "Ivo Marsh",
+      "owner_suggestion": null,
+      "owner_surface": "Ivo Marsh",
+      "project_basis": "own",
+      "project_entity_id": "lantern",
+      "project_name": "Lantern",
+      "provenance": "auto (confidence 0.90, 2 docs)",
+      "query_resolution": {
+        "how": "name",
+        "score": 1.0
+      },
+      "rec_id": "2eb6b74b05d45cfb",
+      "source_doc": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "status": "open",
+      "subject_confirmed": false,
+      "subject_entity_id": null,
+      "subject_name": null,
+      "subject_suggestion": {
+        "band": "likely_variant",
+        "entity_id": "lantern",
+        "reasons": [
+          "exact after normalisation (case/punctuation/plural) [Lantern]"
+        ],
+        "score": 1.0
+      },
+      "subject_surface": "Lantern",
+      "text": "order steel nets",
+      "unresolved_endpoints": [
+        "subject"
+      ]
+    },
+    {
+      "confirmed": false,
+      "date_basis": null,
+      "doc_date": "2030-10-15",
+      "doc_kind": "STT_SUMMARY",
+      "doc_title": "Lantern weekly",
+      "due": null,
+      "due_confidence": null,
+      "due_display": null,
+      "due_end": null,
+      "due_raw": null,
+      "kind": "decision",
+      "match": "alias",
+      "match_reasons": [
+        "surface equals a registry form of lantern"
+      ],
+      "match_score": 1.0,
+      "matched_entity": "lantern",
+      "matched_surface": "Lantern",
+      "observed_at": "2030-10-15",
+      "owner_confirmed": null,
+      "owner_entity_id": null,
+      "owner_name": null,
+      "owner_suggestion": null,
+      "owner_surface": null,
+      "project_basis": "own",
+      "project_entity_id": "lantern",
+      "project_name": "Lantern",
+      "query_resolution": {
+        "how": "name",
+        "score": 1.0
+      },
+      "rec_id": "205f25d156378217",
+      "source_doc": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "status": "done",
+      "subject_confirmed": false,
+      "subject_entity_id": null,
+      "subject_name": null,
+      "subject_suggestion": {
+        "band": "likely_variant",
+        "entity_id": "lantern",
+        "reasons": [
+          "exact after normalisation (case/punctuation/plural) [Lantern]"
+        ],
+        "score": 1.0
+      },
+      "subject_surface": "Lantern",
+      "text": "use steel nets instead of copper nets",
+      "unresolved_endpoints": [
+        "subject"
+      ]
+    },
+    {
+      "confirmed": false,
+      "date_basis": null,
+      "doc_date": "2030-10-01",
+      "doc_kind": "STT_SUMMARY",
+      "doc_title": "Lantern weekly",
+      "due": "2030-10-10",
+      "due_confidence": null,
+      "due_display": "2030-10-10",
+      "due_end": null,
+      "due_raw": null,
+      "kind": "action",
+      "match": "alias",
+      "match_reasons": [
+        "surface equals a registry form of lantern"
+      ],
+      "match_score": 1.0,
+      "matched_entity": "lantern",
+      "matched_surface": "Lantern",
+      "observed_at": "2030-10-01",
+      "owner_confirmed": true,
+      "owner_entity_id": "tess",
+      "owner_name": "Tess Quill",
+      "owner_suggestion": null,
+      "owner_surface": "Tess Quill",
+      "project_basis": "own",
+      "project_entity_id": "lantern",
+      "project_name": "Lantern",
+      "provenance": "auto (confidence 0.90, 1 doc)",
+      "query_resolution": {
+        "how": "name",
+        "score": 1.0
+      },
+      "rec_id": "3bb9d963733c6f81",
+      "source_doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+      "status": "open",
+      "subject_confirmed": false,
+      "subject_entity_id": null,
+      "subject_name": null,
+      "subject_suggestion": {
+        "band": "likely_variant",
+        "entity_id": "lantern",
+        "reasons": [
+          "exact after normalisation (case/punctuation/plural) [Lantern]"
+        ],
+        "score": 1.0
+      },
+      "subject_surface": "Lantern",
+      "text": "send the Lantern budget",
+      "unresolved_endpoints": [
+        "subject"
+      ]
+    },
+    {
+      "confirmed": false,
+      "date_basis": null,
+      "doc_date": "2030-10-01",
+      "doc_kind": "STT_SUMMARY",
+      "doc_title": "Lantern weekly",
+      "due": null,
+      "due_confidence": null,
+      "due_display": null,
+      "due_end": null,
+      "due_raw": null,
+      "kind": "decision",
+      "match": "alias",
+      "match_reasons": [
+        "surface equals a registry form of lantern"
+      ],
+      "match_score": 1.0,
+      "matched_entity": "lantern",
+      "matched_surface": "Lantern",
+      "observed_at": "2030-10-01",
+      "owner_confirmed": null,
+      "owner_entity_id": null,
+      "owner_name": null,
+      "owner_suggestion": null,
+      "owner_surface": null,
+      "project_basis": "own",
+      "project_entity_id": "lantern",
+      "project_name": "Lantern",
+      "query_resolution": {
+        "how": "name",
+        "score": 1.0
+      },
+      "rec_id": "210e91de893069d7",
+      "source_doc": "doc_cec3faa3fca94cfcaa7b3fdd",
+      "status": "done",
+      "subject_confirmed": false,
+      "subject_entity_id": null,
+      "subject_name": null,
+      "subject_suggestion": {
+        "band": "likely_variant",
+        "entity_id": "lantern",
+        "reasons": [
+          "exact after normalisation (case/punctuation/plural) [Lantern]"
+        ],
+        "score": 1.0
+      },
+      "subject_surface": "Lantern",
+      "text": "use copper nets",
+      "unresolved_endpoints": [
+        "subject"
+      ]
+    }
+  ],
+  "counts": {
+    "commitments": 5,
+    "commitments_unconfirmed": 5,
+    "facts_confirmed": 0,
+    "facts_unconfirmed": 7
+  },
+  "entities": [
+    {
+      "entity_id": "lantern",
+      "how": "name",
+      "name": "Lantern",
+      "score": 1.0,
+      "type": "Project"
+    }
+  ],
+  "facts": [
+    {
+      "assertion_mode": "OBSERVATION",
+      "claim_key": "0e7cee4a0edd95a8ec4cc52c",
+      "confirmed": false,
+      "date_basis": null,
+      "date_confidence": null,
+      "doc_date": "2030-11-06",
+      "doc_kind": "STT_SUMMARY",
+      "doc_title": "Fern sync",
+      "fact_id": "3fab2de598c15c28b519be5c",
+      "flags": [],
+      "match": "likely_variant",
+      "match_reasons": [
+        "sounds alike (phonetic key 'klpfrm') [Lantern]",
+        "spelling similarity 0.88"
+      ],
+      "match_score": 0.92,
+      "matched_entity": "lantern",
+      "matched_surface": "Lantern Frm",
+      "object": "2030-12-20",
+      "object_display": "2030-12-20",
+      "object_entity_id": null,
+      "object_name": null,
+      "object_surface": null,
+      "observed_at": "2030-11-06",
+      "predicate": "target_date",
+      "qualifiers": [],
+      "query_resolution": {
+        "how": "name",
+        "score": 1.0
+      },
+      "reason": "unresolved_endpoint",
+      "source_doc": "doc_dd9476504aa68f3f0accc22c.md",
+      "source_fidelity": "STT_SUMMARY",
+      "staged_status": "open",
+      "subject": "Lantern Frm",
+      "subject_entity_id": null,
+      "subject_name": null,
+      "subject_surface": "Lantern Frm",
+      "supersedes": null,
+      "unresolved_endpoints": [
+        "subject"
+      ],
+      "valid_from": "2030-11-06",
+      "valid_to": null
+    },
+    {
+      "assertion_mode": "OBSERVATION",
+      "claim_key": "6f586f0759b0ce11f65e07b7",
+      "confirmed": false,
+      "date_basis": null,
+      "date_confidence": null,
+      "doc_date": "2030-11-01",
+      "doc_kind": "STT_SUMMARY",
+      "doc_title": "Lantern status",
+      "fact_id": "76ade2317de1006249f2a8e3",
+      "flags": [],
+      "match": "alias",
+      "match_reasons": [
+        "surface equals a registry form of lantern"
+      ],
+      "match_score": 1.0,
+      "matched_entity": "lantern",
+      "matched_surface": "Lantern",
+      "object": "2030-11-15",
+      "object_display": "2030-11-15",
+      "object_entity_id": null,
+      "object_name": null,
+      "object_surface": null,
+      "observed_at": "2030-11-01",
+      "predicate": "target_date",
+      "qualifiers": [],
+      "query_resolution": {
+        "how": "name",
+        "score": 1.0
+      },
+      "reason": "unresolved_endpoint",
+      "source_doc": "doc_f588f13b5f4a2497666d7410.md",
+      "source_fidelity": "STT_SUMMARY",
+      "staged_status": "open",
+      "subject": "Lantern",
+      "subject_entity_id": null,
+      "subject_name": null,
+      "subject_surface": "Lantern",
+      "supersedes": null,
+      "unresolved_endpoints": [
+        "subject"
+      ],
+      "valid_from": "2030-11-01",
+      "valid_to": null
+    },
+    {
+      "assertion_mode": "OBSERVATION",
+      "claim_key": "1cd5847e405a81f5b93bd7c8",
+      "confirmed": false,
+      "date_basis": null,
+      "date_confidence": null,
+      "doc_date": "2030-11-01",
+      "doc_kind": "STT_SUMMARY",
+      "doc_title": "Lantern status",
+      "fact_id": "25e51f7bc20b63d70b8120c9",
+      "flags": [],
+      "match": "alias",
+      "match_reasons": [
+        "surface equals a registry form of lantern"
+      ],
+      "match_score": 1.0,
+      "matched_entity": "lantern",
+      "matched_surface": "Lantern",
+      "object": "2031-01-20",
+      "object_display": "2031-01-20",
+      "object_entity_id": null,
+      "object_name": null,
+      "object_surface": null,
+      "observed_at": "2030-11-01",
+      "predicate": "target_date",
+      "qualifiers": [
+        "milestone=wave 2"
+      ],
+      "query_resolution": {
+        "how": "name",
+        "score": 1.0
+      },
+      "reason": "unresolved_endpoint",
+      "source_doc": "doc_f588f13b5f4a2497666d7410.md",
+      "source_fidelity": "STT_SUMMARY",
+      "staged_status": "open",
+      "subject": "Lantern",
+      "subject_entity_id": null,
+      "subject_name": null,
+      "subject_surface": "Lantern",
+      "supersedes": null,
+      "unresolved_endpoints": [
+        "subject"
+      ],
+      "valid_from": "2030-11-01",
+      "valid_to": null
+    },
+    {
+      "assertion_mode": "OBSERVATION",
+      "claim_key": "8485695236deae92cb870450",
+      "confirmed": false,
+      "date_basis": null,
+      "date_confidence": null,
+      "doc_date": "2030-10-15",
+      "doc_kind": "STT_SUMMARY",
+      "doc_title": "Lantern weekly",
+      "fact_id": "b48fe0c8b9c253a286c3baaf",
+      "flags": [],
+      "match": "alias",
+      "match_reasons": [
+        "surface equals a registry form of lantern"
+      ],
+      "match_score": 1.0,
+      "matched_entity": "lantern",
+      "matched_surface": "Lantern",
+      "object": "2030-12-01",
+      "object_display": "2030-12-01",
+      "object_entity_id": null,
+      "object_name": null,
+      "object_surface": null,
+      "observed_at": "2030-10-15",
+      "predicate": "target_date",
+      "qualifiers": [],
+      "query_resolution": {
+        "how": "name",
+        "score": 1.0
+      },
+      "reason": "unresolved_endpoint",
+      "source_doc": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+      "source_fidelity": "STT_SUMMARY",
+      "staged_status": "open",
+      "subject": "Lantern",
+      "subject_entity_id": null,
+      "subject_name": null,
+      "subject_surface": "Lantern",
+      "supersedes": null,
+      "unresolved_endpoints": [
+        "subject"
+      ],
+      "valid_from": "2030-10-15",
+      "valid_to": null
+    },
+    {
+      "assertion_mode": "OBSERVATION",
+      "claim_key": "1a5bbd75352c4af93467ba93",
+      "confirmed": false,
+      "date_basis": null,
+      "date_confidence": null,
+      "doc_date": "2030-10-15",
+      "doc_kind": "STT_SUMMARY",
+      "doc_title": "Lantern weekly",
+      "fact_id": "ab52601f3d4f56382558a422",
+      "flags": [],
+      "match": "alias",
+      "match_reasons": [
+        "surface equals a registry form of lantern"
+      ],
+      "match_score": 1.0,
+      "matched_entity": "lantern",
+      "matched_surface": "Lantern",
+      "object": "Lantern",
+      "object_entity_id": null,
+      "object_name": null,
+      "object_surface": "Lantern",
+      "observed_at": "2030-10-15",
+      "predicate": "owns",
+      "qualifiers": [],
+      "query_resolution": {
+        "how": "name",
+        "score": 1.0
+      },
+      "reason": "unresolved_endpoint",
+      "source_doc": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+      "source_fidelity": "STT_SUMMARY",
+      "staged_status": "open",
+      "subject": "Ivo Marsh",
+      "subject_entity_id": null,
+      "subject_name": null,
+      "subject_surface": "Ivo Marsh",
+      "supersedes": null,
+      "unresolved_endpoints": [
+        "subject",
+        "object"
+      ],
+      "valid_from": "2030-10-15",
+      "valid_to": null
+    },
+    {
+      "assertion_mode": "OBSERVATION",
+      "claim_key": "6bd1483d5062c102c4633ae8",
+      "confirmed": false,
+      "date_basis": null,
+      "date_confidence": null,
+      "doc_date": "2030-10-01",
+      "doc_kind": "STT_SUMMARY",
+      "doc_title": "Lantern weekly",
+      "fact_id": "ec65ac7f4467c4dbaf7c4edd",
+      "flags": [],
+      "match": "alias",
+      "match_reasons": [
+        "surface equals a registry form of lantern"
+      ],
+      "match_score": 1.0,
+      "matched_entity": "lantern",
+      "matched_surface": "Lantern",
+      "object": "Lantern",
+      "object_entity_id": null,
+      "object_name": null,
+      "object_surface": "Lantern",
+      "observed_at": "2030-10-01",
+      "predicate": "owns",
+      "qualifiers": [],
+      "query_resolution": {
+        "how": "name",
+        "score": 1.0
+      },
+      "reason": "unresolved_endpoint",
+      "source_doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+      "source_fidelity": "STT_SUMMARY",
+      "staged_status": "open",
+      "subject": "Ada Brook",
+      "subject_entity_id": null,
+      "subject_name": null,
+      "subject_surface": "Ada Brook",
+      "supersedes": null,
+      "unresolved_endpoints": [
+        "subject",
+        "object"
+      ],
+      "valid_from": "2030-10-01",
+      "valid_to": null
+    },
+    {
+      "assertion_mode": "OBSERVATION",
+      "claim_key": "6f586f0759b0ce11f65e07b7",
+      "confirmed": false,
+      "date_basis": null,
+      "date_confidence": null,
+      "doc_date": "2030-10-01",
+      "doc_kind": "STT_SUMMARY",
+      "doc_title": "Lantern weekly",
+      "fact_id": "31a2f0b34dec81617884cdd4",
+      "flags": [],
+      "match": "alias",
+      "match_reasons": [
+        "surface equals a registry form of lantern"
+      ],
+      "match_score": 1.0,
+      "matched_entity": "lantern",
+      "matched_surface": "Lantern",
+      "object": "2030-11-15",
+      "object_display": "2030-11-15",
+      "object_entity_id": null,
+      "object_name": null,
+      "object_surface": null,
+      "observed_at": "2030-10-01",
+      "predicate": "target_date",
+      "qualifiers": [],
+      "query_resolution": {
+        "how": "name",
+        "score": 1.0
+      },
+      "reason": "unresolved_endpoint",
+      "source_doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+      "source_fidelity": "STT_SUMMARY",
+      "staged_status": "open",
+      "subject": "Lantern",
+      "subject_entity_id": null,
+      "subject_name": null,
+      "subject_surface": "Lantern",
+      "supersedes": null,
+      "unresolved_endpoints": [
+        "subject"
+      ],
+      "valid_from": "2030-10-01",
+      "valid_to": null
+    }
+  ],
+  "include_unconfirmed": true,
+  "include_weak": false,
+  "predicate": null,
+  "query": "Lantern",
+  "slot_values": [
+    {
+      "predicate": "target_date",
+      "slot": "~lantern frm|target_date",
+      "status": "NO_EVIDENCE",
+      "subject": "Lantern Frm",
+      "subject_name": null,
+      "values": [
+        {
+          "confirmed": false,
+          "doc_date": "2030-11-06",
+          "doc_title": "Fern sync",
+          "fact_id": "3fab2de598c15c28b519be5c",
+          "fidelity": "STT_SUMMARY",
+          "flags": [
+            "unconfirmed"
+          ],
+          "mode": "OBSERVATION",
+          "object": "2030-12-20",
+          "role": "unconfirmed",
+          "source_doc": "doc_dd9476504aa68f3f0accc22c.md",
+          "valid_from": "2030-11-06",
+          "value": "2030-12-20"
+        }
+      ]
+    },
+    {
+      "predicate": "target_date",
+      "slot": "~lantern farm|target_date",
+      "status": "NO_EVIDENCE",
+      "subject": "Lantern",
+      "subject_name": null,
+      "values": [
+        {
+          "confirmed": false,
+          "doc_date": "2030-11-01",
+          "doc_title": "Lantern status",
+          "fact_id": "76ade2317de1006249f2a8e3",
+          "fidelity": "STT_SUMMARY",
+          "flags": [
+            "unconfirmed"
+          ],
+          "mode": "OBSERVATION",
+          "object": "2030-11-15",
+          "role": "unconfirmed",
+          "source_doc": "doc_f588f13b5f4a2497666d7410.md",
+          "valid_from": "2030-11-01",
+          "value": "2030-11-15"
+        },
+        {
+          "confirmed": false,
+          "doc_date": "2030-11-01",
+          "doc_title": "Lantern status",
+          "fact_id": "25e51f7bc20b63d70b8120c9",
+          "fidelity": "STT_SUMMARY",
+          "flags": [
+            "unconfirmed"
+          ],
+          "mode": "OBSERVATION",
+          "object": "2031-01-20",
+          "role": "unconfirmed",
+          "source_doc": "doc_f588f13b5f4a2497666d7410.md",
+          "valid_from": "2030-11-01",
+          "value": "2031-01-20"
+        },
+        {
+          "confirmed": false,
+          "doc_date": "2030-10-15",
+          "doc_title": "Lantern weekly",
+          "fact_id": "b48fe0c8b9c253a286c3baaf",
+          "fidelity": "STT_SUMMARY",
+          "flags": [
+            "unconfirmed"
+          ],
+          "mode": "OBSERVATION",
+          "object": "2030-12-01",
+          "role": "unconfirmed",
+          "source_doc": "doc_dd39dcb6b1c5bdfab7a6fea2.md",
+          "valid_from": "2030-10-15",
+          "value": "2030-12-01"
+        },
+        {
+          "confirmed": false,
+          "doc_date": "2030-10-01",
+          "doc_title": "Lantern weekly",
+          "fact_id": "31a2f0b34dec81617884cdd4",
+          "fidelity": "STT_SUMMARY",
+          "flags": [
+            "unconfirmed"
+          ],
+          "mode": "OBSERVATION",
+          "object": "2030-11-15",
+          "role": "unconfirmed",
+          "source_doc": "doc_cec3faa3fca94cfcaa7b3fdd.md",
+          "valid_from": "2030-10-01",
+          "value": "2030-11-15"
+        }
+      ]
+    }
+  ],
+  "truncated": false
+}

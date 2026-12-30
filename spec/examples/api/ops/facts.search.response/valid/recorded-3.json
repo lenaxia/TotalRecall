@@ -1,0 +1,88 @@
+{
+  "limit_applied": 20,
+  "match": "auto",
+  "offset": 0,
+  "parsed": {
+    "excluded": [],
+    "units": [
+      {
+        "alternatives": [
+          [
+            "steel",
+            "net"
+          ]
+        ],
+        "text": "steel nets"
+      }
+    ]
+  },
+  "query": "\"steel nets\"",
+  "relaxed": false,
+  "rows": [
+    {
+      "complete": true,
+      "confirmed": true,
+      "date": "2030-10-15",
+      "doc_date": "2030-10-15",
+      "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "doc_kind": "STT_SUMMARY",
+      "doc_title": "Lantern weekly",
+      "due": null,
+      "flags": [
+        "auto"
+      ],
+      "id": "205f25d156378217",
+      "kind": "commitment",
+      "matched": {
+        "units": [
+          "steel nets"
+        ],
+        "via_entity": [],
+        "via_registry": []
+      },
+      "owner_entity_id": null,
+      "owner_surface": null,
+      "quote": "Decision reversed: we will use steel nets for Lantern instead of copper nets.",
+      "quote_truncated": false,
+      "record_kind": "decision",
+      "score": 4.2672,
+      "status": "done",
+      "summary": "use steel nets instead of copper nets",
+      "text": "use steel nets instead of copper nets"
+    },
+    {
+      "complete": true,
+      "confirmed": true,
+      "date": "2030-10-15",
+      "doc_date": "2030-10-15",
+      "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "doc_kind": "STT_SUMMARY",
+      "doc_title": "Lantern weekly",
+      "due": "2030-10-30",
+      "flags": [
+        "auto"
+      ],
+      "id": "2eb6b74b05d45cfb",
+      "kind": "commitment",
+      "matched": {
+        "units": [
+          "steel nets"
+        ],
+        "via_entity": [],
+        "via_registry": []
+      },
+      "owner_entity_id": "ivo",
+      "owner_surface": "Ivo Marsh",
+      "quote": "Ivo Marsh will order steel nets by 2030-10-30.",
+      "quote_truncated": false,
+      "record_kind": "action",
+      "score": 3.3584,
+      "status": "open",
+      "summary": "order steel nets",
+      "text": "order steel nets"
+    }
+  ],
+  "total": 2,
+  "total_complete": 2,
+  "truncated": false
+}

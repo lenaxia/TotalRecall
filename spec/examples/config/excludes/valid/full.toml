@@ -1,0 +1,11 @@
+# config/excludes.toml
+ids = ["TKT-0099", "doc-secret-roadmap"]
+phrases = ["salary band"]
+subjects = ["^Personal:", "^\\[confidential\\]"]
+
+[topics]
+miner = 'xmrig|coin ?miner'
+
+[secrets]
+key_block = '-----BEGIN [A-Z ]*PRIVATE KEY'
+password_line = '(?i)\bpassword\s*[:=]\s*\S{4,}'

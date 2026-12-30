@@ -1,0 +1,408 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/adapter/document_meta.schema.json",
+  "title": "document metadata (make-doc input)",
+  "description": "The metadata object `tks pull make-doc` (`make_doc::build_document`) turns into one document: the `meta` of an adapter's document message, the drop folder's fetched metadata, and `tks daily make --meta`. `kind` selects the body fields; a document with no body text is refused. Unknown keys are ignored. Fields marked as strings are printed as text when they hold another JSON value.",
+  "x-source": "rust/crates/tks-pull/src/make_doc.rs:442",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "$ref": "common.schema.json#/$defs/source_kind"
+    },
+    "external_key": {
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/one_line"
+        },
+        {
+          "pattern": "\\S"
+        }
+      ],
+      "description": "Required; trimmed. The document's key (front matter `external_key`, file-name digest)."
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "format": "date",
+      "description": "The document date, a calendar day (checked against the calendar). Wins over `received_at`. An empty value counts as absent."
+    },
+    "received_at": {
+      "type": "string",
+      "pattern": "^\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?(\\.[0-9]+)?\\s*(Z|[+-][0-9]{2}:?[0-9]{2})?\\s*$",
+      "description": "ISO date-time (a value without zone is UTC); its local day in `tz` is the date."
+    },
+    "tz": {
+      "type": "string",
+      "description": "IANA zone of `received_at` (default America/Los_Angeles); an unknown zone refuses the document."
+    },
+    "subject": {
+      "type": "string",
+      "description": "The `Subject:` line; `title` when empty."
+    },
+    "title": {
+      "type": "string"
+    },
+    "from": {
+      "type": "string",
+      "description": "The `From:` line; default `unknown` (`Meeting Summary` for a meeting summary, or `default_from`)."
+    },
+    "default_from": {
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/one_line"
+        },
+        {
+          "pattern": "\\S"
+        }
+      ],
+      "description": "The sender shown when `from` is empty (trimmed)."
+    },
+    "header_source": {
+      "$ref": "common.schema.json#/$defs/short_word",
+      "description": "Overrides the kind's `Source:` line."
+    },
+    "name_prefix": {
+      "$ref": "common.schema.json#/$defs/name_prefix",
+      "description": "Overrides the kind's file / doc-id prefix."
+    },
+    "source": {
+      "type": "string",
+      "description": "Overrides the `Source:` line, before `header_source` (not checked as a word)."
+    },
+    "id": {
+      "type": "string",
+      "description": "The `Id:` line (default `external_key`); also an exclusion key and a known-id lookup."
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "More exclusion keys."
+    },
+    "fidelity": {
+      "$ref": "common.schema.json#/$defs/fidelity",
+      "description": "Overrides the kind's fidelity."
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/doc_flag"
+      },
+      "description": "Front-matter flags; `possible_hr` is accepted and dropped (HR-0)."
+    },
+    "updated": {
+      "type": "string",
+      "description": "Last update (ISO); a known document whose stored `modified` is a later day is skipped `unchanged_since`."
+    },
+    "body_text": {
+      "type": "string",
+      "description": "design_doc / meeting_summary body."
+    },
+    "body_html": {
+      "type": "string",
+      "description": "design_doc / meeting_summary HTML body; wins over `body_text`. Ignored for email, ticket and slack."
+    },
+    "messages": {
+      "type": "array",
+      "description": "email / slack: the thread's messages."
+    },
+    "description": {
+      "type": "string",
+      "description": "ticket: the description."
+    },
+    "description_html": {
+      "type": "string",
+      "description": "ticket: HTML description; wins."
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "correspondence",
+              "worklog"
+            ],
+            "description": "Any other value is shown as `correspondence`."
+          },
+          "text": {
+            "type": "string"
+          },
+          "html": {
+            "type": "string",
+            "description": "Wins over `text` when not empty."
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "other entry keys are ignored"
+      },
+      "description": "ticket: correspondence and work-log entries (time order)."
+    },
+    "assignee": {
+      "type": "string",
+      "description": "ticket: `Assignee:` line."
+    },
+    "requester": {
+      "type": "string",
+      "description": "ticket: `Requester:` line, also appended to `From:`."
+    },
+    "channel": {
+      "type": "string",
+      "description": "slack: `Channel:` line."
+    },
+    "url": {
+      "type": "string",
+      "description": "slack: `Url:` line."
+    }
+  },
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "unknown keys are ignored by build_document",
+  "required": [
+    "kind",
+    "external_key"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "date"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": true,
+      "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+    },
+    {
+      "required": [
+        "received_at"
+      ],
+      "properties": {
+        "received_at": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": true,
+      "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "email"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": true,
+        "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+      },
+      "then": {
+        "required": [
+          "messages"
+        ],
+        "properties": {
+          "messages": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "sender": {
+                  "type": "string",
+                  "description": "`Last, First <address>` or a name; empty is `unknown`."
+                },
+                "at": {
+                  "type": "string",
+                  "description": "When it was sent (shown as written; mail is ordered newest first by this string)."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Plain text."
+                },
+                "html": {
+                  "type": "string",
+                  "description": "HTML; wins over `text` when not empty (mail only)."
+                }
+              },
+              "additionalProperties": true,
+              "x-extensible": true,
+              "x-reason": "other message keys are ignored"
+            }
+          }
+        },
+        "additionalProperties": true,
+        "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "slack"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": true,
+        "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+      },
+      "then": {
+        "required": [
+          "messages"
+        ],
+        "properties": {
+          "messages": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "sender": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "description": "Shown as written; messages are ordered oldest first by this string."
+                },
+                "text": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Shown after the time in parentheses, e.g. `bot`."
+                }
+              },
+              "additionalProperties": true,
+              "x-extensible": true,
+              "x-reason": "other message keys are ignored"
+            }
+          }
+        },
+        "additionalProperties": true,
+        "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ticket"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": true,
+        "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "description"
+            ],
+            "properties": {
+              "description": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "additionalProperties": true,
+            "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+          },
+          {
+            "required": [
+              "description_html"
+            ],
+            "properties": {
+              "description_html": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "additionalProperties": true,
+            "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+          },
+          {
+            "required": [
+              "entries"
+            ],
+            "properties": {
+              "entries": {
+                "type": "array",
+                "minItems": 1
+              }
+            },
+            "additionalProperties": true,
+            "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "design_doc",
+              "meeting_summary"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": true,
+        "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "body_text"
+            ],
+            "properties": {
+              "body_text": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "additionalProperties": true,
+            "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+          },
+          {
+            "required": [
+              "body_html"
+            ],
+            "properties": {
+              "body_html": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "additionalProperties": true,
+            "x-reason": "a constraint on some properties; the enclosing object schema decides unknown keys"
+          }
+        ]
+      }
+    }
+  ]
+}

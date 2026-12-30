@@ -1,0 +1,16 @@
+{
+  "entity_id": "tess",
+  "event_id": "rev-92a5a24ae2a3dba6596bd9b4",
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_8fa64c7cd609725c",
+    "idempotency_key": "conf-0018",
+    "replayed": false
+  },
+  "removal_id": "alias_remove-0872efe547a32e3494e31f7c",
+  "restored": [
+    "tquill"
+  ],
+  "revert_id": "rev-a65eba53ebd276dbbc731380",
+  "undone": "alias_remove"
+}

@@ -1,0 +1,14 @@
+{
+  "confirmed": true,
+  "evidence": [],
+  "slot": "lantern|target_date",
+  "status": "ONLY_EVIDENCE",
+  "subject_resolution": {
+    "entity_id": "lantern",
+    "how": "id",
+    "name": "Lantern",
+    "surface": "lantern"
+  },
+  "unconfirmed": [],
+  "values": []
+}

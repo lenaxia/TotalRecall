@@ -1,0 +1,8 @@
+{
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_b96ddf90eb7e990d",
+    "idempotency_key": "conf-0004",
+    "replayed": false
+  }
+}

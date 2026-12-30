@@ -1,0 +1,15 @@
+[
+  {
+    "counts": {
+      "documents": 0,
+      "records": 0,
+      "values": 0
+    },
+    "documents": [],
+    "entity": null,
+    "headline": null,
+    "query": "never mentioned",
+    "truncated": false,
+    "values": []
+  }
+]

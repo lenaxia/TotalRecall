@@ -1,0 +1,42 @@
+{
+  "events": [
+    {
+      "event_id": "rev-93c87b8786267bb93a09e94c",
+      "line": 12,
+      "status": "alias",
+      "entity_id": "lantern",
+      "surface": "Lanturn",
+      "actor": "local",
+      "decided_at": "2030-03-04T09:00:00Z",
+      "reverted": false,
+      "event": {
+        "actor": "local",
+        "decided_at": "2030-03-04T09:00:00Z",
+        "entity_id": "lantern",
+        "event_id": "rev-93c87b8786267bb93a09e94c",
+        "kind": null,
+        "status": "alias",
+        "surface": "Lanturn"
+      }
+    },
+    {
+      "event_id": "junk-0001",
+      "line": 11,
+      "status": "junk",
+      "entity_id": null,
+      "surface": null,
+      "actor": null,
+      "decided_at": "2030-03-03T08:00:00Z",
+      "reverted": false,
+      "event": {
+        "status": "junk",
+        "event_id": "junk-0001",
+        "claim_key": "clm_0123456789abcdef01234567",
+        "reason": "wrong owner",
+        "created_at": "2030-03-03T08:00:00Z"
+      }
+    }
+  ],
+  "total": 12,
+  "next_offset": 2
+}

@@ -1,0 +1,18 @@
+{
+ "document": {
+  "doc_id": "doc_3fa1c09b7e5d4a2c8b6e1f00",
+  "external_key": "mtg/lantern-weekly-1",
+  "fidelity": "STT_SUMMARY",
+  "date": "2030-10-01",
+  "title": "Lantern weekly",
+  "possible_hr": false,
+  "flags": [
+   "draft"
+  ],
+  "revision": 2,
+  "state": "active"
+ },
+ "revision": 1,
+ "text": "# Lantern weekly\n\nAda Brook will order lamps.\n",
+ "chunks": null
+}

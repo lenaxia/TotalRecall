@@ -1,0 +1,17 @@
+{
+  "lease": {
+    "acquired_at": "2030-12-09T09:00:00Z",
+    "expires_at": "2030-12-09T09:02:00Z",
+    "extensions": 1,
+    "heartbeat_at": "2030-12-09T09:00:00Z",
+    "lease_id": "lse_19907a48f8da6db9",
+    "work_item_id": "wi_71ea6a3a84eed243",
+    "worker_id": "w1"
+  },
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_b96ddf90eb7e990d",
+    "idempotency_key": "conf-0004",
+    "replayed": false
+  }
+}

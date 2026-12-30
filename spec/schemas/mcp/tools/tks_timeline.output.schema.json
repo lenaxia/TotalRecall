@@ -1,0 +1,766 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_timeline.output.schema.json",
+  "title": "tks_timeline structuredContent",
+  "description": "The facts.timeline result, unchanged: the query, the entity it resolved to (or null), a headline over the target_date (else status) values, the slot values of the chosen documents, the chosen documents (at most `docs`, default 10, each with its values and at most `per_doc` records, oldest first), counts over every candidate document, and whether documents were left out. `as_of` appears when given; `history` (slot histories and decision chains) when the text resolved to an entity and `history` is not false. Rows of a flagged document carry `flags`; `compact` drops every quote. Absent when the tool fails (a missing text is INVALID_REQUEST).",
+  "x-source": "rust/crates/tks-history/src/timeline.rs:389",
+  "x-operation": "facts.timeline",
+  "x-profiles": [
+    "full"
+  ],
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string"
+    },
+    "entity": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/entity_ref"
+        }
+      ]
+    },
+    "headline": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/value"
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "doc_id": {
+            "type": "string"
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/value"
+            }
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/record"
+            },
+            "maxItems": 20
+          },
+          "records_total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "description": "document flags (for example possible_hr), added by mark_doc_flags (tks-engine/src/read.rs:2208) to every row of a flagged document"
+          }
+        },
+        "required": [
+          "doc_id",
+          "date",
+          "title",
+          "kind",
+          "values",
+          "records",
+          "records_total"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 50
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "documents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "values": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "records": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "documents",
+        "values",
+        "records"
+      ],
+      "additionalProperties": false
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "as_of": {
+      "type": "string"
+    },
+    "history": {
+      "type": "object",
+      "properties": {
+        "target_date": {
+          "$ref": "#/$defs/hist_slot"
+        },
+        "status": {
+          "$ref": "#/$defs/hist_slot"
+        },
+        "owner": {
+          "$ref": "#/$defs/hist_slot"
+        },
+        "decisions": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "superseded": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "rec_id": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "stated_on": {
+                    "type": "string"
+                  },
+                  "doc_id": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "enum": [
+                      "active",
+                      "superseded"
+                    ]
+                  },
+                  "superseded_by": {
+                    "$ref": "#/$defs/dec_link"
+                  },
+                  "supersedes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "rec_id": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "basis": {
+                          "type": "string"
+                        },
+                        "flags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "uniqueItems": true,
+                          "description": "document flags (for example possible_hr), added by mark_doc_flags (tks-engine/src/read.rs:2208) to every row of a flagged document"
+                        }
+                      },
+                      "required": [
+                        "rec_id",
+                        "text",
+                        "basis"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
+                  },
+                  "revision": {
+                    "type": "integer"
+                  },
+                  "flags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true,
+                    "description": "document flags (for example possible_hr), added by mark_doc_flags (tks-engine/src/read.rs:2208) to every row of a flagged document"
+                  }
+                },
+                "required": [
+                  "rec_id",
+                  "state"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "truncated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "total",
+            "superseded",
+            "rows",
+            "truncated"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "query",
+    "entity",
+    "headline",
+    "values",
+    "documents",
+    "counts",
+    "truncated"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "entity_ref": {
+      "type": "object",
+      "properties": {
+        "entity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "entity_id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "value": {
+      "type": "object",
+      "properties": {
+        "value": {},
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "valid_from": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "doc_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fact_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote_truncated": {
+          "type": "boolean"
+        },
+        "qualifiers": {
+          "type": "object"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "document flags (for example possible_hr), added by mark_doc_flags (tks-engine/src/read.rs:2208) to every row of a flagged document"
+        },
+        "stated_on": {
+          "type": "string"
+        },
+        "predicate": {
+          "enum": [
+            "target_date",
+            "status"
+          ]
+        },
+        "subject": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "role",
+        "confirmed",
+        "valid_from",
+        "doc_id",
+        "doc_date",
+        "doc_title",
+        "fact_id",
+        "mode",
+        "predicate",
+        "subject"
+      ],
+      "additionalProperties": false,
+      "description": "a slot value (vrow, timeline.rs:40, plus predicate and subject, timeline.rs:249); quote and quote_truncated are dropped by compact"
+    },
+    "record": {
+      "type": "object",
+      "properties": {
+        "rec_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "due": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote_truncated": {
+          "type": "boolean"
+        },
+        "superseded_by": {
+          "description": "doc_id of a later document of the timeline that dates the same record differently",
+          "type": "string"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "document flags (for example possible_hr), added by mark_doc_flags (tks-engine/src/read.rs:2208) to every row of a flagged document"
+        }
+      },
+      "required": [
+        "rec_id",
+        "kind",
+        "status",
+        "text",
+        "due",
+        "owner"
+      ],
+      "additionalProperties": false,
+      "description": "a record of a timeline document (timeline.rs:620)"
+    },
+    "hist_slot": {
+      "type": "object",
+      "properties": {
+        "current": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/current"
+            }
+          ]
+        },
+        "changes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "episodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {},
+              "since": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "until": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "doc_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "restated": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "name": {
+                "type": "string"
+              },
+              "contested": {
+                "const": true
+              },
+              "stale_restatements": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "flags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true,
+                "description": "document flags (for example possible_hr), added by mark_doc_flags (tks-engine/src/read.rs:2208) to every row of a flagged document"
+              }
+            },
+            "required": [
+              "value",
+              "since",
+              "until",
+              "doc_id",
+              "quote",
+              "restated"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "current",
+        "changes",
+        "episodes",
+        "truncated"
+      ],
+      "additionalProperties": false,
+      "description": "timeline_history (timeline.rs:122): one slot, shown only when it has an episode"
+    },
+    "current": {
+      "type": "object",
+      "properties": {
+        "value": {},
+        "name": {
+          "type": "string"
+        },
+        "since": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_stated": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_doc_id": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "settled",
+            "contested"
+          ]
+        },
+        "mixed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "contested_by": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stmt"
+          },
+          "maxItems": 3
+        },
+        "item": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "document flags (for example possible_hr), added by mark_doc_flags (tks-engine/src/read.rs:2208) to every row of a flagged document"
+        }
+      },
+      "required": [
+        "value",
+        "since",
+        "doc_id",
+        "last_stated",
+        "last_doc_id",
+        "state"
+      ],
+      "additionalProperties": false,
+      "description": "current_out (tks-history/src/views.rs:199)"
+    },
+    "stmt": {
+      "type": "object",
+      "properties": {
+        "value": {},
+        "name": {
+          "type": "string"
+        },
+        "valid_from": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stated_on": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "doc_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "enum": [
+            "initial",
+            "change",
+            "restated",
+            "restated_old",
+            "evidence",
+            null
+          ]
+        },
+        "fact_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "revision": {
+          "type": "integer"
+        },
+        "withdrawn_in_revision": {
+          "type": "integer"
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {}
+        },
+        "mode": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "document flags (for example possible_hr), added by mark_doc_flags (tks-engine/src/read.rs:2208) to every row of a flagged document"
+        }
+      },
+      "required": [
+        "value",
+        "valid_from",
+        "stated_on",
+        "doc_id",
+        "doc_title",
+        "role",
+        "fact_id",
+        "confirmed"
+      ],
+      "additionalProperties": false,
+      "description": "stmt_out (tks-history/src/views.rs:105): one statement of a slot value"
+    },
+    "dec_link": {
+      "type": "object",
+      "properties": {
+        "rec_id": {
+          "type": "string"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "on": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "basis": {
+          "type": "string"
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cue": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "document flags (for example possible_hr), added by mark_doc_flags (tks-engine/src/read.rs:2208) to every row of a flagged document"
+        }
+      },
+      "required": [
+        "rec_id",
+        "text",
+        "on",
+        "doc_id",
+        "basis",
+        "quote"
+      ],
+      "additionalProperties": false,
+      "description": "the decision that supersedes this one (views.rs:1250)"
+    }
+  }
+}

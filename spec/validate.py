@@ -7,7 +7,7 @@ Checks
   1. every schema file is well formed, closed (additionalProperties false unless the object names a reason),
      bounded (strings, arrays) and resolves all $refs;
   2. every schema has a valid example (must pass) and at least one invalid example (must fail); same for each Common def;
-  3. operations agree across docs/INTERFACE.md, openapi.yaml, mcp-tools.json, sdk/python.pyi and sdk/rust_traits.rs.txt
+  3. operations agree across docs/INTERFACE.md (when present), openapi.yaml, mcp-tools.json, sdk/python.pyi and sdk/rust_traits.rs.txt
      (names, request/result schemas, read-only / mutating / destructive flags);
   4. idempotency rules (mutating requests require idempotency_key, results carry a receipt, read-only requests do not);
   5. every schema is reachable from an operation; every operation has a request and a result example and a scenario or example;
@@ -18,7 +18,8 @@ Checks
      bundle accepts/rejects exactly the examples the file-based schema does;
   9. Rust/serde decoding assumptions: closed objects, closed string enums, nullable = [T, null], oneOf is a tagged union (constant
      tag) or an untagged union with a distinguishing required key per variant, no allOf/not/if;
- 10. every count printed in docs/INTERFACE.md is recomputed from the files and compared.
+ 10. every count printed in docs/INTERFACE.md (when present) is recomputed from the files and compared.
+ The file, protocol, tool and per-operation schemas under schemas/<area>/ are checked by spec/validate_files.py, run last.
 
 Validator: the built-in one in spec/tools/minischema.py (stdlib only). If a `jsonschema` with draft 2020-12 support is
 installed, every example is also checked with it (cross-check); older versions (e.g. 3.2.0) are reported and skipped.
@@ -42,7 +43,18 @@ VERBOSE = "-v" in sys.argv
 MIS: list = []
 
 
+# Operations the code retired (the lookup-source operations, SP-3, and clarifications.enrich) whose request / result schemas and
+# SDK stub methods are still in the generated flat spec. Their disagreements are listed as LEGACY, not counted as failures; the
+# served interface is described by schemas/api/ (checked by validate_files.py) and docs/api.md.
+RETIRED = re.compile(r"\bsources\.(answer|check|list|lookup|scope)\b|\bclarifications\.enrich\b|\bSources(Answer|Check|List|Lookup|Scope)"
+                     r"(Request|Result)\b|\bSourcesLedgerSync\b|\bClarificationsEnrich(Request|Result)\b")
+LEGACY: list = []
+
+
 def bad(msg):
+    if RETIRED.search(msg):
+        LEGACY.append(msg)
+        return
     MIS.append(msg)
     if VERBOSE:
         print("MISMATCH:", msg)
@@ -193,9 +205,13 @@ def main():
         oa_ops = {}
         for m in re.finditer(r"^  /v1/([a-z_]+\.[a-z_]+):", oa_text, re.M):
             oa_ops[m.group(1)] = (f"/v1/{m.group(1)}", None)
-    doc_md = (ROOT / "docs" / "INTERFACE.md").read_text()
+    # The prose interface page (docs/INTERFACE.md) is not part of the public tree; docs/api.md and the area schemas under
+    # spec/schemas/<area>/ (checked by spec/validate_files.py) describe the served interface. The checks that read the page run
+    # only when it exists.
+    doc_path = ROOT / "docs" / "INTERFACE.md"
+    doc_md = doc_path.read_text() if doc_path.exists() else None
     doc_ops = {}
-    for m in re.finditer(r"^\| `([a-z_]+\.[a-z_]+)` \| (RO|MUT(?:, destructive)?) \|[^|]*\| `(\w+)` -> `(\w+)` \|", doc_md, re.M):
+    for m in re.finditer(r"^\| `([a-z_]+\.[a-z_]+)` \| (RO|MUT(?:, destructive)?) \|[^|]*\| `(\w+)` -> `(\w+)` \|", doc_md or "", re.M):
         doc_ops[m.group(1)] = {"mode": m.group(2), "request": m.group(3), "result": m.group(4)}
     py_ops = {}
     tree = ast.parse((SPEC / "sdk" / "python.pyi").read_text())
@@ -209,7 +225,7 @@ def main():
     rs_ops = {}
     for m in re.finditer(r"fn (\w+?)_(\w+)\(&self, req: (\w+)\) -> Result<(\w+), TksError>;", (SPEC / "sdk" / "rust_traits.rs.txt").read_text()):
         rs_ops[f"{m.group(1)}.{m.group(2)}"] = {"request": m.group(3), "result": m.group(4)}
-    all_sets = {"INTERFACE.md": doc_ops, "openapi.yaml": oa_ops, "mcp-tools.json": mcp_ops, "python.pyi": py_ops, "rust_traits": rs_ops}
+    all_sets = ({"INTERFACE.md": doc_ops} if doc_md else {}) | {"openapi.yaml": oa_ops, "mcp-tools.json": mcp_ops, "python.pyi": py_ops, "rust_traits": rs_ops}
     ops = set().union(*[set(v) for v in all_sets.values()])
     for name, s in all_sets.items():
         for o in sorted(ops - set(s)):
@@ -289,6 +305,8 @@ def main():
         if n not in reach:
             bad(f"schema {n} is not referenced by any operation")
     for o in sorted(ops):
+        if o not in mcp_ops:
+            continue        # reported above as missing from mcp-tools.json
         rq, rs = req_names_for(mcp_ops, o)
         for n in (rq, rs):
             if not (ex_valid / f"{n}.json").exists():
@@ -309,6 +327,9 @@ def main():
                 bad(f"scenario {p.name} step {i}: unknown operation {o}")
                 continue
             scen_ops.add(o)
+            if o not in mcp_ops:
+                bad(f"scenario {p.name} step {i}: operation {o} has no MCP tool")
+                continue
             rq, rs = req_names_for(mcp_ops, o)
             for e in check(st["request"], f"{rq}.json", reg)[:3]:
                 bad(f"scenario {p.name} step {i} request: {e}")
@@ -321,8 +342,12 @@ def main():
             if st["error"] is not None:
                 c = st["error"]["code"]
                 allowed = set((mcp_ops[o].get("errors") or [])) | {"INVALID_REQUEST", "INTERNAL", "READ_ONLY", "IDEMPOTENCY_MISMATCH", "WORKSPACE_LOCKED", "RATE_LIMITED"}
-                row = re.search(rf"^\| `{re.escape(o)}` \|.*\| ([^|]*) \|$", doc_md, re.M)
+                row = re.search(rf"^\| `{re.escape(o)}` \|.*\| ([^|]*) \|$", doc_md, re.M) if doc_md else None
                 allowed |= {x.strip() for x in row.group(1).split(",")} if row else set()
+                # the error responses openapi.yaml declares for the operation
+                blk = re.search(rf"^  /v1/{re.escape(o)}:\n(.*?)(?=^  /v1/|\Z)", oa_text, re.M | re.S)
+                for d in re.findall(r"description: 'Error: ([^']*)'", blk.group(1) if blk else ""):
+                    allowed |= {x.strip() for x in d.split(",")}
                 if c not in codes:
                     bad(f"scenario {p.name} step {i}: unknown error {c}")
                 elif c not in allowed:
@@ -382,7 +407,7 @@ def main():
             bad(f"{fn}: no ON CONFLICT insert")
         if "ON CONFLICT" not in txt.split("CREATE TABLE")[0]:
             bad(f"{fn}: header does not state the ON CONFLICT rule")
-    if "ON CONFLICT" not in doc_md or "INSERT OR IGNORE" not in doc_md.split("## 15. Implementation")[-1]:
+    if doc_md and "ON CONFLICT" not in doc_md or doc_md and "INSERT OR IGNORE" not in doc_md.split("## 15. Implementation")[-1]:
         bad("INTERFACE.md: section 15 must state the ON CONFLICT rule and why INSERT OR IGNORE is not used")
     # ---------------------------------------------------------------------------------------- 8. self-contained MCP schemas
     for t in mcp:
@@ -428,10 +453,10 @@ def main():
             rust_check(t[key].get("$defs", {}), f"{t['name']}.{key}", bad)
     # ---------------------------------------------------------------------------------------- 10. counts in the docs
     cnt = compute_counts(mcp, names, common, errors, nv, ni, ns, len(s_tables))
-    m = re.search(r"^counts: (.*)$", doc_md, re.M)
-    if not m:
+    m = re.search(r"^counts: (.*)$", doc_md, re.M) if doc_md else None
+    if doc_md and not m:
         bad("INTERFACE.md: no generated `counts:` line")
-    else:
+    elif m:
         doc_cnt = dict((k, int(v)) for k, v in (kv.split("=") for kv in m.group(1).split()))
         for k in sorted(set(cnt) | set(doc_cnt)):
             if cnt.get(k) != doc_cnt.get(k):
@@ -460,10 +485,10 @@ def main():
     for r in capx["predicates"]:
         if (r["subject_types"], r["object_types"]) != onto.get(r["id"]):
             bad(f"ontology: Capabilities example rule {r['id']} differs from PredicateRule")
-    om = re.search(r"<!-- BEGIN:ONTOLOGY -->(.*?)<!-- END:ONTOLOGY -->", doc_md, re.S)
-    if not om:
+    om = re.search(r"<!-- BEGIN:ONTOLOGY -->(.*?)<!-- END:ONTOLOGY -->", doc_md, re.S) if doc_md else None
+    if doc_md and not om:
         bad("INTERFACE.md: no ontology block")
-    else:
+    elif om:
         rows = re.findall(r"^\| `(\w+)` \| ([^|]*) \| ([^|]*) \|", om.group(1), re.M)
         if {r[0] for r in rows} != set(onto):
             bad("INTERFACE.md ontology table lists different predicates than PredicateRule")
@@ -538,11 +563,13 @@ def main():
         if o not in ops:
             bad(f"operation {o} missing")
     # ---------------------------------------------------------------------------------------- 13. leases, attempts, idempotency
-    sec5 = doc_md.split("## 5. Work-item protocol")[1].split("## 6.")[0]
-    if "attempts unchanged on expiry" in sec5.replace("\n", " ") and "replaced" not in sec5:
+    sec5 = doc_md.split("## 5. Work-item protocol")[1].split("## 6.")[0] if doc_md else None
+    if sec5 is None:
+        pass
+    elif "attempts unchanged on expiry" in sec5.replace("\n", " ") and "replaced" not in sec5:
         bad("INTERFACE.md section 5 still says a lapsed lease leaves attempts unchanged")
     for needle in ("**done**", "**dead**", "attempts + 1", "tasks.requeue", "IDEMPOTENCY_MISMATCH"):
-        if needle not in sec5:
+        if sec5 is not None and needle not in sec5:
             bad(f"INTERFACE.md section 5 lacks '{needle}'")
     wi_ddl = ddl_s.split("CREATE TABLE IF NOT EXISTS work_items")[1].split("CREATE TABLE")[0]
     m = re.search(r"state TEXT NOT NULL CHECK \(state IN \(([^)]*)\)\)", wi_ddl)
@@ -563,10 +590,6 @@ def main():
     nx = load(schemas_dir / "TasksNextResult.json")["properties"]["empty_reason"]
     if "worker_limit" in json.dumps(nx):
         bad("tasks.next empty_reason still lists worker_limit (the spec uses the WORKER_LIMIT error)")
-    # DECISIONS R-1: Rust is the product (supersedes H-1 / H-6); the language decision is docs/archive/DECISION_LANG.md.
-    link = ROOT / "docs" / "archive" / "DECISION_LANG.md"
-    if "(archive/DECISION_LANG.md)" not in doc_md or not link.exists() or "Rust" not in doc_md.split("## 15. Implementation")[-1]:
-        bad("INTERFACE.md: section 15 must say the implementation language is Rust and link docs/archive/DECISION_LANG.md")
 
     # ---------------------------------------------------------------------------------------------- summary
     c = cnt
@@ -576,17 +599,27 @@ def main():
           f"ddl_tables={len(s_tables)} rust_checked={n_rust}")
     print(f"ontology: {len(onto)} predicates, version {capx['ontology_version']}; {onto_note}")
     print(f"validator: built-in (spec/tools/minischema.py); {js_note}")
-    print(f"mismatches={len(MIS)}")
+    print(f"mismatches={len(MIS)} legacy={len(LEGACY)} (retired operations still in the flat spec; -v lists them)")
+    if VERBOSE:
+        for m in LEGACY:
+            print("LEGACY:", m)
     if MIS and not VERBOSE:
         for m in MIS[:40]:
             print("  -", m)
         if len(MIS) > 40:
             print(f"  ... {len(MIS) - 40} more (run with -v)")
-    return 1 if MIS else 0
+    # The area schemas (adapter, config, doc, mcp, api) and their examples: spec/validate_files.py.
+    import subprocess
+    files_rc = subprocess.run([sys.executable, str(SPEC / "validate_files.py")] + (["-v"] if VERBOSE else []),
+                              stdin=subprocess.DEVNULL, check=False).returncode
+    docs_rc = subprocess.run([sys.executable, str(SPEC / "check_docs.py")], stdin=subprocess.DEVNULL, check=False).returncode
+    return 1 if MIS or files_rc or docs_rc else 0
 
 
 def req_names_for(mcp_ops, o):
-    t = mcp_ops[o]
+    t = mcp_ops.get(o)
+    if t is None:
+        return ()
     return t["request_schema"], t["result_schema"]
 
 

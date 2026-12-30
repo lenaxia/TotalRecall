@@ -1,0 +1,50 @@
+{
+ "commitments": [
+  {
+   "confirmed": true,
+   "date_basis": null,
+   "doc_date": "2030-10-15",
+   "doc_kind": "STT_SUMMARY",
+   "doc_title": "Lantern weekly",
+   "due": "2030-10-30",
+   "due_confidence": null,
+   "due_display": "2030-10-30",
+   "due_end": null,
+   "due_raw": null,
+   "kind": "action",
+   "observed_at": "2030-10-15",
+   "owner_confirmed": true,
+   "owner_entity_id": "ivo",
+   "owner_name": "Ivo Marsh",
+   "owner_suggestion": null,
+   "owner_surface": "Ivo Marsh",
+   "project_basis": "subject",
+   "project_entity_id": "lantern",
+   "project_name": "Lantern",
+   "provenance": "auto (confidence 0.90, 2 docs)",
+   "quote": "Ivo Marsh will order brass lamps by 2030-10-30.",
+   "quote_truncated": false,
+   "rec_id": "2eb6b74b05d45cfb",
+   "source_doc": "doc_dd39dcb6b1c5bdfab7a6fea2",
+   "status": "open",
+   "subject_confirmed": true,
+   "subject_entity_id": "lantern",
+   "subject_name": "Lantern",
+   "subject_suggestion": null,
+   "subject_surface": "Lantern",
+   "text": "order brass lamps",
+   "unresolved_endpoints": []
+  }
+ ],
+ "counts": {
+  "confirmed": 1,
+  "unconfirmed": 0
+ },
+ "groups": null,
+ "limit_applied": 50,
+ "next_cursor": null,
+ "offset": 0,
+ "order": "observed",
+ "total": 1,
+ "truncated": false
+}

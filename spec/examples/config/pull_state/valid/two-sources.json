@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "sources": {
+  "mail": {
+   "last_pull": "2030-12-09T18:00:00Z",
+   "seen": [
+    "em-20301209-0a0b0c0d"
+   ]
+  },
+  "design": {
+   "last_pull": "2030-12-01T00:00:00Z",
+   "seen": []
+  }
+ }
+}

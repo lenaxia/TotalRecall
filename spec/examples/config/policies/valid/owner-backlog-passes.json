@@ -1,0 +1,35 @@
+{
+  "poc": {
+    "owner": "person:ada-brook",
+    "owner_roles": [
+      "manager"
+    ],
+    "backlog": {
+      "daily_review": 30,
+      "task_verbs": [
+        "ship",
+        "migrate"
+      ],
+      "weights": {
+        "owner": 6
+      }
+    },
+    "passes": {
+      "review": 1,
+      "chunk_target": "1800"
+    },
+    "entities": {
+      "anchors": "off"
+    },
+    "precheck": {
+      "enabled": true,
+      "items": 40
+    }
+  },
+  "recall": {
+    "relational_block": true
+  },
+  "threads": {
+    "status_lines": true
+  }
+}

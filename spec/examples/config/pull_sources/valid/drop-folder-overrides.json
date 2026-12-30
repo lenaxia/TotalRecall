@@ -1,0 +1,28 @@
+{
+ "sources": [
+  {
+   "name": "wiki",
+   "kind": "design_doc",
+   "adapter": {
+    "type": "drop_folder"
+   },
+   "header_source": "wikiplus",
+   "name_prefix": "wp",
+   "pulled": true,
+   "add_kind": "design"
+  },
+  {
+   "name": "desk",
+   "kind": "ticket",
+   "adapter": {
+    "type": "command",
+    "argv": [
+     "~/bin/desk-adapter"
+    ],
+    "hello_timeout_seconds": 10
+   },
+   "window": "day",
+   "add_kind": "ticket"
+  }
+ ]
+}

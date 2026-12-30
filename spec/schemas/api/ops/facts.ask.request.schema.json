@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/facts.ask.request.schema.json",
+  "title": "facts.ask request",
+  "description": "The value(s) of one slot (subject, predicate), with the evidence. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:188",
+  "x-operation": "facts.ask",
+  "x-mutating": false,
+  "x-shape": "poc",
+  "type": "object",
+  "properties": {
+    "subject": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/loose_text",
+          "x-source": "rust/crates/tks-history/src/ask.rs:80"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "predicate": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/loose_text",
+          "x-source": "rust/crates/tks-history/src/ask.rs:81"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "as_of": {
+      "$ref": "../common.schema.json#/$defs/loose_text",
+      "x-source": "rust/crates/tks-history/src/ask.rs:83"
+    },
+    "via_object": {
+      "$ref": "../common.schema.json#/$defs/flag",
+      "x-source": "rust/crates/tks-history/src/ask.rs:84"
+    },
+    "include_unconfirmed": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "include_weak": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "doc": {
+      "$ref": "../common.schema.json#/$defs/any",
+      "x-source": "rust/crates/tks-history/src/ask.rs:87"
+    },
+    "compact": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "include_history": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    },
+    "revision": {
+      "$ref": "../common.schema.json#/$defs/any",
+      "x-source": "rust/crates/tks-history/src/ask.rs:90"
+    }
+  },
+  "required": [
+    "subject",
+    "predicate"
+  ],
+  "additionalProperties": false
+}

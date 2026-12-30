@@ -1,0 +1,4 @@
+{
+  "action": "alias:lantern",
+  "idempotency_key": "ex-2030-0001"
+}

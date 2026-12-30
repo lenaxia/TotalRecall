@@ -1,0 +1,5 @@
+{
+ "type": "error",
+ "code": "excluded",
+ "message": "the key matches an exclusion"
+}

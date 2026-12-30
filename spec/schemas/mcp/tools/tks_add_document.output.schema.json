@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_add_document.output.schema.json",
+  "title": "tks_add_document structuredContent",
+  "description": "The result of documents.put, unchanged: the document as stored, whether this call created it or added a revision, and the receipt. Present on every successful call (the result is always an object); a refused call is a JSON-RPC error with no structuredContent. A replayed call returns the stored result of the first call (so `created` can be true on a replay) with receipt.replayed = true. revision_diff is present when the document has (or just got) a revision >= 2: a no-op put of the same text on such a document, or a new revision; it is absent when the document was created and when the same text was put again on a revision-1 document.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1674",
+  "x-profiles": [
+    "owner",
+    "full"
+  ],
+  "x-operation": "documents.put",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "document": {
+      "$ref": "#/$defs/document"
+    },
+    "created": {
+      "type": "boolean"
+    },
+    "revision_changed": {
+      "type": "boolean",
+      "description": "a new revision was written (false on create and on a no-op)"
+    },
+    "chunks": {
+      "const": 0,
+      "description": "always 0: chunking runs later in the model step (ops.rs:1802)"
+    },
+    "revision_diff": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/diff_unchanged"
+        },
+        {
+          "$ref": "#/$defs/diff_revised"
+        }
+      ]
+    },
+    "receipt": {
+      "$ref": "#/$defs/receipt"
+    }
+  },
+  "required": [
+    "document",
+    "created",
+    "revision_changed",
+    "chunks",
+    "receipt"
+  ],
+  "$defs": {
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The proof of a keyed (idempotent) call, added by the keyed write path (tks-l1 Ctx::keyed, ops.rs:719; tks-engine Tks::keyed, facade.rs:143; JSON form tks-tasks facade.rs:23 receipt_json). The MCP server derives a key (`mcp-` + 40 hex of SHA-256 of the tool name and arguments) when the call gives none, so every successful mutating call carries one. replayed = true: the stored result of an earlier call with the same key and request was returned and nothing was written again; `at` is then the time of the first call.",
+      "x-source": "rust/crates/tks-workspace/src/idempotency.rs:27",
+      "properties": {
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+        },
+        "replayed": {
+          "type": "boolean"
+        },
+        "audit_id": {
+          "type": "string",
+          "pattern": "^aud_[0-9a-f]{16}$",
+          "description": "`aud_` + 16 hex of SHA-256 of [\"audit\", operation, key, request sha256]"
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+          "format": "date-time",
+          "description": "workspace clock, `%Y-%m-%dT%H:%M:%SZ`"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "replayed",
+        "audit_id",
+        "at"
+      ]
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1629",
+      "description": "document_json: the manifest entry of the document in the catalogue's form",
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "`doc_` + 24 hex for a document created by documents.put; an older document found by its external_key keeps its own id"
+        },
+        "external_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "fidelity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "DESIGN_DOC",
+            "RAW_TRANSCRIPT",
+            "STT_SUMMARY",
+            "DERIVED",
+            null
+          ]
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "possible_hr": {
+          "const": false,
+          "description": "always false: the possible_hr flag is retired (read.rs:88 RETIRED_HR_FLAG) and removed from flags before this is computed"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "sorted; possible_hr is never listed. Values documents.put accepts: sensitive, draft, generated (an older manifest may hold others)"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "const": "active"
+        }
+      },
+      "required": [
+        "doc_id",
+        "external_key",
+        "fidelity",
+        "date",
+        "title",
+        "possible_hr",
+        "flags",
+        "revision",
+        "state"
+      ]
+    },
+    "diff_unchanged": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-engine/src/revisions/put.rs:194",
+      "description": "same normalised text put again on a document at revision >= 2: nothing written",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "previous_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unchanged": {
+          "const": true
+        },
+        "text_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "warnings": {
+          "type": "array",
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "revision",
+        "previous_revision",
+        "unchanged",
+        "text_sha256",
+        "warnings"
+      ]
+    },
+    "diff_revised": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-engine/src/revisions/put.rs:317",
+      "description": "a new revision: the chunk diff against the previous one, whether the review state was seeded and how many answers were reused",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "previous_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unchanged": {
+          "const": false
+        },
+        "text_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "chunks": {
+          "type": "object",
+          "additionalProperties": false,
+          "x-source": "rust/crates/tks-engine/src/revisions/diff.rs:150",
+          "properties": {
+            "new": {
+              "$ref": "#/$defs/count"
+            },
+            "changed": {
+              "$ref": "#/$defs/count"
+            },
+            "unchanged": {
+              "$ref": "#/$defs/count"
+            },
+            "removed": {
+              "$ref": "#/$defs/count"
+            },
+            "total": {
+              "$ref": "#/$defs/count"
+            }
+          },
+          "required": [
+            "new",
+            "changed",
+            "unchanged",
+            "removed",
+            "total"
+          ]
+        },
+        "state_seeded": {
+          "type": "boolean"
+        },
+        "answers_reused": {
+          "$ref": "#/$defs/count"
+        },
+        "warnings": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "anchor_date_before_previous_revision"
+            ]
+          }
+        }
+      },
+      "required": [
+        "revision",
+        "previous_revision",
+        "unchanged",
+        "text_sha256",
+        "chunks",
+        "state_seeded",
+        "answers_reused",
+        "warnings"
+      ]
+    }
+  }
+}

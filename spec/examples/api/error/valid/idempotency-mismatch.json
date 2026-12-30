@@ -1,0 +1,12 @@
+{
+  "code": "IDEMPOTENCY_MISMATCH",
+  "message": "idempotency_key 'ex-2030-0001' was used with a different documents.put request",
+  "retryable": false,
+  "retry_after_seconds": null,
+  "issues": [],
+  "docs": null,
+  "details": {
+    "operation": "documents.put",
+    "idempotency_key": "ex-2030-0001"
+  }
+}

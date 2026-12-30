@@ -1,0 +1,330 @@
+{
+  "counts": {
+    "documents": 4,
+    "records": 6,
+    "values": 3
+  },
+  "documents": [
+    {
+      "date": "2030-10-01",
+      "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+      "kind": "STT_SUMMARY",
+      "records": [
+        {
+          "due": "2030-10-10",
+          "kind": "action",
+          "owner": "tess",
+          "quote": "Tess Quill will send the Lantern budget by 2030-10-10.",
+          "quote_truncated": false,
+          "rec_id": "3bb9d963733c6f81",
+          "status": "open",
+          "superseded_by": "doc_54a38d3c606a78f2fc861150",
+          "text": "send the Lantern budget"
+        },
+        {
+          "due": null,
+          "kind": "decision",
+          "owner": null,
+          "quote": "Decision: we will use linen covers for Lantern.",
+          "quote_truncated": false,
+          "rec_id": "210e91de893069d7",
+          "status": "done",
+          "text": "use linen covers"
+        }
+      ],
+      "records_total": 2,
+      "title": "Lantern weekly",
+      "values": [
+        {
+          "confirmed": true,
+          "doc_date": "2030-10-01",
+          "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+          "doc_title": "Lantern weekly",
+          "fact_id": "282117859e0c40cfb9cce85b",
+          "mode": "OBSERVATION",
+          "predicate": "target_date",
+          "quote": "Lantern launch target is 2030-11-15.",
+          "quote_truncated": false,
+          "role": "superseded",
+          "subject": "lantern",
+          "valid_from": "2030-10-01",
+          "value": "2030-11-15"
+        }
+      ]
+    },
+    {
+      "date": "2030-10-15",
+      "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "kind": "STT_SUMMARY",
+      "records": [
+        {
+          "due": "2030-10-30",
+          "kind": "action",
+          "owner": "ivo",
+          "quote": "Ivo Marsh will order canvas covers by 2030-10-30.",
+          "quote_truncated": false,
+          "rec_id": "2eb6b74b05d45cfb",
+          "status": "open",
+          "text": "order canvas covers"
+        },
+        {
+          "due": null,
+          "kind": "decision",
+          "owner": null,
+          "quote": "Decision reversed: we will use canvas covers for Lantern instead of linen covers.",
+          "quote_truncated": false,
+          "rec_id": "205f25d156378217",
+          "status": "done",
+          "text": "use canvas covers instead of linen covers"
+        }
+      ],
+      "records_total": 2,
+      "title": "Lantern weekly",
+      "values": [
+        {
+          "confirmed": true,
+          "doc_date": "2030-10-15",
+          "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+          "doc_title": "Lantern weekly",
+          "fact_id": "aab38f941313619bf7b621b4",
+          "mode": "OBSERVATION",
+          "predicate": "target_date",
+          "quote": "Lantern launch slips to 2030-12-01.",
+          "quote_truncated": false,
+          "role": "superseded",
+          "subject": "lantern",
+          "valid_from": "2030-10-15",
+          "value": "2030-12-01"
+        }
+      ]
+    },
+    {
+      "date": "2030-11-01",
+      "doc_id": "doc_f588f13b5f4a2497666d7410",
+      "kind": "STT_SUMMARY",
+      "records": [
+        {
+          "due": "2030-11-20",
+          "kind": "action",
+          "owner": "ada",
+          "quote": "Ada will begin scoping the Orchard API before 2030-11-20.",
+          "quote_truncated": false,
+          "rec_id": "2986489fe83a0ef6",
+          "status": "open",
+          "text": "begin scoping the Orchard API"
+        }
+      ],
+      "records_total": 1,
+      "title": "Lantern status",
+      "values": [
+        {
+          "confirmed": true,
+          "doc_date": "2030-11-01",
+          "doc_id": "doc_f588f13b5f4a2497666d7410",
+          "doc_title": "Lantern status",
+          "fact_id": "2e72c6647b07daa287ca3278",
+          "mode": "OBSERVATION",
+          "predicate": "target_date",
+          "quote": "Status table: Lantern launch target 2030-11-15.",
+          "quote_truncated": false,
+          "role": "current",
+          "subject": "lantern",
+          "valid_from": "2030-11-01",
+          "value": "2030-11-15"
+        }
+      ]
+    },
+    {
+      "date": "2030-11-03",
+      "doc_id": "doc_54a38d3c606a78f2fc861150",
+      "kind": "RAW_TRANSCRIPT",
+      "records": [
+        {
+          "due": "2030-11-20",
+          "kind": "action",
+          "owner": null,
+          "quote": "Please review the Lantern net contract by 11/20.",
+          "quote_truncated": false,
+          "rec_id": "49347c59f41ae2b2",
+          "status": "open",
+          "text": "review the Lantern net contract"
+        }
+      ],
+      "records_total": 1,
+      "title": "Net contract",
+      "values": []
+    }
+  ],
+  "entity": {
+    "entity_id": "lantern",
+    "name": "Lantern"
+  },
+  "headline": "3 target_date values; current 2030-11-15 (doc_f588f13b5f4a2497666d7410 2030-11-01, current)",
+  "history": {
+    "decisions": {
+      "rows": [
+        {
+          "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+          "rec_id": "205f25d156378217",
+          "state": "active",
+          "stated_on": "2030-10-15",
+          "supersedes": [
+            {
+              "basis": "cue",
+              "rec_id": "210e91de893069d7",
+              "text": "use linen covers"
+            }
+          ],
+          "text": "use canvas covers instead of linen covers"
+        },
+        {
+          "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+          "rec_id": "210e91de893069d7",
+          "state": "superseded",
+          "stated_on": "2030-10-01",
+          "superseded_by": {
+            "basis": "cue",
+            "cue": "reversed",
+            "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+            "on": "2030-10-15",
+            "quote": "Decision reversed: we will use canvas covers for Lantern instead of linen covers.",
+            "rec_id": "205f25d156378217",
+            "text": "use canvas covers instead of linen covers"
+          },
+          "text": "use linen covers"
+        }
+      ],
+      "superseded": 1,
+      "total": 2,
+      "truncated": false
+    },
+    "owner": {
+      "changes": 1,
+      "current": {
+        "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+        "last_doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+        "last_stated": "2030-10-15",
+        "name": "Ivo Marsh",
+        "quote": "Ivo Marsh now owns Lantern.",
+        "since": "2030-10-15",
+        "state": "settled",
+        "value": "ivo"
+      },
+      "episodes": [
+        {
+          "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+          "name": "Ivo Marsh",
+          "quote": "Ivo Marsh now owns Lantern.",
+          "restated": 0,
+          "since": "2030-10-15",
+          "until": null,
+          "value": "ivo"
+        },
+        {
+          "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+          "name": "Ada Brook",
+          "quote": "Ada Brook owns Lantern.",
+          "restated": 0,
+          "since": "2030-10-01",
+          "until": "2030-10-15",
+          "value": "ada"
+        }
+      ],
+      "truncated": false
+    },
+    "target_date": {
+      "changes": 1,
+      "current": {
+        "contested_by": [
+          {
+            "confirmed": true,
+            "doc_id": "doc_f588f13b5f4a2497666d7410",
+            "doc_title": "Lantern status",
+            "fact_id": "2e72c6647b07daa287ca3278",
+            "quote": "Status table: Lantern launch target 2030-11-15.",
+            "role": "restated_old",
+            "stated_on": "2030-11-01",
+            "valid_from": "2030-11-01",
+            "value": "2030-11-15"
+          }
+        ],
+        "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+        "last_doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+        "last_stated": "2030-10-15",
+        "quote": "Lantern launch slips to 2030-12-01.",
+        "since": "2030-10-15",
+        "state": "contested",
+        "value": "2030-12-01"
+      },
+      "episodes": [
+        {
+          "contested": true,
+          "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+          "quote": "Lantern launch slips to 2030-12-01.",
+          "restated": 0,
+          "since": "2030-10-15",
+          "until": null,
+          "value": "2030-12-01"
+        },
+        {
+          "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+          "quote": "Lantern launch target is 2030-11-15.",
+          "restated": 0,
+          "since": "2030-10-01",
+          "until": "2030-10-15",
+          "value": "2030-11-15"
+        }
+      ],
+      "truncated": false
+    }
+  },
+  "query": "lantern",
+  "truncated": "no",
+  "values": [
+    {
+      "confirmed": true,
+      "doc_date": "2030-10-01",
+      "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+      "doc_title": "Lantern weekly",
+      "fact_id": "282117859e0c40cfb9cce85b",
+      "mode": "OBSERVATION",
+      "predicate": "target_date",
+      "quote": "Lantern launch target is 2030-11-15.",
+      "quote_truncated": false,
+      "role": "superseded",
+      "subject": "lantern",
+      "valid_from": "2030-10-01",
+      "value": "2030-11-15"
+    },
+    {
+      "confirmed": true,
+      "doc_date": "2030-10-15",
+      "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+      "doc_title": "Lantern weekly",
+      "fact_id": "aab38f941313619bf7b621b4",
+      "mode": "OBSERVATION",
+      "predicate": "target_date",
+      "quote": "Lantern launch slips to 2030-12-01.",
+      "quote_truncated": false,
+      "role": "superseded",
+      "subject": "lantern",
+      "valid_from": "2030-10-15",
+      "value": "2030-12-01"
+    },
+    {
+      "confirmed": true,
+      "doc_date": "2030-11-01",
+      "doc_id": "doc_f588f13b5f4a2497666d7410",
+      "doc_title": "Lantern status",
+      "fact_id": "2e72c6647b07daa287ca3278",
+      "mode": "OBSERVATION",
+      "predicate": "target_date",
+      "quote": "Status table: Lantern launch target 2030-11-15.",
+      "quote_truncated": false,
+      "role": "current",
+      "subject": "lantern",
+      "valid_from": "2030-11-01",
+      "value": "2030-11-15"
+    }
+  ]
+}

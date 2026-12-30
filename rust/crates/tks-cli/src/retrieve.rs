@@ -314,7 +314,7 @@ pub fn run(cmd: &str, args: &[String]) -> Result<(), String> {
     }
 }
 
-/// `tks retrieve describe --fact-id ID | --claim-key KEY | --staged-fact-id ID`: `facts.describe` (docs/INTERFACE.md; no Python reference).
+/// `tks retrieve describe --fact-id ID | --claim-key KEY | --staged-fact-id ID`: `facts.describe` (docs/api.md; no Python reference).
 fn cmd_describe(rt: &Retriever<'_>, args: &[String]) -> Result<(), String> {
     let mut a = Map::new();
     for (name, key) in [

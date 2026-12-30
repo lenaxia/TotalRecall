@@ -1,0 +1,23 @@
+{
+  "index": [
+    {
+      "id": "q1",
+      "members": [
+        "Lanturn"
+      ],
+      "head": null,
+      "type_guess": "project",
+      "choices": [
+        {
+          "label": "Lantern",
+          "answer": "alias:lantern"
+        }
+      ]
+    }
+  ],
+  "answers": [
+    3
+  ],
+  "idempotency_key": "ex-2030-0001",
+  "dry_run": true
+}

@@ -1,0 +1,11 @@
+{
+  "entity": "lantern",
+  "depth": 2,
+  "kinds": [
+    "extract_chunk"
+  ],
+  "include_staged": true,
+  "mentions": false,
+  "as_of": "2030-06-30",
+  "max_nodes": 60
+}

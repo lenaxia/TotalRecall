@@ -1,4 +1,4 @@
-//! `tks-http`: the loopback HTTP RPC server of TKS Level 1 (`POST /v1/<group>.<verb>`, `docs/INTERFACE.md` section 6,
+//! `tks-http`: the loopback HTTP RPC server of TKS Level 1 (`POST /v1/<group>.<verb>`, `docs/api.md`,
 //! `spec/openapi.yaml`). The reference is `tks/http_server.py`.
 //!
 //! The server is transport only: it serves any [`tks_sdk::Api`]. [`Owner`] puts a backend on its own thread (the way to serve one SQLite

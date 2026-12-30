@@ -1,0 +1,39 @@
+{
+ "sources": [
+  {
+   "name": "design",
+   "kind": "design_doc",
+   "adapter": {
+    "type": "drop_folder"
+   },
+   "folder": "~/tks-inbox/design"
+  },
+  {
+   "name": "mail",
+   "kind": "email",
+   "adapter": {
+    "type": "command",
+    "argv": [
+     "/usr/local/bin/lantern-mail",
+     "--profile",
+     "work"
+    ],
+    "list_timeout_seconds": 900,
+    "fetch_timeout_seconds": 300
+   }
+  },
+  {
+   "name": "chat",
+   "kind": "slack",
+   "label": "chat thread",
+   "adapter": {
+    "type": "command",
+    "argv": [
+     "orchard-chat"
+    ],
+    "timeout_seconds": 1800
+   },
+   "window": "time"
+  }
+ ]
+}

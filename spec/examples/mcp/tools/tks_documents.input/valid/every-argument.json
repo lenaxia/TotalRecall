@@ -1,0 +1,9 @@
+{
+  "date_from": "2030-05-14",
+  "date_to": "2030-05-14",
+  "limit": 10,
+  "title": "Lantern weekly",
+  "kind": "lantern",
+  "possible_hr": true,
+  "offset": 0
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/entities.search.request.schema.json",
+  "title": "entities.search request",
+  "description": "Entities by name. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:323",
+  "x-operation": "entities.search",
+  "x-mutating": false,
+  "x-shape": "poc",
+  "type": "object",
+  "properties": {
+    "text": {
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/loose_text",
+          "x-source": "rust/crates/tks-history/src/entity.rs:1848"
+        },
+        {
+          "not": {
+            "type": "null"
+          }
+        }
+      ],
+      "description": "required: present and not null"
+    },
+    "types": {
+      "$ref": "../common.schema.json#/$defs/any",
+      "x-source": "rust/crates/tks-history/src/entity.rs:1851"
+    },
+    "limit": {
+      "$ref": "../common.schema.json#/$defs/limit_clamped",
+      "x-source": "rust/crates/tks-history/src/entity.rs:1849"
+    },
+    "include_weak": {
+      "$ref": "../common.schema.json#/$defs/flag"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false
+}

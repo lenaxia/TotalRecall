@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_recall.full.output.schema.json",
+  "title": "tks_recall structuredContent with full: true (the page itself)",
+  "description": "The structuredContent of a tks_recall call with `full: true`: the recall page with every field of every row (answer rows, one group per document, documents that did not fit). Absent for a client older than 2025-06-18 and on an error result.",
+  "x-source": "rust/crates/tks-recall/src/lib.rs:2893",
+  "x-profiles": [
+    "daily",
+    "owner",
+    "full"
+  ],
+  "x-operation": "facts.recall",
+  "type": "object",
+  "properties": {
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "the question as asked (trimmed, request frame kept)"
+    },
+    "as_of": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "the as_of of the call, null without one"
+    },
+    "page": {
+      "$ref": "#/$defs/page"
+    },
+    "answer": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/group"
+      }
+    },
+    "also": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/also"
+      },
+      "description": "only when non-empty"
+    },
+    "related": {
+      "type": "string",
+      "minLength": 1,
+      "description": "page 1 only: the person / topic block (policies.recall.relational_block), when the backend gives one"
+    }
+  },
+  "required": [
+    "question",
+    "as_of",
+    "page",
+    "answer",
+    "groups"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "page": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "rows on the page: answer rows and group rows (a group with no row counts as one), `later` rows not counted"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 40,
+          "description": "the row limit used: the asked limit raised to 30 (MIN_LIMIT), at most 40"
+        },
+        "more": {
+          "type": "boolean",
+          "description": "more ranked rows remain after this page"
+        },
+        "cut": {
+          "type": "boolean",
+          "description": "a search of the recall stopped at its read budget"
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 2,
+          "description": "the page number; only on page 2 and later"
+        },
+        "remaining": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "ranked rows after this page; only when more is true"
+        },
+        "next_cursor": {
+          "type": "string",
+          "pattern": "^p[0-9]+\\.[0-9]+\\.[0-9a-f]{8}$",
+          "description": "p<next page>.<offset>.<fingerprint of question, as_of and limit>; pass back as `cursor`; only when more is true"
+        },
+        "asked": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40,
+          "description": "the limit the call asked for, only when it differs from `limit`"
+        }
+      },
+      "required": [
+        "rows",
+        "limit",
+        "more",
+        "cut"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "more": {
+                "const": true
+              }
+            },
+            "required": [
+              "more"
+            ],
+            "additionalProperties": true,
+            "x-reason": "a condition on keys, not a shape"
+          },
+          "then": {
+            "required": [
+              "remaining",
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "remaining"
+                  ]
+                },
+                {
+                  "required": [
+                    "next_cursor"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "x-source": "rust/crates/tks-recall/src/lib.rs:2886"
+    },
+    "row": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "fact, staged, commitment, document, passage, slot, history, ask, ..."
+        },
+        "record_kind": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "event_date": {
+          "type": "string"
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "claim": {
+          "type": "string"
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "row flags (auto, derived, possible_hr, unconfirmed, ...)"
+        },
+        "later": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/row"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": true,
+      "x-reason": "a recall row comes from a dozen searches and views (facts.search rows, commitments, slot rows, entity history rows, asks, document passages, conversation neighbours, cross links), each with its own keys; only the common ones are pinned"
+    },
+    "group": {
+      "type": "object",
+      "properties": {
+        "doc_id": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "description": "the first date a row of the document carries; empty when none does"
+        },
+        "title": {
+          "type": "string",
+          "description": "the document title, empty when unknown"
+        },
+        "summary": {
+          "type": "string",
+          "description": "one line: row counts by kind and status, and the dated span"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/row"
+          },
+          "description": "rows without doc_id and date (the group has them)"
+        }
+      },
+      "required": [
+        "doc_id",
+        "date",
+        "title",
+        "summary",
+        "rows"
+      ],
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-recall/src/page.rs:520"
+    },
+    "also": {
+      "type": "object",
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 36
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "claim": {
+          "type": "string",
+          "maxLength": 70,
+          "description": "the document's best claim, clipped"
+        }
+      },
+      "required": [
+        "doc_id",
+        "date",
+        "title",
+        "rows",
+        "claim"
+      ],
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-recall/src/page.rs:281"
+    }
+  },
+  "x-note": "`debug` (lib.rs:2934) is emitted only for a request with debug: true, which the tks_recall input schema refuses"
+}

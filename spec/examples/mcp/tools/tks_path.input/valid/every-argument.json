@@ -1,0 +1,9 @@
+{
+  "source": "Ada Brook",
+  "target": "Ivo Marsh",
+  "max_hops": 1,
+  "include_staged": true,
+  "mentions": true,
+  "k": 1,
+  "as_of": "2030-05-14"
+}

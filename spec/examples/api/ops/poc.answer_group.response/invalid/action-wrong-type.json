@@ -1,0 +1,15 @@
+{
+  "action": 7,
+  "audit_id": "a2-d119ac26082b94797040a71c",
+  "entity_id": "lena",
+  "message": "Lena Voss: new Person lena (promoted 0 fact(s), bound 0 owner(s))",
+  "owners": 0,
+  "promoted": 0,
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_3be334d80921a8e0",
+    "idempotency_key": "conf-0005",
+    "replayed": false
+  },
+  "subjects": 0
+}

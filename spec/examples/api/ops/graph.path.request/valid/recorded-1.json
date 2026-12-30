@@ -1,0 +1,8 @@
+{
+  "include_staged": true,
+  "k": 5,
+  "max_hops": 5,
+  "mentions": true,
+  "source": "tquillan",
+  "target": "vaultline"
+}

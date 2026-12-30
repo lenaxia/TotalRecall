@@ -1,0 +1,19 @@
+{
+  "attention": {
+    "not": "a list"
+  },
+  "documents": [
+    {
+      "chunks_total": 1,
+      "doc_id": "doc_372eec13d861e6f205331989",
+      "extract_done": 1,
+      "leased": 0,
+      "needs_attention": 0,
+      "pending": 0,
+      "relations_done": 0,
+      "relations_total": 0,
+      "review_done": 1,
+      "stage": "reviewed"
+    }
+  ]
+}

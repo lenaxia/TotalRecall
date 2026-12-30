@@ -1,0 +1,11 @@
+{
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_NOT-HEX",
+    "idempotency_key": "conf-0013",
+    "replayed": false
+  },
+  "undone": [
+    "undid alias alias:lantern (Lantern, Lantern Frm)"
+  ]
+}

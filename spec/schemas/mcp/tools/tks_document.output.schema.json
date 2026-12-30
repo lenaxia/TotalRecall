@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_document.output.schema.json",
+  "title": "tks_document output (structuredContent)",
+  "description": "structuredContent of a tks_document call: the documents.get result unchanged, four keys from a fixed list: the document's metadata, the revision read, its text (only with include_text: true, else null) and chunks (always null here: the MCP tool does not pass include_chunks). Absent when the client negotiated a protocol older than 2025-06-18 or the call failed (NOT_FOUND for an unknown doc_id, BAD_REQUEST for a revision outside 1..current).",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1820",
+  "x-profiles": [
+    "daily",
+    "owner",
+    "full"
+  ],
+  "x-operation": "documents.get",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "document",
+    "revision",
+    "text",
+    "chunks"
+  ],
+  "properties": {
+    "document": {
+      "$ref": "#/$defs/document"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "the revision whose text was read: the request's revision, else the current one"
+    },
+    "text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "the revision text when include_text is true and the text is stored (or, for the current revision, the corpus file); null otherwise"
+    },
+    "chunks": {
+      "type": "null",
+      "description": "documents.get fills this only with include_chunks, which tks_document does not accept (catalogue keys doc_id, include_text, revision); the L1 shape is in $defs/chunk for reference",
+      "x-note": "documents.get called directly (HTTP / SDK) with include_chunks: true returns an array of $defs/chunk"
+    }
+  },
+  "$defs": {
+    "document": {
+      "type": "object",
+      "description": "document_json: manifest metadata of the document (ops.rs:1629)",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1629",
+      "additionalProperties": false,
+      "required": [
+        "doc_id",
+        "external_key",
+        "fidelity",
+        "date",
+        "title",
+        "possible_hr",
+        "flags",
+        "revision",
+        "state"
+      ],
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "external_key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "the documents row's external_key, else the manifest source, else null"
+        },
+        "fidelity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "the manifest type as stored (STT_SUMMARY, RAW_TRANSCRIPT, DESIGN_DOC, DERIVED, ...); not checked against an enum on read"
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "the manifest date as stored (not normalised, unlike documents.list)"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "the manifest title; null when the manifest has none (documents.list reads the title from the file head instead)"
+        },
+        "possible_hr": {
+          "const": false,
+          "description": "always false: the retired possible_hr flag is removed from flags before this test (read.rs:88 RETIRED_HR_FLAG), so it can never be true"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "not": {
+              "const": "possible_hr"
+            }
+          },
+          "description": "the manifest flags, sorted, the retired HR flag removed"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "the current revision"
+        },
+        "state": {
+          "const": "active"
+        }
+      }
+    },
+    "chunk": {
+      "type": "object",
+      "description": "one chunk of revisions::chunk_list (only with include_chunks, never from tks_document)",
+      "x-source": "rust/crates/tks-engine/src/revisions/docs.rs:383",
+      "additionalProperties": false,
+      "required": [
+        "chunk_id",
+        "doc_id",
+        "label",
+        "revision",
+        "index",
+        "kind",
+        "start",
+        "end",
+        "own_start",
+        "context_header",
+        "continued",
+        "rows",
+        "layout_hints"
+      ],
+      "properties": {
+        "chunk_id": {
+          "type": "string",
+          "pattern": "^chk_[0-9a-f]{1,16}$"
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "pattern": "^c[0-9]{3,}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kind": {
+          "enum": [
+            "prose",
+            "list",
+            "table",
+            "thread"
+          ]
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "own_start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "context_header": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "continued": {
+          "type": "boolean"
+        },
+        "rows": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "n",
+              "start",
+              "end"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer"
+              },
+              "start": {
+                "type": "integer"
+              },
+              "end": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "layout_hints": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    }
+  }
+}

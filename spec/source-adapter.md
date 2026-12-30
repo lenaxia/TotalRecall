@@ -1,31 +1,46 @@
 # Source-adapter protocol `tks-source/1`
 
 A **source** of the daily run (`tks daily`) is a place documents come from: a mailbox, a ticket queue, a chat workspace, a folder of
-exported design documents. TKS reads one built-in source kind itself, the **drop folder**; every other source is an **adapter**: an
-external program the daily run starts once per request. The adapter talks to the real system (an IMAP server, a ticket API, an MCP
-server, a database) and answers in JSON lines on its standard output. TKS never needs to know how the source is reached.
+exported design documents. TKS reads one source type itself, the **drop folder**. Every other source is an **adapter**: an external
+program the daily run starts once per request. The adapter talks to the real system and answers in JSON lines on its standard
+output, so TKS never needs to know how the source is reached.
 
-Sources are named in the workspace's `config/pull_sources.json` (`sources`, see `rust/crates/tks-pull/src/sources.rs`):
+This page is the contract between the daily run (client: `rust/crates/tks-pull/src/adapter.rs`, run logic:
+`rust/crates/tks-agent/src/daily.rs`) and an adapter. Schemas: `spec/schemas/adapter/*.schema.json`. The configuration that names
+sources is described in [pull-config.md](pull-config.md) (`config/pull_sources.json`, `config/excludes.toml`,
+`config/pull_state.json`).
+
+## Configuring an adapter source
+
+A source with `"adapter": {"type": "command", ...}` in `config/pull_sources.json` is an adapter source:
 
 ```json
 {"sources": [
   {"name": "design", "kind": "design_doc", "adapter": {"type": "drop_folder"}, "folder": "~/tks-inbox/design"},
-  {"name": "mail", "kind": "email", "adapter": {"type": "command", "argv": ["/usr/local/bin/my-mail-adapter", "--profile", "work"],
-                                                 "list_timeout_seconds": 900, "fetch_timeout_seconds": 300}},
-  {"name": "chat", "kind": "slack", "label": "chat thread",
-   "adapter": {"type": "command", "argv": ["my-chat-adapter"], "timeout_seconds": 1800}}
+  {"name": "mail", "kind": "email",
+   "adapter": {"type": "command", "argv": ["/usr/local/bin/lantern-mail", "--profile", "work"],
+               "list_timeout_seconds": 900, "fetch_timeout_seconds": 300}},
+  {"name": "chat", "kind": "slack", "label": "chat thread", "window": "time",
+   "adapter": {"type": "command", "argv": ["orchard-chat"], "timeout_seconds": 1800}}
 ]}
 ```
 
-`kind` is the document kind of the source's items (`email`, `meeting_summary`, `ticket`, `slack` for a chat conversation,
-`design_doc`). Without a `sources` list the run has one source, the drop folder `design`.
+| key of `adapter` | type | default | meaning |
+|---|---|---|---|
+| `type` | `"command"` | required | an external command (`"drop_folder"` is the built-in folder, `kind` must be `design_doc`) |
+| `argv` | non-empty list of strings | required | the program and its leading arguments; a leading `~/` in the program is replaced by `$HOME` |
+| `hello_timeout_seconds` | integer >= 1 | 30 | timeout of `hello` |
+| `list_timeout_seconds` | integer >= 1 | 900 | timeout of `list` |
+| `fetch_timeout_seconds` | integer >= 1 | 300 | timeout of `fetch` |
+| `timeout_seconds` | integer >= 1 | none | when set, the timeout of both `list` and `fetch` (it wins over the two keys above); it never applies to `hello` |
 
-### Kinds
+A timeout that is 0, negative, fractional or not a number is ignored and the default applies. Other keys of the `adapter` object
+are ignored by TKS.
 
-One vocabulary, the source kinds above, names what an item is on the pull side; the other two places a kind appears are mapped from
-it and never configured separately:
+The source's `kind` (`email`, `meeting_summary`, `ticket`, `slack`, `design_doc`) is the document kind of its items. How a kind maps
+to the document's `Source:` line, file prefix, read-side kind and fidelity:
 
-| source kind (`pull_sources.json`, hello `kinds`, document `meta.kind`) | `Source:` line written by default | doc-id prefix (`tks add`, the file name) | document kind of the read side (`mail`, `ticket`, `chat`, `meeting`, `design`) | fidelity (front matter) |
+| source kind | `Source:` line by default | file / doc-id prefix | read-side kind | fidelity |
 |---|---|---|---|---|
 | `email` | `email` | `em` | mail | `RAW_TRANSCRIPT` |
 | `meeting_summary` | `meeting-summary` | `ms` | meeting | `STT_SUMMARY` |
@@ -33,96 +48,291 @@ it and never configured separately:
 | `slack` (a chat conversation) | `slack` | `sl` | chat | `RAW_TRANSCRIPT` |
 | `design_doc` | `design` | `dd` | design | `DESIGN_DOC` |
 
-`header_source` and `name_prefix` override the second and third columns for one source; the read side derives its kind from the
-`Source:` line (the site profile's `ticket_sources` and `doc_tool_sources` extend that test).
+An adapter changes the `Source:` line and the prefix per document with `meta.header_source` / `meta.name_prefix` (see
+[document](#document)). The source-level keys `header_source` and `name_prefix` of `pull_sources.json` reach the documents of a
+drop folder only; for an adapter source `name_prefix` only tells the digest which documents belong to the source.
 
 ## Requests
 
-The daily run appends a subcommand and flags to `argv`. Standard input is empty; the environment carries `TKS_SOURCE_PROTOCOL=1`.
+The daily run appends a subcommand and flags to `argv` and runs the program with:
 
-| request | flags | answer |
-|---|---|---|
-| `hello` | `--config DIR` | exactly one `hello` message |
-| `list` | `--source S --since ISO [--until ISO] --config DIR --known FILE --decided FILE [--marks FILE]` | zero or more `candidate` messages, then exactly one `summary` |
-| `fetch` | `--source S --key K --config DIR` | exactly one `document` message |
+* standard input: empty (`/dev/null`);
+* environment: the daily run's own environment plus `TKS_SOURCE_PROTOCOL=1` (the protocol major);
+* working directory: the daily run's.
 
-* `--config DIR` is the workspace's `config/` directory: `pull_sources.json` (the adapter's own keys live there too), `excludes.toml`,
-  `pull_state.json`.
-* `--since` is the start of the source's window: a date (`YYYY-MM-DD`) for a source with `window: day` (the default for mail and
-  meeting summaries), else an ISO time. `--until` is passed only to a source whose hello says `until: true`.
-* `--known FILE` is a JSON object `{external_key: {doc_id, modified, ...}}` of the items that are already documents, so the adapter can
-  leave out an item that has not changed since.
-* `--decided FILE` is a JSON object `{key: last}` of the items earlier runs decided (taken, dropped, excluded, not addressed) and that
-  have not changed since. An adapter that caps its own listing should leave these out before it applies its cap (count them as
-  `dropped.decided_before`), so a window full of decided items cannot fill the cap; the daily run removes them anyway.
-* `--marks FILE` (a `per_channel` source only) is a JSON object `{channel: newest handled message time}`; it is `{}` when the owner
-  passed an explicit `--since`.
+| request | when | flags (in this order) | answer |
+|---|---|---|---|
+| `hello` | at the start of every `tks daily candidates --source S` | `--config DIR` | exactly one `hello` |
+| `list` | right after a good `hello` | `--source S --since T [--until U] --config DIR --known FILE --decided FILE [--marks FILE]` | zero or more `candidate`, then exactly one `summary` |
+| `fetch` | once per key at `tks daily take --source S --key K...` | `--source S --key K --config DIR` | exactly one `document` |
+
+Each flag is one argument and its value the next (`--since 2030-03-03`). `hello` is not repeated before `fetch`: an adapter must
+answer `fetch` without a preceding `hello` in the same process. `take` only fetches keys this run's `list` offered for that source.
+
+* `--config DIR`: the workspace's `config/` directory. It holds `pull_sources.json` (where the adapter keeps its own settings, under
+  top-level keys of its own), `excludes.toml` and `pull_state.json`. Read them; never write them.
+* `--source S`: the source name (`[a-z][a-z0-9_-]{0,31}`). One adapter may serve several sources.
+* `--since T`: the start of the listing window. Without an explicit `tks daily candidates --since`, it is the source's last mark
+  (`pull_state.json` `last_pull`) **minus one day**, so consecutive windows overlap by a day. For a source with `window: day` (the
+  default for `email` and `meeting_summary`) `T` is a date `YYYY-MM-DD`; otherwise it is `YYYY-MM-DDTHH:MM:SSZ`. An owner's
+  explicit `--since` is passed as written (cut to its first ten characters for a day-window source) and is not checked by TKS.
+* `--until U`: only to a source whose hello says `until: true`, and only when the owner passed `tks daily candidates --until`; `U`
+  is an ISO time. The listing should end at `U`.
+* `--known FILE`: [`known`](#the-known-file): the items already stored as documents.
+* `--decided FILE`: [`decided`](#the-decided-file): the items earlier runs decided and the `last` they were decided with.
+* `--marks FILE`: only for a `per_channel` source: [`marks`](#the-marks-file).
+
+The files are written into the run directory before the request and are private to the owner (mode 0600).
+
+## Framing
+
+* The adapter writes **one JSON object per line** on standard output, UTF-8, each line ending with `\n` (a final line without one is
+  read too). A line that holds only whitespace is skipped.
+* Every non-blank line must be one JSON **object** with a string `type` of `hello`, `candidate`, `summary`, `document`, `error` or
+  `log`. Anything else (invalid JSON, an array, an unknown or missing `type`, a non-UTF-8 byte) is a protocol error.
+* Output is collected until the program exits; nothing is acted on before that. At most 64 MiB (67 108 864 bytes, counting one byte
+  per line feed) may be written per request; more is a protocol error.
+* Standard error is collected too. It is not shown, except that its last line (up to 300 characters) is the reason given for an
+  exit code without an error line.
+
+Messages are validated per line by `spec/schemas/adapter/message.schema.json` (a `oneOf` by `type`).
 
 ## Messages
 
-One JSON object per line, each with a `type`. Schemas: `spec/schemas/adapter/*.schema.json`.
+### hello
 
-```text
-{"type":"hello","protocol":"tks-source/1","adapter":"my-mail-adapter","version":"1.2.0",
+```json
+{"type":"hello","protocol":"tks-source/1","adapter":"lantern-mail","version":"1.2.0",
  "sources":[{"name":"mail","kinds":["email"],"marks":"window","until":false}]}
-{"type":"candidate","key":"thread-81","last":"2030-03-04T09:15:00Z","title":"Q2 plan","senders":["Ada Brook"]}
+```
+
+| field | required | rule |
+|---|---|---|
+| `protocol` | yes | exactly `tks-source/1`; any other string (`tks-source/2`, `tks-source/1.1`) or none is refused |
+| `adapter`, `version` | no | free text, shown in messages only |
+| `sources` | no | a list with one entry per source the adapter serves; a value that is not a list counts as empty |
+| `sources[].name` | yes | a source name; one bad name refuses the whole hello |
+| `sources[].kinds` | no | the source kinds it serves the source as; the run refuses the source when its configured `kind` is not in the list (an empty or missing list serves nothing) |
+| `sources[].marks` | no | `window` (default) or `per_channel`; any other string refuses the hello |
+| `sources[].until` | no | true when `list` takes `--until`; default false |
+
+The run uses the entry whose `name` is the source being listed; a source not in `sources` is refused. Unknown fields are ignored.
+
+`marks` selects how the source's position is kept:
+
+* `window`: one mark per source (`last_pull`), moved at `finish` as described in [What the run does](#what-the-run-does-with-the-answers).
+* `per_channel`: the source is a set of channels; the summary reports each channel's newest message time (`channels`) and the
+  channels whose mark must not move (`held`); the run keeps a mark per channel and passes them back with `--marks`.
+
+### candidate
+
+```json
+{"type":"candidate","key":"thread-81","last":"2030-03-04T09:15:00Z","title":"Q2 plan","senders":["Brook, Ada <ada@example.com>"]}
+```
+
+| field | required | rule |
+|---|---|---|
+| `key` | yes | a non-empty string without a line feed; the item's id, passed back as `fetch --key` |
+| `last` | yes | the item's last activity: an ISO date-time (`2030-03-04T09:15:00Z`, `2030-02-18T14:02:11-08:00`) or date, or `null` when unknown |
+| `channel` | per_channel | the channel the item belongs to (a key of the summary's `channels`) |
+| anything else | no | shown to the person or agent deciding which candidates to take: `title`, `senders`, `status`, `preview`, ... |
+
+Keys should be unique within a listing; TKS does not check it and keeps the first decision for a repeated key. `handled` is set by
+the run (an adapter's value is overwritten). Write `last` in RFC 3339 with `Z` or an offset: the run compares it with earlier
+decisions after converting it to UTC, and a `last` it cannot convert (a value TKS reads but not in that form) is never recognised as
+already decided, so the item is offered again every run.
+
+### summary
+
+```json
 {"type":"summary","dropped":{"automated_sender":3,"known_unchanged":1},"truncated":false}
-{"type":"document","meta":{"kind":"email","external_key":"thread-81","subject":"Q2 plan","received_at":"2030-03-04T09:15:00Z","messages":[...]},"body_html":null}
+```
+
+The last message of a listing; exactly one, and nothing but `log` lines may follow it.
+
+| field | default | rule |
+|---|---|---|
+| `dropped` | `{}` | reason -> count of items the adapter left out before anyone saw them; reasons are free words (`automated_sender`, `known_unchanged`, `decided_before`, ...) |
+| `truncated` | false | true when the adapter stopped early (a page cap, a search limit); the mark then never passes an item it did not list |
+| `channels` | | per_channel: channel -> newest message time listed, as a chat time `<seconds>.<microseconds>` (`1897546531.090109`) |
+| `held` | | per_channel: channels whose mark must not move this run |
+| anything else | | kept with the listing and shown to the agent (`folder`, `scanned_pages`, ...) |
+
+`candidates` and `listed_last` are set by the run; an adapter's values for them are replaced. The run adds `decided_before` and
+`over_limit` to `dropped` (see below).
+
+### document
+
+```json
+{"type":"document","meta":{"kind":"email","external_key":"thread-81","subject":"Q2 plan","received_at":"2030-03-04T17:15:00Z",
+ "from":"Brook, Ada <ada@example.com>","messages":[{"sender":"Brook, Ada <ada@example.com>","at":"2030-03-04T17:15:00Z",
+ "text":"Ivo will draft the plan by Friday."}]},"body_html":null}
+```
+
+`meta` (required, an object) is the metadata `tks pull make-doc` turns into a document
+(`spec/schemas/adapter/document_meta.schema.json`). `body_html` (string or null, optional) replaces `meta.body_html`.
+
+| field of `meta` | kinds | rule |
+|---|---|---|
+| `kind` | all | required, one of the five source kinds; it is not compared with the source's `kind`, so send the source's kind |
+| `external_key` | all | required, one line, trimmed; the stored document's key (normally the candidate's `key`) |
+| `date` or `received_at` | all | one is required. `date` is `YYYY-MM-DD` (a calendar day) and wins; `received_at` is an ISO date-time (no zone = UTC) whose local day in `tz` (default `America/Los_Angeles`) is the date |
+| `subject` (else `title`) | all | the `Subject:` line |
+| `from` | all | the `From:` line; default `unknown` (`Meeting Summary` for a meeting summary) or `default_from` |
+| `messages` | email, slack | required, non-empty: `{sender, at, text}`; email also `html` (wins over `text`); slack also `label` (shown after the time, e.g. `bot`). Mail is shown newest first, chat oldest first, both ordered by the `at` text |
+| `description` / `description_html`, `entries` | ticket | the description, and `{author, at, type: correspondence|worklog, text, html}` entries in time order; one of them must give text |
+| `requester`, `assignee` | ticket | `Requester:` / `Assignee:` lines; the requester is also appended to `From:` |
+| `channel`, `url` | slack | `Channel:` / `Url:` lines |
+| `body_text`, `body_html` | design_doc, meeting_summary | the body; a non-empty `body_html` wins (even when it converts to no text) |
+| `id` | all | the `Id:` line (default `external_key`); also checked against exclusions and stored ids |
+| `aliases` | all | more keys checked against the exclusion `ids` |
+| `updated` | all | the item's last update; a stored document whose `modified` is a later day makes the item `skipped` (`unchanged_since`) |
+| `fidelity` | all | `DESIGN_DOC`, `RAW_TRANSCRIPT`, `STT_SUMMARY` or `DERIVED` (default per kind) |
+| `flags` | all | of `sensitive`, `draft`, `generated` (`possible_hr` is accepted and dropped) |
+| `header_source` | all | the `Source:` line: 1-40 of `a-z 0-9 - _` |
+| `source` | all | also the `Source:` line, and it wins over `header_source` (not checked) |
+| `name_prefix` | all | the file and doc-id prefix: 1-4 of `a-z 0-9` |
+| `default_from` | all | the sender shown when `from` is empty: one non-empty line |
+| `tz` | all | IANA zone of `received_at` |
+
+`body_html` of the message is the body of a `design_doc` or `meeting_summary`. For `email`, `ticket` and `slack` it is ignored:
+their text comes from `messages`, `description` and `entries`. A `meta` that make-doc refuses (no text, no date, a bad field)
+records the item as an error; the client itself only checks that `meta` is an object and `body_html` a string or null.
+
+### error
+
+```json
 {"type":"error","code":"excluded","message":"the key matches an exclusion"}
+```
+
+`code` is required and must be one of the codes below; a missing or unknown code is a protocol error. The first error line ends the
+request whatever else was printed and whatever the exit code.
+
+| `code` | exit code | meaning | what the run records |
+|---|---|---|---|
+| `refused` | 2 | the source cannot be read now (credentials, a server error) | list: the source is refused; fetch: the item is an `error` |
+| `failed` | other | any other failure | same as `refused` |
+| `usage` | 3 | the adapter did not understand the request | protocol error (as `refused`, message prefixed `adapter protocol:`) |
+| `excluded` | 4 | the item matches an exclusion | fetch: outcome `excluded`, reason `exclusion rule (fetch)` |
+| `not_addressed` | 6 | the item is not addressed to the owner | fetch: outcome `not_addressed` |
+| `automated` | 7 | the item holds only automated activity | fetch: outcome `dropped`, reason `automation only (fetch)` |
+
+`excluded`, `not_addressed` and `automated` are item outcomes and are meant for `fetch`; on `hello` or `list` they also end the
+request and the source is refused.
+
+### log
+
+```json
 {"type":"log","message":"read 2 pages"}
 ```
 
-* **hello**: `protocol` must be `tks-source/1` (a different major is refused). `sources` lists the sources of the configuration the
-  adapter serves, each with `marks` (`window`: one mark per source, moved to the run's start when every item of the source is decided;
-  `per_channel`: the listing's summary carries `channels` `{channel: newest message time}` and `held` (channels whose mark must not
-  move), and the run keeps a mark per channel) and `until` (the listing takes `--until`).
-* **candidate**: `key` (one line, unique in the listing) and `last` (the item's last activity, ISO, or null) are required; every other
-  field is shown to the person or agent deciding which candidates to take (`title`, `senders`, `status`, `channel`, `preview`, ...).
-* **summary**: `dropped` (reason -> count of items left out before anyone read them), `truncated` (the listing stopped early: the
-  run then moves the source's mark only to the newest listed `last`, never past an item it did not list);
-  any other field is kept with the listing (`channels`, `held`, `folder`, ...).
-* **document**: `meta` is the metadata object `tks pull make-doc` takes: `kind`, `external_key`, `subject`, `date` or `received_at`,
-  `from`, and the body by kind: `email` needs `messages` (`[{sender, at, text}]`, newest first or in any order), `slack` needs
-  `messages` too, `ticket` takes `description` and `entries`, `meeting_summary` and `design_doc` take `body_text` or `body_html`.
-  Optional overrides: `header_source` (the document's `Source:` line), `name_prefix` (its file prefix), `default_from` (the sender a
-  summary without one shows). The message's `body_html`, when not null, is the HTML body of a `meeting_summary` or `design_doc`
-  (it becomes `meta.body_html`); other kinds ignore it.
-* **error**: `code` is `refused`, `excluded`, `not_addressed`, `automated`, `usage` or `failed`; it ends the request.
-* **log**: free text, shown on the daily run's standard error and otherwise ignored.
+Free text. After the request ends each log line is printed on the daily run's standard error as `adapter: <message>`; it is never an
+answer and may appear anywhere, also after the summary.
 
-## Exit codes, timeouts, streaming
+## Exit codes and errors
 
-| exit | meaning |
-|---|---|
-| 0 | done |
-| 2 | refused (the source cannot be read now: credentials, a server error) |
-| 3 | usage or protocol error |
-| 4 | the item is excluded |
-| 6 | the item is not addressed to the owner |
-| 7 | the item holds only automated activity |
+The answer is decided in this order:
 
-An `error` message wins over the exit code. Any other exit code is a failure. A request that runs longer than its timeout
-(`hello_timeout_seconds` default 30, `list_timeout_seconds` default 900, `fetch_timeout_seconds` default 300, or `timeout_seconds` for
-both list and fetch) is killed and refused. Output is read as it arrives; at most 64 MiB per request. Protocol errors: a line that is
-not one JSON object, an unknown `type`, a missing or second summary, output after the summary, a candidate without a key, a hello of
-another protocol, a fetch that answers anything but one document. A refused list or fetch leaves the source's mark where it was, so
-the next run lists the same window again.
+1. The request ran longer than its timeout: the program is killed and the request is refused (`timed out after N s`).
+2. A line is not one JSON object with a known `type`, or the output is over 64 MiB: protocol error.
+3. There is an `error` line: the first one decides (table above).
+4. The exit code: 0 is done; 2 refused, 3 protocol error, 4 excluded, 6 not addressed, 7 automated, each with the last line of
+   standard error as the reason; any other code, and death by a signal (reported as exit -1), is a refusal
+   (`adapter exited N: ...`). A non-zero exit refuses the request even when the output held a complete, valid answer.
+5. The answer's shape: `hello` must be exactly one hello message; `list` must be candidates followed by exactly one summary (a
+   missing summary, a second summary or a candidate after it is an error); `fetch` must be exactly one document. Log lines do not
+   count.
 
-## Marks
+Every protocol error is reported as a refusal whose message starts `adapter protocol:`. A refused `hello` or `list` refuses
+`tks daily candidates` for the source (exit 2) and leaves its mark where it was; a refused `fetch` records the item as an `error`,
+which keeps the source's mark from moving this run, so the next run lists the same window again.
 
-A source's mark moves at `finish`, only when the source is marked `ok`, was listed in this run, and every candidate the run kept
-was decided (an item with outcome written, skipped, excluded, not addressed or dropped, added without error). It moves to the run's
-start; when the listing was truncated (by the adapter or by the per-run limit), to the newest listed `last` older than every
-candidate the limit cut. A `per_channel` source also moves each channel's mark to the newest message time its listing reported,
-except a held channel and a channel with a candidate no item decided.
+## Timeouts
+
+| request | config key | default |
+|---|---|---|
+| `hello` | `hello_timeout_seconds` | 30 s |
+| `list` | `timeout_seconds`, else `list_timeout_seconds` | 900 s |
+| `fetch` | `timeout_seconds`, else `fetch_timeout_seconds` | 300 s |
+
+The run polls the program every 20 ms and kills it at the deadline. Only the program itself is killed: a child process it started
+that keeps standard output open keeps the run waiting after the deadline, so an adapter must not leave background processes
+holding its output.
+
+## The files the run hands the adapter
+
+### The known file
+
+`--known` names `known.json` of the run directory, written at `tks daily begin` from the store
+(`spec/schemas/adapter/known.schema.json`): source id (the `Id:` line of a stored document, the `external_key` by default) ->
+`{doc_id, external_key, date, modified, source}`. It covers every source, not only the one being listed. An adapter may leave out an
+item whose last activity is a day before `modified` (count it as `dropped.known_unchanged`).
+
+### The decided file
+
+`--decided` names `decided-<source>.json` (`decided.schema.json`): key -> the `last` (UTC, `YYYY-MM-DDTHH:MM:SSZ`) of candidates one
+of the 60 newest earlier runs listed and decided (written and added, dropped, excluded, not addressed or skipped). An adapter that
+caps its listing should leave these out before applying its cap and count them as `dropped.decided_before`; the run removes them
+anyway, so ignoring the file is safe but can fill the adapter's cap with items nobody needs to see.
+
+### The marks file
+
+`--marks` names `marks-<source>.json` (`marks.schema.json`), only for a `per_channel` source: channel -> newest handled message time
+(`<seconds>.<microseconds>`) from `pull_state.json`. It is `{}` when the owner passed an explicit `--since`, which lists every channel
+from there.
+
+## What the run does with the answers
+
+At `candidates`:
+
+1. `hello`, then the capabilities of the source (name and kind must match). `--until` without `until: true` is refused.
+2. `list`. Candidates whose key and `last` (in UTC) equal an entry of the decided file are removed and counted as
+   `dropped.decided_before`.
+3. The per-run limit (`tks daily begin --max-items`, default 15, or `candidates --max-items`) keeps the first N remaining candidates
+   in the adapter's order; the rest are counted as `dropped.over_limit` and the listing becomes truncated. For a per_channel source
+   the channel of every cut candidate is added to `held`.
+4. `listed_last` is computed: the newest listed `last` (decided items included) that is older than every candidate the limit cut.
+5. The run state keeps `key`, `last` and `channel` of each kept candidate, `truncated`, `listed_last`, `dropped`, and for a
+   per_channel source `channels` and `held` (`spec/schemas/adapter/listing.schema.json`). The agent sees the full listing, including
+   the summary's extra fields.
+
+At `take`, each key is fetched and its document made (screened by `excludes.toml`, compared with the stored documents, written to the
+run's temporary directory) with one outcome: written, skipped, excluded, not_addressed, dropped or error. Candidate listings of an
+adapter are not screened by `excludes.toml`; only the made document is.
+
+At `finish`, a source's mark moves only when the owner marked the source `ok` (`tks daily source --status ok`), it was listed in this
+run, every item of it has a final outcome and was added without error, and every kept candidate was decided. It moves to the run's
+start time; when the listing was truncated, to `listed_last` instead (and not at all when there is none). A mark never moves back.
+For a per_channel source each channel's mark moves to the time the summary's `channels` gave, except held channels and channels with
+a candidate nobody decided.
 
 ## Versioning
 
-The protocol name carries its major version. A change that an existing adapter can ignore (a new optional field, a new optional
-flag the adapter may receive only after it declared support in its hello) keeps `tks-source/1`; anything else is `tks-source/2`, and a
-build speaks one major. Adapters must ignore fields they do not know in the files they are given.
+The protocol name carries its major version, and a build speaks exactly one name: `tks-source/1`. A change an existing adapter can
+ignore keeps the name: a new optional message field, a new summary or candidate field, a new flag sent only to an adapter that
+declared support for it in its hello (as `--until` is). Anything else (a new required field, a new request, a changed meaning) is
+`tks-source/2`. An adapter must ignore fields it does not know in the messages' context files (`known`, `decided`, `marks`,
+`pull_sources.json`) and should not depend on the order of flags.
 
-## An adapter in a few lines
+## Conformance checklist for adapter authors
+
+* [ ] `hello` prints one hello with `protocol` exactly `tks-source/1` and an entry per served source, `kinds` listing the source's
+      configured kind.
+* [ ] Every line is one JSON object, UTF-8, with a known `type`; debug output goes to standard error or `log` lines.
+* [ ] `list` prints candidates (each with a one-line `key` and `last`, ISO with zone or null) and then exactly one summary; nothing
+      but logs after it.
+* [ ] Keys are unique in a listing and `fetch --key` accepts every listed key.
+* [ ] `truncated: true` whenever the listing stopped before the window's end.
+* [ ] The decided file's items are left out before any cap.
+* [ ] `fetch` prints one document whose `meta.kind` is the source's kind and whose `meta` make-doc accepts (validate it against
+      `document_meta.schema.json`); a mail thread uses `messages`, not `body_html`.
+* [ ] Errors are `error` lines with one of the six codes, or the exit codes 2/3/4/6/7 with a reason on the last line of standard
+      error; exit 0 only on success.
+* [ ] Every request finishes within its timeout and leaves no process holding standard output.
+* [ ] The adapter never writes into `--config DIR`.
+* [ ] Unknown fields in the files it reads are ignored.
+
+A minimal adapter:
 
 ```python
 #!/usr/bin/env python3
@@ -133,10 +343,37 @@ if cmd == "hello":
     out({"type": "hello", "protocol": "tks-source/1", "adapter": "notes", "version": "1",
          "sources": [{"name": "notes", "kinds": ["email"], "marks": "window", "until": False}]})
 elif cmd == "list":
-    out({"type": "candidate", "key": "n-1", "last": "2030-03-04T09:15:00Z", "title": "Weekly notes"})
+    decided = json.load(open(args["--decided"]))
+    if decided.get("n-1") != "2030-03-04T09:15:00Z":
+        out({"type": "candidate", "key": "n-1", "last": "2030-03-04T09:15:00Z", "title": "Weekly notes"})
     out({"type": "summary", "dropped": {}, "truncated": False})
 elif cmd == "fetch":
     out({"type": "document", "meta": {"kind": "email", "external_key": args["--key"], "subject": "Weekly notes",
-         "from": "Ada Brook <ada@example.com>", "received_at": "2030-03-04T09:15:00Z",
-         "messages": [{"sender": "Ada Brook <ada@example.com>", "at": "2030-03-04T09:15:00Z", "text": "Ada will ship the beta."}]}})
+         "from": "Brook, Ada <ada@example.com>", "received_at": "2030-03-04T09:15:00Z",
+         "messages": [{"sender": "Brook, Ada <ada@example.com>", "at": "2030-03-04T09:15:00Z",
+                       "text": "Ada will ship the beta."}]}})
+else:
+    out({"type": "error", "code": "usage", "message": f"unknown request {cmd}"})
+    sys.exit(3)
 ```
+
+## Changes from the earlier page (`spec/source-adapter.md`, 2026-12-30 09:16)
+
+* The minimal adapter's `fetch` sent an email with `body_text` and no `messages`; make-doc refuses that. It now sends `messages`.
+* "`body_html`, when not null, is the HTML body of a mail": wrong. It is the body of a design document or meeting summary and is
+  ignored for mail, tickets and chat.
+* "a different major is refused": any protocol string other than exactly `tks-source/1` is refused, also `tks-source/1.1`.
+* Added: `header_source`/`name_prefix` of `pull_sources.json` affect only drop-folder documents; `meta.source` wins over
+  `meta.header_source`; `meta.kind` is not compared with the source's kind; `external_key`, `date` / `received_at` rules.
+* Added: framing details (blank lines skipped, UTF-8, the 64 MiB count, output acted on only after exit, standard error's last
+  line as reason), the decision order of timeout, error line, exit code and shape, "a non-zero exit refuses a valid answer", signals.
+* Added: what each error code and exit code records at `take`, and that item codes on `hello` / `list` refuse the source.
+* Added: the request environment (stdin empty, inherited env and cwd), the flag order, that `hello` runs per `candidates` and not
+  before `fetch`, the one-day window overlap, that an explicit `--since` is not checked, `--until` only with the owner's flag.
+* Added: the three run files with their schemas, the 60-run horizon of `--decided`, that `known.json` covers every source.
+* Added: the per-run limit, `listed_last`, held channels for cut candidates, the reserved summary fields `candidates` and
+  `listed_last`, the reserved candidate field `handled`, that adapter listings are not screened by `excludes.toml`.
+* Clarified: timeouts that are 0 or not integers fall back to the default; `timeout_seconds` never covers `hello`; the kill does not
+  reach the adapter's children.
+* Clarified: key uniqueness and `last` are the adapter's duty; `last` must be convertible to UTC to be matched with decisions.
+* Added: the conformance checklist; the drop folder and `pull_sources.json` details moved to [pull-config.md](pull-config.md).

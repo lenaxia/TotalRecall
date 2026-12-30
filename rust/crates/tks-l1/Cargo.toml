@@ -28,6 +28,7 @@ unicode-general-category = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+tks-schema = { workspace = true }
 tempfile = { workspace = true }
 tks-dates = { workspace = true }
 

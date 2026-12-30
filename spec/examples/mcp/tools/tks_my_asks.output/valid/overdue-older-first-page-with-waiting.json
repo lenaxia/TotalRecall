@@ -1,0 +1,56 @@
+{
+ "person": "ivo",
+ "as_of": "2030-11-06",
+ "asks": [
+  {
+   "asked_by": "Brook, Ada",
+   "band": "overdue",
+   "copies": [
+    "aa02",
+    "aa03"
+   ],
+   "days": -45,
+   "due": "2030-09-22",
+   "due_confidence": null,
+   "due_display": "2030-09-22",
+   "due_end": null,
+   "kind": "action",
+   "quote": "Ivo, please send the lantern budget by 9/22.",
+   "rec_id": "aa01",
+   "role": "addressee",
+   "source": {
+    "date": "2030-09-15",
+    "doc_id": "doc_00000000000000000000a001",
+    "title": "Budget"
+   },
+   "status": "open",
+   "text": "send the lantern budget"
+  }
+ ],
+ "counts": {
+  "overdue": 1,
+  "lapsed": 0,
+  "due_soon": 0,
+  "upcoming": 0,
+  "undated": 0,
+  "answered": 0,
+  "involves": 0,
+  "stale": 0,
+  "done": 0,
+  "waiting": 1
+ },
+ "overdue_older": 1,
+ "total": 2,
+ "listed": [
+  "overdue",
+  "due_soon",
+  "upcoming",
+  "undated",
+  "waiting"
+ ],
+ "collapsed": 2,
+ "truncated": true,
+ "next_cursor": "o1",
+ "offset": 0,
+ "own": 0
+}

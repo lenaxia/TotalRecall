@@ -1,0 +1,6 @@
+{
+  "compact": true,
+  "include_history": true,
+  "predicate": "target_date",
+  "subject": "lantern"
+}

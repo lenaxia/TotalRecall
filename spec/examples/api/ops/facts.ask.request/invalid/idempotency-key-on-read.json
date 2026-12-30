@@ -1,0 +1,5 @@
+{
+  "subject": "lantern",
+  "predicate": "owns",
+  "idempotency_key": "ex-2030-0001"
+}

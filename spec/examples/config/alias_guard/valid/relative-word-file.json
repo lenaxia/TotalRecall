@@ -1,0 +1,14 @@
+{
+  "word_files": [
+    "words/team.dic",
+    "/usr/share/dict/words"
+  ],
+  "extra_words": [
+    "lantern",
+    "orchard"
+  ],
+  "allow": [
+    "Relay"
+  ],
+  "min_chars": 4
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/poc.resolve_clarification.response.schema.json",
+  "title": "poc.resolve_clarification result",
+  "description": "Legacy facade: resolve one surface (alias:<id> | new:<Type>:<id> | noise). Inferred from 5 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. A mutating call with an idempotency_key also carries `receipt`. 5 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:501",
+  "x-operation": "poc.resolve_clarification",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
+    },
+    "requeue": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "resolved": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "requeue",
+    "resolved"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

@@ -1,0 +1,6 @@
+{
+  "auto_promotion": {
+    "enabled": true,
+    "consult_sources": false
+  }
+}

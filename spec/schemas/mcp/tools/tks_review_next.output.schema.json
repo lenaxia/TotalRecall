@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_review_next.output.schema.json",
+  "title": "tks_review_next structuredContent",
+  "description": "The result of clarifications.pack: the questions and the index tks_review_answer needs (the same ids, in the same order). kind `all` is the daily review across kinds (tks_review::pack::page_of): ids q<N>, and each question also carries kind, payoff, quote, keys and effect. kind `commitment` is the commitment-corrections pack (ids m<N>, head `commitment:<record id>`, type_guess null). Every other kind (default any) is the name-group pack of tks_triage::bulk::make_pack (ids c<N>). Present on every successful call; not keyed, no receipt.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1332",
+  "x-profiles": [
+    "owner",
+    "full"
+  ],
+  "x-operation": "clarifications.pack",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "questions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/question"
+      }
+    },
+    "index": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/index_entry"
+      }
+    }
+  },
+  "required": [
+    "questions",
+    "index"
+  ],
+  "$defs": {
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-review/src/pack.rs:230",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[cqm][0-9]+$"
+        },
+        "text": {
+          "type": "string"
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "the choice labels; answer with one of them"
+        },
+        "kind": {
+          "enum": [
+            "entity",
+            "commitment"
+          ]
+        },
+        "payoff": {
+          "type": "number"
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 300
+        },
+        "keys": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "one-key answers: a accept, r reject, e edit (always `other`), s skip, p split, o alias of another entity, h show held facts (not an answer)",
+          "properties": {
+            "a": {
+              "type": "string"
+            },
+            "r": {
+              "type": "string"
+            },
+            "e": {
+              "type": "string"
+            },
+            "s": {
+              "type": "string"
+            },
+            "p": {
+              "type": "string"
+            },
+            "o": {
+              "type": "string"
+            },
+            "h": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "e"
+          ]
+        },
+        "effect": {
+          "$ref": "#/$defs/effect"
+        },
+        "held_facts": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/held_fact"
+          }
+        },
+        "precheck": {
+          "$ref": "#/$defs/precheck"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "choices"
+      ]
+    },
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-review/src/bound.rs:698",
+      "properties": {
+        "settles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "changes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "answers changed per surface (only surfaces with a change)",
+          "properties": {
+            "asks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "slot": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "owner": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "query": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "tier": {
+          "enum": [
+            0,
+            1,
+            2
+          ],
+          "description": "0 the reader's asks, 1 current slot values, 2 the rest"
+        },
+        "confirms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "held": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "held_by": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "x-extensible": true,
+          "description": "held facts per promotion-gate check name"
+        }
+      },
+      "required": [
+        "settles",
+        "changes",
+        "by",
+        "tier"
+      ]
+    },
+    "held_fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-review/src/bound.rs:589",
+      "properties": {
+        "fact_id": {
+          "type": "string"
+        },
+        "subject": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "predicate": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "object": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "fact_id",
+        "subject",
+        "predicate",
+        "object",
+        "reason",
+        "quote"
+      ]
+    },
+    "precheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-review/src/pack.rs:209",
+      "description": "the pre-check's pre-filled answer; quotes and why are copied from the pre-fill file",
+      "properties": {
+        "answer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quotes": {},
+        "why": {},
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "answer",
+        "label",
+        "quotes",
+        "why"
+      ]
+    },
+    "index_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1361",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[cqm][0-9]+$"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "head": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type_guess": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "answer": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "answer"
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "members",
+        "head",
+        "type_guess",
+        "choices"
+      ]
+    }
+  }
+}

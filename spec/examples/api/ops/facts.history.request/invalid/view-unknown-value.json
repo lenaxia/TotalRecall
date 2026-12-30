@@ -1,0 +1,14 @@
+{
+  "text": "lantern",
+  "view": "sideways",
+  "predicate": "target_date",
+  "as_of": "2030-06-30",
+  "since": "2030-01-01",
+  "until": "2030-12-31",
+  "doc": "lantern weekly",
+  "revision": 1,
+  "only_changed": true,
+  "include_unconfirmed": true,
+  "limit": 20,
+  "offset": 0
+}

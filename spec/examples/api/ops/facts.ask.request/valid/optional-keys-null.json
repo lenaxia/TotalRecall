@@ -1,0 +1,12 @@
+{
+  "subject": "lantern",
+  "predicate": "owns",
+  "as_of": null,
+  "via_object": null,
+  "include_unconfirmed": null,
+  "include_weak": null,
+  "doc": null,
+  "compact": null,
+  "include_history": null,
+  "revision": null
+}

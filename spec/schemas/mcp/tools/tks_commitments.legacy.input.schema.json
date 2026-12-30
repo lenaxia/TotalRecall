@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_commitments.legacy.input.schema.json",
+  "title": "tks_commitments arguments (legacy)",
+  "description": "The arguments of the proof-of-concept tool `tks_commitments` (operation `commitments.query`) in the legacy and all profiles, as data/legacy-tools.json states them (compiled in unchanged). A separate variant because the daily-family `tks_commitments` has a different schema under the same name.",
+  "x-source": "rust/crates/tks-mcp/data/legacy-tools.json",
+  "x-profiles": [
+    "legacy",
+    "all"
+  ],
+  "x-operation": "commitments.query",
+  "x-annotations": [],
+  "x-tool-description": "Commitment records (actions, decisions, risks, blockers, milestones, events) with server-side filters: owner, kind, status, due_after / due_before window, overdue + as_of, doc (id or title words), unresolved_owner, stated_by (who wrote the sentence), text; group_by=doc|owner|entity returns counts instead of rows. Rows carry doc_title/doc_date/doc_kind and the verbatim `quote` (cite the quote, not the summary `text`).",
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "owner": {
+      "type": "string"
+    },
+    "stated_by": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "for_person": {
+      "type": "string",
+      "description": "the records a person has to act on: owner, OR an ask addressed to them as the workspace owner (addressee)"
+    },
+    "unresolved_owner": {
+      "type": "boolean"
+    },
+    "has_owner": {
+      "type": "boolean"
+    },
+    "has_due": {
+      "type": "boolean"
+    },
+    "due_after": {
+      "type": "string"
+    },
+    "due_before": {
+      "type": "string"
+    },
+    "overdue": {
+      "type": "boolean",
+      "description": "not finished and last due day before as_of (as_of required)"
+    },
+    "as_of": {
+      "type": "string"
+    },
+    "since": {
+      "type": "string"
+    },
+    "until": {
+      "type": "string"
+    },
+    "doc": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "document id, title words, or a list of them (union)"
+    },
+    "include_unconfirmed": {
+      "type": "boolean",
+      "default": true
+    },
+    "order": {
+      "type": "string",
+      "enum": [
+        "observed",
+        "due",
+        "relevance"
+      ]
+    },
+    "group_by": {
+      "type": "string",
+      "enum": [
+        "doc",
+        "owner",
+        "entity"
+      ]
+    },
+    "with_rows": {
+      "type": "boolean"
+    },
+    "limit": {
+      "type": "integer",
+      "default": 50
+    },
+    "offset": {
+      "type": "integer"
+    },
+    "include_history": {
+      "type": "boolean",
+      "default": false,
+      "description": "also return rows a newer document revision withdrew (their quote is gone from the current text); they carry revision / older_revision / withdrawn_in_revision"
+    },
+    "compact": {
+      "type": "boolean",
+      "description": "drop the verbatim quotes from every row (list / count only)"
+    }
+  },
+  "additionalProperties": true,
+  "x-reason": "the legacy schema states no additionalProperties, so the server's validator accepts unknown arguments and passes them to the operation (no UA-1 refusal)"
+}

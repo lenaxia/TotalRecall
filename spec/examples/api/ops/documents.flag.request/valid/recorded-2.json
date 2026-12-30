@@ -1,0 +1,7 @@
+{
+  "doc_id": "doc_000000000000000000000000",
+  "remove": [
+    "possible_hr"
+  ],
+  "idempotency_key": "ex-2030-0003"
+}

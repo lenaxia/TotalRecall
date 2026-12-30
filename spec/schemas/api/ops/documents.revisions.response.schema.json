@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/documents.revisions.response.schema.json",
+  "title": "documents.revisions result",
+  "description": "Every revision of a document, oldest first, with hashes and chunk counts. Top-level keys as the code writes them (one json! literal). 2 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1893",
+  "x-operation": "documents.revisions",
+  "x-inferred": false,
+  "type": "object",
+  "properties": {
+    "doc_id": {
+      "$ref": "../common.schema.json#/$defs/doc_id"
+    },
+    "external_key": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "current_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text_sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "raw_sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "anchor_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ingested_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "supersedes_revision": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "chars": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "chunks": {
+            "type": "object",
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "chunk counts of a revision >= 2"
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "only with include_text"
+          }
+        },
+        "required": [
+          "revision",
+          "text_sha256",
+          "raw_sha256",
+          "anchor_date",
+          "ingested_at",
+          "supersedes_revision",
+          "chars",
+          "current"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "present when the document is flagged"
+    }
+  },
+  "required": [
+    "doc_id",
+    "external_key",
+    "current_revision",
+    "revisions"
+  ],
+  "additionalProperties": false
+}

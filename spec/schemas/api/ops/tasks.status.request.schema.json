@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/tasks.status.request.schema.json",
+  "title": "tasks.status request",
+  "description": "Per-document step status. Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:179",
+  "x-operation": "tasks.status",
+  "x-mutating": false,
+  "x-shape": "spec",
+  "type": "object",
+  "properties": {
+    "doc_id": {
+      "$ref": "../common.schema.json#/$defs/loose_text",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:997"
+    },
+    "doc_ids": {
+      "$ref": "../common.schema.json#/$defs/doc_id_list",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:994"
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "not": {
+        "required": [
+          "doc_id",
+          "doc_ids"
+        ],
+        "properties": {
+          "doc_id": {
+            "not": {
+              "type": "null"
+            }
+          },
+          "doc_ids": {
+            "not": {
+              "type": "null"
+            }
+          }
+        },
+        "additionalProperties": true,
+        "x-reason": "constraint fragment: it names some keys, the enclosing schema closes the object"
+      },
+      "description": "give doc_id or doc_ids, not both"
+    }
+  ],
+  "x-rules-source": "rust/crates/tks-l1/src/ops.rs:989"
+}

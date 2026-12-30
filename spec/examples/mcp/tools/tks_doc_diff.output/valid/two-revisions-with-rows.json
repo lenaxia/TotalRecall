@@ -1,0 +1,108 @@
+{
+ "doc_id": "doc_d42fea1ca8affc44023a68e9",
+ "external_key": "design/lantern",
+ "current_revision": 2,
+ "older": {
+  "revision": 1,
+  "date": "2030-11-02"
+ },
+ "newer": {
+  "revision": 2,
+  "date": "2030-11-20"
+ },
+ "text": {
+  "sections": [
+   {
+    "status": "changed",
+    "heading": "Dates",
+    "changed": [
+     {
+      "old": "Lantern GA target is 2030-12-10.",
+      "new": "Lantern GA moves to 2031-01-15."
+     }
+    ],
+    "removed": [],
+    "added": []
+   },
+   {
+    "status": "added",
+    "heading": "Rollout",
+    "added": [
+     "Rollout starts with row 4 of the orchard."
+    ]
+   },
+   {
+    "status": "removed",
+    "heading": "Risks",
+    "removed": [
+     "Lamp supply is a risk for lantern."
+    ]
+   }
+  ],
+  "counts": {
+   "changed": 1,
+   "added": 1,
+   "removed": 1,
+   "unchanged": 2
+  },
+  "total": 3,
+  "offset": 0,
+  "truncated": false
+ },
+ "rows": {
+  "changed": [
+   {
+    "old": {
+     "kind": "fact",
+     "id": "515d962fa05886703ff36e46",
+     "subject": "lantern",
+     "predicate": "target_date",
+     "object": "2030-12-10",
+     "quote": "Lantern GA target is 2030-12-10.",
+     "revision": 1
+    },
+    "new": {
+     "kind": "fact",
+     "id": "1f6b36a505a75d67fe4752de",
+     "subject": "lantern",
+     "predicate": "target_date",
+     "object": "2031-01-15",
+     "quote": "Lantern GA moves to 2031-01-15.",
+     "revision": 2
+    }
+   }
+  ],
+  "added": [
+   {
+    "kind": "record",
+    "id": "e734d7c549a97c62",
+    "record_kind": "action",
+    "text": "start rollout with row 4",
+    "status": "open",
+    "due": null,
+    "owner": null,
+    "quote": "Rollout starts with row 4 of the orchard.",
+    "revision": 2
+   }
+  ],
+  "withdrawn": [
+   {
+    "kind": "record",
+    "id": "728d97531a448eaf",
+    "record_kind": "risk",
+    "text": "lamp supply",
+    "status": "open",
+    "due": null,
+    "owner": null,
+    "quote": "Lamp supply is a risk for lantern.",
+    "revision": 1
+   }
+  ],
+  "counts": {
+   "changed": 1,
+   "added": 1,
+   "withdrawn": 1
+  },
+  "truncated": false
+ }
+}

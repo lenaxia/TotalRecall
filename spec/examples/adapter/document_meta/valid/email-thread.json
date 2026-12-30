@@ -1,0 +1,14 @@
+{
+ "kind": "email",
+ "external_key": "thread-81",
+ "subject": "Q2 plan",
+ "from": "Brook, Ada <ada@example.com>",
+ "received_at": "2030-03-04T17:15:00Z",
+ "messages": [
+  {
+   "sender": "Brook, Ada <ada@example.com>",
+   "at": "2030-03-04T17:15:00Z",
+   "text": "Ivo will draft the plan by Friday."
+  }
+ ]
+}

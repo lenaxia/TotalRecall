@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/adapter/log.schema.json",
+  "title": "log message",
+  "description": "Free text printed on the daily run's standard error (`adapter: <message>`) after the request ends; never counts as an answer.",
+  "x-source": "rust/crates/tks-pull/src/adapter.rs:199",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "log"
+    },
+    "message": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "other keys are ignored",
+  "required": [
+    "type"
+  ]
+}

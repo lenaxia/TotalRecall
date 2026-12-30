@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/api/ops/commitments.asks.response.schema.json",
+  "title": "commitments.asks result",
+  "description": "What people asked a person to do, still open, most urgent first. Inferred from 25 recorded result(s) of conformance/cases/l1.session+r2.jsonl and l1.scale_session+r2.jsonl: the result is built by the engine crate the handler calls, with keys that depend on the path; keys not seen may appear. 25 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:285",
+  "x-operation": "commitments.asks",
+  "x-inferred": true,
+  "type": "object",
+  "properties": {
+    "as_of": {
+      "type": "string"
+    },
+    "asks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "asked_by": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "band": {
+            "type": "string"
+          },
+          "copies": {
+            "type": "array"
+          },
+          "days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "due": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "due_confidence": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "due_display": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "due_end": {
+            "type": "null"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "rec_id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "doc_id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "x-extensible": true,
+            "x-reason": "shape inferred from recorded results; other paths may add keys"
+          },
+          "status": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "x-extensible": true,
+        "x-reason": "shape inferred from recorded results; other paths may add keys"
+      }
+    },
+    "collapsed": {
+      "type": "integer"
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "done": {
+          "type": "integer"
+        },
+        "due_soon": {
+          "type": "integer"
+        },
+        "overdue": {
+          "type": "integer"
+        },
+        "stale": {
+          "type": "integer"
+        },
+        "undated": {
+          "type": "integer"
+        },
+        "upcoming": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "done",
+        "due_soon",
+        "overdue",
+        "stale",
+        "undated",
+        "upcoming"
+      ],
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-reason": "shape inferred from recorded results; other paths may add keys"
+    },
+    "next_cursor": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "offset": {
+      "type": "integer"
+    },
+    "own": {
+      "type": "integer"
+    },
+    "person": {
+      "type": "string"
+    },
+    "total": {
+      "type": "integer"
+    },
+    "truncated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "as_of",
+    "asks",
+    "collapsed",
+    "counts",
+    "next_cursor",
+    "offset",
+    "own",
+    "person",
+    "total",
+    "truncated"
+  ],
+  "additionalProperties": true,
+  "x-extensible": true,
+  "x-reason": "inferred: the producing crate builds the result on several paths"
+}

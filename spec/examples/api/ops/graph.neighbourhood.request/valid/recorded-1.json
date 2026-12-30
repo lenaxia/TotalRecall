@@ -1,0 +1,7 @@
+{
+  "depth": 3,
+  "entity": "dokafor",
+  "include_staged": true,
+  "max_nodes": 200,
+  "mentions": true
+}

@@ -13,7 +13,8 @@
 //! not write.
 
 mod catalogue;
-mod minischema;
+/// The validator lives in `tks-schema` (shared with the tests that check real outputs against `spec/schemas/`).
+use tks_schema::minischema;
 mod render;
 mod server;
 

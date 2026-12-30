@@ -1,0 +1,14 @@
+{
+  "commitments": [],
+  "counts": {
+    "confirmed": 0,
+    "unconfirmed": 0
+  },
+  "groups": null,
+  "limit_applied": 50,
+  "next_cursor": null,
+  "offset": 0,
+  "order": "observed",
+  "total": 0,
+  "truncated": false
+}

@@ -1,0 +1,15 @@
+{
+ "type": "hello",
+ "protocol": "tks-source/1",
+ "adapter": "lantern-mail",
+ "version": "1.2.0",
+ "sources": [
+  {
+   "name": "mail",
+   "kinds": [
+    "email"
+   ],
+   "marks": "daily"
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+  "text": "lantern rollout",
+  "predicate": "lantern",
+  "doc": "lantern",
+  "include": "lantern",
+  "include_unconfirmed": true,
+  "include_weak": true,
+  "include_history": true,
+  "compact": true,
+  "limit": 10
+}
