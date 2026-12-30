@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tks.invalid/v1/api/ops/documents.list.response.schema.json",
   "title": "documents.list result",
-  "description": "The document catalogue with filters and paging. Top-level keys as the code writes them (one json! literal). 10 recorded result(s) validate against it.",
+  "description": "The document catalogue with filters and paging. Top-level keys as the code writes them (one json! literal). 11 recorded result(s) validate against it.",
   "x-source": "rust/crates/tks-engine/src/read.rs:988",
   "x-operation": "documents.list",
   "x-inferred": false,

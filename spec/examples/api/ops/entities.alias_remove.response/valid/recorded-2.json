@@ -28,7 +28,7 @@
   "missing": [],
   "receipt": {
     "at": "2030-12-09T09:00:00Z",
-    "audit_id": "aud_cba4c67cc907148a",
+    "audit_id": "aud_1c6a02f9f5455983",
     "idempotency_key": "conf-0009",
     "replayed": false
   },

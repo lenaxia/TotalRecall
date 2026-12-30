@@ -1,4 +1,10 @@
 {
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_d1b30b9abcefb79f",
+    "idempotency_key": "conf-0011",
+    "replayed": false
+  },
   "rejected": 0,
   "still_open": 7
 }

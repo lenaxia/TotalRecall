@@ -110,7 +110,7 @@
           "type": "null"
         }
       ],
-      "x-source": "rust/crates/tks-l1/src/ops.rs:702"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:704"
     },
     "doc_id_list": {
       "description": "A list of non-empty document ids or null (= absent).",
@@ -126,7 +126,7 @@
           "type": "null"
         }
       ],
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1193"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1195"
     },
     "int_or_null": {
       "description": "An integer or null (a float or a boolean is INVALID_REQUEST).",
@@ -134,7 +134,7 @@
         "integer",
         "null"
       ],
-      "x-source": "rust/crates/tks-l1/src/ops.rs:688"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:690"
     },
     "int_ge0_or_null": {
       "description": "An integer >= 0 or null; 0 means the default.",
@@ -147,7 +147,7 @@
           "type": "null"
         }
       ],
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1249"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1251"
     },
     "int_ge1_or_null": {
       "description": "An integer >= 1 or null (= the default). Upper bounds that depend on the data (the current revision) are checked by the handler.",
@@ -193,7 +193,7 @@
           "type": "null"
         }
       ],
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1241"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1243"
     },
     "offset": {
       "description": "An integer >= 0 or null (= 0).",
@@ -301,7 +301,7 @@
       "description": "documents.put `date`: ten characters `DDDD-DD-DD` where D is a decimal digit; the calendar is not checked (2030-02-30 passes).",
       "type": "string",
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1651",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1653",
       "x-note": "the code accepts any Unicode decimal digit (category Nd); the pattern admits ASCII digits only"
     },
     "document_text": {
@@ -309,7 +309,7 @@
       "type": "string",
       "pattern": "\\S",
       "maxLength": 1048576,
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1686"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1690"
     },
     "fidelity": {
       "type": "string",
@@ -348,7 +348,7 @@
           "maxProperties": 0
         }
       ],
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1704"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1719"
     },
     "doc_flag": {
       "type": "string",
@@ -392,7 +392,7 @@
           "maxProperties": 0
         }
       ],
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1576"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1578"
     },
     "doc_spec": {
       "description": "Which documents: a document id or title words, a list of them, or null (all). An empty list (or a list of blanks) is all.",
@@ -443,7 +443,7 @@
           "type": "null"
         }
       ],
-      "x-source": "rust/crates/tks-l1/src/ops.rs:922"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:921"
     },
     "worker": {
       "description": "Who leases: an id string, or an object with `id` (1..128 characters), `kind` (agent | script | human, default script) and `model`; other keys are ignored.",
@@ -485,7 +485,7 @@
     },
     "actor_any": {
       "description": "Accepted on every mutating operation (the dispatcher adds it to the allowed keys); only tasks.submit reads it. Any value.",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:592"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:594"
     },
     "actor_submit": {
       "description": "tasks.submit `actor`: null, or an object whose `id` (1..128 characters) names who wrote the answer when it is not the lease holder (the independent-review check). Other keys are ignored.",
@@ -510,7 +510,7 @@
           "x-reason": "only actor.id is read"
         }
       ],
-      "x-source": "rust/crates/tks-l1/src/ops.rs:934"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:933"
     },
     "idempotency_key": {
       "description": "8..128 characters of [A-Za-z0-9._:-]. Required on every mutating operation; the same key with the same request replays the stored result, with a different request is IDEMPOTENCY_MISMATCH.",
@@ -566,7 +566,7 @@
         "x-extensible": true,
         "x-reason": "only id, members, choices, head and type_guess are read"
       },
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1394"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1396"
     },
     "pack_answers": {
       "description": "Answers: entries with `id` and a truthy `choice` (a choice label) and/or `other` (free text).",
@@ -587,7 +587,7 @@
         "x-extensible": true,
         "x-reason": "only id, choice and other are read"
       },
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1414"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1416"
     },
     "receipt": {
       "description": "The proof of one keyed call: added to the result of a mutating operation called with an idempotency_key. On a replay `replayed` is true and `at` is the time of the first call.",
@@ -721,7 +721,7 @@
         "state"
       ],
       "additionalProperties": false,
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1629"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1631"
     },
     "error_code": {
       "description": "Every code of the error registry (tks_core::ErrorCode, `spec/errors.json`).",

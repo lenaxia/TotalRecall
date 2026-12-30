@@ -1,12 +1,6 @@
 {
   "dry_run": true,
   "missing": [],
-  "receipt": {
-    "at": "2030-12-09T09:00:00Z",
-    "audit_id": "aud_f5ca62edd8dad005",
-    "idempotency_key": "conf-0008",
-    "replayed": false
-  },
   "removed": [
     "tquill"
   ],

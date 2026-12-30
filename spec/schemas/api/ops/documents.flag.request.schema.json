@@ -13,7 +13,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/string",
-          "x-source": "rust/crates/tks-l1/src/ops.rs:1959"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1949"
         },
         {
           "not": {
@@ -25,11 +25,11 @@
     },
     "add": {
       "$ref": "../common.schema.json#/$defs/doc_flags",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1957"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1974"
     },
     "remove": {
       "$ref": "../common.schema.json#/$defs/doc_flags",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1958"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1975"
     },
     "idempotency_key": {
       "$ref": "../common.schema.json#/$defs/idempotency_key"

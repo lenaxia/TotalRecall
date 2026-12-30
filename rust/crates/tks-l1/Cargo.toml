@@ -24,13 +24,14 @@ tks-incremental = { workspace = true }
 tks-autopromote = { workspace = true }
 tks-passes = { workspace = true }
 tks-textnorm = { workspace = true }
+tks-pull = { workspace = true }
+tks-dates = { workspace = true }
 unicode-general-category = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
 tks-schema = { workspace = true }
 tempfile = { workspace = true }
-tks-dates = { workspace = true }
 
 [lints]
 workspace = true

@@ -13,7 +13,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/string",
-          "x-source": "rust/crates/tks-l1/src/ops.rs:949"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:948"
         },
         {
           "not": {
@@ -27,7 +27,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/string",
-          "x-source": "rust/crates/tks-l1/src/ops.rs:950"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:949"
         },
         {
           "not": {
@@ -41,7 +41,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/any",
-          "x-source": "rust/crates/tks-l1/src/ops.rs:946"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:945"
         },
         {
           "not": {
@@ -53,7 +53,7 @@
     },
     "step_token": {
       "$ref": "../common.schema.json#/$defs/step_token",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:911"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:910"
     },
     "guide_version": {
       "$ref": "../common.schema.json#/$defs/ignored",
@@ -64,7 +64,7 @@
     },
     "actor": {
       "$ref": "../common.schema.json#/$defs/actor_submit",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:928"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:927"
     }
   },
   "required": [

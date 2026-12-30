@@ -1,0 +1,11 @@
+{
+  "promoted": 2,
+  "receipt": {
+    "at": "2030-12-09T09:00:00Z",
+    "audit_id": "aud_NOT-HEX",
+    "idempotency_key": "conf-0011",
+    "replayed": false
+  },
+  "rejected": 0,
+  "still_open": 7
+}

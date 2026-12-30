@@ -126,7 +126,7 @@
   "items.section_label": 9,
   "items.short_names": 5,
   "l1.scale_session": 9,
-  "l1.session": 72,
+  "l1.session": 73,
   "layouts.author_at": 13,
   "layouts.correspondence_blocks": 19,
   "layouts.parse_trailing_sections": 6,
@@ -342,6 +342,6 @@
   "store": "fa458734fed57e19442cf9094c506bc62b61690700e8e907c2395a761bf3f61f",
   "textnorm": "e529d8ffd65612fba11f171ce0ddfb93824a4bebc27396b9089b8ca78eda17cf"
  },
- "total_cases": 5990,
+ "total_cases": 5991,
  "unicode_version": "13.0.0"
 }

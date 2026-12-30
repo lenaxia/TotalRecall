@@ -344,10 +344,55 @@ def c_mk2(a, ctx):
     return ("pass", "") if after == before else ("fail", ctx["mk2_detail"])
 
 
+# e2e_ingest_redacts_credentials (fix-plan D03, WSC-15): a synthetic meeting invite whose bridge URL, label and one-tap dial string
+# carry passcodes, ingested with corpus/manual/ into a fresh workspace and also sent through MCP tks_add_document
+SEC1_TEXT = ("Subject: Quarry cutover bridge\n\nJoin: https://meet.example.com/j/88120034?pwd=Qy7Hb2VvPq9Ze\n"
+             "Meeting passcode: 30412257\nOne tap: +1 555 0142,,88120034#,,,,*771209#\n"
+             "Tess Quill will run the cutover on 2030-03-20.\n")
+SEC1_SECRETS = ["Qy7Hb2VvPq9Ze", "30412257", "771209"]
+
+
+def c_sec1(a, ctx):
+    """D03: no credential of the invite is stored by `tks agent ingest` nor by MCP tks_add_document; the rest of the text is"""
+    ws3 = ctx["ws"].parent / "sec1-ws"
+    inbox = ctx["ws"].parent / "sec1-inbox"
+    if not ws3.exists():
+        shutil.copytree(FX / "corpus" / "manual", inbox)
+        (inbox / "quarry-bridge.md").write_text(SEC1_TEXT, encoding="utf-8")
+        subprocess.run([ctx["tks"], "agent", "init", str(ws3)], env=ctx["env"], capture_output=True, stdin=subprocess.DEVNULL, timeout=300)
+        p = subprocess.run([ctx["tks"], "agent", "--workspace", str(ws3), "ingest", str(inbox), "--date", "2030-03-18"],
+                           env=ctx["env"], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=600)
+        ctx["sec1_ingest"] = (p.returncode, p.stderr[-300:])
+        m = Mcp(ctx["tks"], ws3, ctx["env"])
+        ctx["sec1_mcp"] = m.tool("tks_add_document", {"external_key": "mcp/quarry-bridge", "text": SEC1_TEXT, "date": "2030-03-18",
+                                                      "fidelity": "STT_SUMMARY"})[:300]
+        m.close()
+    bad = []
+    rc, err = ctx.get("sec1_ingest", (0, ""))
+    if rc != 0:
+        bad.append(f"ingest exit {rc}: {err}")
+    if ctx.get("sec1_mcp", "").startswith("ERROR"):
+        bad.append(f"tks_add_document: {ctx['sec1_mcp']}")
+    for s_ in SEC1_SECRETS:
+        hits = grep_tree(ws3, s_)
+        if hits:
+            bad.append(f"{s_[:3]}... stored in {hits}")
+    try:
+        man = json.loads((ws3 / "corpus" / "manifest.json").read_text())
+    except (OSError, ValueError):
+        man = {}
+    if len(man) < 4:
+        bad.append(f"{len(man)} documents in the manifest (3 ingested files + 1 MCP document expected)")
+    if not grep_tree(ws3 / "corpus", "88120034") or not grep_tree(ws3 / "corpus", "Tess Quill will run the cutover"):
+        bad.append("the meeting id or the rest of the invite was not kept")
+    return ("fail", "; ".join(bad)) if bad else ("pass", "")
+
+
 CUSTOM = {"E-TK-5": c_tk5, "E-MK-1": c_mk1, "E-MD-6": c_misses, "E-DG-5": c_dg5, "E-DD-1": c_dd1,
           "E-MD-1": c_md1, "E-MD-2": c_commitments_of("lt-105"), "E-MD-3": c_md3, "E-MD-4": c_commitments_of("m-007"),
           "E-MD-5": c_md5, "E-RV-2": c_rv2, "E-RV-5": c_rv5, "E-FM-1": c_fm("offsite-notes.md"),
-          "E-FM-2": c_fm("offsite-notes.md"), "E-FM-3": c_fm("vendor-notes.md"), "E-DG-6": c_dg6, "E-MK-2": c_mk2}
+          "E-FM-2": c_fm("offsite-notes.md"), "E-FM-3": c_fm("vendor-notes.md"), "E-DG-6": c_dg6, "E-MK-2": c_mk2,
+          "E-SEC-1": c_sec1}
 
 
 def c_fix_undo_keeps_later_write(ws: Path, tks: str, env: dict, tmp: Path) -> tuple:

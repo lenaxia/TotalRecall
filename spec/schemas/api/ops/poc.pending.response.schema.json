@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/api/ops/poc.pending.response.schema.json",
   "title": "poc.pending result",
   "description": "Legacy facade: pending clarification questions. Top-level keys as the code writes them (one json! literal). 7 recorded result(s) validate against it.",
-  "x-source": "rust/crates/tks-l1/src/ops.rs:1136",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1138",
   "x-operation": "poc.pending",
   "x-inferred": false,
   "type": "object",

@@ -64,54 +64,28 @@ fn py_int(v: Option<&Value>) -> Option<i64> {
 }
 
 /// How the facade keys one call: `(operation the key is recorded under, request, atomic)`; `None`: the call is not keyed (the
-/// facade's dry runs).
+/// facade's dry runs, and the read `registry.events`). D24: every operation is keyed under its OWN name, and the request is the
+/// one hash rule of every keyed operation: the request as sent without `idempotency_key` and `actor`.
 #[must_use]
 pub fn keyed(op: &str, a: &Map<String, Value>) -> Option<(&'static str, Value, bool)> {
-    let g = |k: &str| a.get(k).cloned().unwrap_or(Value::Null);
-    match op {
-        "facts.restore" => Some(("facts.restore", json!({"claim_key": g("claim_key")}), true)),
-        "registry.undo" => Some((
-            "registry.undo",
-            json!({"event_id": g("event_id"), "force": flag(a, "force")}),
-            true,
-        )),
-        "entities.split" if !flag(a, "dry_run") => {
-            let evidence = match a.get("evidence") {
-                Some(v) if truthy(v) => v.clone(),
-                _ => json!([]),
-            };
-            Some((
-                "entities.split",
-                json!({"source": g("entity_id"), "new_id": g("new_entity_id"), "name": g("name"), "kind": g("type"),
-                       "aliases": g("aliases"), "reason": g("reason"), "evidence": evidence,
-                       "allow_unspecific": flag(a, "allow_unspecific"), "basis": BASIS}),
-                true,
-            ))
-        }
-        "entities.alias_remove" if !flag(a, "dry_run") => Some((
-            "entities.alias_remove",
-            json!({"entity_id": g("entity_id"), "aliases": g("aliases"), "reason": g("reason"), "basis": BASIS}),
-            true,
-        )),
-        "auto.run" => {
-            let mut req = Map::new();
-            req.insert("dry_run".into(), json!(flag(a, "dry_run")));
-            req.insert("docs".into(), g("doc_ids"));
-            for k in ["min_confidence", "full"] {
-                if let Some(v) = a.get(k).filter(|v| !v.is_null()) {
-                    req.insert(k.into(), v.clone());
-                }
-            }
-            req.insert("quiet".into(), json!(true));
-            Some(("auto.run", Value::Object(req), false))
-        }
-        "auto.revert" | "clarifications.undo" => Some((
-            "clarifications.undo",
-            json!({"decision_id": g("decision_id")}),
-            false,
-        )),
-        _ => None,
-    }
+    let req = Value::Object(
+        a.iter()
+            .filter(|(k, _)| !matches!(k.as_str(), "idempotency_key" | "actor"))
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect(),
+    );
+    let (name, atomic): (&'static str, bool) = match op {
+        "facts.restore" => ("facts.restore", true),
+        "registry.undo" => ("registry.undo", true),
+        "entities.split" if !flag(a, "dry_run") => ("entities.split", true),
+        "entities.alias_remove" if !flag(a, "dry_run") => ("entities.alias_remove", true),
+        "auto.run" => ("auto.run", false),
+        "auto.revert" => ("auto.revert", false),
+        "clarifications.undo" => ("clarifications.undo", false),
+        "poc.promote" => ("poc.promote", true),
+        _ => return None,
+    };
+    Some((name, req, atomic))
 }
 
 // ------------------------------------------------------------------------------------------------ registry.events / undo
@@ -372,14 +346,19 @@ pub fn undo_decision(store: &dyn Store, ws: &Workspace, a: &Map<String, Value>) 
         };
         aid = x.to_string();
     }
-    let msg = tks_triage::undo_audit(store, &aid, Some(&ws.corpus_dir)).map_err(|x| match x {
-        TriageError::Decision(d) => err(
-            ErrorCode::UndoBlocked,
-            d.message,
-            json!({"decision_id": decision_id}),
-        ),
-        TriageError::Store(s) => s,
-    })?;
+    // API-20: `auto.revert` records its reason in the revert event (clarifications.undo has none)
+    let reason = a.get("reason").and_then(Value::as_str);
+    let msg =
+        tks_triage::undo_audit_with_reason(store, &aid, Some(&ws.corpus_dir), reason).map_err(
+            |x| match x {
+                TriageError::Decision(d) => err(
+                    ErrorCode::UndoBlocked,
+                    d.message,
+                    json!({"decision_id": decision_id}),
+                ),
+                TriageError::Store(s) => s,
+            },
+        )?;
     Ok(json!({"undone": [msg], "audit_id": aid}))
 }
 

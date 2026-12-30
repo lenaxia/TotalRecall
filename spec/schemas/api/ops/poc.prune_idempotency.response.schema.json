@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tks.invalid/v1/api/ops/poc.prune_idempotency.response.schema.json",
   "title": "poc.prune_idempotency result",
-  "description": "Delete idempotency receipts older than `days` (default the retention policy). Top-level keys as the code writes them (one json! literal). 3 recorded result(s) validate against it.",
-  "x-source": "rust/crates/tks-l1/src/ops.rs:1178",
+  "description": "Delete idempotency receipts older than `days` (default the retention policy). Top-level keys as the code writes them (one json! literal). A mutating call with an idempotency_key also carries `receipt`. 3 recorded result(s) validate against it.",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1180",
   "x-operation": "poc.prune_idempotency",
   "x-inferred": false,
   "type": "object",
@@ -11,6 +11,9 @@
     "pruned": {
       "type": "integer",
       "minimum": 0
+    },
+    "receipt": {
+      "$ref": "../common.schema.json#/$defs/receipt"
     }
   },
   "required": [

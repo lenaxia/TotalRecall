@@ -13,7 +13,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/string",
-          "x-source": "rust/crates/tks-review/src/ops.rs:336"
+          "x-source": "rust/crates/tks-review/src/ops.rs:310"
         },
         {
           "not": {
@@ -25,7 +25,7 @@
     },
     "reason": {
       "$ref": "../common.schema.json#/$defs/ignored",
-      "x-source": "rust/crates/tks-review/src/ops.rs:328"
+      "x-source": "rust/crates/tks-review/src/ops.rs:350"
     },
     "idempotency_key": {
       "$ref": "../common.schema.json#/$defs/idempotency_key"

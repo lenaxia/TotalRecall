@@ -99,7 +99,7 @@ the recorded outputs because the engine crate builds them on several paths):
 |---|---|---|---|---|---|---|
 | `workspace.capabilities` | no | spec | - | - | `spec_version`, `supported_majors`, `storage_schema_version`, `ontology_version`, `implementation`, `operations`, `poc_shaped`, `extensions`, `work_item_kinds`, `limits` | - |
 | `workspace.stats` | no | poc | - | - | `facts`, `staged`, `entities`, `pending`, `contested` | - |
-| `documents.put` | yes | spec | `external_key`, `text`, `date` | `fidelity`, `title`, `flags`, `doc_id`, `revision` | `document`, `created`, `revision_changed`, `chunks`, `revision_diff`?, `receipt`? | DOCUMENT_KEY_CONFLICT, DOCUMENT_TEXT_CONFLICT, IDEMPOTENCY_MISMATCH, READ_ONLY, TOO_LARGE |
+| `documents.put` | yes | spec | `external_key`, `text`, `date` | `fidelity`, `title`, `flags`, `doc_id`, `revision` | `document`, `created`, `revision_changed`, `chunks`, `revision_diff`?, `receipt`? | BAD_DATE, DOCUMENT_KEY_CONFLICT, DOCUMENT_TEXT_CONFLICT, IDEMPOTENCY_MISMATCH, READ_ONLY, TOO_LARGE |
 | `documents.get` | no | spec | `doc_id` | `include_text`, `include_chunks`, `revision` | `document`, `revision`, `text`, `chunks` | NOT_FOUND |
 | `documents.revisions` | no | spec | `doc_id` | `include_text` | `doc_id`, `external_key`, `current_revision`, `revisions`, `flags`? | NOT_FOUND |
 | `documents.list` | no | spec | - | `title`, `date_from`, `date_to`, `kind`, `fidelity`, `source_type`, `possible_hr`, `flags_any`, `with_rows`, `state`, `limit`, `cursor`, `offset` | `items`, `total`, `limit_applied`, `offset`, `truncated`, `next_cursor` | - |
@@ -145,7 +145,7 @@ the recorded outputs because the engine crate builds them on several paths):
 | `poc.resolve_clarification` | yes | poc | `surface`, `action` | - | `receipt`?, `requeue`, `resolved` (inferred) | IDEMPOTENCY_MISMATCH, READ_ONLY |
 | `poc.answer_group` | yes | poc | `members`, `answer` | - | `action`, `entity_id`, `audit_id`, `promoted`, `owners`, `subjects`, `message`, `receipt`? | IDEMPOTENCY_MISMATCH, READ_ONLY |
 | `poc.harvest` | no | poc | - | - | `surfaces` | - |
-| `poc.prune_idempotency` | no | poc | - | `days` | `pruned` | - |
+| `poc.prune_idempotency` | yes | poc | - | `days` | `pruned`, `receipt`? | IDEMPOTENCY_MISMATCH, READ_ONLY |
 | `poc.promote` | yes | poc | - | - | `promoted`, `rejected`, `still_open`, `held`?, `receipt`? | IDEMPOTENCY_MISMATCH, READ_ONLY |
 <!-- ops:end -->
 
@@ -171,7 +171,9 @@ A result is a JSON object. A mutating operation called with an `idempotency_key`
 ```
 
 `audit_id` is `aud_` + the first 16 hex of sha256 of the canonical JSON `["audit", operation, key, request_sha256]`, so it is the
-same on a replay. Exceptions: `poc.promote` never stores its key and never returns a receipt; `registry.events` is read-only.
+same on a replay. A result carries a receipt only when that call was keyed, and then its own (a dry run of `entities.split` /
+`entities.alias_remove` is not keyed and has none); `registry.events` is read-only; `poc.prune_idempotency` is a write (it needs a
+key and is refused on a read-only workspace) that stores nothing under it.
 Documents (`documents.put` / `get` / `flag`) have the fixed shape `common.schema.json#/$defs/document`: `doc_id`, `external_key`,
 `fidelity`, `date`, `title`, `possible_hr` (always false now), `flags` (sorted), `revision`, `state` (`active`). No operation returns
 document text except `documents.get` / `documents.revisions` with `include_text`.
@@ -179,7 +181,7 @@ document text except `documents.get` / `documents.revisions` with `include_text`
 ## 4. Idempotency
 
 `rust/crates/tks-workspace/src/idempotency.rs`, called through `Tks::keyed` (tks-engine facade) by every mutating handler except
-`poc.promote`:
+`poc.prune_idempotency`. Every operation records its key under its own name, so one key used on two operations is two keys:
 
 * No key: the call runs, nothing is stored, no receipt (only possible with `require_keys` off).
 * First use of `(operation, key)`: the call runs; its result (as JSON) and the sha256 of the canonical request are stored; the
@@ -190,9 +192,10 @@ document text except `documents.get` / `documents.revisions` with `include_text`
 * A failed call stores nothing: retry with the same key.
 * Retention: a key older than `policies.retention.idempotency_days` (default 7) counts as unused and is overwritten;
   `poc.prune_idempotency {days?}` deletes the old ones.
-* The hash covers the request WITHOUT `idempotency_key` (canonical JSON). Some handlers hash a reduced or renamed request, and some
-  record under another operation's name (`poc.ingest_doc` under `documents.put`, `auto.revert` under `clarifications.undo`): see
-  notes/api-mismatches.md API-I1..API-I4.
+* The hash covers the request as sent WITHOUT `idempotency_key` and `actor` (canonical JSON), for every operation: a retry that
+  only adds or changes `actor` replays; one that changes any other field (a `reason`, `dry_run`, the text) is
+  `IDEMPOTENCY_MISMATCH`. `documents.put` and `poc.ingest_doc` store the text with meeting-bridge credentials redacted, and the
+  hash is still of the text as sent.
 * The effect and the stored key are one transaction (`Tks::keyed_atomic`: an error restores the store and the registry log) for
   `facts.dismiss`, `facts.restore`, `registry.undo`, `entities.split`, `entities.alias_remove` and `clarifications.apply_pack`; the
   other writes store the key after the effect succeeded (`Tks::keyed`).

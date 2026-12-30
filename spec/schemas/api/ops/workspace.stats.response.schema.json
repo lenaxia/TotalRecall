@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/api/ops/workspace.stats.response.schema.json",
   "title": "workspace.stats result",
   "description": "Row counts: facts, open staged facts, entities, pending clarifications, contested slots. Top-level keys as the code writes them (one json! literal). 3 recorded result(s) validate against it.",
-  "x-source": "rust/crates/tks-engine/src/facade.rs:504",
+  "x-source": "rust/crates/tks-engine/src/facade.rs:522",
   "x-operation": "workspace.stats",
   "x-inferred": false,
   "type": "object",

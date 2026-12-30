@@ -1340,6 +1340,29 @@
    "tool": "digest"
   },
   {
+   "after": "R01",
+   "ask": {
+    "ingest_redacts": "corpus/manual/ plus a meeting invite with a bridge passcode, via tks ingest and MCP tks_add_document"
+   },
+   "covers": [
+    "e2e_ingest_redacts_credentials",
+    "D03",
+    "WSC-15",
+    "invariant:secret-never-stored"
+   ],
+   "expect": [],
+   "id": "E-SEC-1",
+   "invariant": false,
+   "level": "MUST",
+   "never": [
+    "Qy7Hb2VvPq9Ze",
+    "30412257",
+    "771209"
+   ],
+   "note": "every document writer (ingest, MCP, HTTP, SDK) redacts meeting-bridge credentials as add and make-doc do; grep of the second workspace finds none, and the meeting id and the rest of the text are kept",
+   "tool": "store"
+  },
+  {
    "after": "R12",
    "ask": {
     "doc": "offsite-notes.md via tks add --date 2030-03-18"

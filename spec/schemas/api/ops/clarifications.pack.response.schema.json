@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/api/ops/clarifications.pack.response.schema.json",
   "title": "clarifications.pack result",
   "description": "Review questions for the top groups plus the index that maps answers back. Top-level keys as the code writes them (one json! literal). 13 recorded result(s) validate against it.",
-  "x-source": "rust/crates/tks-l1/src/ops.rs:1332",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1334",
   "x-operation": "clarifications.pack",
   "x-inferred": false,
   "type": "object",

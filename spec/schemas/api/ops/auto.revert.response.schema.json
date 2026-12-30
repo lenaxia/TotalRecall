@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/api/ops/auto.revert.response.schema.json",
   "title": "auto.revert result",
   "description": "Revert one automatic decision. Top-level keys as the code writes them (one json! literal). A mutating call with an idempotency_key also carries `receipt`. 1 recorded result(s) validate against it.",
-  "x-source": "rust/crates/tks-review/src/ops.rs:343",
+  "x-source": "rust/crates/tks-review/src/ops.rs:317",
   "x-operation": "auto.revert",
   "x-inferred": false,
   "type": "object",

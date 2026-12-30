@@ -508,7 +508,7 @@ pub static OPS: &[OpDef] = &[
     ),
     op("poc.answer_group", &["members", "answer"], &[], true, Poc, None),
     op("poc.harvest", &[], &[], false, Poc, None),
-    op("poc.prune_idempotency", &[], &["days"], false, Poc, None),
+    op("poc.prune_idempotency", &[], &["days"], true, Poc, None),
     op("poc.promote", &[], &[], true, Poc, None),
 ];
 
@@ -575,6 +575,8 @@ pub fn call_on(
     args: &Value,
 ) -> Res<Value> {
     register(tks);
+    // D24 (API-I6): a result carries only THIS call's receipt
+    tks.last_receipt = None;
     let Some(d) = op_def(operation) else {
         return Err(OpError::new(
             ErrorCode::Unsupported,
@@ -715,10 +717,11 @@ impl Ctx<'_> {
         }
     }
 
-    /// Attach the spec `receipt` of a keyed facade call (`Dispatcher.keyed`).
+    /// Attach the spec `receipt` of a keyed facade call (`Dispatcher.keyed`): only when this call was keyed, and only its own (D24).
     fn keyed(&self, mut result: Value) -> Value {
-        if self.key().is_some()
+        if let Some(k) = self.key()
             && let (Some(rc), Some(m)) = (&self.tks.last_receipt, result.as_object_mut())
+            && rc.idempotency_key == k
         {
             m.insert("receipt".into(), receipt_json(rc));
         }
@@ -798,11 +801,7 @@ fn pkg_c(c: &mut Ctx<'_>, name: &str, f: tks_review::ops::Op) -> Res<Value> {
             })?
         }
     };
-    Ok(if matches!(name, "registry.events" | "poc.promote") {
-        r
-    } else {
-        c.keyed(r)
-    })
+    Ok(if name == "registry.events" { r } else { c.keyed(r) })
 }
 
 #[allow(clippy::too_many_lines)] // one match over the operation table
@@ -1110,10 +1109,13 @@ fn handle(d: &OpDef, c: &mut Ctx<'_>) -> Res<Value> {
             );
             let doc_type = c.text("doc_type").unwrap_or("STT_SUMMARY").to_string();
             let (doc_id, key) = (c.text("doc_id").map(str::to_string), c.key().map(str::to_string));
+            // D03: the stored text has no meeting-bridge credential; the request is hashed as sent
+            let stored = tks_pull::redact::redact_secrets(&text).0;
             let r = c
                 .tks
-                .ingest_doc(
+                .ingest_doc_stored(
                     &text,
+                    &stored,
                     &source,
                     &date,
                     doc_id.as_deref(),
@@ -1469,7 +1471,7 @@ fn apply_pack(c: &mut Ctx<'_>) -> Res<Value> {
     if dry {
         return run(c.tks).map_err(fac);
     }
-    let req = json!({"index": c.a["index"], "answers": c.a["answers"]});
+    let req = req_without_key(c.a);
     let key = c.key().map(str::to_string);
     let r = c
         .tks
@@ -1487,11 +1489,11 @@ fn answer_group(c: &mut Ctx<'_>) -> Res<Value> {
     let answer = c.req_text("answer")?.to_string();
     // the reference answers as `actor="api"` whatever the request says (`d.kb.answer_group(..., actor="api")`)
     let actor = Some("api".to_string());
-    let req = json!({"members": members, "answer": answer, "actor": actor});
+    let req = req_without_key(c.a);
     let key = c.key().map(str::to_string);
     let r = c
         .tks
-        .keyed_op("clarifications.answer_group", key.as_deref(), &req, false, |me| {
+        .keyed_op("poc.answer_group", key.as_deref(), &req, false, |me| {
             let d = tks_triage::text::parse_answer(&answer)
                 .map_err(|f| FacadeError::new(f.kind.as_str(), f.message))?
                 .ok_or_else(|| FacadeError::new("invalid_value", "empty answer"))?;
@@ -1554,8 +1556,8 @@ fn clarifications_undo(c: &mut Ctx<'_>) -> Res<Value> {
     }
     let n = usize::try_from(n).unwrap_or(1);
     let key = c.key().map(str::to_string);
-    // the facade's request (`TKS.undo`: `{"n": n}`), not the operation's arguments
-    let req = json!({"n": n});
+    // D24: one hash rule, the request without `idempotency_key` and `actor`
+    let req = req_without_key(c.a);
     let r = c
         .tks
         .keyed_op("clarifications.undo", key.as_deref(), &req, false, |me| {
@@ -1661,10 +1663,12 @@ fn is_nd_date(s: &str) -> bool {
         })
 }
 
-fn req_without_key(a: &Map<String, Value>) -> Value {
+/// The request an idempotency key is checked against: the request as sent without `idempotency_key` and `actor` (D24, the one
+/// hash rule; `actor` says who sent it, not what it asks).
+pub(crate) fn req_without_key(a: &Map<String, Value>) -> Value {
     Value::Object(
         a.iter()
-            .filter(|(k, _)| k.as_str() != "idempotency_key")
+            .filter(|(k, _)| !matches!(k.as_str(), "idempotency_key" | "actor"))
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect(),
     )
@@ -1692,7 +1696,18 @@ fn documents_put(c: &mut Ctx<'_>) -> Res<Value> {
         );
     }
     let date = match c.a.get("date") {
-        Some(Value::String(s)) if is_nd_date(s) => s.clone(),
+        Some(Value::String(s)) if tks_dates::is_iso_date_str(s) => s.clone(),
+        // D23: the shape of a date but not a day every read side accepts (2030-02-30, other decimal digits)
+        Some(Value::String(s)) if is_nd_date(s) => {
+            return Err(OpError::new(
+                ErrorCode::BadDate,
+                format!(
+                    "date {} is not a calendar day (YYYY-MM-DD, ASCII digits)",
+                    tks_core::pyval::py_repr_str(s)
+                ),
+            )
+            .with_detail("path", json!("date")));
+        }
         _ => return Err(OpError::bad("date must be YYYY-MM-DD", "date")),
     };
     let fid = match c.a.get("fidelity").filter(|v| crate_truthy(v)) {
@@ -1722,7 +1737,9 @@ fn documents_put(c: &mut Ctx<'_>) -> Res<Value> {
     };
     let doc_id = c.text("doc_id").map(str::to_string);
     let title_arg = c.text("title").filter(|t| !t.is_empty()).map(str::to_string);
-    let text_n = tks_textnorm::normalize_newlines(&text);
+    // D03 (WSC-15): every writer of documents.put (ingest, MCP, HTTP, SDK) stores the text without meeting-bridge credentials, as
+    // `add` and make-doc do; the idempotency hash keeps the request as sent
+    let text_n = tks_pull::redact::redact_secrets(&tks_textnorm::normalize_newlines(&text)).0;
     let cfg = c.cfg.chunk_config();
     let key = c.key().map(str::to_string);
     let req = req_without_key(c.a);

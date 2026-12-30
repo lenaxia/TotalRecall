@@ -27,7 +27,7 @@
   },
   "receipt": {
     "at": "2030-12-09T09:00:00Z",
-    "audit_id": "aud_b3f99e47dddc9f62",
+    "audit_id": "aud_f5df08721c335ce4",
     "idempotency_key": "conf-0008",
     "replayed": false
   },

@@ -724,17 +724,33 @@ fn undo_touched(store: &dyn Store, audit_id: &str) -> Result<Vec<Value>> {
 /// Revert ONE decision: promoted facts, re-bound commitments, aliases, created entity, ignore-list entries, clarification rows,
 /// registry-log lines. Refuses when something else depends on a created entity. Returns the `undid ...` message.
 pub fn undo_audit(store: &dyn Store, audit_id: &str, log_dir: Option<&Path>) -> Dres<String> {
-    in_unit(store, || undo_unit(store, audit_id, log_dir, true))
+    in_unit(store, || undo_unit(store, audit_id, log_dir, true, None))
+}
+
+/// [`undo_audit`] whose `auto_reverted` events carry `reason` (`auto.revert {decision_id, reason}`, fix-plan D24 / API-20).
+pub fn undo_audit_with_reason(
+    store: &dyn Store,
+    audit_id: &str,
+    log_dir: Option<&Path>,
+    reason: Option<&str>,
+) -> Dres<String> {
+    in_unit(store, || undo_unit(store, audit_id, log_dir, true, reason))
 }
 
 /// [`undo_audit`] with the reference's `log=False` (`tks.backlog_rerun`): the store effects only; the caller writes ONE registry
 /// event for a whole batch.
 pub fn undo_audit_unlogged(store: &dyn Store, audit_id: &str, log_dir: Option<&Path>) -> Dres<String> {
-    in_unit(store, || undo_unit(store, audit_id, log_dir, false))
+    in_unit(store, || undo_unit(store, audit_id, log_dir, false, None))
 }
 
 #[allow(clippy::too_many_lines)]
-fn undo_unit(store: &dyn Store, audit_id: &str, log_dir: Option<&Path>, log: bool) -> Dres<String> {
+fn undo_unit(
+    store: &dyn Store,
+    audit_id: &str,
+    log_dir: Option<&Path>,
+    log: bool,
+    reason: Option<&str>,
+) -> Dres<String> {
     let rows = store.query("SELECT * FROM review_audit WHERE audit_id=?", &[json!(audit_id)])?;
     let Some(row) = rows.first() else {
         return derr(format!("no such decision {}", repr(audit_id)));
@@ -1021,8 +1037,11 @@ fn undo_unit(store: &dyn Store, audit_id: &str, log_dir: Option<&Path>, log: boo
     }
     tks_core::failpoint::hit("triage.remove_log_lines_after")?;
     for d in &reverted {
-        let ev = json!({"status": "auto_reverted", "surface": d["surface"], "surface_key": d["surface_key"],
+        let mut ev = json!({"status": "auto_reverted", "surface": d["surface"], "surface_key": d["surface_key"],
                         "decision_id": d["decision_id"], "decided_at": store.now_iso()});
+        if let Some(r) = reason {
+            ev["reason"] = json!(r);
+        }
         log_lines(log_dir, &[ev], Some(store))?;
     }
     Ok(format!("undid {action} {answer} ({})", surfaces.join(", ")))

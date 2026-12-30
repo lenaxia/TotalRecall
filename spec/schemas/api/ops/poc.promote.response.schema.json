@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/api/ops/poc.promote.response.schema.json",
   "title": "poc.promote result",
   "description": "Promote staged facts whose clarifications are resolved. Top-level keys as the code writes them (one json! literal). A mutating call with an idempotency_key also carries `receipt`. 2 recorded result(s) validate against it.",
-  "x-source": "rust/crates/tks-review/src/ops.rs:572",
+  "x-source": "rust/crates/tks-review/src/ops.rs:551",
   "x-operation": "poc.promote",
   "x-inferred": false,
   "type": "object",

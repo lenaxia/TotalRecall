@@ -202,6 +202,10 @@ a("E-DG-6", "R15", "digest", {"repeat_finish_same_day": True}, expect=["nothing 
   level="SHOULD", covers=["digest"], note="DG-a: a second digest of the same day with nothing changed says so")
 
 # ---------------------------------------------------------------------------------------------------- manual documents (front matter)
+a("E-SEC-1", "R01", "store", {"ingest_redacts": "corpus/manual/ plus a meeting invite with a bridge passcode, via tks ingest and MCP tks_add_document"},
+  never=["Qy7Hb2VvPq9Ze", "30412257", "771209"], covers=["e2e_ingest_redacts_credentials", "D03", "WSC-15", "invariant:secret-never-stored"],
+  note="every document writer (ingest, MCP, HTTP, SDK) redacts meeting-bridge credentials as add and make-doc do; grep of the second "
+       "workspace finds none, and the meeting id and the rest of the text are kept")
 a("E-FM-1", "R12", "store", {"doc": "offsite-notes.md via tks add --date 2030-03-18"},
   expect=["title Offsite notes", "flags draft", "the --- lines are not part of the text"], level="SHOULD",
   covers=["frontmatter:crlf-bom", "WSC-5", "WSC-7"],

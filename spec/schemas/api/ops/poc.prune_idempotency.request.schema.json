@@ -2,18 +2,26 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tks.invalid/v1/api/ops/poc.prune_idempotency.request.schema.json",
   "title": "poc.prune_idempotency request",
-  "description": "Delete idempotency receipts older than `days` (default the retention policy). Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; read-only: idempotency_key is an unknown key here.",
+  "description": "Delete idempotency receipts older than `days` (default the retention policy). Keys: exactly those of the OPS table (an unknown key is INVALID_REQUEST with details.unknown); a required key must be present and not null; mutating: idempotency_key is required (Dispatcher.require_keys, on by default) and `actor` is accepted.",
   "x-source": "rust/crates/tks-l1/src/ops.rs:511",
   "x-operation": "poc.prune_idempotency",
-  "x-mutating": false,
+  "x-mutating": true,
   "x-shape": "poc",
   "type": "object",
   "properties": {
     "days": {
       "$ref": "../common.schema.json#/$defs/int_or_null",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1177"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1179"
+    },
+    "idempotency_key": {
+      "$ref": "../common.schema.json#/$defs/idempotency_key"
+    },
+    "actor": {
+      "$ref": "../common.schema.json#/$defs/actor_any"
     }
   },
-  "required": [],
+  "required": [
+    "idempotency_key"
+  ],
   "additionalProperties": false
 }

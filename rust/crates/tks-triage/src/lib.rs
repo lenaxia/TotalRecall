@@ -42,7 +42,7 @@ mod tests;
 
 pub use decide::{
     DecideOpts, append_log_event, audit_id_for, decide, decide_deferred, finish_deferred, insert_audit,
-    undo_audit, undo_audit_unlogged, undo_last,
+    undo_audit, undo_audit_unlogged, undo_audit_with_reason, undo_last,
 };
 pub use docs::manifest_loader;
 pub use error::{DecisionError, Result, TriageError};

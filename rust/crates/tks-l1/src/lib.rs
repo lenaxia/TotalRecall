@@ -27,6 +27,8 @@ mod class_tests;
 #[cfg(test)]
 mod class_tests_tf;
 #[cfg(test)]
+mod class_tests_wp03;
+#[cfg(test)]
 mod tests;
 
 pub use error::OpError;

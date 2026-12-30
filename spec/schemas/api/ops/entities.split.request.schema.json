@@ -26,7 +26,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/string",
-          "x-source": "rust/crates/tks-review/src/ops.rs:291"
+          "x-source": "rust/crates/tks-review/src/ops.rs:265"
         },
         {
           "not": {
@@ -40,7 +40,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/string",
-          "x-source": "rust/crates/tks-review/src/ops.rs:292"
+          "x-source": "rust/crates/tks-review/src/ops.rs:266"
         },
         {
           "not": {
@@ -54,7 +54,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/string",
-          "x-source": "rust/crates/tks-review/src/ops.rs:293"
+          "x-source": "rust/crates/tks-review/src/ops.rs:267"
         },
         {
           "not": {
@@ -68,7 +68,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/strings",
-          "x-source": "rust/crates/tks-review/src/ops.rs:283"
+          "x-source": "rust/crates/tks-review/src/ops.rs:291"
         },
         {
           "not": {
@@ -93,14 +93,14 @@
     },
     "evidence": {
       "$ref": "../common.schema.json#/$defs/any",
-      "x-source": "rust/crates/tks-review/src/ops.rs:284"
+      "x-source": "rust/crates/tks-review/src/ops.rs:258"
     },
     "dry_run": {
       "$ref": "../common.schema.json#/$defs/flag"
     },
     "allow_unspecific": {
       "$ref": "../common.schema.json#/$defs/flag",
-      "x-source": "rust/crates/tks-review/src/ops.rs:299"
+      "x-source": "rust/crates/tks-review/src/ops.rs:273"
     },
     "idempotency_key": {
       "$ref": "../common.schema.json#/$defs/idempotency_key"

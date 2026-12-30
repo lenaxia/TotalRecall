@@ -32,3 +32,8 @@ A few rules shape the public interfaces and are worth knowing before changing th
   reported `unchecked`. The prune restore checks a released duplicate hide the same way. Schema
   `spec/schemas/state/commitment_fix_undo.schema.json`; class test `class_undo_never_overwrites_a_later_write`; TLA+
   `UndoComposition` `LaterWriteKept` (`m_undocheck`).
+- **A key belongs to one operation.** Every mutating operation records its `idempotency_key` under its own name and checks it
+  against the request as sent without `idempotency_key` and `actor`; a result carries a receipt only when that call was keyed
+  (`class_idempotency_keys_are_per_operation_and_receipts_are_own`). Every document writer stores the text without meeting-bridge
+  credentials (`class_every_document_write_path_redacts_credentials`), and a document date is an ASCII calendar day
+  (`class_document_dates_are_real_calendar_days`).

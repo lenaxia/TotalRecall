@@ -34,7 +34,6 @@ requests! { read:
     RegistryEventsRequest => "registry.events", Reply, [], [status: String, entity_id: String, include_reverted: bool, limit: i64, offset: i64];
     PocPendingRequest => "poc.pending", PendingResult, [], [];
     PocHarvestRequest => "poc.harvest", HarvestResult, [], [];
-    PocPruneIdempotencyRequest => "poc.prune_idempotency", PruneResult, [], [days: Value];
 }
 
 requests! { write:
@@ -61,6 +60,7 @@ requests! { write:
     PocApplyResponseRequest => "poc.apply_response", Reply, [doc_id: Value, response: Value], [];
     PocResolveClarificationRequest => "poc.resolve_clarification", Reply, [surface: Value, action: Value], [];
     PocAnswerGroupRequest => "poc.answer_group", Reply, [members: Value, answer: Value], [];
+    PocPruneIdempotencyRequest => "poc.prune_idempotency", PruneResult, [], [days: Value];
     PocPromoteRequest => "poc.promote", PromoteResult, [], [];
 }
 
@@ -267,7 +267,7 @@ pub trait Ops: Api {
     fn poc_harvest(&self, request: &PocHarvestRequest) -> Result<HarvestResult, TksError> {
         self.run(request)
     }
-    /// `poc.prune_idempotency`
+    /// `poc.prune_idempotency` (writes: give an `idempotency_key`)
     fn poc_prune_idempotency(&self, request: &PocPruneIdempotencyRequest) -> Result<PruneResult, TksError> {
         self.run(request)
     }

@@ -669,7 +669,7 @@ def dump(path: Path, doc):
 # codes an operation answers beyond INVALID_REQUEST (and READ_ONLY / IDEMPOTENCY_MISMATCH / INTERNAL for every write): read in its
 # handler's crate; recorded ones are added from the conformance cases
 OP_ERRORS = {
-    "documents.put": ["TOO_LARGE", "DOCUMENT_TEXT_CONFLICT", "DOCUMENT_KEY_CONFLICT"],
+    "documents.put": ["TOO_LARGE", "DOCUMENT_TEXT_CONFLICT", "DOCUMENT_KEY_CONFLICT", "BAD_DATE"],
     "documents.get": ["NOT_FOUND"], "documents.revisions": ["NOT_FOUND"], "documents.flag": ["NOT_FOUND"],
     "documents.diff": ["NOT_FOUND"],
     "tasks.get": ["NOT_FOUND"], "tasks.next": ["WORKER_LIMIT"], "tasks.heartbeat": ["LEASE_EXPIRED", "LEASE_MISMATCH"],

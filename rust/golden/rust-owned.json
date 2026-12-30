@@ -1421,8 +1421,8 @@
    "mcp.catalogue-b2ae615b": {
     "result": {
      "count": 67,
-     "bytes": 112238,
-     "sha256": "2b9052e7e03e447ad217a43487f5dc3eb7bce79d43fddf742ba02ecbaffee8f1",
+     "bytes": 112340,
+     "sha256": "36a7c963ffe784590c6aa2c2c2a162158fcbc5345eaf246b50c6474a8908b348",
      "tools": [
       {
        "name": "tks_workspace_capabilities",
@@ -7398,16 +7398,23 @@
       {
        "name": "tks_poc_prune_idempotency",
        "annotations": {
-        "readOnlyHint": true
+        "readOnlyHint": false
        },
        "description_sha256": "37865f762d5529dd",
        "schema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-         "days": {}
+         "days": {},
+         "idempotency_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+         },
+         "actor": {}
         },
-        "required": []
+        "required": [
+         "idempotency_key"
+        ]
        }
       },
       {
@@ -8117,8 +8124,8 @@
    "mcp.catalogue-bef0a70c": {
     "result": {
      "count": 50,
-     "bytes": 98222,
-     "sha256": "e902d78960ab1f72b8f2bcd0eabf099b3143050e16a7ceee8d47c66d29600344",
+     "bytes": 98324,
+     "sha256": "dd09cf32e2a7064a08abeaed47861ff81e3cffeb55733fd6dcd09e6f56fa2c1c",
      "tools": [
       {
        "name": "tks_workspace_capabilities",
@@ -14094,16 +14101,23 @@
       {
        "name": "tks_poc_prune_idempotency",
        "annotations": {
-        "readOnlyHint": true
+        "readOnlyHint": false
        },
        "description_sha256": "37865f762d5529dd",
        "schema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-         "days": {}
+         "days": {},
+         "idempotency_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+         },
+         "actor": {}
         },
-        "required": []
+        "required": [
+         "idempotency_key"
+        ]
        }
       },
       {

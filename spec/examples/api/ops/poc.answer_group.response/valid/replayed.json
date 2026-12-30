@@ -7,7 +7,7 @@
   "promoted": 0,
   "receipt": {
     "at": "2030-12-09T09:00:00Z",
-    "audit_id": "aud_3be334d80921a8e0",
+    "audit_id": "aud_5716cddc9c13d26e",
     "idempotency_key": "conf-0005",
     "replayed": true
   },

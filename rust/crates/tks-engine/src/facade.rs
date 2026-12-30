@@ -153,6 +153,8 @@ impl Tks {
                 format!("the workspace is open read-only; {operation} is a write"),
             ));
         }
+        // D24 (API-I6): the receipt is this call's or none
+        self.last_receipt = None;
         let mut inner: Option<FacadeError> = None;
         let this: &Self = self;
         let r = idempotency::run(&this.store, &this.ws, operation, key, request, || match f(this) {
@@ -219,10 +221,26 @@ impl Tks {
         doc_type: &str,
         key: Option<&str>,
     ) -> Res<Value> {
+        self.ingest_doc_stored(text, text, source, date, doc_id, doc_type, key)
+    }
+
+    /// [`Tks::ingest_doc`] that stores `stored` (the caller's redacted text) while the idempotency key is checked against the
+    /// request as sent (`text`). Keyed under its own operation name `poc.ingest_doc` (D24, API-I1).
+    #[allow(clippy::too_many_arguments)] // the operation's fields
+    pub fn ingest_doc_stored(
+        &mut self,
+        text: &str,
+        stored: &str,
+        source: &str,
+        date: &str,
+        doc_id: Option<&str>,
+        doc_type: &str,
+        key: Option<&str>,
+    ) -> Res<Value> {
         let req =
             json!({"text": text, "source": source, "date": date, "doc_id": doc_id, "doc_type": doc_type});
-        self.keyed("documents.put", key, &req, |me| {
-            me.ingest_doc_inner(text, source, date, doc_id, doc_type)
+        self.keyed("poc.ingest_doc", key, &req, |me| {
+            me.ingest_doc_inner(stored, source, date, doc_id, doc_type)
         })
     }
 
@@ -320,7 +338,7 @@ impl Tks {
     /// Validate and ingest one document's model answer (the single-answer entry point: the first invalid fact raises).
     pub fn apply_response(&mut self, doc_id: &str, response: &Value, key: Option<&str>) -> Res<Value> {
         let req = json!({"doc_id": doc_id, "response": response});
-        self.keyed("tasks.apply_response", key, &req, |me| {
+        self.keyed("poc.apply_response", key, &req, |me| {
             me.apply_response_inner(doc_id, response)
         })
     }
@@ -536,7 +554,7 @@ impl Tks {
 
     pub fn resolve_clarification(&mut self, surface: &str, action: &str, key: Option<&str>) -> Res<Value> {
         let req = json!({"surface": surface, "action": action});
-        self.keyed_atomic("clarifications.answer", key, &req, |me| {
+        self.keyed_atomic("poc.resolve_clarification", key, &req, |me| {
             let (status, entity, kind) = parse_action(action)?;
             me.store.resolve_clarification(surface, status, entity.as_deref(), kind.as_deref(), &me.ws.now_iso())?;
             let c = me.store.resolved_clarification(surface)?.unwrap_or_default();

@@ -11,15 +11,15 @@
   "properties": {
     "status": {
       "$ref": "../common.schema.json#/$defs/any",
-      "x-source": "rust/crates/tks-review/src/ops.rs:140"
+      "x-source": "rust/crates/tks-review/src/ops.rs:114"
     },
     "entity_id": {
       "$ref": "../common.schema.json#/$defs/any",
-      "x-source": "rust/crates/tks-review/src/ops.rs:141"
+      "x-source": "rust/crates/tks-review/src/ops.rs:115"
     },
     "include_reverted": {
       "$ref": "../common.schema.json#/$defs/flag",
-      "x-source": "rust/crates/tks-review/src/ops.rs:142"
+      "x-source": "rust/crates/tks-review/src/ops.rs:116"
     },
     "limit": {
       "anyOf": [
@@ -33,7 +33,7 @@
         }
       ],
       "description": "1..200 (a boolean counts as 0/1, so true is 1); null is refused",
-      "x-source": "rust/crates/tks-review/src/ops.rs:121"
+      "x-source": "rust/crates/tks-review/src/ops.rs:107"
     },
     "offset": {
       "anyOf": [
@@ -46,7 +46,7 @@
         }
       ],
       "description": ">= 0 (a boolean counts as 0/1); null is refused",
-      "x-source": "rust/crates/tks-review/src/ops.rs:125"
+      "x-source": "rust/crates/tks-review/src/ops.rs:99"
     }
   },
   "required": [],

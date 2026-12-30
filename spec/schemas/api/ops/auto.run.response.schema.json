@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/api/ops/auto.run.response.schema.json",
   "title": "auto.run result",
   "description": "Evaluate definitions and auto-promote what is over threshold. Top-level keys as the code writes them (one json! literal). A mutating call with an idempotency_key also carries `receipt`. 3 recorded result(s) validate against it.",
-  "x-source": "rust/crates/tks-review/src/ops.rs:466",
+  "x-source": "rust/crates/tks-review/src/ops.rs:445",
   "x-operation": "auto.run",
   "x-inferred": false,
   "type": "object",

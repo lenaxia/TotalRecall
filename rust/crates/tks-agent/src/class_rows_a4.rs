@@ -154,7 +154,13 @@ fn thread(v: usize) -> Thread {
 
 /// The near miss: meeting notes have no message blocks, so their records keep the document's day.
 fn meeting(v: usize) -> Thread {
-    let doc_day = format!("{}-{:02}-{:02}", 2030 + (v % 2), 2 + v, 20 + v);
+    // a real calendar day (documents.put refuses 2030-52-70 since D23)
+    let doc_day = format!(
+        "{}-{:02}-{:02}",
+        2030 + (v % 2),
+        1 + (v + 1) % 12,
+        1 + (v + 19) % 28
+    );
     let s = format!("Meeting {v} agreed the saffron rollout waits for the security review.");
     let text = format!(
         "Source: meeting-summary\nSubject: Saffron weekly {v}\nDate: {doc_day}\n\nAttendees: Odile Varga\n\n{s}\n"
