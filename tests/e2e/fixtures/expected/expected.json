@@ -995,20 +995,38 @@
    },
    "covers": [
     "review:unknown-name",
-    "review:wrong-type",
-    "review:alias"
+    "review:wrong-type"
    ],
    "expect": [
-    "TQ",
-    "Pellworth",
-    "orchard api"
+    "TQ (",
+    "Pellworth ("
    ],
    "id": "E-RV-1",
    "invariant": false,
    "level": "MUST",
    "never": [],
-   "note": "the three deliberately wrong-but-valid answers: TQ typed Service (it is Tess Quill), Pellworth typed Person (a vendor), the spaced surface `orchard api`",
+   "note": "TQ typed Service (it is Tess Quill) and Pellworth typed Person (a vendor) are review questions; the spaced surface `orchard api` is not one: it is auto-aliased (E-RV-6)",
    "tool": "tks_review_next"
+  },
+  {
+   "after": "R10",
+   "ask": {
+    "limit": 200
+   },
+   "covers": [
+    "review:alias"
+   ],
+   "expect": [
+    "orchard api",
+    "svc:orchard-api",
+    "alias"
+   ],
+   "id": "E-RV-6",
+   "invariant": false,
+   "level": "MUST",
+   "never": [],
+   "note": "the spaced variant of a known service is aliased by the automatic form-variant rule",
+   "tool": "tks_events"
   },
   {
    "after": "R10",
@@ -1065,8 +1083,8 @@
    "invariant": false,
    "level": "MUST",
    "never": [
-    "TQ",
-    "orchard api"
+    "TQ (",
+    "Pellworth ("
    ],
    "note": "",
    "tool": "tks_review_next"

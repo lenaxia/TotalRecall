@@ -14,8 +14,9 @@ answer or its JSON; each `never` phrase must not. Tools:
   take       phrases `<key> <outcome>` against the run's `take` outputs (the key and the outcome in one result row)
   digest     the run's `finish` output and the digest it writes
   model      `misses: true`: the fake model's misses.jsonl is empty
-An assertion whose phrases are prose (a sentence that describes the check rather than quoting text) or whose arguments name a
-placeholder (`<doc id of ...>`) is reported as `manual` and not counted. Exit 1 when a MUST assertion fails; SHOULD failures are
+Assertions whose expectation is a rule rather than a phrase (marks, decided items, the digest's shape, the fake model's calls, the
+review answer and its undo, front matter, a second finish, the undecided-mark variant) have a scripted check (CUSTOM). Any
+other assertion whose phrases are prose or whose arguments name a placeholder is reported as `manual` (none today). Exit 1 when a MUST assertion fails; SHOULD failures are
 listed with their notes.
 """
 from __future__ import annotations
@@ -46,7 +47,7 @@ def prose(p: str) -> bool:
 
 BAND = re.compile(r"(.+?)(?: \(([^)]+)\))?: ([a-z_]+(?: or [a-z_]+)*)(?: \((\d{4}-\d{2}-\d{2})\))?")
 # assertions that need an earlier stateful step the harness does not script yet (the review answer and its undo)
-STATEFUL = {"E-RV-2", "E-RV-3", "E-RV-4", "E-RV-5"}
+STATEFUL: set = set()
 
 
 def doc_ids_by_key(ws: Path) -> dict:
@@ -59,6 +60,9 @@ def doc_ids_by_key(ws: Path) -> dict:
     for doc, e in man.items():
         if isinstance(e, dict) and e.get("source"):
             out.setdefault(e["source"], []).append(doc)
+            base = str(e["source"]).rsplit("/", 1)[-1]      # a drop-folder or hand-added file: by its file name too
+            if base != e["source"]:
+                out.setdefault(base, []).append(doc)
     return out
 
 
@@ -108,8 +112,246 @@ def grep_tree(root: Path, needle: str) -> list:
     return hits
 
 
+def out_json(ctx: dict, run: str, name: str):
+    """the parsed stdout of a step of a run (`*-<name>.out`), or None"""
+    for f in sorted((ctx["out"] / run).glob(f"*-{name}.out")):
+        try:
+            return json.loads(f.read_text() or "null")
+        except ValueError:
+            return None
+    return None
+
+
+def doc_of(ctx: dict, key: str) -> str | None:
+    ids = doc_ids_by_key(ctx["ws"]).get(key) or []
+    return ids[0] if ids else None
+
+
+def calls(ctx: dict, entry: str, stage: str) -> list:
+    f = ctx["state"] / "calls.jsonl"
+    rows = [json.loads(ln) for ln in f.read_text().splitlines() if ln.strip()] if f.exists() else []
+    return [r for r in rows if r.get("entry") == entry and r.get("stage") == stage]
+
+
+def tool_json(ctx: dict, name: str, args: dict) -> dict:
+    m = ctx["mcp"].call_raw("tools/call", {"name": name, "arguments": args})
+    if "error" in m:
+        return {"error": m["error"]}
+    return m.get("result", {}).get("structuredContent") or {}
+
+
+def c_tk5(a, ctx):
+    """decided items are never offered again: no candidate of this run was taken by an earlier run with the same `last`"""
+    bad = []
+    for src in R.SOURCES:
+        c = out_json(ctx, ctx["run"], f"candidates-{src}") or {}
+        for cand in c.get("candidates", []):
+            if (src, cand.get("key"), cand.get("last")) in ctx["taken"]:
+                bad.append(f"{src}/{cand.get('key')}")
+        if c and not isinstance(c.get("dropped", {}).get("decided_before", 0), int):
+            bad.append(f"{src}: dropped.decided_before is not a count")
+    return ("fail", f"offered again: {bad}") if bad else ("pass", "")
+
+
+def c_mk1(a, ctx):
+    """window sources: last_pull = the run's start; chat: every listed channel's mark = its newest listed message time"""
+    st = json.loads((ctx["ws"] / "config" / "pull_state.json").read_text())["sources"]
+    bad = []
+    for src in ("mail", "tickets", "meetings"):
+        if st.get(src, {}).get("last_pull") != ctx["now"]:
+            bad.append(f"{src} last_pull {st.get(src, {}).get('last_pull')} != {ctx['now']}")
+    c = out_json(ctx, ctx["run"], "candidates-chat") or {}
+    held = set(c.get("held") or [])
+    for ch, ts in (c.get("channels") or {}).items():
+        if ch not in held and st.get("chat", {}).get("channels", {}).get(ch) != ts:
+            bad.append(f"chat {ch} mark {st.get('chat', {}).get('channels', {}).get(ch)} != listed {ts}")
+    return ("fail", "; ".join(bad)) if bad else ("pass", "")
+
+
+def c_misses(a, ctx):
+    m = ctx["state"] / "misses.jsonl"
+    n = len(m.read_text().splitlines()) if m.exists() else 0
+    return ("pass", "") if n == 0 else ("fail", f"{n} misses")
+
+
+def c_dg5(a, ctx):
+    """at most 5 numbered Act on rows; the review line is the digest's last line"""
+    d = (out_json(ctx, ctx["run"], "finish") or {}).get("digest") or {}
+    lines = d.get("lines") or []
+    if not lines:
+        return "fail", "no digest lines"
+    act = []
+    if "Act on:" in lines:
+        for ln in lines[lines.index("Act on:") + 1:]:
+            if not re.match(r"\d+\. ", ln):
+                break
+            act.append(ln)
+    bad = []
+    if len(act) > 5:
+        bad.append(f"{len(act)} Act on rows")
+    if not lines[-1].startswith("Review"):
+        bad.append(f"last line is {lines[-1][:60]!r}")
+    return ("fail", "; ".join(bad)) if bad else ("pass", "")
+
+
+def c_dd1(a, ctx):
+    doc = doc_of(ctx, "quarry-cutover.md")
+    if not doc:
+        return "fail", "no document of quarry-cutover.md"
+    return phrase_check(a, ctx["mcp"].tool("tks_doc_diff", {"doc_id": doc, "from_rev": 1, "to_rev": 2}), ctx)
+
+
+def c_commitments_of(key):
+    def f(a, ctx):
+        doc = doc_of(ctx, key)
+        if not doc:
+            return "fail", f"no document of {key}"
+        if a["expect"] == ["0 rows"]:
+            r = tool_json(ctx, "tks_commitments", {"doc": doc})
+            n = len(r.get("commitments", r.get("rows", [])) or [])
+            return ("pass", "") if n == 0 else ("fail", f"{n} rows for {doc}")
+        return phrase_check(a, ctx["mcp"].tool("tks_commitments", {"doc": doc}), ctx)
+    return f
+
+
+def c_md1(a, ctx):
+    c = calls(ctx, "lt-105@r1", "pass2")
+    att = sorted(x.get("attempt") for x in c)
+    return ("pass", "") if att[:2] == [0, 1] and len(c) == 2 else ("fail", f"pass2 attempts {att}")
+
+
+def c_md3(a, ctx):
+    c = calls(ctx, "m-007@r1", "pass2")
+    return ("pass", "") if len(c) == 3 else ("fail", f"{len(c)} pass2 calls (want max_item_tries = 3)")
+
+
+def c_md5(a, ctx):
+    c = calls(ctx, "random/t1@r1", "pass2")
+    doc = doc_of(ctx, "random/t1")
+    n = len((tool_json(ctx, "tks_commitments", {"doc": doc}) or {}).get("commitments") or []) if doc else -1
+    return ("pass", "") if c and n == 0 else ("fail", f"{len(c)} pass2 calls, {n} rows")
+
+
+def c_rv2(a, ctx):
+    """answer the pack: TQ -> alias of Tess Quill, Pellworth -> a new Team"""
+    r = tool_json(ctx, "tks_review_next", {"kind": "any"})
+    want = {"TQ": "alias:person:tess-quill", "Pellworth": "new:Team"}
+    answers, index = [], []
+    for e in r.get("index", []):
+        if e.get("head") in want:
+            ch = next((c["label"] for c in e["choices"] if c["answer"] == want[e["head"]]), None)
+            if ch:
+                answers.append({"id": e["id"], "choice": ch})
+                index.append(e)
+    if not any(e["head"] == "TQ" for e in index):
+        return "fail", f"pack has {[e.get('head') for e in r.get('index', [])]}"
+    text = ctx["mcp"].tool("tks_review_answer", {"index": index, "answers": answers, "idempotency_key": "e2e-rv2-0001"})
+    ok = "error" not in text[:6].lower() and all(x not in text for x in ("refused", "INVALID"))
+    return ("pass", "") if ok else ("fail", text[:300])
+
+
+def c_rv5(a, ctx):
+    r = tool_json(ctx, "tks_events", {"limit": 200})
+    ev = [e for e in r.get("events", []) if e.get("surface") == "TQ" and not e.get("reverted")]
+    if not ev:
+        return "fail", "no TQ event"
+    return phrase_check(a, ctx["mcp"].tool("tks_undo", {"event_id": ev[0]["event_id"], "idempotency_key": "e2e-rv5-0001"}), ctx)
+
+
+def c_fm(which):
+    def f(a, ctx):
+        doc_id = doc_of(ctx, which)
+        mine = [{"doc_id": doc_id}] if doc_id else []
+        if which == "vendor-notes.md":
+            err = "\n".join(f.read_text() for f in sorted((ctx["out"] / ctx["run"]).glob("*-manual-vendor-notes.md.*")))
+            return ("pass", "") if "owner: rowan" in err else ("fail", "the add output names no `owner: rowan` line")
+        if not mine:
+            return "fail", f"no stored {which}"
+        d = mine[0]
+        doc = tool_json(ctx, "tks_document", {"doc_id": d["doc_id"], "include_text": True})
+        if "error" in doc:
+            return "fail", f"tks_document: {doc['error']}"
+        dd = doc.get("document", doc)
+        bad = []
+        if a["id"] == "E-FM-1":
+            if str(dd.get("title") or d.get("title")) != "Offsite notes":
+                bad.append(f"title {dd.get('title') or d.get('title')!r}")
+            if "draft" not in (dd.get("flags") or d.get("flags") or []):
+                bad.append(f"flags {dd.get('flags') or d.get('flags')}")
+            if re.search(r"(?m)^---\s*$", str(doc.get("text", ""))):
+                bad.append("the --- lines are in the text")
+        else:  # E-FM-2: the same file through `ingest` in a second workspace gets the same date
+            ws2 = ctx["ws"].parent / "fm2-ws"
+            if not ws2.exists():
+                subprocess.run([ctx["tks"], "agent", "init", str(ws2)], env=ctx["env"], capture_output=True, stdin=subprocess.DEVNULL, timeout=300)
+                subprocess.run([ctx["tks"], "agent", "--workspace", str(ws2), "ingest", str(FX / "corpus/manual/offsite-notes.md"),
+                                "--date", "2030-03-18"], env=ctx["env"], capture_output=True, stdin=subprocess.DEVNULL, timeout=600)
+            man = json.loads((ws2 / "corpus" / "manifest.json").read_text() or "{}") if (ws2 / "corpus" / "manifest.json").exists() else {}
+            dates = {e.get("date") for e in man.values() if isinstance(e, dict)}
+            if dd.get("date", d.get("date")) not in dates:
+                bad.append(f"add date {dd.get('date', d.get('date'))}, ingest dates {sorted(x for x in dates if x)}")
+        return ("fail", "; ".join(bad)) if bad else ("pass", "")
+    return f
+
+
+def c_dg6(a, ctx):
+    """begin + finish again on the same clock after the last run: the second digest says nothing changed since the first"""
+    g = ["--workspace", str(ctx["ws"]), "--backup-dest", str(ctx["ws"].parent / "e2e-backups-again"),
+         "--review-dir", str(ctx["ws"].parent / "e2e-review-again")]
+    for sub in ("begin", "finish"):
+        p = subprocess.run([ctx["tks"], "daily", *g, sub], env=ctx["env"], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=1800)
+    try:
+        lines = json.loads(p.stdout)["digest"]["lines"]
+    except (ValueError, KeyError, TypeError):
+        return "fail", f"no digest: {p.stdout[:200]} {p.stderr[-200:]}"
+    first = lines[0] if lines else ""
+    return ("pass", "") if re.search(r"0 to act on|nothing (new|changed)", first) else ("fail", f"first line {first!r}")
+
+
+def c_mk2(a, ctx):
+    """C-MARK-UNDECIDED: R01, then R02 taking only m-002 of the mail listing (m-011 neither taken nor dropped): the mail mark stays"""
+    ws2 = ctx["ws"].parent / "mk2-ws"
+    if ws2.exists():
+        return "pass" if ctx.get("mk2") else "fail", ctx.get("mk2_detail", "")
+    runs = [r for r in json.loads((FX / "runs.json").read_text())["runs"] if r["run"] in ("R01", "R02")]
+    before = None
+    for rid, name, argv, env_ in R.plan(runs, ws2, ctx["tks"]):
+        env = {**os.environ, **env_}
+        if argv == "setup_config":
+            R.setup_config(ws2)
+            continue
+        if isinstance(argv, tuple):
+            if argv[0] == "stage":
+                for fname, rel in argv[1].items():
+                    shutil.copy(FX / rel, ws2 / "inbox" / "design" / fname)
+                continue
+            keys = ["m-002"] if (rid, argv[1]) == ("R02", "mail") else ctx["listed2"].get((rid, argv[1]), [])
+            if not keys:
+                continue
+            argv = [ctx["tks"], "daily", "--workspace", str(ws2), "take", "--source", argv[1], *[x for k in keys for x in ("--key", k)]]
+        if rid == "R02" and name == "begin":
+            before = json.loads((ws2 / "config" / "pull_state.json").read_text())["sources"]["mail"]["last_pull"]
+        p = subprocess.run(argv, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=1800)
+        if name.startswith("candidates-"):
+            try:
+                ctx["listed2"][(rid, name.split("-", 1)[1])] = [c["key"] for c in json.loads(p.stdout).get("candidates", [])]
+            except ValueError:
+                pass
+    after = json.loads((ws2 / "config" / "pull_state.json").read_text())["sources"]["mail"]["last_pull"]
+    ctx["mk2"], ctx["mk2_detail"] = after == before, f"mail last_pull {before} -> {after}"
+    return ("pass", "") if after == before else ("fail", ctx["mk2_detail"])
+
+
+CUSTOM = {"E-TK-5": c_tk5, "E-MK-1": c_mk1, "E-MD-6": c_misses, "E-DG-5": c_dg5, "E-DD-1": c_dd1,
+          "E-MD-1": c_md1, "E-MD-2": c_commitments_of("lt-105"), "E-MD-3": c_md3, "E-MD-4": c_commitments_of("m-007"),
+          "E-MD-5": c_md5, "E-RV-2": c_rv2, "E-RV-5": c_rv5, "E-FM-1": c_fm("offsite-notes.md"),
+          "E-FM-2": c_fm("offsite-notes.md"), "E-FM-3": c_fm("vendor-notes.md"), "E-DG-6": c_dg6, "E-MK-2": c_mk2}
+
+
 def check(a: dict, ctx: dict) -> tuple:
     """-> (verdict pass|fail|manual, detail)"""
+    if a["id"] in CUSTOM:
+        return CUSTOM[a["id"]](a, ctx)
     phrases = a["expect"] + a["never"]
     if any(prose(p) for p in a["expect"]) or "<" in json.dumps(a["ask"]):
         return "manual", "prose or placeholder"
@@ -160,6 +402,10 @@ def check(a: dict, ctx: dict) -> tuple:
         return "manual", "model call check"
     else:
         return "manual", f"tool {tool}"
+    return phrase_check(a, text, ctx)
+
+
+def phrase_check(a: dict, text: str, ctx: dict) -> tuple:
     low = text.lower()
     keys = doc_ids_by_key(ctx["ws"])
 
@@ -201,6 +447,8 @@ def main() -> int:
     results = []
     state = ws / "e2e-state"
     by_run: dict = {}
+    taken: set = set()
+    listed2: dict = {}
     for s in steps:
         by_run.setdefault(s[0], []).append(s)
     for rid in sorted(by_run):
@@ -241,14 +489,20 @@ def main() -> int:
         last = rid == runs[-1]["run"]
         due = [x for x in assertions if x["after"] in (rid, "every") or (last and x["after"] == "final")]
         mcp = Mcp(a.tks, ws, env)
-        ctx = {"mcp": mcp, "ws": ws, "out": out, "run": rid, "state": state,
-               "run_now_day": next(r["now"][:10] for r in runs if r["run"] == rid)}
+        now = next(r["now"] for r in runs if r["run"] == rid)
+        ctx = {"mcp": mcp, "ws": ws, "out": out, "run": rid, "state": state, "run_now_day": now[:10], "now": now,
+               "tks": a.tks, "env": env, "taken": taken, "listed2": listed2}
         for x in due:
             try:
                 v, det = check(x, ctx)
             except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness, reported per assertion
                 v, det = "fail", f"harness error {e!r}"
             results.append({"run": rid, "id": x["id"], "level": x["level"], "verdict": v, "detail": det, "note": x["note"]})
+        # what this run took, for the next runs' "never offered again" check (E-TK-5)
+        for src in R.SOURCES:
+            c = out_json(ctx, rid, f"candidates-{src}") or {}
+            for cand in c.get("candidates", []):
+                taken.add((src, cand.get("key"), cand.get("last")))
         mcp.close()
         # harness check: finish reports no failure of its own
         fin = [f.read_text() for f in sorted((out / rid).glob("*-finish.out"))]

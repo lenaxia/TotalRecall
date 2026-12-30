@@ -12,8 +12,8 @@ in 2030, a fake source adapter, a deterministic fake model, the scripted daily r
 
 `check_e2e.py` starts from an empty temporary workspace, pins the clock with `TKS_FIXED_NOW` per run, and keeps every file it
 writes (workspace, pre-run backups, review packs, command outputs) under that temporary directory. It exits 1 when a MUST
-assertion fails and lists SHOULD failures with their notes; assertions that describe a check in prose rather than quote text are
-reported as `manual`.
+assertion fails and lists SHOULD failures with their notes. Every assertion is checked: phrase assertions by matching, rule
+assertions (marks, decided items, digest shape, model calls, review answer and undo, front matter) by a scripted check.
 
 `known_failures.json` lists the assertions that fail on today's code, each with its defect: they are reported as `known`, and the
 harness fails when one of them passes, so the entry is removed in the commit that fixes the defect.

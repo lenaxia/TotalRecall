@@ -1,13 +1,60 @@
 {
   "_doc": "e2e assertions that fail on today's code. Each names its defect; check_e2e.py reports them as `known`, and FAILS when one passes (remove it from this list in the commit that fixes the defect). Never weaken or delete the assertion instead.",
   "known": {
-    "E-AO-4": {"defect": "D35", "what": "tks_recall with as_of shows text-fallback passages of a document revision stated after as_of", "suspect": "rust/crates/tks-recall (text fallback / passage rows: not revision-scoped by as_of)"},
-    "E-MA-5": {"defect": "D36 (proposed)", "what": "a chat promise for a past slot ('joins the 3pm sync on 2030-03-05') is overdue on 03-08, lapsed only from 03-18", "suspect": "rust/crates/tks-asks/src/chat.rs (lapsed window) and my_asks.rs bands"},
-    "E-DG-1": {"defect": "D37 (proposed)", "what": "the R05 digest has no row for the staging TLS certificate ask closed by its ticket (What changed)", "suspect": "rust/crates/tks-agent/src/digest.rs (what-changed rows of closed asks)"},
-    "E-RC-8": {"defect": "D38 (proposed)", "what": "an owner change written in the first person in chat ('I'm taking over lantern-ingest') is recalled without the new owner's name", "suspect": "rust/crates/tks-recall row text (quote shown, speaker not resolved) or the chat extraction of the speaker"},
-    "E-RV-1": {"defect": "D39 (proposed)", "what": "the spaced surface 'orchard api' of the service orchard-api is not offered as a review question", "suspect": "rust/crates/tks-review (pack candidates: spelling variants of a known service)"},
-    "E-MA-13": {"defect": "D40 (proposed)", "what": "the rollback runbook draft ask is not done on 03-21 after the document that reports it done", "suspect": "rust/crates/tks-asks (done evidence of a later document)"},
-    "E-MA-11": {"defect": "D40 (proposed)", "what": "SHOULD: the runbook draft ask is overdue (03-13) instead of due_soon (03-21) after the revision that moved its due date", "suspect": "rust/crates/tks-asks (due date of a revised ask)"},
-    "H-BACKUP": {"defect": "D41 (proposed)", "what": "with a pinned clock, finish's closing backup has the same name as begin's backup and fails ('closing backup exit 2'); two runs in one second collide the same way", "suspect": "rust/crates/tks-agent/src/daily.rs (backup_now name: the run start stamp)"}
+    "E-AO-4": {
+      "defect": "D35",
+      "what": "tks_recall with as_of shows text-fallback passages of a document revision stated after as_of",
+      "suspect": "rust/crates/tks-recall (text fallback / passage rows: not revision-scoped by as_of)"
+    },
+    "E-MA-5": {
+      "defect": "D36 (proposed)",
+      "what": "a chat promise for a past slot ('joins the 3pm sync on 2030-03-05') is overdue on 03-08, lapsed only from 03-18",
+      "suspect": "rust/crates/tks-asks/src/chat.rs (lapsed window) and my_asks.rs bands"
+    },
+    "E-DG-1": {
+      "defect": "D37 (proposed)",
+      "what": "the R05 digest has no row for the staging TLS certificate ask closed by its ticket (What changed)",
+      "suspect": "rust/crates/tks-agent/src/digest.rs (what-changed rows of closed asks)"
+    },
+    "E-RC-8": {
+      "defect": "D38 (proposed)",
+      "what": "an owner change written in the first person in chat ('I'm taking over lantern-ingest') is recalled without the new owner's name",
+      "suspect": "rust/crates/tks-recall row text (quote shown, speaker not resolved) or the chat extraction of the speaker"
+    },
+    "E-RV-1": {
+      "defect": "D39 (proposed)",
+      "what": "the vendor Pellworth, typed Person by the model, is not offered as a review question (TQ is)",
+      "suspect": "rust/crates/tks-review (pack candidates / precheck of person-typed names)"
+    },
+    "E-MA-13": {
+      "defect": "D40 (proposed)",
+      "what": "the rollback runbook draft ask is not done on 03-21 after the document that reports it done",
+      "suspect": "rust/crates/tks-asks (done evidence of a later document)"
+    },
+    "E-MA-11": {
+      "defect": "D40 (proposed)",
+      "what": "SHOULD: the runbook draft ask is overdue (03-13) instead of due_soon (03-21) after the revision that moved its due date",
+      "suspect": "rust/crates/tks-asks (due date of a revised ask)"
+    },
+    "H-BACKUP": {
+      "defect": "D41 (proposed)",
+      "what": "with a pinned clock, finish's closing backup has the same name as begin's backup and fails ('closing backup exit 2'); two runs in one second collide the same way",
+      "suspect": "rust/crates/tks-agent/src/daily.rs (backup_now name: the run start stamp)"
+    },
+    "E-DG-6": {
+      "defect": "D42 (proposed)",
+      "what": "SHOULD: a second finish on the same day repeats the digest instead of saying nothing changed since the earlier one",
+      "suspect": "rust/crates/tks-agent/src/digest.rs (same-day digest)"
+    },
+    "E-FM-1": {
+      "defect": "D20",
+      "what": "SHOULD: a CRLF + BOM front matter (offsite-notes.md via tks agent add) is not read: no title, no draft flag, the --- lines stay in the text (WSC-5/7)",
+      "suspect": "rust/crates/tks-agent/src/pipeline.rs parse_front_matter"
+    },
+    "E-FM-3": {
+      "defect": "D20",
+      "what": "SHOULD: an unknown front-matter key (vendor-notes.md, `owner: rowan`) silently turns the block into text, with no warning naming the line (WSC-6)",
+      "suspect": "rust/crates/tks-agent/src/pipeline.rs parse_front_matter"
+    }
   }
 }

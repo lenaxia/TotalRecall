@@ -159,16 +159,17 @@ a("E-MA-15", "final", B, {"include_lapsed": False}, never=["3pm sync"], covers=[
   note="lapsed rows are listed only with include_lapsed")
 
 # ---------------------------------------------------------------------------------------------------- review pack
-a("E-RV-1", "R10", "tks_review_next", {"kind": "any"}, expect=["TQ", "Pellworth", "orchard api"],
-  covers=["review:unknown-name", "review:wrong-type", "review:alias"],
-  note="the three deliberately wrong-but-valid answers: TQ typed Service (it is Tess Quill), Pellworth typed Person (a vendor), "
-       "the spaced surface `orchard api`")
+a("E-RV-1", "R10", "tks_review_next", {"kind": "any"}, expect=["TQ (", "Pellworth ("],
+  covers=["review:unknown-name", "review:wrong-type"],
+  note="TQ typed Service (it is Tess Quill) and Pellworth typed Person (a vendor) are review questions; the spaced surface `orchard api` is not one: it is auto-aliased (E-RV-6)")
+a("E-RV-6", "R10", "tks_events", {"limit": 200}, expect=["orchard api", "svc:orchard-api", "alias"],
+  covers=["review:alias"], note="the spaced variant of a known service is aliased by the automatic form-variant rule")
 a("E-RV-2", "R10", "tks_review_answer", {"index": "<the index of tks_review_next>", "answers": {"TQ": "alias of person:tess-quill", "orchard api": "alias of svc:orchard-api",
                                                     "Pellworth": "new entity, type Team"}},
   expect=["3 answered"], covers=["review:answer"])
 a("E-RV-3", "R10", "tks_entity", {"surface": "Tess Quill"}, expect=["signing key", "2030-03-19"],
   covers=["review:answer"], note="after E-RV-2 the TQ action is Tess Quill's")
-a("E-RV-4", "R10", "tks_review_next", {"kind": "any"}, never=["TQ", "orchard api"], covers=["review:answer"])
+a("E-RV-4", "R10", "tks_review_next", {"kind": "any"}, never=["TQ (", "Pellworth ("], covers=["review:answer"])
 a("E-RV-5", "R10", "tks_undo", {"event_id": "<the TQ alias event from tks_events>"}, expect=["undone"],
   covers=["review:undo", "tla:#9"], note="after the undo tks_review_next lists TQ again and tks_entity Tess Quill no longer shows the action")
 
