@@ -4,7 +4,8 @@
 //! lock, and each call is a complete operation (the engine commits per public operation). A panic inside an operation is caught,
 //! reported as `INTERNAL` (the class only, never the text) and does not poison the handle; the store's transaction is rolled back
 //! when its guard unwinds. Two `Tks` on the same workspace directory in one process share nothing but the file: SQLite serialises
-//! their writes and the second writer may see `WORKSPACE_LOCKED`.
+//! their writes: the second writer waits at the start of its unit of work (the busy timeout, 5 s; D05) and sees `WORKSPACE_LOCKED`
+//! only past it.
 
 use crate::api::Api;
 use crate::error::TksError;

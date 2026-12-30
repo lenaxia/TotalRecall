@@ -239,7 +239,8 @@ impl Tks {
     ) -> Res<Value> {
         let req =
             json!({"text": text, "source": source, "date": date, "doc_id": doc_id, "doc_type": doc_type});
-        self.keyed("poc.ingest_doc", key, &req, |me| {
+        // D05: the manifest's read-modify-write (a new document) under the database write lock, in one unit with the stored key
+        self.keyed_atomic("poc.ingest_doc", key, &req, |me| {
             me.ingest_doc_inner(stored, source, date, doc_id, doc_type)
         })
     }

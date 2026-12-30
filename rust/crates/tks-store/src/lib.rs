@@ -213,4 +213,6 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
 #[cfg(test)]
 mod class_tests;
 #[cfg(test)]
+mod class_wp06;
+#[cfg(test)]
 mod tests;

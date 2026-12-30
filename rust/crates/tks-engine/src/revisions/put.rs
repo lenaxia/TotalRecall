@@ -96,6 +96,23 @@ impl FileUndo {
     }
 }
 
+/// D05 test hook: a function called with the name of a step of a put (`put:manifest_read` once the manifest was read,
+/// `put:before_commit` before the unit commits). The class test of two processes uses it as a barrier; nothing sets it in
+/// production, so a step is one atomic load.
+static STEP_HOOK: std::sync::OnceLock<fn(&str)> = std::sync::OnceLock::new();
+
+/// Install the step hook of [`put_document`] (tests only; the first call wins).
+#[doc(hidden)]
+pub fn set_step_hook(f: fn(&str)) {
+    let _ = STEP_HOOK.set(f);
+}
+
+fn step(point: &str) {
+    if let Some(f) = STEP_HOOK.get() {
+        f(point);
+    }
+}
+
 /// A fault-injection hook for the crash tests (`tks_core::failpoint` style): called at the named points of a put.
 fn fault(point: &str) -> Result<()> {
     tks_core::failpoint::hit(point)
@@ -112,8 +129,33 @@ fn rev_meta(rev: i64, date: &str, sha: &str, rsha: &str) -> Value {
 }
 
 /// Create a document (revision 1) or add revision N+1. One transaction; every file written is restored when anything fails.
-#[allow(clippy::too_many_lines)] // the put of the reference: checks, files, rows, undo, in its order
+///
+/// D05: the whole put is one unit of work, begun BEFORE anything is read (on a read-write store the outermost unit is
+/// `BEGIN IMMEDIATE`, [`tks_store::Store::begin`]): the database rows, the manifest and the passes files are read, changed and
+/// written under the database write lock, so a put in another process waits at its `begin` instead of writing back a manifest it
+/// read before this one changed it, and a failing put's undo (its [`FileUndo`] snapshot, taken under the lock) restores only its
+/// own change. What the backfill of the start recorded is kept when the put itself is refused (it was its own unit before).
 pub fn put_document(store: &dyn Store, ws: &Workspace, a: &PutArgs<'_>) -> Result<PutResult> {
+    store.begin()?;
+    let r = put_locked(store, ws, a);
+    match r {
+        Ok(v) => {
+            store.commit()?;
+            Ok(v)
+        }
+        Err(e) => {
+            // the put's own writes were undone by its inner unit; what remains is the backfill's
+            if store.commit().is_err() {
+                let _ = store.rollback();
+            }
+            Err(e)
+        }
+    }
+}
+
+/// [`put_document`] under the write lock.
+#[allow(clippy::too_many_lines)] // the put of the reference: checks, files, rows, undo, in its order
+fn put_locked(store: &dyn Store, ws: &Workspace, a: &PutArgs<'_>) -> Result<PutResult> {
     let text = normalize_newlines(a.text);
     backfill(store, ws)?;
     let want_id = a.doc_id.filter(|d| !d.is_empty());
@@ -143,6 +185,7 @@ pub fn put_document(store: &dyn Store, ws: &Workspace, a: &PutArgs<'_>) -> Resul
         }
     }
     let mut man = read_manifest(ws);
+    step("put:manifest_read");
     let now = store.now_iso();
     let mut undo = FileUndo::default();
     let (sha, rsha) = (text_sha256(&text), raw_sha256(&text));
@@ -304,6 +347,7 @@ pub fn put_document(store: &dyn Store, ws: &Workspace, a: &PutArgs<'_>) -> Resul
             }
             fault("revision:before_withdraw")?;
             refresh_withdrawn(store, &did, ws)?;
+            step("put:before_commit");
             fault("revision:before_commit")
         };
         match body() {
@@ -434,6 +478,7 @@ fn create(
                 &[json!(did), json!(a.external_key), json!(1), json!(fname), json!(now), json!(now)],
             )?;
             insert_revision(store, &did, 1, text, a.date, now, None)?;
+            step("put:before_commit");
             fault("created:before_commit")
         };
         match body() {

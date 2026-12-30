@@ -35,6 +35,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -71,8 +72,8 @@ def doc_ids_by_key(ws: Path) -> dict:
 
 
 class Mcp:
-    def __init__(self, tks: str, ws: Path, env: dict):
-        self.p = subprocess.Popen([tks, "mcp", "--workspace", str(ws), "--tools", "full"], stdin=subprocess.PIPE,
+    def __init__(self, tks: str, ws: Path, env: dict, extra: tuple = ()):
+        self.p = subprocess.Popen([tks, "mcp", "--workspace", str(ws), "--tools", "full", *extra], stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env)
         self.n = 0
         self.call_raw("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "e2e", "version": "1"}})
@@ -521,6 +522,155 @@ def c_fix_undo_keeps_later_write(ws: Path, tks: str, env: dict, tmp: Path) -> tu
     return ("fail", "; ".join(bad)) if bad else ("pass", u.stdout.strip()[:300])
 
 
+def manifest_db_disagreements(w: Path) -> tuple:
+    """(documents, disagreements) of a workspace: every database document has one manifest entry and the reverse; each entry's
+    revision and listed revisions (number, text hash) are the database's (D05). Counts and ids only."""
+    import sqlite3
+    loc = json.loads((w / "workspace.json").read_text()).get("location", {}).get("path", "tks.db")
+    db = sqlite3.connect(f"file:{w / loc}?mode=ro", uri=True)
+    docs = {d: c for d, c in db.execute("SELECT doc_id, current_revision FROM documents")}
+    revs: dict = {}
+    for d, r, sha in db.execute("SELECT doc_id, revision, text_sha256 FROM document_revisions"):
+        revs.setdefault(d, {})[r] = sha
+    db.close()
+    try:
+        man = json.loads((w / "corpus" / "manifest.json").read_text())
+    except (OSError, ValueError) as e:
+        return len(docs), [f"manifest unreadable: {e}"]
+    bad = [f"{d}: manifest entry without a database row" for d in man if d not in docs]
+    for d, cur in docs.items():
+        e = man.get(d)
+        if not isinstance(e, dict):
+            bad.append(f"{d}: no manifest entry (revision {cur})")
+            continue
+        if int(e.get("revision") or 1) != cur:
+            bad.append(f"{d}: manifest revision {e.get('revision')}, database {cur}")
+        listed = {int(x["revision"]): x.get("text_sha256") for x in e.get("revisions") or [] if isinstance(x, dict)}
+        if listed and listed != revs.get(d, {}):
+            bad.append(f"{d}: manifest revisions {sorted(listed)} differ from the database's {sorted(revs.get(d, {}))}")
+        if not listed and len(revs.get(d, {})) > 1:
+            bad.append(f"{d}: {len(revs[d])} revisions stored, none listed")
+    return len(docs), bad
+
+
+QUARRY_DATES = ("2030-03-15", "2030-03-29", "2030-04-12")
+
+
+class ReaderDuringWrites(threading.Thread):
+    """e2e_reader_during_writes (D14, TLA WalOpen PostValidate / UnitOnRo; E-INV-8): a read-only `tks mcp` started once the
+    database exists asks `tks_recall` "Quarry target date" every 200 ms while the daily runs write. Each answer is kept with the
+    run that was writing then."""
+
+    def __init__(self, tks: str, ws: Path, env: dict):
+        super().__init__(daemon=True)
+        self.tks, self.ws, self.env = tks, ws, env
+        self.stop = threading.Event()
+        self.run_id = "R00"
+        self.answers: list = []   # (run, text)
+
+    @staticmethod
+    def ask(mcp: Mcp) -> str:
+        m = mcp.call_raw("tools/call", {"name": "tks_recall", "arguments": {"question": "Quarry target date"}})
+        r = m.get("result") or {}
+        text = "\n".join(c.get("text", "") for c in r.get("content", []))
+        if "error" in m or r.get("isError"):
+            text = "ERROR " + json.dumps(m.get("error")) + " " + text
+        return text
+
+    def run(self):
+        # the long-lived reader of the test plan, and beside it a short-lived one per round (a fresh read-only open: the open
+        # that uses `immutable=1` whenever no writer is live, which makes the D14 window show more often)
+        mcp = None
+        while not self.stop.is_set():
+            try:
+                loc = json.loads((self.ws / "workspace.json").read_text()).get("location", {}).get("path", "tks.db")
+                ready = (self.ws / loc).exists()
+            except (OSError, ValueError):
+                ready = False
+            if ready:
+                try:
+                    if mcp is None or mcp.p.poll() is not None:
+                        mcp = Mcp(self.tks, self.ws, self.env, ("--read-only",))
+                    self.answers.append((self.run_id, self.ask(mcp)))
+                    fresh = Mcp(self.tks, self.ws, self.env, ("--read-only",))
+                    self.answers.append((self.run_id, self.ask(fresh)))
+                    fresh.close()
+                except (OSError, ValueError, BrokenPipeError, subprocess.TimeoutExpired) as e:
+                    self.answers.append((self.run_id, f"ERROR harness {e!r}"))
+                    mcp = None
+            self.stop.wait(0.2)
+        if mcp is not None and mcp.p.poll() is None:
+            mcp.close()
+
+    def verdict(self) -> tuple:
+        bad, newest, n_ok = [], None, 0
+        for rid, text in self.answers:
+            if text.startswith("ERROR"):
+                if "WORKSPACE_LOCKED" in text or '"retryable": true' in text:
+                    continue          # a retryable busy is allowed
+                bad.append(f"{rid}: error {text[:160]!r}")
+                continue
+            n_ok += 1
+            if text.lower().count("(current)") > 1:
+                bad.append(f"{rid}: two current values")
+            seen = [d for d in QUARRY_DATES if d in text]
+            if seen:
+                top = max(seen)
+                if newest and top < newest:
+                    bad.append(f"{rid}: {top} after {newest} was seen")
+                newest = max(newest or top, top)
+        detail = f"{len(self.answers)} answers ({n_ok} without error) during the runs; newest target date seen {newest}"
+        if n_ok < 20:
+            bad.append("fewer than 20 answers")
+        return ("fail", f"{detail}; {len(bad)} bad: {bad[:4]}") if bad else ("pass", detail)
+
+
+PUT_KINDS = ["meeting", "mail", "ticket", "design", "note"]
+PUT_NAMES = ["Odile Brack", "Fenn Garrow", "Ines Vadde", "Ravi Lund", "Juno Alba", "Pia Selm", "Ola Penn", "Wren Tamsin"]
+
+
+def c_concurrent_puts_manifest(ws: Path, tks: str, env: dict, tmp: Path, rounds: int = 6, width: int = 6) -> tuple:
+    """e2e_concurrent_puts_manifest (D05, TLA IncrementalIngest PutLock): on a copy of the workspace after the last run, `rounds`
+    rounds of `width` `tks agent add` processes started at once (new documents of every kind, and from round 2 on revisions of
+    documents of the round before): every add succeeds, and afterwards every document has its manifest entry and every entry agrees
+    with the database (TEST-PLAN: two adds at once; more of them make the race show on every run of an unfixed build)."""
+    w = tmp / "puts-ws"
+    if w.exists():
+        shutil.rmtree(w)
+    shutil.copytree(ws, w, symlinks=True)
+    env = {**env, "E2E_WORKSPACE": str(w), "TKS_WORKSPACE": str(w)}   # the copy's own config expands to the copy
+    src = tmp / "puts-src"
+    src.mkdir(exist_ok=True)
+    failed, adds = [], 0
+    for r in range(rounds):
+        procs = []
+        for i in range(width):
+            kind = PUT_KINDS[(r + i) % len(PUT_KINDS)]
+            who, other = PUT_NAMES[(r + i) % len(PUT_NAMES)], PUT_NAMES[(r + 3 * i + 1) % len(PUT_NAMES)]
+            revise = r > 0 and i % 2 == 0
+            key = f"e2e-puts/r{r - 1 if revise else r}-{i}"
+            f = src / f"r{r}-{i}.md"
+            f.write_text(f"# Hollin batch {r}-{i}\n\n{who} will send the Hollin {kind} notes to {other} by 2030-05-{10 + r:02d}.\n"
+                         f"Revision {r}: the Hollin {i} queue moves to stage {r + 2}.\n")
+            # one date per add of a round: `add` numbers a new document id per kind and date (`<prefix>-<date>-NN`), and two adds
+            # of one kind and date at once can pick the same number (a separate race, reported as D43; not the manifest's)
+            argv = [tks, "agent", "--workspace", str(w), "add", str(f), "--kind", kind, "--date", f"2030-{4 + i:02d}-{10 + r:02d}",
+                    "--external-key", key, "--json"]
+            procs.append((key, subprocess.Popen(argv, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                                stdin=subprocess.DEVNULL)))
+        for key, p in procs:
+            out, err = p.communicate(timeout=600)
+            adds += 1
+            if p.returncode:
+                failed.append(f"{key}: exit {p.returncode} {err.strip()[-160:]}")
+    n, bad = manifest_db_disagreements(w)
+    shutil.rmtree(w, ignore_errors=True)
+    detail = f"{adds} adds in {rounds} rounds of {width}; {n} documents"
+    if failed or bad:
+        return "fail", f"{detail}; failed adds {failed[:3]}; {len(bad)} disagreements: {bad[:4]}"
+    return "pass", detail
+
+
 def check(a: dict, ctx: dict) -> tuple:
     """-> (verdict pass|fail|manual, detail)"""
     if a["id"] in CUSTOM:
@@ -628,7 +778,16 @@ def main() -> int:
     since_probe = None
     for s in steps:
         by_run.setdefault(s[0], []).append(s)
+    # e2e_reader_during_writes: R01-R08 under a read-only reader (the clock of R08, so no document is in the reader's future)
+    reader_runs = [r["run"] for r in runs if "R01" <= r["run"] <= "R08"]
+    reader = None
+    if reader_runs:
+        last_env = next((e for rid_, _n, _a, e in reversed(steps) if rid_ == reader_runs[-1]), {})
+        reader = ReaderDuringWrites(a.tks, ws, {**os.environ, **last_env})
+        reader.start()
     for rid in sorted(by_run):
+        if reader is not None:
+            reader.run_id = rid
         env = None
         for n, (rid_, name, argv, env_) in enumerate(by_run[rid]):
             env = {**os.environ, **env_}
@@ -666,6 +825,13 @@ def main() -> int:
                     listed[(rid, name.split("-", 1)[1])] = []
             if p.returncode != 0:
                 print(f"{rid} {name}: exit {p.returncode}: {p.stderr.strip()[-200:]}")
+        if reader is not None and rid == reader_runs[-1]:
+            reader.stop.set()
+            reader.join(timeout=120)
+            v, det = reader.verdict()
+            results.append({"run": rid, "id": "e2e_reader_during_writes", "level": "MUST", "verdict": v, "detail": det,
+                            "note": "a read-only reader never answers from two database versions (D14, E-INV-8)"})
+            reader = None
         if rid == "R00":
             continue
         last = rid == runs[-1]["run"]
@@ -698,6 +864,12 @@ def main() -> int:
             v, det = "fail", f"harness error {e!r}"
         results.append({"run": runs[-1]["run"], "id": "e2e_fix_undo_keeps_later_write", "level": "MUST", "verdict": v,
                         "detail": det, "note": "an undo never overwrites a later write (D06)"})
+        try:
+            v, det = c_concurrent_puts_manifest(ws, a.tks, env or dict(os.environ), tmp)
+        except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness
+            v, det = "fail", f"harness error {e!r}"
+        results.append({"run": runs[-1]["run"], "id": "e2e_concurrent_puts_manifest", "level": "MUST", "verdict": v,
+                        "detail": det, "note": "two writers never lose a manifest entry (D05)"})
     try:
         v, det = c_policy_write_keeps_every_key(a.tks, env or dict(os.environ), tmp)
     except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness

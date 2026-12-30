@@ -45,12 +45,12 @@ CacheCoherence	m_postcheck_only	PostCheck=FALSE	-	-	ok
 CacheCoherence	m_counters	KeyHasCounters=FALSE	INVARIANT	FreshAnswers	violate
 CacheCoherence	asis_lv1	SeedSkipsNoOp=FALSE	PROPERTY	NoOpKeepsKey	violate
 WalOpen	asis_rc38	ReopenCheck=FALSE,PostValidate=FALSE	INVARIANT	NoTornRead	violate
-WalOpen	asis_postvalidate	PostValidate=FALSE	INVARIANT	NoTornRead	violate
-WalOpen	asis_postvalidate_fresh	PostValidate=FALSE	INVARIANT	FreshRead	violate
+WalOpen	m_postvalidate	PostValidate=FALSE	INVARIANT	NoTornRead	violate
+WalOpen	m_postvalidate_fresh	PostValidate=FALSE	INVARIANT	FreshRead	violate
 WalOpen	m_inode	CheckInode=FALSE	INVARIANT	FreshRead	violate
-WalOpen	asis_unit	UnitOnRo=FALSE	INVARIANT	UnitConsistent	violate
+WalOpen	m_unit	UnitOnRo=FALSE	INVARIANT	UnitConsistent	violate
 WalOpen	m_reopen	ReopenCheck=FALSE	INVARIANT	FreshRead	violate
-IncrementalIngest	asis_putlock	PutLock=FALSE	INVARIANT	FilesAgree	violate
+IncrementalIngest	m_putlock	PutLock=FALSE	INVARIANT	FilesAgree	violate
 IncrementalIngest	m_archorder	ArchiveBeforeManifest=FALSE	INVARIANT	FilesAgree	violate
 IncrementalIngest	m_fileundo	FileUndo=FALSE	INVARIANT	FilesAgree	violate
 IncrementalIngest	m_fileundo_ghost	FileUndo=FALSE	INVARIANT	NoGhostRevision	violate

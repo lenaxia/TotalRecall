@@ -155,7 +155,7 @@ Model: 2 documents, 2 writer processes, 3 put attempts, 2 disruptions.
 |---|---|---|
 | crash at every step of a put | `Crash`, then `Open` (heal) | `FilesAgree` (mutants `m_heal`, `m_archorder`: the archive must exist before the manifest names it) |
 | disk full on any file write | `IOError` (undo of the files) | `FilesAgree`, `NoGhostRevision` (mutants `m_fileundo`, `m_fileundo_ghost`) |
-| two puts at once (same or different documents) | interleaved `Start`, `WriteMan`, `Commit` | `FilesAgree` (mutant `asis_putlock`: the manifest is read-modify-written by each put; without a writer lock one put's entry is lost) |
+| two puts at once (same or different documents) | interleaved `Start`, `WriteMan`, `Commit` | `FilesAgree` (mutant `m_putlock`, `asis_putlock` until WP06/D05: the manifest is read-modify-written by each put; without a writer lock one put's entry is lost) |
 | a revision row that exists already | `Commit` conflict, files restored | `FilesAgree` |
 | a put sent again after its answer was lost | `Resend` | `NoDuplicateRevision` (mutant `m_sametext`) |
 | a reader during a put | `CatRead` between `WriteMan` and `Commit` | `CatalogConsistent` (mutant `asis_catalog`: a catalogue read from the manifest file shows the revision early) |
@@ -268,10 +268,10 @@ Model: 2 pages, versions up to 3, one restore.
 
 | failure mode | action | property |
 |---|---|---|
-| a writer starts after an immutable open | `WStart`, `WCheckpoint` during a statement | `NoTornRead` (`asis_rc38`: no check at all; `asis_postvalidate`: the check before the statement alone leaves the window in which a writer starts and checkpoints during the statement) |
-| the same, freshness | as above | `FreshRead` (`asis_postvalidate_fresh`) |
+| a writer starts after an immutable open | `WStart`, `WCheckpoint` during a statement | `NoTornRead` (`asis_rc38`: no check at all; `m_postvalidate`, `asis_postvalidate` until WP06/D14: the check before the statement alone leaves the window in which a writer starts and checkpoints during the statement) |
+| the same, freshness | as above | `FreshRead` (`m_postvalidate_fresh`, `asis_postvalidate_fresh` until WP06/D14) |
 | a restore with the same size and time | `Restore` | `FreshRead` (mutant `m_inode`; `m_reopen`: a plain read-only connection keeps reading the replaced file without the check) |
-| a unit of work across a writer's checkpoint | `UnitBegin`, statements, `WCheckpoint` | `UnitConsistent` (`asis_unit`) |
+| a unit of work across a writer's checkpoint | `UnitBegin`, statements, `WCheckpoint` | `UnitConsistent` (`m_unit`, `asis_unit` until WP06/D14) |
 
 ## 8. UndoComposition: multi-file undo of the daily's fixes
 

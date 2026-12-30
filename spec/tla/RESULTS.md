@@ -96,10 +96,10 @@ that stops at a violation: up to the counterexample). `verdict`: PASS when TLC's
 |---|---|---|---|---|---|---|
 | `WalOpen.cfg` | (base: every guard on) | ok | PASS | 82150 | 02s | no error |
 | `WalOpen_asis_rc38.cfg` | ReopenCheck=FALSE,PostValidate=FALSE | violate:NoTornRead | PASS | 309 | 00s | Invariant NoTornRead is violated. |
-| `WalOpen_asis_postvalidate.cfg` | PostValidate=FALSE | violate:NoTornRead | PASS | 604 | 00s | Invariant NoTornRead is violated. |
-| `WalOpen_asis_postvalidate_fresh.cfg` | PostValidate=FALSE | violate:FreshRead | PASS | 637 | 00s | Invariant FreshRead is violated. |
+| `WalOpen_m_postvalidate.cfg` | PostValidate=FALSE | violate:NoTornRead | PASS | 612 | 00s | Invariant NoTornRead is violated. |
+| `WalOpen_m_postvalidate_fresh.cfg` | PostValidate=FALSE | violate:FreshRead | PASS | 625 | 00s | Invariant FreshRead is violated. |
 | `WalOpen_m_inode.cfg` | CheckInode=FALSE | violate:FreshRead | PASS | 593 | 00s | Invariant FreshRead is violated. |
-| `WalOpen_asis_unit.cfg` | UnitOnRo=FALSE | violate:UnitConsistent | PASS | 675 | 00s | Invariant UnitConsistent is violated. |
+| `WalOpen_m_unit.cfg` | UnitOnRo=FALSE | violate:UnitConsistent | PASS | 711 | 00s | Invariant UnitConsistent is violated. |
 | `WalOpen_m_reopen.cfg` | ReopenCheck=FALSE | violate:FreshRead | PASS | 1685 | 00s | Invariant FreshRead is violated. |
 
 ## IncrementalIngest
@@ -107,7 +107,7 @@ that stops at a violation: up to the counterexample). `verdict`: PASS when TLC's
 | config | changes | expect | verdict | states | time | TLC says |
 |---|---|---|---|---|---|---|
 | `IncrementalIngest.cfg` | (base: every guard on) | ok | PASS | 1118291 | 21s | no error |
-| `IncrementalIngest_asis_putlock.cfg` | PutLock=FALSE | violate:FilesAgree | PASS | 4520 | 00s | Invariant FilesAgree is violated. |
+| `IncrementalIngest_m_putlock.cfg` | PutLock=FALSE | violate:FilesAgree | PASS | 4558 | 00s | Invariant FilesAgree is violated. |
 | `IncrementalIngest_m_archorder.cfg` | ArchiveBeforeManifest=FALSE | violate:FilesAgree | PASS | 67 | 00s | Invariant FilesAgree is violated. |
 | `IncrementalIngest_m_fileundo.cfg` | FileUndo=FALSE | violate:FilesAgree | PASS | 83 | 00s | Invariant FilesAgree is violated. |
 | `IncrementalIngest_m_fileundo_ghost.cfg` | FileUndo=FALSE | violate:NoGhostRevision | PASS | 849 | 00s | Invariant NoGhostRevision is violated. |

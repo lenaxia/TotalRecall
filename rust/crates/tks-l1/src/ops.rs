@@ -1743,7 +1743,9 @@ fn documents_put(c: &mut Ctx<'_>) -> Res<Value> {
     let cfg = c.cfg.chunk_config();
     let key = c.key().map(str::to_string);
     let req = req_without_key(c.a);
-    let r = keyed_core(c.tks, "documents.put", key.as_deref(), &req, |me| {
+    // D05: one unit of work from the first read (backfill, the prior manifest entry) to the merged manifest entry and the stored key:
+    // under the database write lock ([`tks_store::Store::begin`]), so a put in another process cannot interleave
+    let r = keyed_core_atomic(c.tks, "documents.put", key.as_deref(), &req, true, |me| {
         let store: &dyn tks_store::Store = &me.store;
         tks_engine::revisions::backfill(store, &me.ws)?;
         let prior_row = match tks_engine::revisions::doc_by_key(store, &ek)? {
@@ -1976,7 +1978,8 @@ fn documents_flag(c: &mut Ctx<'_>) -> Res<Value> {
     let doc_id = c.req_text("doc_id")?.to_string();
     let key = c.key().map(str::to_string);
     let req = req_without_key(c.a);
-    let r = keyed_core(c.tks, "documents.flag", key.as_deref(), &req, |me| {
+    // D05: the manifest's read-modify-write and the stored key in one unit of work, under the database write lock
+    let r = keyed_core_atomic(c.tks, "documents.flag", key.as_deref(), &req, true, |me| {
         let mut man = tks_engine::revisions::read_manifest(&me.ws);
         let Some(Value::Object(mut meta)) = man.get(&doc_id).cloned() else {
             let mut e = tks_core::Error::new(ErrorCode::NotFound, "no such document");

@@ -54,12 +54,12 @@ CacheCoherence	cfg/CacheCoherence_m_postcheck_only.cfg	ok
 CacheCoherence	cfg/CacheCoherence_m_counters.cfg	violate:FreshAnswers
 CacheCoherence	cfg/CacheCoherence_asis_lv1.cfg	violate:NoOpKeepsKey
 WalOpen	cfg/WalOpen_asis_rc38.cfg	violate:NoTornRead
-WalOpen	cfg/WalOpen_asis_postvalidate.cfg	violate:NoTornRead
-WalOpen	cfg/WalOpen_asis_postvalidate_fresh.cfg	violate:FreshRead
+WalOpen	cfg/WalOpen_m_postvalidate.cfg	violate:NoTornRead
+WalOpen	cfg/WalOpen_m_postvalidate_fresh.cfg	violate:FreshRead
 WalOpen	cfg/WalOpen_m_inode.cfg	violate:FreshRead
-WalOpen	cfg/WalOpen_asis_unit.cfg	violate:UnitConsistent
+WalOpen	cfg/WalOpen_m_unit.cfg	violate:UnitConsistent
 WalOpen	cfg/WalOpen_m_reopen.cfg	violate:FreshRead
-IncrementalIngest	cfg/IncrementalIngest_asis_putlock.cfg	violate:FilesAgree
+IncrementalIngest	cfg/IncrementalIngest_m_putlock.cfg	violate:FilesAgree
 IncrementalIngest	cfg/IncrementalIngest_m_archorder.cfg	violate:FilesAgree
 IncrementalIngest	cfg/IncrementalIngest_m_fileundo.cfg	violate:FilesAgree
 IncrementalIngest	cfg/IncrementalIngest_m_fileundo_ghost.cfg	violate:NoGhostRevision

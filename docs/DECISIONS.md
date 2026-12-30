@@ -56,3 +56,15 @@ A few rules shape the public interfaces and are worth knowing before changing th
   `class_policies_round_trip_keeps_every_key`, `class_policy_values_of_the_wrong_type_are_refused`,
   `class_policy_values_of_the_wrong_type_are_refused_by_every_reader`, `class_init_policies_keeps_every_key_and_refuses_a_wrong_type`,
   `class_precheck_undo_reports_kept_rows`; e2e `e2e_policy_write_keeps_every_key`; schema `spec/schemas/config/policies.schema.json`.
+- **A writer holds the database write lock for its whole unit; a read-only reader answers from one version.** On a read-write
+  connection the outermost unit of work is `BEGIN IMMEDIATE`, so the files a unit reads, changes and writes (the corpus manifest, the
+  passes files) are read and written under the database write lock; `put_document`, `documents.put`, `documents.flag` and
+  `poc.ingest_doc` are each one unit from their first read to their stored key, and a second writer waits at its `begin` (the busy
+  timeout) instead of writing back a manifest it read before; a backfill (`documents.get`, a seed) that finds an unrecorded manifest
+  entry reads the manifest and the database again under the lock before it records anything (D05). A read-only store checks an `immutable=1` statement again
+  after it ran and runs it again on a fresh connection when the files changed under it (at most 3 times, then a retryable
+  `WORKSPACE_LOCKED`); its units of work run on a `mode=ro` connection (one snapshot), or, where that cannot be opened, validate at
+  commit (D14). Class tests `class_two_processes_put_documents_and_both_entries_survive`,
+  `class_read_only_reader_never_returns_a_torn_result`, `class_read_only_store_unit_runs_on_a_mode_ro_connection`; TLA+
+  `IncrementalIngest` `m_putlock`, `WalOpen` `m_postvalidate`, `m_postvalidate_fresh`, `m_unit`; e2e
+  `e2e_concurrent_puts_manifest`, `e2e_reader_during_writes`.

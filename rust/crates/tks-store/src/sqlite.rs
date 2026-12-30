@@ -40,6 +40,9 @@ pub struct SqliteStore {
     path: String,
     read_only: bool,
     depth: Cell<u32>,
+    /// D14: the open unit of work of a read-only store runs on the `immutable=1` connection (a `mode=ro` one could not be opened):
+    /// its commit checks that the database did not change under it ([`Store::commit`])
+    unit_validate: Cell<bool>,
     /// `total_changes` of the connection when the outermost unit of work began ([`Store::unit_written`])
     unit_base: Cell<Option<u64>>,
     /// savepoint numbering (`tks_sp<n>`)
@@ -50,6 +53,35 @@ pub struct SqliteStore {
     clock: RefCell<Option<ClockCell>>,
     /// the workspace actor (`TKS_ACTOR`): who the registry events of this connection are recorded for; `None` = `local`
     actor: RefCell<Option<String>>,
+}
+
+thread_local! {
+    /// D14 test hook: called with the number of rows a statement of this thread has returned so far, after each row
+    /// ([`set_row_step_hook`]). Nothing sets it in production.
+    static ROW_STEP: Cell<Option<fn(usize)>> = const { Cell::new(None) };
+}
+
+/// Install (or clear) this thread's row-step hook of [`Store::query`] and [`Store::rows_digest`] (tests only): the class test of
+/// the read-only reader commits and checkpoints a writer between two rows of one statement through it.
+#[cfg(test)]
+pub fn set_row_step_hook(f: Option<fn(usize)>) {
+    ROW_STEP.with(|h| h.set(f));
+}
+
+fn row_step(n: usize) {
+    if let Some(f) = ROW_STEP.with(Cell::get) {
+        f(n);
+    }
+}
+
+/// How many times [`SqliteStore::read_validated`] runs a statement again after the database changed under it.
+const READ_RETRIES: u32 = 3;
+
+/// The retryable answer of a read the database kept changing under (D14): `WORKSPACE_LOCKED`, retry after 1 s.
+fn changed_under_read(what: &str) -> Error {
+    let mut e = Error::new(ErrorCode::WorkspaceLocked, format!("{what}; retry"));
+    e.retry_after_seconds = Some(1);
+    e
 }
 
 static SERIAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
@@ -117,10 +149,11 @@ fn uri_of(path: &Path) -> String {
 /// (everything is in the main file): `mode=ro` alone would CREATE empty `-wal` / `-shm` files next to it, so it is opened with
 /// `immutable=1` too. With a non-empty `-wal` or an existing `-shm` / `-journal` (a live or crashed writer) only `mode=ro` is used,
 /// so the pending WAL frames are read; SQLite then updates the shared-memory index `-shm` but never the main file or the `-wal`.
-fn readonly_uri(path: &Path) -> String {
+fn readonly_uri(path: &Path, snapshot: bool) -> String {
     let abs = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     let side = |suffix: &str| std::path::PathBuf::from(format!("{}{suffix}", abs.to_string_lossy()));
-    let live = std::fs::metadata(side("-wal")).is_ok_and(|m| m.len() > 0)
+    let live = snapshot
+        || std::fs::metadata(side("-wal")).is_ok_and(|m| m.len() > 0)
         || side("-shm").exists()
         || side("-journal").exists();
     format!(
@@ -156,6 +189,24 @@ fn file_state(p: &Path) -> Option<(u64, u64, u64, i128)> {
     ))
 }
 
+/// How long after its last modification a file's state is taken for [`RoOpen::stale`] (D14). The kernel stamps `mtime` from a
+/// coarse clock (one tick is 1-10 ms), so a writer that checkpoints into the file in the same tick as the state was taken leaves
+/// it with the same length and `mtime`, and the change would go unseen.
+const MTIME_SETTLE: std::time::Duration = std::time::Duration::from_millis(20);
+
+/// Wait until the file's `mtime` is at least [`MTIME_SETTLE`] old, so any later write gives it another `mtime`. Waits only right
+/// after a writer finished (at most 20 ms).
+fn settle_mtime(p: &Path) {
+    let Ok(m) = std::fs::metadata(p).and_then(|m| m.modified()) else {
+        return;
+    };
+    if let Ok(age) = std::time::SystemTime::now().duration_since(m)
+        && let Some(rest) = MTIME_SETTLE.checked_sub(age)
+    {
+        std::thread::sleep(rest);
+    }
+}
+
 fn side_live(p: &Path) -> bool {
     let side = |suffix: &str| std::path::PathBuf::from(format!("{}{suffix}", p.to_string_lossy()));
     std::fs::metadata(side("-wal")).is_ok_and(|m| m.len() > 0)
@@ -176,14 +227,19 @@ impl RoOpen {
     }
 }
 
-fn open_read_only_connection(p: &Path) -> Result<(Connection, RoOpen)> {
+/// A read-only connection to `p` ([`readonly_uri`]); `snapshot`: `mode=ro` without `immutable=1` even for a cleanly closed file
+/// (a unit of work needs SQLite's own snapshot; the `-shm` index it creates is the cost), an error when that cannot be opened.
+fn open_read_only_connection(p: &Path, snapshot: bool) -> Result<(Connection, RoOpen)> {
     if !p.exists() {
         return Err(Error::new(ErrorCode::NotFound, "no such database"));
     }
     let abs = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
-    let main = file_state(&abs);
-    let uri = readonly_uri(p);
+    let uri = readonly_uri(p, snapshot);
     let immutable = uri.ends_with("immutable=1");
+    if immutable {
+        settle_mtime(&abs);
+    }
+    let main = file_state(&abs);
     let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI;
     let conn = Connection::open_with_flags(uri, flags).map_err(|e| db_err(&e))?;
     conn.query_row("SELECT 1 FROM sqlite_master LIMIT 1", [], |_| Ok(()))
@@ -244,13 +300,14 @@ impl SqliteStore {
                 if !p.exists() {
                     return Err(Error::new(ErrorCode::NotFound, "no such database"));
                 }
-                let (conn, ro) = open_read_only_connection(p)?;
+                let (conn, ro) = open_read_only_connection(p, false)?;
                 let st = Self {
                     conn: RefCell::new(conn),
                     ro: RefCell::new(Some(ro)),
                     path: shown,
                     read_only: true,
                     depth: Cell::new(0),
+                    unit_validate: Cell::new(false),
                     unit_base: Cell::new(None),
                     sp_seq: Cell::new(0),
                     logs: RefCell::new(Vec::new()),
@@ -269,6 +326,7 @@ impl SqliteStore {
                     path: shown,
                     read_only: false,
                     depth: Cell::new(0),
+                    unit_validate: Cell::new(false),
                     unit_base: Cell::new(None),
                     sp_seq: Cell::new(0),
                     logs: RefCell::new(Vec::new()),
@@ -298,6 +356,7 @@ impl SqliteStore {
             path: p.to_string_lossy().into_owned(),
             read_only: false,
             depth: Cell::new(0),
+            unit_validate: Cell::new(false),
             unit_base: Cell::new(None),
             sp_seq: Cell::new(0),
             logs: RefCell::new(Vec::new()),
@@ -388,58 +447,60 @@ impl Store for SqliteStore {
     }
 
     fn query(&self, sql: &str, params: &[Value]) -> Result<Vec<Row>> {
-        self.refresh_reader()?;
-        let conn = self.conn.borrow();
-        let mut stmt = conn.prepare_cached(sql).map_err(|e| db_err(&e))?;
-        let names: Vec<String> = stmt.column_names().iter().map(|s| (*s).to_string()).collect();
-        let mut rows = stmt
-            .query(params_from_iter(params.iter().map(to_sql)))
-            .map_err(|e| db_err(&e))?;
-        let mut out = Vec::new();
-        while let Some(r) = rows.next().map_err(|e| db_err(&e))? {
-            let mut m = Row::with_capacity(names.len());
-            for (i, n) in names.iter().enumerate() {
-                m.insert(n.clone(), from_ref(r.get_ref(i).map_err(|e| db_err(&e))?));
+        self.read_validated(|conn| {
+            let mut stmt = conn.prepare_cached(sql)?;
+            let names: Vec<String> = stmt.column_names().iter().map(|s| (*s).to_string()).collect();
+            let mut rows = stmt.query(params_from_iter(params.iter().map(to_sql)))?;
+            let mut out = Vec::new();
+            while let Some(r) = rows.next()? {
+                let mut m = Row::with_capacity(names.len());
+                for (i, n) in names.iter().enumerate() {
+                    m.insert(n.clone(), from_ref(r.get_ref(i)?));
+                }
+                out.push(m);
+                row_step(out.len());
             }
-            out.push(m);
-        }
-        Ok(out)
+            Ok(out)
+        })
     }
 
     /// ST-1: every value hashed where SQLite holds it (no row map is built): a table of 14,000 commitments in about 15 ms.
     fn rows_digest(&self, sql: &str) -> Result<String> {
-        self.refresh_reader()?;
-        let conn = self.conn.borrow();
-        let mut stmt = conn.prepare_cached(sql).map_err(|e| db_err(&e))?;
-        let n = stmt.column_count();
-        let mut rows = stmt.query([]).map_err(|e| db_err(&e))?;
-        let mut acc = crate::RowsDigest::default();
-        while let Some(r) = rows.next().map_err(|e| db_err(&e))? {
-            let mut row = crate::RowsDigest::row();
-            for i in 0..n {
-                match r.get_ref(i).map_err(|e| db_err(&e))? {
-                    ValueRef::Null => row.put(b"n"),
-                    ValueRef::Integer(x) => {
-                        row.put(b"i");
-                        row.put(&x.to_le_bytes());
-                    }
-                    ValueRef::Real(x) => {
-                        row.put(b"r");
-                        row.put(&x.to_bits().to_le_bytes());
-                    }
-                    ValueRef::Text(t) => {
-                        row.put(b"t");
-                        row.put(t);
-                    }
-                    ValueRef::Blob(b) => {
-                        row.put(b"b");
-                        row.put(b);
+        self.read_validated(|conn| {
+            let mut stmt = conn.prepare_cached(sql)?;
+            let n = stmt.column_count();
+            let mut rows = stmt.query([])?;
+            let mut acc = crate::RowsDigest::default();
+            let mut seen = 0usize;
+            while let Some(r) = rows.next()? {
+                let mut row = crate::RowsDigest::row();
+                for i in 0..n {
+                    match r.get_ref(i)? {
+                        ValueRef::Null => row.put(b"n"),
+                        ValueRef::Integer(x) => {
+                            row.put(b"i");
+                            row.put(&x.to_le_bytes());
+                        }
+                        ValueRef::Real(x) => {
+                            row.put(b"r");
+                            row.put(&x.to_bits().to_le_bytes());
+                        }
+                        ValueRef::Text(t) => {
+                            row.put(b"t");
+                            row.put(t);
+                        }
+                        ValueRef::Blob(b) => {
+                            row.put(b"b");
+                            row.put(b);
+                        }
                     }
                 }
+                acc.add(&row);
+                seen += 1;
+                row_step(seen);
             }
-            acc.add(&row);
-        }
-        Ok(acc.hex())
+            Ok(acc.hex())
+        })
     }
 
     fn execute(&self, sql: &str, params: &[Value]) -> Result<usize> {
@@ -473,12 +534,25 @@ impl Store for SqliteStore {
     fn begin(&self) -> Result<()> {
         // One atomic unit of work (D90): the outermost unit is an explicit BEGIN, a nested one is a savepoint, so a caller may
         // catch the error of an inner unit and go on with the outer one.
+        //
+        // D05: on a read-write connection the outermost unit is `BEGIN IMMEDIATE`: it takes the database write lock before its
+        // first read, so the files a unit reads, changes and writes (the manifest, the passes files) are read and written under that
+        // lock, and a second writer waits at its own `begin` (the busy timeout) instead of working from what it read before.
+        // D14: on a read-only store the unit runs on a `mode=ro` connection (one snapshot for all its statements); when that cannot
+        // be opened, on the immutable one, and its commit checks that nothing changed.
         let d = self.depth.get();
         if d == 0 {
             self.refresh_reader()?;
+            if self.read_only {
+                self.unit_on_snapshot();
+            }
             self.conn
                 .borrow()
-                .execute_batch("BEGIN")
+                .execute_batch(if self.read_only {
+                    "BEGIN"
+                } else {
+                    "BEGIN IMMEDIATE"
+                })
                 .map_err(|e| db_err(&e))?;
             self.unit_base.set(Some(self.conn.borrow().total_changes()));
         } else {
@@ -502,7 +576,18 @@ impl Store for SqliteStore {
         self.depth.set(d - 1);
         if d == 1 {
             self.unit_base.set(None);
-            self.conn.borrow().execute_batch("COMMIT").map_err(|e| db_err(&e))
+            let changed =
+                self.unit_validate.replace(false) && self.ro.borrow().as_ref().is_some_and(RoOpen::stale);
+            self.conn
+                .borrow()
+                .execute_batch("COMMIT")
+                .map_err(|e| db_err(&e))?;
+            if changed {
+                return Err(changed_under_read(
+                    "the database changed during a read-only unit of work",
+                ));
+            }
+            Ok(())
         } else {
             self.conn
                 .borrow()
@@ -527,6 +612,7 @@ impl Store for SqliteStore {
         self.depth.set(d - 1);
         let r = if d == 1 {
             self.unit_base.set(None);
+            self.unit_validate.set(false);
             self.conn.borrow().execute_batch("ROLLBACK")
         } else {
             let n = d - 1;
@@ -577,32 +663,73 @@ impl SqliteStore {
         if !stale {
             return Ok(());
         }
+        self.reopen_reader(false)
+    }
+
+    /// Open the read-only connection again (`snapshot`: as `mode=ro`, see [`open_read_only_connection`]).
+    fn reopen_reader(&self, snapshot: bool) -> Result<()> {
         let path = self
             .ro
             .borrow()
             .as_ref()
             .map(|r| r.path.clone())
             .unwrap_or_default();
-        let (conn, mut ro) = open_read_only_connection(&path)?;
+        let (conn, mut ro) = open_read_only_connection(&path, snapshot)?;
         ro.generation = self.ro.borrow().as_ref().map_or(0, |r| r.generation) + 1;
         *self.conn.borrow_mut() = conn;
         *self.ro.borrow_mut() = Some(ro);
         Ok(())
     }
 
+    /// D14: the outermost unit of a read-only store reads one snapshot. An `immutable=1` connection has none (it takes no lock and
+    /// never looks at a writer's `-wal`), so the unit moves to a `mode=ro` connection; when that cannot be opened (no `-shm` can be
+    /// created next to the file, e.g. a read-only directory) it stays where it is and [`Store::commit`] validates.
+    fn unit_on_snapshot(&self) {
+        let immutable = self.ro.borrow().as_ref().is_some_and(|r| r.immutable);
+        if immutable && self.reopen_reader(true).is_err() {
+            self.unit_validate.set(true);
+        }
+    }
+
+    /// D14: one read statement (`f`) whose result is of one database version. On an `immutable=1` connection outside a unit, a
+    /// writer that starts and checkpoints while the statement runs gives it pages of two versions (stale rows, or `database disk
+    /// image is malformed`), so after the statement the files are checked again ([`RoOpen::stale`]): when they changed or the
+    /// statement failed as corrupt, the result is discarded and the statement runs again on a connection opened again, at most
+    /// [`READ_RETRIES`] times; then a retryable `WORKSPACE_LOCKED`. Other connections answer as they are (SQLite's own snapshot).
+    fn read_validated<T>(&self, mut f: impl FnMut(&Connection) -> rusqlite::Result<T>) -> Result<T> {
+        let mut attempt = 0;
+        loop {
+            self.refresh_reader()?;
+            let r = f(&self.conn.borrow());
+            let checked = self.read_only
+                && self.depth.get() == 0
+                && self.ro.borrow().as_ref().is_some_and(|o| o.immutable);
+            if !checked {
+                return r.map_err(|e| db_err(&e));
+            }
+            let corrupt = matches!(&r, Err(rusqlite::Error::SqliteFailure(e, _))
+                if matches!(e.code, rusqlite::ErrorCode::DatabaseCorrupt | rusqlite::ErrorCode::NotADatabase));
+            let stale = self.ro.borrow().as_ref().is_some_and(RoOpen::stale);
+            if !stale && !corrupt {
+                return r.map_err(|e| db_err(&e));
+            }
+            if attempt == READ_RETRIES {
+                return Err(changed_under_read(
+                    "the database changed during every attempt of a read",
+                ));
+            }
+            attempt += 1;
+            if !stale {
+                self.reopen_reader(false)?;
+            }
+        }
+    }
+
     /// The outermost unit of work as `BEGIN IMMEDIATE`: the write lock is taken at once, waiting out the busy timeout when another
     /// connection holds it (a plain `BEGIN` that read first and then writes fails at once with `SQLITE_BUSY`).
     fn begin_immediate(&self) -> Result<()> {
-        if self.depth.get() != 0 {
-            return self.begin();
-        }
-        self.conn
-            .borrow()
-            .execute_batch("BEGIN IMMEDIATE")
-            .map_err(|e| db_err(&e))?;
-        self.depth.set(1);
-        self.logs.borrow_mut().push(BTreeMap::new());
-        Ok(())
+        // every outermost unit of a read-write connection is `BEGIN IMMEDIATE` now (D05, [`Store::begin`])
+        self.begin()
     }
 
     /// Use `clock` (epoch seconds) for every `created_at` / `decided_at` this store writes: the workspace clock. Metadata only.

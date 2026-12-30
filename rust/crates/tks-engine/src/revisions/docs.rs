@@ -207,12 +207,58 @@ pub fn backfill(store: &dyn Store, ws: &Workspace) -> Result<BackfillCounts> {
 }
 
 /// [`backfill`] of a corpus directory (what `seed` calls: it knows the corpus, not the workspace).
-#[allow(clippy::too_many_lines)] // one pass over the manifest, as `backfill` of the reference
+///
+/// D05: the manifest and the database are read again under the database write lock before anything is recorded. A put in another
+/// process writes its manifest entry inside its unit, before it commits its rows: a backfill that read that entry outside the lock
+/// would record the document a second time once the put commits (`UNIQUE constraint failed: documents.external_key`). So a call
+/// outside a unit looks first, without the lock, whether any entry needs recording; only then it does the work in one unit.
 pub fn backfill_in(store: &dyn Store, corpus: &Path) -> Result<BackfillCounts> {
-    let mut out = BackfillCounts::default();
     if store.is_read_only() || !store.has_table("documents")? {
-        return Ok(out);
+        return Ok(BackfillCounts::default());
     }
+    if store.in_write_unit() {
+        return backfill_locked(store, corpus);
+    }
+    if !backfill_needed(store, corpus)? {
+        return Ok(BackfillCounts::default());
+    }
+    in_transaction(store, || backfill_locked(store, corpus))
+}
+
+/// Whether some manifest entry names a file and a revision the database does not hold yet (what [`backfill_locked`] looks at).
+fn backfill_needed(store: &dyn Store, corpus: &Path) -> Result<bool> {
+    let man = read_manifest_in(corpus);
+    if man.is_empty() {
+        return Ok(false);
+    }
+    let cur: std::collections::BTreeMap<String, i64> = store
+        .query(
+            "SELECT doc_id, current_revision FROM documents ORDER BY doc_id",
+            &[],
+        )?
+        .iter()
+        .filter_map(|r| Some((row_str(r, "doc_id")?.to_string(), row_i64(r, "current_revision")?)))
+        .collect_btree();
+    let max: std::collections::BTreeMap<String, i64> = store
+        .query(
+            "SELECT doc_id, MAX(revision) AS m FROM document_revisions GROUP BY doc_id ORDER BY doc_id",
+            &[],
+        )?
+        .iter()
+        .filter_map(|r| Some((row_str(r, "doc_id")?.to_string(), row_i64(r, "m")?)))
+        .collect_btree();
+    Ok(man.iter().any(|(d, meta)| {
+        meta.get("file").and_then(Value::as_str).is_some() && {
+            let want = meta_revision(meta);
+            !(cur.get(d).is_some_and(|c| *c >= want) && max.get(d).copied().unwrap_or(0) >= want)
+        }
+    }))
+}
+
+/// [`backfill_in`] under the write lock.
+#[allow(clippy::too_many_lines)] // one pass over the manifest, as `backfill` of the reference
+fn backfill_locked(store: &dyn Store, corpus: &Path) -> Result<BackfillCounts> {
+    let mut out = BackfillCounts::default();
     let man = read_manifest_in(corpus);
     if man.is_empty() {
         return Ok(out);

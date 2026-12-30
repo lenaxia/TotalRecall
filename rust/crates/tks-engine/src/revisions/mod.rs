@@ -64,4 +64,6 @@ pub const POINTER: &str = "revision.json";
 pub const ROW_KINDS: [&str; 3] = ["fact", "staged", "commitment"];
 
 #[cfg(test)]
+mod class_wp06;
+#[cfg(test)]
 mod tests;
