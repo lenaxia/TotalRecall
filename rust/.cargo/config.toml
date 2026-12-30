@@ -8,9 +8,3 @@
 # dirty pages each spill write waited in the kernel's writeback throttle (balance_dirty_pages): 1.3 s of CPU took 12-28 s. The
 # databases are tens of MB, so an in-memory sort costs at most that much memory.
 LIBSQLITE3_FLAGS = "-DSQLITE_TEMP_STORE=2 -USQLITE_ENABLE_FTS3 -USQLITE_ENABLE_FTS3_PARENTHESIS -USQLITE_ENABLE_FTS5 -USQLITE_ENABLE_RTREE -USQLITE_ENABLE_DBSTAT_VTAB -USQLITE_ENABLE_LOAD_EXTENSION -DSQLITE_OMIT_LOAD_EXTENSION -USQLITE_SOUNDEX"
-
-# DI-1 (debuginfo, 2026-12-30): compress the line tables of linked debug binaries (zlib, read by std's backtrace symbolizer). Each
-# test binary carries its own copy of the workspace's line tables; compressed, a debug test build of tks-recall + tks-asks + tks-cli
-# is 2.3 GB instead of 3.0 GB. No effect on release / dist (strip = true removes the sections). GNU ld, lld and mold all take it.
-[target.'cfg(target_os = "linux")']
-rustflags = ["-C", "link-arg=-Wl,--compress-debug-sections=zlib"]

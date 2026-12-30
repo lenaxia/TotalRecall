@@ -120,9 +120,9 @@ must_use_candidate = "allow"
 
 # Debug builds (dev, and test, which inherits dev): line tables only, so a panic or backtrace still names file:line, without the
 # full debuginfo that made `cargo test --workspace` 29 GB of target/debug and filled a 30 GB disk. Dependencies carry none at all.
-# split-debuginfo = "unpacked" leaves the DWARF in the object files instead of copying it into each of the ~50 test binaries, tests
-# skip the incremental cache (1.1 GB, rebuilt per test binary anyway), and .cargo/config.toml has the linker compress what remains.
-# Measured (DI-1, 2026-12-30, `cargo test --no-run -p tks-recall -p tks-asks -p tks-cli`): 11 GB -> 2.3 GB; whole workspace 3.3 GB.
+# split-debuginfo = "unpacked" leaves the DWARF in the object files instead of copying it into each of the ~50 test binaries, and
+# tests skip the incremental cache (1.1 GB, rebuilt per test binary anyway; dev builds and clippy stay incremental).
+# Measured (DI-1, 2026-12-30, `cargo test --no-run -p tks-recall -p tks-asks -p tks-cli`): 11 GB -> 3.0 GB; whole workspace 4.9 GB.
 # For a debugger session: CARGO_PROFILE_DEV_DEBUG=2 cargo test -p <crate>. Release and dist are unchanged.
 [profile.dev]
 debug = "line-tables-only"
