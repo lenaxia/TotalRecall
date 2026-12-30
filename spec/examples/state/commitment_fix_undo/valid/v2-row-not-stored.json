@@ -1,0 +1,40 @@
+{
+ "version": 2,
+ "workspace": null,
+ "rows": {},
+ "after": {
+  "cq09": null
+ },
+ "sidecar_before": {
+  "cq03": {
+   "old": {
+    "due": "2030-05-10",
+    "status": "open"
+   },
+   "set": {
+    "due": "2031-07-01",
+    "status": "done"
+   },
+   "rules": [
+    "done_evidence"
+   ],
+   "evidence": [
+    "mt-20310611-02"
+   ],
+   "source": "rule"
+  }
+ },
+ "sidecar_after": {
+  "cq09": {
+   "old": {},
+   "set": {
+    "owner_surface": "Tamsin Grue"
+   },
+   "rules": [
+    "addressee"
+   ],
+   "evidence": [],
+   "source": "rule"
+  }
+ }
+}

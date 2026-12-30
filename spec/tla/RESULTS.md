@@ -128,5 +128,5 @@ that stops at a violation: up to the counterexample). `verdict`: PASS when TLC's
 | `UndoComposition_m_newestfirst.cfg` | NewestFirst=FALSE | violate:UndoRestores | PASS | 1956 | 00s | Invariant UndoRestores is violated. |
 | `UndoComposition_m_undofilefirst.cfg` | UndoFileFirst=FALSE | violate:UndoRestores | PASS | 663 | 00s | Invariant UndoRestores is violated. |
 | `UndoComposition_asis_sg3.cfg` | StickyUndo=FALSE | violate:PersonUndoSticks | PASS | 750 | 00s | Invariant PersonUndoSticks is violated. |
-| `UndoComposition_asis_undocheck.cfg` | UndoChecksCurrent=FALSE | violate:LaterWriteKept | PASS | 179 | 00s | Invariant LaterWriteKept is violated. |
+| `UndoComposition_m_undocheck.cfg` | UndoChecksCurrent=FALSE | violate:LaterWriteKept | PASS | 181 | 00s | Invariant LaterWriteKept is violated. |
 

@@ -24,6 +24,7 @@ sha2 = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+tks-schema = { workspace = true }
 tks-site = { workspace = true }
 tempfile = { workspace = true }
 

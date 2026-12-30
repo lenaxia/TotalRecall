@@ -693,6 +693,7 @@ dependencies = [
  "tks-engine",
  "tks-owner-rule",
  "tks-passes",
+ "tks-schema",
  "tks-site",
  "tks-store",
  "tks-tasks",

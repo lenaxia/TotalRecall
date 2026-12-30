@@ -28,12 +28,18 @@ mod class_tests_lh;
 mod class_tests_oa;
 #[cfg(test)]
 mod class_tests_rp;
+#[cfg(test)]
+mod class_tests_undo;
 pub mod ops;
 pub mod prune;
 pub mod rules;
 pub mod template;
 
 pub const VERSION: i64 = 1;
+/// D06: the version of a `fix apply` undo file. Version 2 adds `after` (each changed row's columns as the apply set them) and
+/// `sidecar_after` (each row's sidecar entry as the apply left it); an undo restores a row only when it still holds `after`. A
+/// file without `after` (version 1) is not checked and restores nothing (`unchecked`).
+pub const UNDO_VERSION: i64 = 2;
 pub const SIDECAR: &str = "commitment_fixes.json";
 pub const REVIEW_QUEUE: &str = "commitment_review.json";
 pub const OPEN: [&str; 4] = ["open", "planned", "blocked", "hedged"];

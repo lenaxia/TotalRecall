@@ -16,7 +16,8 @@ answer or its JSON; each `never` phrase must not. Tools:
   digest     the run's `finish` output and the digest it writes
   model      `misses: true`: the fake model's misses.jsonl is empty
 Assertions whose expectation is a rule rather than a phrase (marks, decided items, the digest's shape, the fake model's calls, the
-review answer and its undo, front matter, a second finish, the undecided-mark variant) have a scripted check (CUSTOM). Any
+review answer and its undo, front matter, a second finish, the undecided-mark variant) have a scripted check (CUSTOM). After the
+last run, `e2e_fix_undo_keeps_later_write` (MUST, D06) runs on a copy of the workspace. Any
 other assertion whose phrases are prose or whose arguments name a placeholder is reported as `manual` (none today). Exit 1 when a MUST assertion fails; SHOULD failures are
 listed with their notes.
 """
@@ -349,6 +350,58 @@ CUSTOM = {"E-TK-5": c_tk5, "E-MK-1": c_mk1, "E-MD-6": c_misses, "E-DG-5": c_dg5,
           "E-FM-2": c_fm("offsite-notes.md"), "E-FM-3": c_fm("vendor-notes.md"), "E-DG-6": c_dg6, "E-MK-2": c_mk2}
 
 
+def c_fix_undo_keeps_later_write(ws: Path, tks: str, env: dict, tmp: Path) -> tuple:
+    """e2e_fix_undo_keeps_later_write (D06, TLA UndoComposition LaterWriteKept): on a copy of the workspace after the last run,
+    `commitments fix apply` moves the due date of two rows, a later review answer (an apply of `source: review`) moves one of them
+    again, then `commitments fix undo` of the first apply: the row the review answer changed keeps the review's date and is
+    reported skipped; the other row gets its date back."""
+    import sqlite3
+    w = tmp / "undo-ws"
+    if w.exists():
+        shutil.rmtree(w)
+    shutil.copytree(ws, w, symlinks=True)
+    loc = json.loads((w / "workspace.json").read_text()).get("location", {}).get("path", "tks.db")
+    db = sqlite3.connect(f"file:{w / loc}?mode=ro", uri=True)
+
+    def due(rid: str):
+        return db.execute("SELECT due FROM commitments WHERE rec_id=?", (rid,)).fetchone()[0]
+
+    ids = [r[0] for r in db.execute("SELECT rec_id FROM commitments ORDER BY rec_id LIMIT 2")]
+    if len(ids) < 2:
+        return "fail", f"fewer than 2 commitment rows in the workspace ({len(ids)})"
+    a, b = ids
+    was = {r: due(r) for r in ids}
+
+    def apply(name: str, corr: dict) -> subprocess.CompletedProcess:
+        (tmp / f"{name}.plan.json").write_text(json.dumps({"corrections": corr}))
+        return subprocess.run([tks, "--workspace", str(w), "commitments", "fix", "apply", "--plan", str(tmp / f"{name}.plan.json"),
+                               "--undo-file", str(tmp / f"{name}.undo.json")], env=env, capture_output=True, text=True,
+                              stdin=subprocess.DEVNULL, timeout=600)
+
+    for f in tmp.glob("undo-*.undo.json"):
+        f.unlink()
+    p1 = apply("undo-fix", {r: {"old": {"due": was[r]}, "set": {"due": d}, "rules": ["due_resolve"], "evidence": [], "source": "rule"}
+                            for r, d in ((a, "2031-02-03"), (b, "2031-02-04"))})
+    p2 = apply("undo-review", {a: {"old": {"due": "2031-02-03"}, "set": {"due": "2031-03-15"}, "rules": [], "evidence": [],
+                                   "source": "review"}})
+    if p1.returncode or p2.returncode:
+        return "fail", f"apply exit {p1.returncode}/{p2.returncode}: {(p1.stderr + p2.stderr)[-300:]}"
+    u = subprocess.run([tks, "--workspace", str(w), "commitments", "fix", "undo", str(tmp / "undo-fix.undo.json")], env=env,
+                       capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=600)
+    got = {r: due(r) for r in ids}
+    db.close()
+    bad = []
+    if u.returncode:
+        bad.append(f"undo exit {u.returncode}: {u.stderr[-200:]}")
+    if got[a] != "2031-03-15":
+        bad.append(f"{a}: the review answer's due 2031-03-15 was overwritten with {got[a]!r}")
+    if got[b] != was[b]:
+        bad.append(f"{b}: due {got[b]!r}, not restored to {was[b]!r}")
+    if a not in u.stdout or "skipped" not in u.stdout:
+        bad.append(f"the undo does not report {a} skipped: {u.stdout[:200]!r}")
+    return ("fail", "; ".join(bad)) if bad else ("pass", u.stdout.strip()[:300])
+
+
 def check(a: dict, ctx: dict) -> tuple:
     """-> (verdict pass|fail|manual, detail)"""
     if a["id"] in CUSTOM:
@@ -513,6 +566,13 @@ def main() -> int:
         bad = [ln.strip() for t in fin for ln in t.splitlines() if "Failures:" in ln]
         results.append({"run": rid, "id": "H-BACKUP", "level": "MUST", "verdict": "fail" if bad else "pass",
                         "detail": "; ".join(bad)[:300], "note": "finish reports no failure"})
+    if runs and runs[-1]["run"] != "R00":
+        try:
+            v, det = c_fix_undo_keeps_later_write(ws, a.tks, env or dict(os.environ), tmp)
+        except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness
+            v, det = "fail", f"harness error {e!r}"
+        results.append({"run": runs[-1]["run"], "id": "e2e_fix_undo_keeps_later_write", "level": "MUST", "verdict": v,
+                        "detail": det, "note": "an undo never overwrites a later write (D06)"})
     known = json.loads((HERE / "known_failures.json").read_text())["known"]
     for r in results:
         if r["id"] in known:

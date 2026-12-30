@@ -13,8 +13,8 @@ use tks_workspace::Workspace;
 
 use crate::rules::{self, Change, DocCtx, doc_key, s, set_flag, st};
 use crate::{
-    ALL_RULES, COLUMNS, HEAD_PREFIX, HIDE_FLAGS, OPEN, RULE_FLAGS, VERSION, flags_of, hidden_reason,
-    load_sidecar, sidecar_path,
+    ALL_RULES, COLUMNS, HEAD_PREFIX, HIDE_FLAGS, OPEN, RULE_FLAGS, UNDO_VERSION, VERSION, flags_of,
+    hidden_reason, load_sidecar, sidecar_path,
 };
 
 type Res<T> = Result<T, Error>;
@@ -664,26 +664,93 @@ pub fn apply(
         .root
         .as_ref()
         .map_or(Value::Null, |r| json!(r.display().to_string()));
-    write_json(
-        undo_file,
-        &json!({"version": VERSION, "workspace": root, "rows": pre, "sidecar_before": side["corrections"]}),
-    )?;
-    // a later correction of the same row: the first `old` is kept, rules accumulate
-    merge_corrections(&mut side, &corr);
-    side["version"] = json!(VERSION);
-    write_json(&sidecar_path(&out), &side)?;
     let changes: Vec<(String, Map<String, Value>)> = corr
         .iter()
         .filter(|(rid, _)| rows.contains_key(*rid))
         .map(|(rid, e)| (rid.clone(), e["set"].as_object().cloned().unwrap_or_default()))
         .collect();
+    // D06: what the apply sets, per row (the columns `write_rows` writes; `null` for a correction whose row is not stored), and
+    // each row's sidecar entry as this apply leaves it: the undo restores only what still holds them
+    let mut after: Map<String, Value> = corr.keys().map(|k| (k.clone(), Value::Null)).collect();
+    for (rid, vals) in &changes {
+        after.insert(
+            rid.clone(),
+            Value::Object(
+                COLUMNS
+                    .iter()
+                    .filter_map(|c| vals.get(*c).map(|v| ((*c).to_string(), v.clone())))
+                    .collect(),
+            ),
+        );
+    }
+    let before = side["corrections"].clone();
+    // a later correction of the same row: the first `old` is kept, rules accumulate
+    merge_corrections(&mut side, &corr);
+    let side_after: Map<String, Value> = corr
+        .keys()
+        .map(|k| {
+            (
+                k.clone(),
+                side["corrections"].get(k).cloned().unwrap_or(Value::Null),
+            )
+        })
+        .collect();
+    write_json(
+        undo_file,
+        &json!({"version": UNDO_VERSION, "workspace": root, "rows": pre, "after": after, "sidecar_before": before,
+                "sidecar_after": side_after}),
+    )?;
+    side["version"] = json!(VERSION);
+    write_json(&sidecar_path(&out), &side)?;
     let n = in_transaction(store, || write_rows(store, &changes))?;
     Ok(
         json!({"applied": n, "undo_file": undo_file.display().to_string(), "sidecar": sidecar_path(&out).display().to_string()}),
     )
 }
 
-/// `undo(store, ws, undo_file)`: the rows of an undo file back exactly, its corrections out of the sidecar.
+/// D06: does the stored value `now` still equal `set`, the value an apply wrote? Numbers compare by value (a REAL column reads an
+/// integer back as a float); `flags` compare as sets (the order of a flag list is not a change).
+#[must_use]
+pub fn same_value(col: &str, now: &Value, set: &Value) -> bool {
+    if now == set {
+        return true;
+    }
+    if let (Some(a), Some(b)) = (now.as_f64(), set.as_f64()) {
+        return (a - b).abs() < f64::EPSILON;
+    }
+    if col == "flags" {
+        let fs = |v: &Value| -> BTreeSet<String> { flags_of(v.as_str()).into_iter().collect() };
+        return (now.is_null() || now.is_string())
+            && (set.is_null() || set.is_string())
+            && fs(now) == fs(set);
+    }
+    false
+}
+
+/// D06: the columns of `after` the stored row `now` no longer holds, as `{rec_id, column, now, set_by_apply}` (a row that is gone:
+/// one entry with `column` null).
+#[must_use]
+pub fn changed_since(rid: &str, now: Option<&Row>, after: &Map<String, Value>) -> Vec<Value> {
+    let Some(now) = now else {
+        return vec![json!({"rec_id": rid, "column": null, "now": null, "set_by_apply": after})];
+    };
+    after
+        .iter()
+        .filter_map(|(c, v)| {
+            let cur = now.get(c).cloned().unwrap_or(Value::Null);
+            (!same_value(c, &cur, v))
+                .then(|| json!({"rec_id": rid, "column": c, "now": cur, "set_by_apply": v}))
+        })
+        .collect()
+}
+
+/// `undo(store, ws, undo_file)`: the rows of an undo file back, its corrections out of the sidecar. D06: a row is restored only when
+/// every column the apply set (`after`) still holds the value it set, and then only those columns; a row a later reconcile, review
+/// answer or person changed is kept and reported (`skipped: [{rec_id, column, now, set_by_apply}]`), and its sidecar entry stays. A
+/// restored row's sidecar entry goes back to the one before the apply when it is still the one the apply left (`sidecar_after`);
+/// the other corrections of the sidecar are not touched. An undo file without `after` (written before D06, version 1) cannot be
+/// checked: nothing is written and its rows are reported `unchecked`. `{restored}` plus `skipped` / `unchecked` / `sidecar_kept`
+/// when not empty.
 pub fn undo(store: &dyn Store, ws: &Workspace, undo_file: &Path, take_lock: bool) -> Res<Value> {
     let data = read_json(undo_file).filter(|d| d.get("rows").is_some_and(Value::is_object));
     let Some(data) = data else {
@@ -697,22 +764,70 @@ pub fn undo(store: &dyn Store, ws: &Workspace, undo_file: &Path, take_lock: bool
     } else {
         None
     };
-    let changes: Vec<(String, Map<String, Value>)> = data["rows"]
-        .as_object()
-        .into_iter()
-        .flatten()
-        .map(|(k, v)| (k.clone(), v.as_object().cloned().unwrap_or_default()))
-        .collect();
-    let n = in_transaction(store, || write_rows(store, &changes))?;
+    let pre = data["rows"].as_object().cloned().unwrap_or_default();
+    let Some(after) = data.get("after").and_then(Value::as_object).cloned() else {
+        let mut ids: Vec<String> = pre.keys().cloned().collect();
+        ids.sort_dyn();
+        return Ok(json!({"restored": 0, "unchecked": ids}));
+    };
+    let mut skipped: Vec<Value> = Vec::new();
+    let mut kept: BTreeSet<String> = BTreeSet::new();
+    let n = in_transaction(store, || {
+        let mut changes: Vec<(String, Map<String, Value>)> = Vec::new();
+        for (rid, set) in &after {
+            let Some(set) = set.as_object() else { continue };
+            let Some(old) = pre.get(rid).and_then(Value::as_object) else {
+                continue;
+            };
+            let now = store
+                .query("SELECT * FROM commitments WHERE rec_id=?", &[json!(rid)])?
+                .into_iter()
+                .next();
+            let diff = changed_since(rid, now.as_ref(), set);
+            if diff.is_empty() {
+                let back: Map<String, Value> = set
+                    .keys()
+                    .map(|c| (c.clone(), old.get(c).cloned().unwrap_or(Value::Null)))
+                    .collect();
+                changes.push((rid.clone(), back));
+            } else {
+                kept.insert(rid.clone());
+                skipped.extend(diff);
+            }
+        }
+        write_rows(store, &changes)
+    })?;
     let out = ws.corpus_out();
     let mut side = load_sidecar(&out);
-    side["corrections"] = data
-        .get("sidecar_before")
-        .filter(|v| v.is_object())
-        .cloned()
-        .unwrap_or_else(|| json!({}));
+    let before = data["sidecar_before"].as_object().cloned().unwrap_or_default();
+    let left = data["sidecar_after"].as_object().cloned().unwrap_or_default();
+    let mut sidecar_kept: Vec<String> = Vec::new();
+    if let Some(cur) = side["corrections"].as_object_mut() {
+        for rid in after.keys().filter(|r| !kept.contains(*r)) {
+            if cur.get(rid) != left.get(rid) {
+                // a later correction of the row merged into its entry (or a prune removed it): it stays
+                sidecar_kept.push(rid.clone());
+                continue;
+            }
+            match before.get(rid) {
+                Some(b) => {
+                    cur.insert(rid.clone(), b.clone());
+                }
+                None => {
+                    cur.shift_remove(rid);
+                }
+            }
+        }
+    }
     write_json(&sidecar_path(&out), &side)?;
-    Ok(json!({"restored": n}))
+    let mut res = json!({"restored": n});
+    if !skipped.is_empty() {
+        res["skipped"] = Value::Array(skipped);
+    }
+    if !sidecar_kept.is_empty() {
+        res["sidecar_kept"] = json!(sidecar_kept);
+    }
+    Ok(res)
 }
 
 /// debt7-fix UNDO-1: is `f` a prune undo file of a run (`prune-undo[-N].json`)?

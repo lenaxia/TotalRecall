@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/state/commitment_fix_undo.schema.json",
+  "title": "Commitment-fix undo file (`commitments fix apply --undo-file FILE`, `cfix-undo[-N].json` of a daily run)",
+  "description": "Written by `ops::apply` before the sidecar and the rows. Version 2 (D06) adds `after` and `sidecar_after`: `commitments fix undo FILE` restores a row only when every column of its `after` still holds that value, and then only those columns; a row changed since (a reconcile, a review answer, a person's edit) is kept and reported `skipped`, and keeps its sidecar entry. A restored row's sidecar entry goes back to `sidecar_before` when it is still `sidecar_after`. A version 1 file (no `after`) is accepted by undo but cannot be checked: nothing is written and its rows are reported `unchecked`.",
+  "x-source": "rust/crates/tks-commitment-fix/src/ops.rs (apply, undo)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "rows",
+    "sidecar_before"
+  ],
+  "$defs": {
+    "columns": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "owner_surface": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "owner_entity_id": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "due": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "due_raw": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "due_basis": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "due_confidence": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "due_end": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "stated_by": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "stated_at": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "flags": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "correction": {
+      "type": "object",
+      "additionalProperties": true,
+      "x-extensible": true,
+      "description": "a sidecar correction (`commitment_fixes.json` `corrections` entry): `old`, `set`, `rules`, `evidence`, `source`, and `hide` / `canonical` when a rule hides the row",
+      "properties": {
+        "old": {
+          "type": "object",
+          "additionalProperties": true,
+          "x-extensible": true
+        },
+        "set": {
+          "type": "object",
+          "additionalProperties": true,
+          "x-extensible": true
+        },
+        "rules": {
+          "type": "array"
+        },
+        "evidence": {
+          "type": "array"
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "properties": {
+    "version": {
+      "type": "integer",
+      "enum": [
+        1,
+        2
+      ],
+      "description": "2 since D06; 1 = written before it (no `after`)"
+    },
+    "workspace": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "the workspace root the apply ran in"
+    },
+    "rows": {
+      "type": "object",
+      "description": "rec_id -> every column of COLUMNS as the row held it before the apply (rows that were stored)",
+      "additionalProperties": {
+        "$ref": "#/$defs/columns"
+      }
+    },
+    "after": {
+      "type": "object",
+      "description": "rec_id -> the columns the apply set, as it set them; null for a correction whose row was not stored",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/columns"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "sidecar_before": {
+      "type": "object",
+      "description": "the whole `corrections` map of the sidecar before the apply",
+      "additionalProperties": {
+        "$ref": "#/$defs/correction"
+      }
+    },
+    "sidecar_after": {
+      "type": "object",
+      "description": "rec_id -> the row's sidecar entry as the apply left it (the earlier entry merged with this correction)",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/correction"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "version": {
+          "const": 2
+        }
+      },
+      "required": [
+        "after",
+        "sidecar_after"
+      ],
+      "additionalProperties": true,
+      "x-reason": "a branch of oneOf: the keys are listed by the outer object"
+    },
+    {
+      "properties": {
+        "version": {
+          "const": 1
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "after"
+            ]
+          },
+          {
+            "required": [
+              "sidecar_after"
+            ]
+          }
+        ]
+      },
+      "additionalProperties": true,
+      "x-reason": "a branch of oneOf: the keys are listed by the outer object"
+    }
+  ]
+}

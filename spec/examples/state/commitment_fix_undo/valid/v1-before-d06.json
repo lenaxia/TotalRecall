@@ -1,0 +1,22 @@
+{
+ "version": 1,
+ "workspace": "/data/ws-quarn",
+ "rows": {
+  "cq00": {
+   "owner_surface": "Orla Venn",
+   "owner_entity_id": null,
+   "due": "2030-05-10",
+   "due_raw": null,
+   "due_basis": null,
+   "due_confidence": null,
+   "due_end": null,
+   "status": "open",
+   "stated_by": null,
+   "stated_at": null,
+   "flags": "",
+   "kind": "action",
+   "text": null
+  }
+ },
+ "sidecar_before": {}
+}

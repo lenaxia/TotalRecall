@@ -405,9 +405,38 @@ pub fn undo_doc(store: &dyn Store, ws: &Workspace, plan: &Value) -> Res<Value> {
             released.push(Value::Object(r));
         }
     }
+    // D06: the columns the apply sets on each released row (its correction's `old` values), which the restore checks
+    let mut after = Map::new();
+    for r in &released {
+        if let Some(rid) = r["rec_id"].as_str()
+            && let Some(a) = release_after(&corrections, r)
+        {
+            after.insert(rid.to_string(), Value::Object(a));
+        }
+    }
     Ok(
-        json!({"rows": rows, "row_revisions": revs, "corrections": corrections, "released": released,
+        json!({"rows": rows, "row_revisions": revs, "corrections": corrections, "released": released, "after": after,
               "sidecar_sha256_before": sha(text.as_deref())}),
+    )
+}
+
+/// D06: what [`apply`] writes on the released row `r` (as it was before the prune): its correction's `old` values of the columns
+/// the correction set, when the row still holds the correction's `set` values; `None` when the apply leaves the row alone.
+fn release_after(corrections: &[Value], r: &Value) -> Option<Map<String, Value>> {
+    let rid = r["rec_id"].as_str()?;
+    let c = corrections.iter().find(|c| c[1].as_str() == Some(rid))?;
+    let set = c[2]["set"].as_object()?;
+    if !set.iter().all(|(k, v)| r.get(k) == Some(v)) {
+        return None;
+    }
+    Some(
+        c[2]["old"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .filter(|(k, _)| set.contains_key(*k))
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect(),
     )
 }
 
@@ -507,14 +536,57 @@ pub fn apply(store: &dyn Store, ws: &Workspace, undo: &Value) -> Res<Value> {
     )
 }
 
+/// D06, the released rows of [`restore`]: a released row is put back only where it still holds what the apply set (`after`; derived
+/// from the corrections for a file written before D06), and only in those columns; a row changed since goes to `kept` / `skipped`.
+fn restore_released(
+    store: &dyn Store,
+    undo: &Value,
+    kept: &mut BTreeSet<String>,
+    skipped: &mut Vec<Value>,
+) -> Res<()> {
+    let all_corr: Vec<Value> = undo["corrections"].as_array().cloned().unwrap_or_default();
+    for r in undo["released"].as_array().into_iter().flatten() {
+        let Some(row) = r.as_object() else { continue };
+        let Some(rid) = row.get("rec_id").and_then(Value::as_str) else {
+            continue;
+        };
+        let after = match undo.get("after").and_then(Value::as_object) {
+            Some(m) => m.get(rid).and_then(Value::as_object).cloned(),
+            None => release_after(&all_corr, r),
+        };
+        let Some(after) = after else { continue };
+        let now = store
+            .query("SELECT * FROM commitments WHERE rec_id=?", &[json!(rid)])?
+            .into_iter()
+            .next();
+        let diff = crate::ops::changed_since(rid, now.as_ref(), &after);
+        if diff.is_empty() {
+            let mut back = Map::new();
+            back.insert("rec_id".into(), json!(rid));
+            for c in after.keys() {
+                back.insert(c.clone(), row.get(c).cloned().unwrap_or(Value::Null));
+            }
+            update_row(store, &back)?;
+        } else {
+            kept.insert(rid.to_string());
+            skipped.extend(diff);
+        }
+    }
+    Ok(())
+}
+
 /// Undo an [`apply`]: re-insert the rows and their `row_revisions`, put the released rows back as they were, and put every
-/// correction back at its position in the sidecar. The sidecar is byte-identical to the one before the prune when nothing else
+/// correction back at its position in the sidecar. D06: a released row is put back only where it still holds what the apply set
+/// (the columns of its `after`); a row a later write changed is kept, reported in `skipped` (`{rec_id, column, now, set_by_apply}`),
+/// and its correction is not put back. The sidecar is byte-identical to the one before the prune when nothing else
 /// changed it since (`sidecar_identical`). Rows that exist again (a later apply re-created them) are left and counted (`present`).
 ///
 /// # Errors
 /// A store or file error.
 pub fn restore(store: &dyn Store, ws: &Workspace, undo: &Value) -> Res<Value> {
     let (mut restored, mut present, mut revs) = (0usize, 0usize, 0usize);
+    let mut kept: BTreeSet<String> = BTreeSet::new();
+    let mut skipped: Vec<Value> = Vec::new();
     in_transaction(store, || {
         for r in undo["rows"].as_array().into_iter().flatten() {
             let Some(r) = r.as_object() else { continue };
@@ -545,11 +617,7 @@ pub fn restore(store: &dyn Store, ws: &Workspace, undo: &Value) -> Res<Value> {
                 revs += 1;
             }
         }
-        for r in undo["released"].as_array().into_iter().flatten() {
-            if let Some(r) = r.as_object() {
-                update_row(store, r)?;
-            }
-        }
+        restore_released(store, undo, &mut kept, &mut skipped)?;
         Ok(())
     })?;
     let corr: Vec<(usize, String, Value)> = undo["corrections"]
@@ -563,6 +631,7 @@ pub fn restore(store: &dyn Store, ws: &Workspace, undo: &Value) -> Res<Value> {
                 c[2].clone(),
             ))
         })
+        .filter(|(_, rid, _)| !kept.contains(rid))
         .collect();
     let out = ws.corpus_out();
     if !corr.is_empty() {
@@ -598,9 +667,11 @@ pub fn restore(store: &dyn Store, ws: &Workspace, undo: &Value) -> Res<Value> {
         write_json(&sidecar_path(&out), &side)?;
     }
     let after = sidecar_text(ws);
-    Ok(
-        json!({"restored": restored, "present": present, "row_revisions": revs,
+    let mut result = json!({"restored": restored, "present": present, "row_revisions": revs,
               "corrections": corr.len(), "released": undo["released"].as_array().map_or(0, Vec::len),
-              "sidecar_identical": sha(after.as_deref()) == undo["sidecar_sha256_before"]}),
-    )
+              "sidecar_identical": sha(after.as_deref()) == undo["sidecar_sha256_before"]});
+    if !skipped.is_empty() {
+        result["skipped"] = Value::Array(skipped);
+    }
+    Ok(result)
 }

@@ -25,3 +25,10 @@ A few rules shape the public interfaces and are worth knowing before changing th
   `excludes.toml` `[secrets]` patterns before the run state is saved or the listing printed (`redacted`, `dropped.secret_key`); a
   fetched document must be of its source's kind. Class tests `class_candidate_listing_never_holds_a_secret`,
   `class_fetched_document_matches_its_source`.
+- **An undo never overwrites a later write.** A commitment-fix undo file records what the apply set (`after`, undo file version
+  2); `commitments fix undo` restores a row only when it still holds those values, and only those columns, and reports a row changed
+  since (a reconcile, a review answer, a person's edit) as `skipped` with its sidecar entry kept; the sidecar loses only the restored
+  rows' corrections. An undo file written before this rule (version 1) cannot be checked: nothing is written and its rows are
+  reported `unchecked`. The prune restore checks a released duplicate hide the same way. Schema
+  `spec/schemas/state/commitment_fix_undo.schema.json`; class test `class_undo_never_overwrites_a_later_write`; TLA+
+  `UndoComposition` `LaterWriteKept` (`m_undocheck`).

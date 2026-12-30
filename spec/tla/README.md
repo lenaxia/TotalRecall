@@ -293,7 +293,7 @@ Model: 2 rows, 2 evidence states, 3 passes per run, 3 disruptions.
 | undo files undone oldest first | `UndoStep` | `UndoRestores` (mutant `m_newestfirst`; needs two passes on one row: new evidence between passes) |
 | crash between the undo file and the rows (or disk full writing the file) | `PassCrash` | `UndoRestores` (mutant `m_undofilefirst`) |
 | the next automatic pass after a person's undo | `PassStart` after `PersonUndo` | `PersonUndoSticks` (`asis_sg3`: SG3-UNDO) |
-| a reconcile or a person writes a row between apply and undo | `OtherWrite` | `LaterWriteKept` (`asis_undocheck`: an undo that restores blindly) |
+| a reconcile or a person writes a row between apply and undo | `OtherWrite` | `LaterWriteKept` (`m_undocheck`: an undo that restores blindly, the code before D06) |
 | new evidence after an undo | `NewEvidence` | `PersonUndoSticks` (a new decision is allowed), `Converges` |
 
 DP-5 (the fix step missing earlier restatements) is a question of which rows a plan covers, not of ordering; it is not modelled.
