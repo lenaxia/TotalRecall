@@ -12,6 +12,8 @@ name, a capitalised alias of a Person, or listed in `allow`).
 
 Files: `word_files` in `<corpus>/config/alias_guard.json` (docs/workspace-config.md §5). Default:
 `/usr/share/hunspell/en_US.dic` and `/usr/share/dict/words`, whichever exist. Giving `word_files` replaces the default list.
+The defaults are host files, so the outcome depends on the machine; see docs/workspace-config.md §5 (host dependency,
+`TKS_DICT_ROOT`, the `tks check` warning).
 
 Format, as `read_words` reads it (`alias_guard.rs:100`):
 

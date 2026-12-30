@@ -609,6 +609,7 @@ dependencies = [
  "tempfile",
  "tks-core",
  "tks-pull",
+ "tks-registry",
  "tks-sdk",
  "tks-store",
  "tks-workspace",

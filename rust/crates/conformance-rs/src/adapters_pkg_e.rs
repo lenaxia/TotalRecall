@@ -437,7 +437,9 @@ fn cli_session(i: &Value) -> Result<Value, Fault> {
         for (k, _) in std::env::vars().filter(|(k, _)| k.starts_with("TKS_")) {
             cmd.env_remove(k);
         }
-        cmd.envs(env).env("COLUMNS", "80");
+        cmd.envs(env)
+            .env("COLUMNS", "80")
+            .env(tks_registry::alias_guard::DICT_ROOT_ENV, crate::dict_root());
         let mut child = cmd.spawn().map_err(|e| other(&e))?;
         if let Some(mut si) = child.stdin.take() {
             use std::io::Write as _;
