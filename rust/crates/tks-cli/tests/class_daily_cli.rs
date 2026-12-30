@@ -300,6 +300,8 @@ fn setup(w: &World, wi: usize, root: &Path) -> (PathBuf, String, String) {
     )
     .unwrap();
     std::fs::create_dir_all(ws.join("config")).unwrap();
+    // B2: adapter sources need a configured site profile; `{"version": 1}` is the deliberate empty one
+    std::fs::write(ws.join("config").join("site.json"), r#"{"version": 1}"#).unwrap();
     let bin = root.join("bin");
     std::fs::create_dir_all(&bin).unwrap();
     std::fs::write(

@@ -1,0 +1,4 @@
+workspace = "~/tks-ws"
+
+[daily]
+backup_dir = "~/backups"

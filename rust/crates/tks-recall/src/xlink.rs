@@ -2,7 +2,7 @@
 //!
 //! A ticket, a review or a PIR is often continued in ANOTHER document: a follow-up ticket that names the first one's id, a ticket
 //! that both cite (`found while investigating V…`), the tracking ticket a resolving comment points at. The later state of the item
-//! (`filed the RCA ticket …`, `tracking tt for the long-term fix …`) then sits in the other document and repeats no word of the
+//! (`filed the RCA ticket …`, `tracking ticket for the long-term fix …`) then sits in the other document and repeats no word of the
 //! question, so no search ranks it. XC-1 links chat documents of other channels by a shared identifier; this links any two documents
 //! that are not both chat (chat to chat is XC-1's) by one:
 //!

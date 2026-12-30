@@ -334,6 +334,32 @@
           "description": "flags every ingested document gets"
         }
       }
+    },
+    "daily": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Defaults of the `tks daily` flags of the same names (a flag wins).",
+      "properties": {
+        "run_root": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "backup_dest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "review_dir": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "keep": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
     }
   }
 }

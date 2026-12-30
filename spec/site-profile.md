@@ -41,6 +41,7 @@ Every key except `version` is optional. Any key not listed here refuses the prof
 | `record_words` | word list | words naming a tracked record written with its number (`postmortem 414514`) |
 | `away_words` | word list | extra words that say a person is away |
 | `artifact_words` | word list | extra singular words naming a kind of tracked item (`rfc`, `change`) |
+| `infra_words` | word list | extra single words naming a part of a service, an infrastructure unit (`nodepool`): `<service> <word>` is a part of the service, not a name of its own |
 | `ticket_field_words` | word list | extra ticket field names a field-change notice names (`owning team`) |
 | `meeting_bridge_domains` | word list | conferencing hosts whose URLs carry meeting passcodes; their passcodes are redacted before a document is stored, beside the base hosts (`zoom.us`, `webex.com`, `teams.microsoft.com`, `meet.google.com`) |
 | `object_shapes` | list of shapes | identifier shapes beyond the generic ones |

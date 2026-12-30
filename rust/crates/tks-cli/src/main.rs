@@ -292,6 +292,42 @@ Maintain:
 tks COMMAND -h shows a command's own options.
 ";
 
+/// The workspace a command names (`--workspace DIR` / `--workspace=DIR` anywhere, else `TKS_WORKSPACE`), for the site profile.
+fn site_workspace(args: &[String]) -> Option<std::path::PathBuf> {
+    let mut it = args.iter();
+    let named = loop {
+        match it.next() {
+            None => break None,
+            Some(a) if a == "--workspace" => break it.next().cloned(),
+            Some(a) => {
+                if let Some(v) = a.strip_prefix("--workspace=") {
+                    break Some(v.to_string());
+                }
+            }
+        }
+    };
+    let w = named.or_else(|| std::env::var("TKS_WORKSPACE").ok().filter(|v| !v.is_empty()))?;
+    Some(match w.strip_prefix("~/") {
+        Some(rest) => std::path::PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(rest),
+        None => std::path::PathBuf::from(w),
+    })
+}
+
+/// Load the site profile for the command (`tks_site::load`); false (after the message) when it does not load. Help needs none.
+fn site_loads(args: &[String]) -> bool {
+    if args.iter().any(|a| a == "-h" || a == "--help") {
+        return true;
+    }
+    match tks_site::load(site_workspace(args).as_deref()) {
+        Ok(_) => true,
+        Err(e) => {
+            eprintln!("tks: site profile: {e}");
+            false
+        }
+    }
+}
+
+#[allow(clippy::too_many_lines)] // one dispatch over every top-level command
 fn main() -> ExitCode {
     quiet_broken_pipe();
     // the process that links tks-autopromote registers the ingest hook (the engine cannot depend on it)
@@ -299,6 +335,11 @@ fn main() -> ExitCode {
     tks_l1::install_hooks();
     // CH-1 (guard.rs): help for -h / --help and nothing else, a refused unknown flag
     let args = guard::args();
+    // the site profile is loaded before anything reads with it: TKS_SITE, else <workspace>/config/site.json; one that does not
+    // load stops the command (exit 2) instead of reading with the empty profile
+    if !site_loads(&args) {
+        return ExitCode::from(2);
+    }
     // `tools/tks_ws.py commitments ...` (the writer CLI, package b) when its subcommand follows; any other `tks --workspace W
     // commitments ...` (no argument, the read options, -h) is the read side, as `api_cli commitments` (CX-8)
     if args.first().map(String::as_str) == Some("--workspace")

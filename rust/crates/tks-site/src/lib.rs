@@ -17,8 +17,9 @@
 //!  "object_shapes": [{"slot": "zone", "pattern": "\\bzone-[a-z]{2}[0-9]\\b"}]}
 //! ```
 //!
-//! The file is read once per process. A file that cannot be read or does not match the schema is reported on stderr once and the
-//! empty profile is used, so a broken profile never changes a reading silently into another organisation's.
+//! Without `TKS_SITE` a command that names a workspace reads `<workspace>/config/site.json` when it exists. The file is read once
+//! per process ([`load`]). A file that cannot be read or does not match the schema stops the command (exit 2): it is never replaced
+//! by the empty profile, so a broken profile cannot silently turn an organisation's readings into the generic ones.
 
 use regex::Regex;
 use serde_json::Value;
@@ -72,6 +73,8 @@ pub struct Site {
     pub artifact_words: Vec<String>,
     /// extra ticket field names a field-change notice names (`assignment team`, ...)
     pub ticket_field_words: Vec<String>,
+    /// extra single words naming a part of a service (an infrastructure unit: `nodepool`, `podgroup`), as written
+    pub infra_words: Vec<String>,
     /// conferencing hosts whose URLs carry meeting passcodes (redacted before a document is stored)
     pub meeting_bridge_domains: Vec<String>,
     /// identifier shapes beyond the generic ones
@@ -99,7 +102,8 @@ impl std::error::Error for SiteError {}
 /// The entity types an anchor pattern may give.
 pub const ENTITY_TYPES: [&str; 5] = ["Person", "Service", "Team", "Project", "Concept"];
 
-const LISTS: [&str; 9] = [
+const LISTS: [&str; 10] = [
+    "infra_words",
     "meeting_bridge_domains",
     "artifact_words",
     "ticket_field_words",
@@ -246,6 +250,7 @@ impl Site {
             away_words: list("away_words")?,
             artifact_words: list("artifact_words")?,
             ticket_field_words: list("ticket_field_words")?,
+            infra_words: list("infra_words")?,
             meeting_bridge_domains: list("meeting_bridge_domains")?,
             object_shapes: shapes,
         })
@@ -350,20 +355,71 @@ pub fn cached<T: Send + Sync>(cell: &'static OnceLock<T>, make: impl Fn() -> T) 
     }
 }
 
-/// The process's site profile (`TKS_SITE`, read once; empty without it), or this thread's under [`with_site`].
+/// Where the process's profile came from ([`load`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Origin {
+    /// the file `TKS_SITE` names
+    Env(std::path::PathBuf),
+    /// `<workspace>/config/site.json` (no `TKS_SITE`)
+    Workspace(std::path::PathBuf),
+    /// no profile: neither `TKS_SITE` nor a workspace `config/site.json`
+    None,
+}
+
+static ORIGIN: OnceLock<Origin> = OnceLock::new();
+
+/// The file the profile of a process with this environment value and workspace comes from: `TKS_SITE` when set and not
+/// empty, else `<workspace>/config/site.json` when it exists, else none.
+#[must_use]
+pub fn origin_for(env: Option<&std::ffi::OsStr>, workspace: Option<&Path>) -> Origin {
+    match env {
+        Some(p) if !p.is_empty() => Origin::Env(Path::new(p).to_path_buf()),
+        _ => match workspace.map(|w| w.join("config").join("site.json")) {
+            Some(f) if f.exists() => Origin::Workspace(f),
+            _ => Origin::None,
+        },
+    }
+}
+
+/// Load the process's profile once, before any reading: from `TKS_SITE`, else from `<workspace>/config/site.json`, else none
+/// (the empty profile). A profile that cannot be read or does not match the schema is an error: the caller stops (exit 2); it is
+/// never replaced by the empty profile. A second call returns the profile the first one loaded.
+///
+/// # Errors
+/// The file named by `TKS_SITE` or the workspace's `config/site.json` cannot be read, is not JSON, or is refused by
+/// [`Site::from_value`].
+pub fn load(workspace: Option<&Path>) -> Result<(&'static Site, &'static Origin), SiteError> {
+    if let (Some(s), Some(o)) = (SITE.get(), ORIGIN.get()) {
+        return Ok((s, o));
+    }
+    let origin = origin_for(std::env::var_os(ENV).as_deref(), workspace);
+    let site = match &origin {
+        Origin::Env(p) => Site::load(p).map_err(|e| SiteError(format!("{ENV}={}: {e}", p.display())))?,
+        Origin::Workspace(p) => Site::load(p).map_err(|e| SiteError(format!("{}: {e}", p.display())))?,
+        Origin::None => Site::default(),
+    };
+    let s = SITE.get_or_init(|| site);
+    let o = ORIGIN.get_or_init(|| origin);
+    Ok((s, o))
+}
+
+/// The process's site profile (see [`load`]), or this thread's under [`with_site`]. A process that never called [`load`] reads
+/// `TKS_SITE` here; a profile that does not load then stops the process rather than reading with the empty profile.
 #[must_use]
 pub fn site() -> &'static Site {
     if let Some(s) = OVERRIDE.with(std::cell::Cell::get) {
         return s;
     }
-    SITE.get_or_init(|| match std::env::var_os(ENV) {
-        None => Site::default(),
-        Some(p) if p.is_empty() => Site::default(),
-        Some(p) => Site::load(Path::new(&p)).unwrap_or_else(|e| {
-            eprintln!("tks: {ENV}: {e}; using the empty site profile");
-            Site::default()
-        }),
-    })
+    if let Some(s) = SITE.get() {
+        return s;
+    }
+    match load(None) {
+        Ok((s, _)) => s,
+        Err(e) => {
+            eprintln!("tks: site profile: {e}");
+            std::process::exit(2)
+        }
+    }
 }
 
 #[cfg(test)]

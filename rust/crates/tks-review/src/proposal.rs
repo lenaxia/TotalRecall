@@ -106,7 +106,14 @@ fn words(s: &str) -> Vec<String> {
 }
 
 fn component(w: &str) -> bool {
-    COMPONENT_WORDS.contains(&w)
+    COMPONENT_WORDS.contains(&w) || tks_site::site().infra_words.iter().any(|x| x == w)
+}
+
+/// The component words: the generic ones, then the site profile's `infra_words`.
+fn component_words() -> Vec<&'static str> {
+    let mut v: Vec<&'static str> = COMPONENT_WORDS.to_vec();
+    v.extend(tks_site::site().infra_words.iter().map(String::as_str));
+    v
 }
 
 fn label_for(ch: &[(String, String)], answer: &str) -> Option<String> {
@@ -134,7 +141,7 @@ fn component_base(store: &dyn Store, g: &Group) -> Result<Option<String>> {
         // one compact token with a component suffix (`<Base>` + a component word, no separator)
         if raw.len() == 1 {
             let lw = m.to_lowercase();
-            for w in COMPONENT_WORDS {
+            for w in component_words() {
                 if lw.len() > w.len() + 2 && lw.ends_with(w) {
                     let base = &m[..m.len() - w.len()];
                     if let Some(e) = store.resolve_entity(base)?
@@ -146,7 +153,7 @@ fn component_base(store: &dyn Store, g: &Group) -> Result<Option<String>> {
             }
         }
         // `<member> <component word>` is a registry name: `X translation` -> `X translation layer`
-        for w in COMPONENT_WORDS {
+        for w in component_words() {
             if let Some(e) = store.resolve_entity(&format!("{m} {w}"))?
                 && is_thing(store, &e)?
             {
@@ -400,6 +407,42 @@ mod class_tests {
         ];
         for m in no {
             assert_eq!(component_base(&s, &group(&m, 3)).ok().flatten(), None, "{m:?}");
+        }
+    }
+
+    /// ext-review item 5: the site profile's `infra_words` are component words too (`<service> <infra word>` is a part of the
+    /// service), in every form the generic words take; without the profile the same groups are not components.
+    #[test]
+    fn class_site_infra_words_are_component_words() {
+        let s = store();
+        let site = tks_site::Site::from_value(
+            &serde_json::json!({"version": 1, "infra_words": ["nodepool", "podgroup"]}),
+        )
+        .unwrap_or_else(|_| unreachable!());
+        let yes = [
+            vec!["Ferrowind nodepool"],
+            vec!["Ferrowind podgroup", "Ferrowind Podgroup"],
+            vec!["Ferrowind-podgroup"],
+            vec!["FerrowindNodepool"],
+            vec!["FRW podgroup"],
+            vec!["Ferrowind preprod podgroup"],
+        ];
+        for m in &yes {
+            let got = tks_site::with_site(site.clone(), || component_base(&s, &group(m, 3)).ok().flatten());
+            assert_eq!(got.as_deref(), Some("ferrowind"), "{m:?}");
+            assert_eq!(
+                component_base(&s, &group(m, 3)).ok().flatten(),
+                None,
+                "{m:?} without the profile"
+            );
+        }
+        for m in [
+            vec!["Lumen podgroup"],
+            vec!["Brasswick nodepool"],
+            vec!["Ferrowind podgroups migration"],
+        ] {
+            let got = tks_site::with_site(site.clone(), || component_base(&s, &group(&m, 3)).ok().flatten());
+            assert_eq!(got, None, "{m:?}");
         }
     }
 

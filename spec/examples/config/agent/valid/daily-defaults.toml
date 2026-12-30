@@ -1,0 +1,6 @@
+workspace = "~/tks-ws"
+
+[daily]
+backup_dest = "~/backups/tks"
+review_dir = "~/tks-review"
+keep = 7

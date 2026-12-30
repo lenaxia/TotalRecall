@@ -68,6 +68,8 @@ def setup_config(ws: Path) -> None:
     (cfg / "pull_sources.json").write_text(text)
     shutil.copy(src / "excludes.toml", cfg / "excludes.toml")
     shutil.copy(src / "pull_state.initial.json", cfg / "pull_state.json")
+    # the invented organisation needs no site words; the empty profile is configured on purpose (adapter sources need one)
+    (cfg / "site.json").write_text('{"version": 1}\n')
     (ws / "inbox" / "design").mkdir(parents=True, exist_ok=True)
     agent = ws / "tks-agent.toml"
     shutil.copy(src / "tks-agent.toml", agent)

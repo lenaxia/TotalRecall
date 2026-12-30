@@ -10,6 +10,7 @@ publish.workspace = true
 tks-sdk = { workspace = true }
 tks-core = { workspace = true }
 tks-pull = { workspace = true }
+tks-site = { workspace = true }
 tks-backup = { workspace = true }
 tks-textnorm = { workspace = true }
 tks-tasks = { workspace = true }

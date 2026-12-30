@@ -12,9 +12,10 @@ use crate::client::L1;
 use crate::transports::{self, ConfigError, ModelTransport};
 
 pub const BUDGET_KEYS: [&str; 4] = ["max_steps", "max_chars", "max_tokens", "max_wall_seconds"];
-const TOP_KEYS: [&str; 9] = [
+const TOP_KEYS: [&str; 10] = [
     "budget",
     "client",
+    "daily",
     "defaults",
     "drain",
     "passes",

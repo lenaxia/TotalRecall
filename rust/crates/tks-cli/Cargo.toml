@@ -11,6 +11,7 @@ name = "tks"
 path = "src/main.rs"
 
 [dependencies]
+tks-site = { workspace = true }
 tks-core = { workspace = true }
 tks-store = { workspace = true }
 tks-workspace = { workspace = true }

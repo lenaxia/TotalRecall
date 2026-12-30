@@ -1,5 +1,6 @@
-//! The pack pre-check (DECISIONS RA-1..RA-8): before an item reaches the daily review pack, the evidence is prepared, two
-//! independent model judges (an agent sub-step of the daily run, `docs/sop/tks-daily.md`) answer it with quotes, and this module
+//! The pack pre-check: before an item reaches the daily review pack, the evidence is prepared, two
+//! independent model judges (an agent sub-step of the daily run, `docs/sop/daily.md`; each
+//! judge follows `docs/sop/precheck-judge.md`) answer it with quotes, and this module
 //! applies what they agree on. The binary only PREPARES (`prepare`) and APPLIES (`apply`); it never judges.
 //!
 //! Outcomes of [`apply`] per item, with every switch of `policies.poc.precheck` (`workspace.json`) OFF by default:

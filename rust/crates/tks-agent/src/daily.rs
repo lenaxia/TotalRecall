@@ -1,4 +1,4 @@
-//! `tools/daily_pipeline.py`: the deterministic half of the unattended daily ingest (docs/sop/tks-daily.md). An agent runs it step by
+//! The deterministic half of the unattended daily ingest (docs/sop/daily.md). An agent runs it step by
 //! step: this does the locking, the backups, the fetching, the bookkeeping, the closing run and the digest; the agent decides which
 //! candidate is worth a document and answers the model prompts (`tks agent next / answer`).
 //!
@@ -572,6 +572,7 @@ type Prep = (Value, Value, (Vec<String>, Vec<Value>));
 
 fn cmd_begin(o: &Opts, max_items: i64, lock_max_age: f64) -> R<Value> {
     use std::os::unix::fs::DirBuilderExt;
+    check_site_for_adapters(&o.workspace)?;
     let _ = std::fs::DirBuilder::new()
         .recursive(true)
         .mode(0o700)
@@ -2424,6 +2425,65 @@ fn cmd_flags(cmd: &str) -> &'static [&'static str] {
     }
 }
 
+/// The keys of the `[daily]` table of tks-agent.toml: the defaults of the flags of the same names.
+pub const DAILY_KEYS: [&str; 4] = ["run_root", "backup_dest", "review_dir", "keep"];
+
+/// B1: the `[daily]` table of the workspace's tks-agent.toml (`run_root`, `backup_dest`, `review_dir`: strings; `keep`: a
+/// non-negative integer), or nothing when the file or the table is absent. Another key or type refuses the run.
+fn daily_section(config: &Path) -> Result<serde_json::Map<String, Value>, String> {
+    let Ok(text) = std::fs::read_to_string(config) else {
+        return Ok(serde_json::Map::new());
+    };
+    let v = tks_pull::toml::loads(&text).map_err(|e| format!("{}: {e}", config.display()))?;
+    let Some(d) = v.get("daily") else {
+        return Ok(serde_json::Map::new());
+    };
+    let d = d
+        .as_object()
+        .ok_or_else(|| format!("{}: [daily] must be a table", config.display()))?;
+    for (k, x) in d {
+        let ok = match k.as_str() {
+            "keep" => x.as_u64().is_some(),
+            k if DAILY_KEYS.contains(&k) => x.as_str().is_some_and(|s| !s.trim().is_empty()),
+            _ => {
+                return Err(format!(
+                    "{}: [daily] unknown key {k} (allowed: {})",
+                    config.display(),
+                    DAILY_KEYS.join(", ")
+                ));
+            }
+        };
+        if !ok {
+            return Err(format!("{}: [daily] {k} has the wrong type", config.display()));
+        }
+    }
+    Ok(d.clone())
+}
+
+/// B2: `begin` refuses a workspace whose sources include an adapter while no site profile is configured (neither `TKS_SITE` nor
+/// `config/site.json`): the readings of an organisation's sources would silently use the generic rules. A profile of only
+/// `{"version": 1}` says "no organisation words" on purpose and is accepted.
+fn check_site_for_adapters(ws: &Path) -> R<()> {
+    let (_, specs) = load_specs(ws)?;
+    let adapters: Vec<&str> = specs
+        .iter()
+        .filter(|s| matches!(s.adapter, tks_pull::sources::AdapterKind::Command(_)))
+        .map(|s| s.name.as_str())
+        .collect();
+    if adapters.is_empty() {
+        return Ok(());
+    }
+    match tks_site::load(Some(ws)) {
+        Err(e) => Err(DailyError::Refused(format!("site profile: {e}"))),
+        Ok((_, tks_site::Origin::None)) => Err(DailyError::Refused(format!(
+            "the sources {} use adapters but no site profile is configured: set TKS_SITE or write {} (`{{\"version\": 1}}` for none)",
+            adapters.join(", "),
+            ws.join("config").join("site.json").display()
+        ))),
+        Ok(_) => Ok(()),
+    }
+}
+
 /// `tks daily ...`: prints one JSON object; exit 0 ok, 2 refused, 3 locked.
 pub fn main(argv: &[String]) -> u8 {
     let a = match parse(argv) {
@@ -2439,13 +2499,35 @@ pub fn main(argv: &[String]) -> u8 {
         .unwrap_or_else(|| "~/tks-ws".into());
     let ws = expand_user(&ws_raw);
     let ws = std::fs::canonicalize(&ws).unwrap_or(ws);
+    let config = get("config").map_or_else(|| ws.join("tks-agent.toml"), |c| expand_user(&c));
+    // B1: a flag wins, then the `[daily]` table of the workspace's tks-agent.toml, then the built-in default
+    let dcfg = match daily_section(&config) {
+        Ok(d) => d,
+        Err(e) => {
+            eprintln!("tks daily: error: {e}");
+            return EXIT_REFUSED;
+        }
+    };
+    let pick = |k: &str| get(k).or_else(|| dcfg.get(k).map(py_str));
+    let keep = match pick("keep").map(|k| {
+        k.parse::<i64>()
+            .map_err(|_| ())
+            .and_then(|k| if k >= 0 { Ok(k) } else { Err(()) })
+    }) {
+        None => 14,
+        Some(Ok(k)) => k,
+        Some(Err(())) => {
+            eprintln!("tks daily: error: keep must be a non-negative integer");
+            return EXIT_REFUSED;
+        }
+    };
     let o = Opts {
-        config: get("config").map_or_else(|| ws.join("tks-agent.toml"), |c| expand_user(&c)),
-        run_root: get("run_root").map_or_else(|| ws.join("out").join("daily-runs"), |r| expand_user(&r)),
+        config,
+        run_root: pick("run_root").map_or_else(|| ws.join("out").join("daily-runs"), |r| expand_user(&r)),
         run: get("run"),
-        backup_dest: get("backup_dest").unwrap_or_else(|| "~/tks-backups".into()),
-        keep: get("keep").and_then(|k| k.parse().ok()).unwrap_or(14),
-        review_dir: get("review_dir").unwrap_or_else(|| "~/tks-review".into()),
+        backup_dest: pick("backup_dest").unwrap_or_else(|| "~/tks-backups".into()),
+        keep,
+        review_dir: pick("review_dir").unwrap_or_else(|| "~/tks-review".into()),
         pull_lock_wait: get("pull_lock_wait")
             .and_then(|k| k.parse().ok())
             .unwrap_or(900.0),

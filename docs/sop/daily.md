@@ -18,7 +18,14 @@ A deployment's wrapper of this procedure sets them.
 - **guard** (optional): a command that exits 0 when the sources' credentials are valid (a pre-run auth check). Absent: no gate.
 - **digest target**: where the digest goes (a chat thread, a mail, a file). **max_items** (default 15): most candidates per source
   per run; the next run continues where this one stopped (`candidates --source S --max-items M` overrides it for S).
-- **environment**: `TKS_SITE` (the site profile, optional), and whatever the source adapters need.
+- **environment**: whatever the source adapters need. The site profile is `TKS_SITE`, else `<WS>/config/site.json`
+  ([spec/site-profile.md](../../spec/site-profile.md)); a profile that does not load stops every command (exit 2), and `begin`
+  refuses adapter sources when no profile is configured (write `{"version": 1}` for none).
+- RUN_ROOT, BACKUPS, the review directory and the number of backups kept may instead be set once in the `[daily]` table of
+  `<WS>/tks-agent.toml` (`run_root`, `backup_dest`, `review_dir`, `keep`); a flag wins over the table.
+
+Related procedures: [drain.md](drain.md) (answering the model prompts as an agent) and [precheck-judge.md](precheck-judge.md) (one of
+the two judges of the review-pack pre-check).
 
 `D="tks daily --workspace $WS --run-root $RUN_ROOT --backup-dest $BACKUPS"`, `A="tks agent"`. Every `$D` command prints one JSON
 object.

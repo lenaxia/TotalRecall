@@ -621,7 +621,7 @@ pub fn format_answer(res: &Value) -> String {
         if let Some(c) = r.get("changed_after_read") {
             lines.push(format!(
                 "CHANGED_AFTER_READ {}: the file changed after `answer` read it (read {}, written {}); the stored answer is the \
-                 earlier version. Tell the operator; write a file and wait until the write has returned before `answer` (tks-drain.md).",
+                 earlier version. Tell the operator; write a file and wait until the write has returned before `answer` (docs/sop/drain.md).",
                 s(&r, "file"),
                 s(c, "read_at"),
                 s(c, "modified_at")

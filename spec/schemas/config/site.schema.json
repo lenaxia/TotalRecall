@@ -73,6 +73,14 @@
       },
       "description": "Extra ticket field names a field-change notice names (`assignment team`, ...)."
     },
+    "infra_words": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "Extra single words naming a part of a service (an infrastructure unit), read like the generic component words."
+    },
     "meeting_bridge_domains": {
       "type": "array",
       "items": {

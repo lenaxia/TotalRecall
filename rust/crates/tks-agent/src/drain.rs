@@ -1,5 +1,5 @@
-//! `tks_agent/drain.py`: drain the work-item pool: lease, ask the model, validate, submit, repeat (docs/sop/tks-drain.md is the same
-//! procedure for an agent).
+//! Drain the work-item pool: lease, ask the model, validate, submit, repeat (docs/sop/drain.md is the same procedure for an
+//! agent).
 //!
 //! Per item, one worker thread each, Level 1 reached only through [`L1::call`]: `tasks.next` under the worker's own id (extraction
 //! kinds as `<prefix>-x<i>`, reviews as `<prefix>-r<i>`, so Level 1's independent-review rule holds), the blocked-flag gate for a
