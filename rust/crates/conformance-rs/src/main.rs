@@ -459,6 +459,7 @@ pub fn repo_root() -> PathBuf {
 fn run() -> Result<ExitCode, String> {
     let args = parse_args()?;
     let _ = REPO.set(args.repo.clone());
+    pin_dictionaries();
     let dev = deviations::Deviations::load(&args.repo)?;
     let mut outcome = run_all(&args, &args.repo.join("conformance"), &dev)?;
     if args.write_golden {
@@ -540,8 +541,21 @@ fn short(v: &Value) -> String {
     }
 }
 
+/// The dictionary root of every session of this run (PE-1): the default word files of the alias guard are read from the dictionary
+/// vendored in `conformance/dict` (hunspell `en_US`, the one dictionary of the host the goldens were made on), never from the host's
+/// `/usr/share`, so a case gives the same `word_sources` and the same project matching on every machine. The `tks` subprocesses of
+/// `cli.session` get it through env `TKS_DICT_ROOT` ([`dict_root`]).
+pub fn dict_root() -> PathBuf {
+    repo_root().join("conformance").join("dict")
+}
+
+fn pin_dictionaries() {
+    tks_registry::alias_guard::pin_dict_root(&dict_root());
+}
+
 fn main() -> ExitCode {
     let code = if std::env::args().nth(1).as_deref() == Some("--jsonl") {
+        pin_dictionaries();
         match jsonl::serve() {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {

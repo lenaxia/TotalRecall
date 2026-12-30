@@ -7,6 +7,11 @@
 //!
 //! Configuration `<corpus>/config/alias_guard.json`: `{"word_files", "extra_words", "allow", "min_chars"}`; default word files
 //! `/usr/share/hunspell/en_US.dic`, `/usr/share/dict/words` (whichever exist), always joined with [`BUILTIN_COMMON`].
+//!
+//! The default word files are HOST files: two machines can judge the same alias differently. A dictionary root ([`pin_dict_root`]
+//! in-process, else env [`DICT_ROOT_ENV`]) relocates the DEFAULT files under it (`<root>/usr/share/hunspell/en_US.dic`) while the
+//! rule still records the logical path: the conformance runner pins it to the dictionary vendored in `conformance/dict`, so its
+//! results do not depend on the host. Configured `word_files` are never relocated.
 
 use crate::apply::{AliasRemoved, apply_alias_remove};
 use crate::events::find;
@@ -27,6 +32,8 @@ use tks_textnorm::casefold;
 
 /// The default dictionaries (`DEFAULT_WORD_FILES`).
 pub const DEFAULT_WORD_FILES: [&str; 2] = ["/usr/share/hunspell/en_US.dic", "/usr/share/dict/words"];
+/// The environment variable naming a dictionary root for the default word files (see [`pin_dict_root`]).
+pub const DICT_ROOT_ENV: &str = "TKS_DICT_ROOT";
 /// The configuration file under `<corpus>/config/`.
 pub const CONFIG_FILE: &str = "alias_guard.json";
 /// The default minimum length of a single plain word.
@@ -68,6 +75,32 @@ fn expanduser(p: &str) -> PathBuf {
         return PathBuf::from(format!("{h}{rest}"));
     }
     PathBuf::from(p)
+}
+
+static PINNED_ROOT: OnceLock<PathBuf> = OnceLock::new();
+
+/// Pin the dictionary root of this process (wins over env [`DICT_ROOT_ENV`]); the first pin stays. Call it before the first guard is
+/// built: guards are cached per corpus.
+pub fn pin_dict_root(root: &Path) {
+    let _ = PINNED_ROOT.set(root.to_path_buf());
+}
+
+/// The dictionary root in effect: the pinned one, else a non-empty env [`DICT_ROOT_ENV`], else none (the host's files).
+#[must_use]
+pub fn dict_root() -> Option<PathBuf> {
+    PINNED_ROOT.get().cloned().or_else(|| {
+        std::env::var_os(DICT_ROOT_ENV)
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+    })
+}
+
+/// Where a word file is read from: a default file under the dictionary root `root` when one is given, else the file itself.
+fn resolve_word_file(f: &str, is_default: bool, root: Option<&Path>) -> PathBuf {
+    match root {
+        Some(root) if is_default => root.join(f.trim_start_matches('/')),
+        _ => expanduser(f),
+    }
 }
 
 /// The workspace configuration; a relative `word_files` entry is relative to the configuration directory.
@@ -143,13 +176,26 @@ impl Guard {
     /// The guard of the configuration `cfg` (`Guard(config=...)`).
     #[must_use]
     pub fn from_config(cfg: &Map<String, Value>) -> Self {
-        let files: Vec<String> = match cfg.get("word_files") {
-            Some(v) => str_list(Some(v)),
-            None => DEFAULT_WORD_FILES.iter().map(|s| (*s).to_string()).collect(),
+        Self::from_config_in(cfg, dict_root().as_deref())
+    }
+
+    /// The guard of `cfg` with the default word files read under the dictionary root `root` (`None`: the host's own files).
+    #[must_use]
+    pub fn from_config_in(cfg: &Map<String, Value>, root: Option<&Path>) -> Self {
+        let (files, is_default): (Vec<String>, bool) = match cfg.get("word_files") {
+            Some(v) => (str_list(Some(v)), false),
+            None => (
+                DEFAULT_WORD_FILES.iter().map(|s| (*s).to_string()).collect(),
+                true,
+            ),
         };
         let mut words: HashSet<String> = BUILTIN_COMMON.split_whitespace().map(str::to_string).collect();
         for f in &files {
-            words.extend(read_words(&expanduser(f).to_string_lossy()).iter().cloned());
+            words.extend(
+                read_words(&resolve_word_file(f, is_default, root).to_string_lossy())
+                    .iter()
+                    .cloned(),
+            );
         }
         words.extend(str_list(cfg.get("extra_words")).iter().map(|w| casefold(w)));
         let allow = str_list(cfg.get("allow")).iter().map(|w| casefold(w)).collect();
@@ -159,7 +205,10 @@ impl Guard {
             .and_then(Value::as_u64)
             .and_then(|n| usize::try_from(n).ok())
             .unwrap_or(MIN_CHARS);
-        let sources = files.into_iter().filter(|f| expanduser(f).is_file()).collect();
+        let sources = files
+            .into_iter()
+            .filter(|f| resolve_word_file(f, is_default, root).is_file())
+            .collect();
         Self {
             words,
             allow,

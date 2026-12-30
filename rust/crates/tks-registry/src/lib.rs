@@ -32,6 +32,8 @@ pub mod write;
 #[cfg(test)]
 mod class_collisions;
 #[cfg(test)]
+mod class_dict_root;
+#[cfg(test)]
 mod class_facts;
 #[cfg(test)]
 mod class_merge;

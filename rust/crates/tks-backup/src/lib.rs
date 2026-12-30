@@ -962,6 +962,26 @@ pub fn check(root: &Path) -> R<(String, u8)> {
     Ok((text, u8::from(integ != "ok")))
 }
 
+/// PE-1: the alias guard judges one-word aliases against dictionary files; when none of its word files exists (a host without
+/// `/usr/share/hunspell/en_US.dic` or `/usr/share/dict/words`, or a `word_files` list naming no file) only the built-in common
+/// words are known and the guard lets more aliases through than on a host with a dictionary. A warning on stderr (`tks check`),
+/// never a failure, never part of the report.
+#[must_use]
+pub fn no_dictionary_warning(corpus_dir: &Path) -> Option<String> {
+    let g = tks_registry::alias_guard::guard_for(Some(corpus_dir));
+    g.sources.is_empty().then(|| {
+        format!(
+            "WARNING: the alias guard found no dictionary file (default {}); only its built-in common words are known. Install \
+             hunspell-en-us, or set word_files in {}.",
+            tks_registry::alias_guard::DEFAULT_WORD_FILES.join(", "),
+            corpus_dir
+                .join("config")
+                .join(tks_registry::alias_guard::CONFIG_FILE)
+                .display()
+        )
+    })
+}
+
 /// The table names in `sqlite_master` order (the reference's check lists them unordered and only counts them).
 fn table_names_any(c: &rusqlite::Connection) -> rusqlite::Result<Vec<String>> {
     let mut st =
@@ -1134,9 +1154,15 @@ pub fn check_main(args: &[String]) -> u8 {
         .cloned()
         .or_else(|| std::env::var("TKS_WORKSPACE").ok().filter(|v| !v.is_empty()))
         .unwrap_or_else(|| "~/tks-ws".into());
-    match check(&path(&root)) {
+    let root = path(&root);
+    match check(&root) {
         Ok((text, code)) => {
             println!("{text}");
+            if let Ok(ws) = tks_workspace::Workspace::open(&root, true, None)
+                && let Some(w) = no_dictionary_warning(&ws.corpus_dir)
+            {
+                eprintln!("{w}");
+            }
             code
         }
         Err(e) => {
@@ -1170,6 +1196,49 @@ mod tests {
             Some("20261213T223159Z")
         );
         assert_eq!(stamp_of("tks-live-2026"), None);
+    }
+
+    /// PE-1 class test: the no-dictionary warning names the config file when no word file exists, and is absent when one does.
+    #[test]
+    fn class_check_warns_without_dictionary() {
+        let t = tempfile::tempdir().expect("tempdir");
+        let corpus = |n: &str, cfg: Option<&str>| {
+            let c = t.path().join(n);
+            std::fs::create_dir_all(c.join("config")).ok();
+            if let Some(cfg) = cfg {
+                std::fs::write(c.join("config").join("alias_guard.json"), cfg).ok();
+            }
+            c
+        };
+        let dic = t.path().join("team.dic");
+        std::fs::write(&dic, "lanternix\n").ok();
+        let d = dic.to_string_lossy().to_string();
+        // a configured existing file: no warning
+        let ok = corpus("ok", Some(&format!("{{\"word_files\": [\"{d}\"]}}")));
+        assert_eq!(no_dictionary_warning(&ok), None);
+        // a relative configured file that exists under config/: no warning
+        let rel = corpus("rel", Some("{\"word_files\": [\"team.dic\"]}"));
+        std::fs::write(rel.join("config").join("team.dic"), "lanternix\n").ok();
+        assert_eq!(no_dictionary_warning(&rel), None);
+        // configured files that do not exist, an empty list: a warning naming the config file
+        for (n, cfg) in [
+            (
+                "missing",
+                "{\"word_files\": [\"/nonexistent.example.com/words\"]}",
+            ),
+            ("empty", "{\"word_files\": []}"),
+        ] {
+            let c = corpus(n, Some(cfg));
+            let w = no_dictionary_warning(&c).unwrap_or_default();
+            assert!(
+                w.starts_with("WARNING: the alias guard found no dictionary file"),
+                "{n}: {w}"
+            );
+            assert!(
+                w.contains(&c.join("config").join("alias_guard.json").display().to_string()),
+                "{w}"
+            );
+        }
     }
 
     #[test]

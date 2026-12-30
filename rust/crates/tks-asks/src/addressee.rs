@@ -1129,7 +1129,7 @@ pub fn addressee_of(row: &Value, doc: &DocInfo<'_>, owner: Option<&Owner>) -> Op
     {
         return me;
     }
-    if grp && osurf.is_none_or(&grp_or_role) {
+    if grp && osurf.is_none_or(grp_or_role) {
         return me;
     }
     if let Some(o) = osurf

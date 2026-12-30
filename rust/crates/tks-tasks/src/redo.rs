@@ -61,10 +61,7 @@ pub fn parse_step_spec(
                 .ok_or_else(bad)?;
             let rest = rest.trim_start_matches(is_py_space);
             let mut it = rest.chars();
-            let n = it
-                .next()
-                .filter(|c| matches!(c, '1' | '2' | '3'))
-                .ok_or_else(bad)?;
+            let n = it.next().filter(|c| matches!(c, '1'..='3')).ok_or_else(bad)?;
             (format!("pass{n}"), chunk_of(it.as_str())?)
         }
     } else {
