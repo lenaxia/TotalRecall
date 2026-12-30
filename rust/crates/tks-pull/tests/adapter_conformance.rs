@@ -70,6 +70,10 @@ fn run(variant: &str, dir: &Path) -> (String, Result<String, String>) {
         Err(e) => return ("fetch".into(), Err(format!("{e:?}"))),
     };
     let mut meta = meta;
+    // D17 (ADP-5): the run checks the document against its source (kind email) before it is written
+    if let Err(e) = tks_pull::fetched::check_fetched(&mut meta, "email", &json!({})) {
+        return ("fetch".into(), Err(e));
+    }
     if let Some(b) = body {
         meta["body_html"] = Value::from(b);
     }
@@ -195,10 +199,7 @@ const TABLE: &[(&str, &str, V)] = &[
     (
         "wrong_kind",
         "fetch",
-        V::AsIs(
-            "ADP-5 (D17): a fetched meta.kind other than the source kind is accepted",
-            "document kind \"ticket\"",
-        ),
+        V::Err("meta.kind \"ticket\" is not the source's kind \"email\""),
     ),
     ("external_key_differs", "fetch", V::Ok("document kind \"email\"")),
     (
@@ -339,4 +340,41 @@ fn adapter_conformance_doc_example() {
     let (meta, _) = a.fetch("notes", "n-1", t.path()).unwrap();
     let d = make_doc::build_document(&meta, None, None).unwrap();
     assert!(d["text"].as_str().unwrap().contains("Ada will ship the beta."));
+}
+
+/// D17 (ADP-13): `--since` is checked before it reaches an adapter, as `--until` is: a date or an ISO time passes, anything else
+/// is refused with the value named (`tks daily candidates` runs this check; `class_candidate_listing` runs it through the binary).
+#[test]
+fn adapter_conformance_since_bad() {
+    for ok in [
+        "2030-03-01",
+        "2030-03-01T08:00:00Z",
+        "2031-11-30T23:59:59+02:00",
+        "2029-07-04T12:00:00.250Z",
+    ] {
+        assert!(tks_pull::fetched::check_since(ok).is_ok(), "{ok}");
+    }
+    for bad in ["yesterday", "", "03/01/2030", "2030-3-1", "--config", "20300301"] {
+        let e = tks_pull::fetched::check_since(bad).unwrap_err();
+        assert!(e.contains(&format!("{bad:?}")), "{bad}: {e}");
+    }
+}
+
+/// D17 (ADP-5 allowed): a document whose `external_key` differs from the requested key passes the source check; ADP-4: the
+/// source's `header_source` / `name_prefix` fill the metadata when it has none and never replace the adapter's own.
+#[test]
+fn adapter_conformance_external_key_differs() {
+    let spec = json!({"header_source": "notes-tool", "name_prefix": "nt"});
+    let mut m = json!({"kind": "email", "external_key": "m-002-other"});
+    tks_pull::fetched::check_fetched(&mut m, "email", &spec).unwrap();
+    assert_eq!(m["external_key"], "m-002-other");
+    assert_eq!(m["header_source"], "notes-tool");
+    assert_eq!(m["name_prefix"], "nt");
+    let mut own =
+        json!({"kind": "email", "external_key": "k", "header_source": "own-tool", "name_prefix": "ow"});
+    tks_pull::fetched::check_fetched(&mut own, "email", &spec).unwrap();
+    assert_eq!(own["header_source"], "own-tool");
+    assert_eq!(own["name_prefix"], "ow");
+    let mut none = json!({"external_key": "k"});
+    assert!(tks_pull::fetched::check_fetched(&mut none, "email", &spec).is_err());
 }

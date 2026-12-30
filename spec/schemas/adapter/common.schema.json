@@ -55,7 +55,7 @@
     "chat_ts": {
       "type": "string",
       "pattern": "^[+-]?[0-9]+(\\.([0-9]{0,6}|[0-9]{6}.*))?$",
-      "description": "A chat message time as the per-channel marks store it: `<seconds>.<microseconds>` (`1897546531.090109`). `ts_key` reads the part before the dot as an integer and the first six characters after it (right-padded with zeros) as an integer; a value it cannot read is ignored when a mark is merged.",
+      "description": "A chat message time as the per-channel marks store it: `<seconds>.<microseconds>` (`1897546531.000100`). `ts_key` reads the part before the dot as an integer and the first six characters after it (right-padded with zeros) as an integer; a value it cannot read is ignored when a mark is merged.",
       "x-source": "rust/crates/tks-pull/src/state.rs:133"
     },
     "short_word": {

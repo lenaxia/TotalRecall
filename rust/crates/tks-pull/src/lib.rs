@@ -23,6 +23,7 @@ mod class_tests;
 #[allow(clippy::unreadable_literal)]
 pub mod entities;
 pub mod fetch;
+pub mod fetched;
 pub mod html_to_text;
 pub mod inbox;
 #[cfg(test)]

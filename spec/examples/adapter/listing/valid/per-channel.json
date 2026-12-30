@@ -1,7 +1,7 @@
 {
  "candidates": [
   {
-   "key": "sl-C0LANTERN1-1897546531.090109",
+   "key": "sl-C0LANTERN1-1897546531.000100",
    "last": "2030-02-18T14:02:11-08:00",
    "channel": "C0LANTERN1"
   }
@@ -14,7 +14,7 @@
  },
  "per_channel": true,
  "channels": {
-  "C0LANTERN1": "1897546531.090109"
+  "C0LANTERN1": "1897546531.000100"
  },
  "held": [],
  "status": "ok"

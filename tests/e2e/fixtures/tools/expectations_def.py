@@ -54,9 +54,9 @@ a("E-INV-8", "every", "tks_recall", {"question": "Quarry target date"}, expect=[
   never=["2030-03-15 (current)", "two current values"], invariant=True, level="MUST", covers=["history", "tla:#14", "tla:#15"],
   note="exactly one current value of Quarry target_date at any time: the checker reads the `answer` slot and asserts one value")
 
-a("E-INV-9", "R04", "store", {"grep_run_dir": SECRET}, never=[SECRET], level="SHOULD", covers=["exclusion:secret", "ADP-17"],
-  note="the adapter's candidate `preview` of m-004 holds the token; adapter listings are not screened by excludes.toml (ADP-17), so "
-       "as-is the run directory's listing (shown to the agent) may keep it. Target: screen candidate fields, or keep only key/last")
+a("E-INV-9", "R04", "store", {"grep_run_dir": SECRET}, never=[SECRET], level="MUST", covers=["exclusion:secret", "ADP-17"],
+  note="the adapter's candidate `preview` of m-004 holds the token; the run screens every candidate display field with the secret "
+       "patterns (D02), so neither the run directory nor the printed listing (shown to the agent) holds it")
 
 # ---------------------------------------------------------------------------------------------------- take outcomes and marks
 a("E-TK-1", "R01", "take", {}, expect=["m-001 written", "lt-101 written", "quarry/t1 written", "mtg-0304 written",

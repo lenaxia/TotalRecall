@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tks.invalid/v1/adapter/summary.schema.json",
   "title": "summary message",
-  "description": "The last message of a listing (exactly one; nothing but log lines may follow). Every field is kept with the listing. The run sets `candidates`, `listed_last`, and may add to `dropped` (`decided_before`, `over_limit`) and set `truncated`, so an adapter's own values of `candidates` and `listed_last` are overwritten.",
+  "description": "The last message of a listing (exactly one; nothing but log lines may follow). Every field is kept with the listing. The run sets `candidates`, `listed_last`, and may add to `dropped` (`decided_before`, `over_limit`, `secret_key`), sets `redacted` and set `truncated`, so an adapter's own values of `candidates` and `listed_last` are overwritten.",
   "x-source": "rust/crates/tks-pull/src/adapter.rs:340",
   "type": "object",
   "properties": {

@@ -54,6 +54,11 @@
     "dropped_by_list": {
       "type": "object"
     },
+    "redacted": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "D02: how many display-field values of the listing's candidates were replaced by `[REDACTED]` (credentials and `excludes.toml` `[secrets]` matches); a candidate whose key held a secret is counted in `dropped_by_list.secret_key` instead."
+    },
     "status": {
       "enum": [
         "ok",

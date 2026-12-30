@@ -75,7 +75,8 @@ answer `fetch` without a preceding `hello` in the same process. `take` only fetc
 * `--since T`: the start of the listing window. Without an explicit `tks daily candidates --since`, it is the source's last mark
   (`pull_state.json` `last_pull`) **minus one day**, so consecutive windows overlap by a day. For a source with `window: day` (the
   default for `email` and `meeting_summary`) `T` is a date `YYYY-MM-DD`; otherwise it is `YYYY-MM-DDTHH:MM:SSZ`. An owner's
-  explicit `--since` is passed as written (cut to its first ten characters for a day-window source) and is not checked by TKS.
+  explicit `--since` must be a date `YYYY-MM-DD` or an ISO time (`YYYY-MM-DDTHH:MM:SS...`); anything else is refused before the
+  adapter runs. It is passed as written (cut to its first ten characters for a day-window source).
 * `--until U`: only to a source whose hello says `until: true`, and only when the owner passed `tks daily candidates --until`; `U`
   is an ISO time. The listing should end at `U`.
 * `--known FILE`: [`known`](#the-known-file): the items already stored as documents.
@@ -154,12 +155,12 @@ The last message of a listing; exactly one, and nothing but `log` lines may foll
 |---|---|---|
 | `dropped` | `{}` | reason -> count of items the adapter left out before anyone saw them; reasons are free words (`automated_sender`, `known_unchanged`, `decided_before`, ...) |
 | `truncated` | false | true when the adapter stopped early (a page cap, a search limit); the mark then never passes an item it did not list |
-| `channels` | | per_channel: channel -> newest message time listed, as a chat time `<seconds>.<microseconds>` (`1897546531.090109`) |
+| `channels` | | per_channel: channel -> newest message time listed, as a chat time `<seconds>.<microseconds>` (`1897546531.000100`) |
 | `held` | | per_channel: channels whose mark must not move this run |
 | anything else | | kept with the listing and shown to the agent (`folder`, `scanned_pages`, ...) |
 
-`candidates` and `listed_last` are set by the run; an adapter's values for them are replaced. The run adds `decided_before` and
-`over_limit` to `dropped` (see below).
+`candidates` and `listed_last` are set by the run; an adapter's values for them are replaced. The run adds `decided_before`,
+`over_limit` and `secret_key` to `dropped`, and sets `redacted` (see below).
 
 ### document
 
@@ -174,7 +175,7 @@ The last message of a listing; exactly one, and nothing but `log` lines may foll
 
 | field of `meta` | kinds | rule |
 |---|---|---|
-| `kind` | all | required, one of the five source kinds; it is not compared with the source's `kind`, so send the source's kind |
+| `kind` | all | required, the source's `kind`; another kind (or none) records the item as an error |
 | `external_key` | all | required, one line, trimmed; the stored document's key (normally the candidate's `key`) |
 | `date` or `received_at` | all | one is required. `date` is `YYYY-MM-DD` (a calendar day) and wins; `received_at` is an ISO date-time (no zone = UTC) whose local day in `tz` (default `America/Los_Angeles`) is the date |
 | `subject` (else `title`) | all | the `Subject:` line |
@@ -287,19 +288,25 @@ from there.
 At `candidates`:
 
 1. `hello`, then the capabilities of the source (name and kind must match). `--until` without `until: true` is refused.
-2. `list`. Candidates whose key and `last` (in UTC) equal an entry of the decided file are removed and counted as
-   `dropped.decided_before`.
+2. `list`. Every candidate is screened before anything is kept or shown: each display field (`title`, `preview`, `senders`,
+   `status` and any other field an adapter adds, nested lists and objects included; not `key`, `last`, `channel`) has its
+   meeting-bridge credentials and every match of an `excludes.toml` `[secrets]` pattern replaced by `[REDACTED]`, and the listing's
+   `redacted` is the number of values replaced. A candidate whose `key` or `channel` holds a secret cannot be shown or taken and is
+   removed, counted as `dropped.secret_key`. Then candidates whose key and `last` (in UTC) equal an entry of the decided file are
+   removed and counted as `dropped.decided_before`.
 3. The per-run limit (`tks daily begin --max-items`, default 15, or `candidates --max-items`) keeps the first N remaining candidates
    in the adapter's order; the rest are counted as `dropped.over_limit` and the listing becomes truncated. For a per_channel source
    the channel of every cut candidate is added to `held`.
 4. `listed_last` is computed: the newest listed `last` (decided items included) that is older than every candidate the limit cut.
-5. The run state keeps `key`, `last` and `channel` of each kept candidate, `truncated`, `listed_last`, `dropped`, and for a
+5. The run state keeps `key`, `last` and `channel` of each kept candidate, `truncated`, `listed_last`, `dropped`, `redacted`, and for a
    per_channel source `channels` and `held` (`spec/schemas/adapter/listing.schema.json`). The agent sees the full listing, including
    the summary's extra fields.
 
 At `take`, each key is fetched and its document made (screened by `excludes.toml`, compared with the stored documents, written to the
-run's temporary directory) with one outcome: written, skipped, excluded, not_addressed, dropped or error. Candidate listings of an
-adapter are not screened by `excludes.toml`; only the made document is.
+run's temporary directory) with one outcome: written, skipped, excluded, not_addressed, dropped or error. Before the document is
+made, its `meta.kind` must be the source's `kind` (else the item is an error and the source's mark is held), and a source's
+`header_source` / `name_prefix` from `pull_sources.json` fill the metadata when it names none. Listings are screened for secrets
+only (step 2); the other exclusion rules apply to the made document.
 
 At `finish`, a source's mark moves only when the owner marked the source `ok` (`tks daily source --status ok`), it was listed in this
 run, every item of it has a final outcome and was added without error, and every kept candidate was decided. It moves to the run's

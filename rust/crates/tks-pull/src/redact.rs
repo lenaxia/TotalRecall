@@ -164,6 +164,116 @@ pub fn offset_map(old: &str, new: &str) -> Option<Vec<usize>> {
     })
 }
 
+/// D02: `text` with every credential [`redact_secrets`] knows and every match of an `excludes.toml` `[secrets]` pattern replaced by
+/// [`REDACTED`], and how many values were replaced.
+#[must_use]
+pub fn screen_text(text: &str, rules: &crate::make_doc::Excludes) -> (String, usize) {
+    let (mut out, mut n) = redact_secrets(text);
+    for (_, rx) in &rules.secrets {
+        let chars: Vec<char> = out.chars().collect();
+        let hits = rx
+            .find_iter(&chars)
+            .iter()
+            .filter(|c| c.end() > c.start())
+            .count();
+        if hits > 0 {
+            n += hits;
+            out = rx.sub_with(&out, |t, c| {
+                if c.end() > c.start() {
+                    REDACTED.to_string()
+                } else {
+                    t[c.start()..c.end()].iter().collect()
+                }
+            });
+        }
+    }
+    (out, n)
+}
+
+/// D02: does `text` hold a credential or match an `excludes.toml` `[secrets]` pattern?
+#[must_use]
+pub fn holds_secret(text: &str, rules: &crate::make_doc::Excludes) -> bool {
+    screen_text(text, rules).1 > 0
+}
+
+fn screen_value(v: &mut serde_json::Value, rules: &crate::make_doc::Excludes) -> usize {
+    match v {
+        serde_json::Value::String(s) => {
+            let (out, n) = screen_text(s, rules);
+            if n > 0 {
+                *s = out;
+            }
+            n
+        }
+        serde_json::Value::Array(a) => a.iter_mut().map(|x| screen_value(x, rules)).sum(),
+        serde_json::Value::Object(m) => m.values_mut().map(|x| screen_value(x, rules)).sum(),
+        _ => 0,
+    }
+}
+
+/// The fields of a candidate that identify it: `take` needs them as listed, so they are never rewritten. A candidate whose
+/// identity holds a secret is dropped instead ([`screen_listing`], `dropped.secret_key`).
+pub const IDENTITY_FIELDS: [&str; 3] = ["key", "last", "channel"];
+
+/// D02: screen the display fields of one candidate (`title`, `preview`, `senders`, `status` and any other field an adapter adds,
+/// nested lists and objects included) with [`screen_text`]; `key`, `last` and `channel` are left as they are. Returns how many
+/// values were replaced.
+pub fn screen_display(
+    cand: &mut serde_json::Map<String, serde_json::Value>,
+    rules: &crate::make_doc::Excludes,
+) -> usize {
+    cand.iter_mut()
+        .filter(|(k, _)| !IDENTITY_FIELDS.contains(&k.as_str()))
+        .map(|(_, v)| screen_value(v, rules))
+        .sum()
+}
+
+/// D02: screen every candidate of a listing (`{"candidates": [...], "dropped": {...}, ...}`) before it is kept or shown: a
+/// candidate whose `key` or `channel` holds a secret is removed and counted in `dropped.secret_key`; the display fields of the others
+/// go through [`screen_display`], and `redacted` is set to the number of values replaced (0 when none). Returns that number.
+pub fn screen_listing(listing: &mut serde_json::Value, rules: &crate::make_doc::Excludes) -> usize {
+    let cands = listing
+        .get_mut("candidates")
+        .and_then(serde_json::Value::as_array_mut)
+        .map(std::mem::take)
+        .unwrap_or_default();
+    let mut kept = Vec::with_capacity(cands.len());
+    let (mut redacted, mut secret_key) = (0usize, 0usize);
+    for mut c in cands {
+        let Some(m) = c.as_object_mut() else {
+            kept.push(c);
+            continue;
+        };
+        let ident = ["key", "channel"]
+            .iter()
+            .filter_map(|k| m.get(*k))
+            .any(|v| v.as_str().is_some_and(|s| holds_secret(s, rules)));
+        if ident {
+            secret_key += 1;
+            continue;
+        }
+        redacted += screen_display(m, rules);
+        kept.push(c);
+    }
+    if let Some(o) = listing.as_object_mut() {
+        o.insert("candidates".into(), serde_json::Value::Array(kept));
+        if secret_key > 0 {
+            if !o.get("dropped").is_some_and(serde_json::Value::is_object) {
+                o.insert("dropped".into(), serde_json::json!({}));
+            }
+            if let Some(d) = o.get_mut("dropped").and_then(serde_json::Value::as_object_mut) {
+                let before = d
+                    .get("secret_key")
+                    .and_then(serde_json::Value::as_u64)
+                    .unwrap_or(0);
+                d.insert("secret_key".into(), serde_json::json!(before + secret_key as u64));
+            }
+        }
+        o.insert("redacted".into(), serde_json::json!(redacted));
+    }
+    redacted
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

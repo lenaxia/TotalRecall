@@ -21,3 +21,7 @@ A few rules shape the public interfaces and are worth knowing before changing th
   and a read token that changes with every committed write.
 - **Everything automatic is undoable.** Registry decisions are events with an undo that appends a revert; commitment corrections
   live in a sidecar with undo files, newest first; a person's undo is never re-done by a later automatic pass.
+- **Secrets stay out of what a run keeps and shows.** Candidate listings are screened with the credential redaction and the
+  `excludes.toml` `[secrets]` patterns before the run state is saved or the listing printed (`redacted`, `dropped.secret_key`); a
+  fetched document must be of its source's kind. Class tests `class_candidate_listing_never_holds_a_secret`,
+  `class_fetched_document_matches_its_source`.

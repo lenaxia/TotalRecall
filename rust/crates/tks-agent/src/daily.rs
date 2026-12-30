@@ -845,6 +845,10 @@ fn cmd_candidates(
         ),
         None => None,
     };
+    // D17 (ADP-13): an owner's `--since` is checked before it reaches any adapter, as `--until` is
+    if let Some(s) = since {
+        tks_pull::fetched::check_since(s).map_err(DailyError::Refused)?;
+    }
     let win = run.state["windows"]
         .get(src_name)
         .filter(|v| truthy(v))
@@ -913,6 +917,9 @@ fn cmd_candidates(
         }
     }
     .map_err(|e| DailyError::Refused(format!("refused: {e}")))?;
+    // D02: no secret of a display field (title, preview, senders, ...) is kept in the run directory or shown; a candidate whose key
+    // holds one is dropped (`dropped.secret_key`), since take needs the key as listed
+    let redacted = tks_pull::redact::screen_listing(&mut out, &rules);
     let before_limit = out["candidates"].as_array().cloned().unwrap_or_default();
     drop_decided(&mut out, &decided, lim);
     // SL-6: a channel with a candidate the limit cut keeps its mark (the candidate is listed again next run)
@@ -989,6 +996,7 @@ fn cmd_candidates(
             "dropped_by_list".into(),
             out.get("dropped").cloned().unwrap_or_else(|| json!({})),
         );
+        srcm.insert("redacted".into(), json!(redacted));
     }
     run.save()?;
     run.log(
@@ -998,6 +1006,7 @@ fn cmd_candidates(
             ("n", json!(cands.len())),
             ("dropped", out.get("dropped").cloned().unwrap_or(Value::Null)),
             ("truncated", json!(out.get("truncated").is_some_and(truthy))),
+            ("redacted", json!(redacted)),
         ],
     );
     let mut res = out.clone();
@@ -1174,7 +1183,10 @@ fn cmd_take(o: &Opts, run: &mut Run, src: &str, keys: &[String]) -> R<Value> {
                 Some(&stem),
             ),
             tks_pull::sources::AdapterKind::Command(a) => {
-                a.fetch(src, key, &cfgdir).and_then(|(meta, body)| {
+                a.fetch(src, key, &cfgdir).and_then(|(mut meta, body)| {
+                    // D17 (ADP-5, ADP-4): the document is of the source's kind, and gets the source's header_source / name_prefix
+                    tks_pull::fetched::check_fetched(&mut meta, &spec.kind, &spec.spec)
+                        .map_err(tks_pull::fetch::FetchError::Refused)?;
                     tks_pull::fetch::write_meta(&meta, body.as_deref(), key, &items_dir, Some(&stem))
                 })
             }

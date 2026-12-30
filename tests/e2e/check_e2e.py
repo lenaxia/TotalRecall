@@ -10,7 +10,8 @@ transport). After each run the assertions whose `after` is that run or `every` a
 Matching rule (fixtures/TEST-PLAN.md "How a test runs"): each `expect` phrase must occur, case-insensitively, in the tool's text
 answer or its JSON; each `never` phrase must not. Tools:
   tks_*      an MCP call (`tks mcp --tools full`, the assertion's `ask` as arguments)
-  store      `grep_workspace` / `grep_run_dir`: the phrase must not occur in any file of the workspace / of the runs' directories
+  store      `grep_workspace` / `grep_run_dir`: the phrase must not occur in any file of the workspace / of the runs' directories and
+             the candidate listings printed so far
   take       phrases `<key> <outcome>` against the run's `take` outputs (the key and the outcome in one result row)
   digest     the run's `finish` output and the digest it writes
   model      `misses: true`: the fake model's misses.jsonl is empty
@@ -364,7 +365,10 @@ def check(a: dict, ctx: dict) -> tuple:
         if "grep_workspace" in a["ask"]:
             hits = grep_tree(ctx["ws"], a["ask"]["grep_workspace"])
         elif "grep_run_dir" in a["ask"]:
+            # the runs' directories, and every candidate listing printed so far (what the agent is shown, E-INV-9 / D02)
             hits = grep_tree(ctx["ws"] / "out", a["ask"]["grep_run_dir"])
+            hits += [str(p.relative_to(ctx["out"])) for p in sorted(ctx["out"].glob("*/*-candidates-*.out"))
+                     if a["ask"]["grep_run_dir"].encode() in p.read_bytes()]
         else:
             return "manual", "store check without a grep"
         return ("fail", f"found in {hits[:5]}") if hits else ("pass", "")

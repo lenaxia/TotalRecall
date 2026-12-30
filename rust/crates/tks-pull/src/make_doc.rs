@@ -287,7 +287,7 @@ pub struct Excludes {
     phrases: Vec<String>,
     subjects: Vec<(usize, Regex)>,
     topics: Vec<(String, Regex)>,
-    secrets: Vec<(String, Regex)>,
+    pub(crate) secrets: Vec<(String, Regex)>,
 }
 
 fn table_sorted(v: Option<&Value>, flags: u8) -> PResult<Vec<(String, Regex)>> {
