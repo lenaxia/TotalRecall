@@ -13,3 +13,7 @@ __pycache__/
 
 # tempfile leftovers of a crate test that wrote beside its working directory (never data)
 .tmp*/
+
+# the default output directory of conformance/tools/corpusgen/lanterns.py before it required --out (DI-2); conformance-rs writes
+# its generated corpora under $TMPDIR/tks-conf-run-*, never into the checkout
+/conformance/tools/scale/
