@@ -389,9 +389,7 @@ fn class_daily_pipeline_through_the_binary() {
                 bad.push(format!("{tag}: source {s} exit {code}: {r} {err}"));
             }
         }
-        // the closing backup is named by the second; a backup of `begin` in the same second refuses it (`two backups in the same
-        // second`), which a real run never meets
-        std::thread::sleep(std::time::Duration::from_millis(1100));
+        // D41: no pause before the closing backup; one in the same second as `begin`'s gets its own name (`<stamp>-2`)
         let (code, fin, err) = daily(&ws, root, &path, &["finish", "--no-recall-check"]);
         if code != 0 {
             bad.push(format!("{tag}: finish exit {code}: {fin} {err}"));

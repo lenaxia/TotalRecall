@@ -13,3 +13,6 @@ __pycache__/
 
 # tempfile leftovers of a crate test that wrote beside its working directory (never data)
 .tmp*/
+
+# cargo build output (CARGO_TARGET_DIR at the worktree root)
+/target/

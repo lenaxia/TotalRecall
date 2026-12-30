@@ -36,11 +36,6 @@
       "what": "SHOULD: the runbook draft ask is overdue (03-13) instead of due_soon (03-21) after the revision that moved its due date",
       "suspect": "rust/crates/tks-asks (due date of a revised ask)"
     },
-    "H-BACKUP": {
-      "defect": "D41 (proposed)",
-      "what": "with a pinned clock, finish's closing backup has the same name as begin's backup and fails ('closing backup exit 2'); two runs in one second collide the same way",
-      "suspect": "rust/crates/tks-agent/src/daily.rs (backup_now name: the run start stamp)"
-    },
     "E-DG-6": {
       "defect": "D42 (proposed)",
       "what": "SHOULD: a second finish on the same day repeats the digest instead of saying nothing changed since the earlier one",
