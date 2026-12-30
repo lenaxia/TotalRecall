@@ -2,7 +2,7 @@
 
 use crate::flags::Flags;
 use crate::serve::{WORKSPACE_SWITCHES, WORKSPACE_VALUED, open_workspace};
-use std::io::{BufReader, Write};
+use std::io::Write;
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::OnceLock;
@@ -103,7 +103,7 @@ pub fn run(args: &[String]) -> ExitCode {
         let stdout = std::io::stdout();
         let mut out = stdout.lock();
         server
-            .serve(BufReader::new(stdin.lock()), &mut out)
+            .serve(stdin.lock(), &mut out)
             .map_err(|e| format!("stdio: {}", e.kind()))?;
         let _ = out.flush();
         Ok(())
