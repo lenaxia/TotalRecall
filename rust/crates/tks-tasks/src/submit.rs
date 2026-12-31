@@ -253,6 +253,7 @@ pub fn submit(
         None => (current_guide_version(corpus_dir), false),
     };
     let answered = stamp(now);
+    crate::util::step_hook("passes:before_write");
     if step.stage == "pass1" {
         let mut p1 = clean.clone();
         if let Some(m) = p1.as_object_mut() {

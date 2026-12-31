@@ -131,7 +131,11 @@ pub fn reconcile_and_apply_opts(
             out.unchanged.push(id);
             continue;
         }
-        if stored_digest(&sess.dir).is_some() {
+        // reconciled before (SJ-4): a stamp, or a reconcile output of a document a same-revision redo reopened (`tks agent redo`
+        // RP-2 removes the stamp; D34, WP07): the open staged facts its new answers no longer state are closed as replaced
+        if stored_digest(&sess.dir).is_some()
+            || (sess.p(&["reconciled.json"]).exists() && tks_tasks::redo::was_redone(&sess))
+        {
             again.insert(id.clone());
         }
         let dg = input_digest(&di);

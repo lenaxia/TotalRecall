@@ -13,7 +13,8 @@
 use crate::config::PassConfig;
 use crate::identity::identity_problems;
 use crate::prompt::prompt_for;
-use crate::session::{Env, Result, Session, Step, internal};
+use crate::redo::last_redo as last_redo_of;
+use crate::session::{Env, Result, Session, Step, internal, step_key};
 use crate::submit::submit as passes_submit;
 use serde_json::{Map, Value, json};
 use tks_core::ids::{Part, stable_hex};
@@ -560,12 +561,18 @@ impl<'a> Tasks<'a> {
             return Ok(out);
         }
         in_transaction(self.store, || {
+            // D08 (WP07): the list is read again under the write lock, and a lease is expired only while it is still unreleased: a
+            // lease another process released (`submitted`) between the first look and this unit keeps its release and its item
+            let lapsed = self.store.query(
+                "SELECT * FROM leases WHERE released_at IS NULL AND expires_at <= ? ORDER BY expires_at, lease_id",
+                &[json!(now)],
+            )?;
             for ls in &lapsed {
                 let item = self.need(&s(ls, "work_item_id"))?;
                 let attempts = i(&item, "attempts") + 1;
                 let dead = attempts >= i(&item, "max_attempts");
                 self.store.execute(
-                    "UPDATE leases SET released_at=?, release_reason='expired' WHERE lease_id=?",
+                    "UPDATE leases SET released_at=?, release_reason='expired' WHERE lease_id=? AND released_at IS NULL",
                     &[json!(now), json!(s(ls, "lease_id"))],
                 )?;
                 self.set_state(
@@ -888,11 +895,24 @@ impl<'a> Tasks<'a> {
                 None => self.ensure_item_of(&d, &sha, &step, &scope, &kind)?,
             };
             if s(&row, "state") == "submitted" {
-                // the step was reopened (`passes redo`)
-                in_transaction(self.store, || {
-                    self.set_state(&s(&row, "work_item_id"), "pending", Some(0))
+                // the step was reopened (`passes redo`): back to the pool, under the write lock and only while the passes state still
+                // asks for the step (another process may have answered it since this loop read the files). The accepted response of
+                // the earlier answer stays accepted until a new answer is accepted, which supersedes it (D34).
+                let reopened = in_transaction(self.store, || {
+                    let fresh = self.need(&wid)?;
+                    if s(&fresh, "state") != "submitted"
+                        || Self::step_done(&self.session(&d)?, &step.stage, step.chunk.as_deref())
+                    {
+                        return Ok(false);
+                    }
+                    self.set_state(&wid, "pending", Some(0))?;
+                    Ok(true)
                 })?;
-                row = self.need(&s(&row, "work_item_id"))?;
+                row = self.need(&wid)?;
+                if !reopened && s(&row, "state") == "submitted" {
+                    reasons.push("nothing_pending");
+                    continue;
+                }
             }
             if ["needs_attention", "cancelled"].contains(&s(&row, "state").as_str()) {
                 reasons.push("nothing_pending");
@@ -1508,7 +1528,56 @@ impl<'a> Tasks<'a> {
         step_token: Option<&str>,
         answered_by: Option<&str>,
     ) -> Result<Value> {
+        // D08 (WP07): the lapsed-lease settlement, the lease check, the step check, the answer files and the rows are ONE unit under
+        // the database write lock (`begin` is `BEGIN IMMEDIATE`, WP06), so a second process can neither take the lease over nor submit
+        // the same step between this check and this write. A refusal before anything was written commits what the unit settled
+        // (lapsed leases, the QF-6 recovery) and then answers its error; a failure after the files were written rolls the rows back
+        // (the files are found again by this lease's retry, QF-6).
+        self.store.begin()?;
+        let mut wrote = false;
+        match self.submit_unit(
+            work_item_id,
+            lease_id,
+            response,
+            worker_id,
+            step_token,
+            answered_by,
+            &mut wrote,
+        ) {
+            Ok((mut out, follow)) => {
+                self.store.commit()?;
+                if let Some(sess) = follow
+                    && let Some((step, scope, kind)) = self.candidates(&sess, None)?
+                {
+                    let row = self.ensure_item(&sess, &step, &scope, &kind)?;
+                    out["next_work_item_ids"] = json!([s(&row, "work_item_id")]);
+                }
+                Ok(out)
+            }
+            Err(e) => {
+                if wrote || self.store.commit().is_err() {
+                    let _ = self.store.rollback();
+                }
+                Err(e)
+            }
+        }
+    }
+
+    /// The body of [`Self::submit_as`], inside its unit. `wrote` is set before the answer files are written. Returns the answer and,
+    /// when an accepted answer opened a next step, the session to look it up in (after the unit).
+    #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
+    fn submit_unit(
+        &self,
+        work_item_id: &str,
+        lease_id: &str,
+        response: &Value,
+        worker_id: Option<&str>,
+        step_token: Option<&str>,
+        answered_by: Option<&str>,
+        wrote: &mut bool,
+    ) -> Result<(Value, Option<Session<'a>>)> {
         let (item, ls) = self.check_lease(work_item_id, lease_id, worker_id)?;
+        crate::util::step_hook("submit:checked");
         let answerer = answered_by.map_or_else(|| s(&ls, "worker_id"), str::to_string);
         if s(&item, "kind") == "review_chunk"
             && self.ws.policies.lease.independent_review
@@ -1525,7 +1594,7 @@ impl<'a> Tasks<'a> {
             ));
         }
         if s(&item, "kind") == LINKS_KIND {
-            return self.links_submit(&item, &ls, response);
+            return self.links_submit(&item, &ls, response).map(|v| (v, None));
         }
         let inputs: Value = tks_core::json::parse_str(&s(&item, "inputs")).unwrap_or(Value::Null);
         let sess = self.session(&s(&item, "doc_id"))?;
@@ -1547,13 +1616,20 @@ impl<'a> Tasks<'a> {
                         let rsp_hash =
                             stable_hex("rsp", &[Part::Str(work_item_id), Part::Int(i128::from(seq))], 24)
                                 .unwrap_or_default();
+                        let rsp = format!("rsp_{}", &rsp_hash[..16]);
                         self.store.execute(
                             "INSERT INTO work_item_responses (response_id, work_item_id, attempt, worker_id, accepted, response, issues, submitted_at) \
                              VALUES (?,?,?,?,?,?,?,?)",
                             &[
-                                json!(format!("rsp_{}", &rsp_hash[..16])), json!(work_item_id), json!(seq), json!(worker), json!(1),
+                                json!(rsp), json!(work_item_id), json!(seq), json!(worker), json!(1),
                                 json!(dumps_answer(answer)), json!("[]"), json!(self.iso_now()),
                             ],
+                        )?;
+                        self.supersede_earlier(
+                            &sess,
+                            work_item_id,
+                            &rsp,
+                            &step_key(&in_stage, in_chunk.as_deref()),
                         )?;
                         self.release_lease(lease_id, "submitted")?;
                         return self.set_state(work_item_id, "submitted", Some(i(&item, "attempts") + 1));
@@ -1609,6 +1685,7 @@ impl<'a> Tasks<'a> {
                     json!({"work_item_id": work_item_id, "step": cur.key(), "step_token": sess.step_token(Some(&cur))?}),
                 ));
             }
+            *wrote = true;
             let r = passes_submit(
                 &sess,
                 &obj,
@@ -1632,71 +1709,111 @@ impl<'a> Tasks<'a> {
         };
         let rsp_hash =
             stable_hex("rsp", &[Part::Str(work_item_id), Part::Int(i128::from(seq))], 24).unwrap_or_default();
-        self.store.begin()?;
-        let body = (|| -> Result<Value> {
+        let rsp = format!("rsp_{}", &rsp_hash[..16]);
+        self.store.execute(
+            "INSERT INTO work_item_responses (response_id, work_item_id, attempt, worker_id, accepted, response, issues, submitted_at) \
+             VALUES (?,?,?,?,?,?,?,?)",
+            &[
+                json!(rsp), json!(work_item_id), json!(seq), json!(worker), json!(i64::from(ok)),
+                json!(dumps_answer(&obj)), json!(tks_core::pyval::py_json_dumps_sorted(&Value::Array(issues.clone()))), json!(self.iso_now()),
+            ],
+        )?;
+        let warn_issues: Vec<Value> = warnings
+            .iter()
+            .map(|w| {
+                let mut v = issue(w);
+                if let Some(m) = v.as_object_mut() {
+                    m.insert("severity".into(), json!("warning"));
+                }
+                v
+            })
+            .collect();
+        let mut out = json!({
+            "work_item_id": work_item_id, "accepted": ok, "state": null, "attempts_used": attempt,
+            "attempts_left": (max_attempts - attempt).max(0), "issues": issues, "warnings": warn_issues, "effects": null,
+            "next_work_item_ids": [],
+        });
+        if ok {
+            self.supersede_earlier(
+                &sess,
+                work_item_id,
+                &rsp,
+                &step_key(&in_stage, in_chunk.as_deref()),
+            )?;
+            self.release_lease(lease_id, "submitted")?;
+            self.set_state(work_item_id, "submitted", Some(attempt))?;
+            out["state"] = json!("submitted");
+            out["effects"] = effects_of(&sess, &in_stage, in_chunk.as_deref());
+        } else {
+            let dead = attempt >= max_attempts;
+            if dead {
+                self.release_lease(lease_id, "attempts_exhausted")?;
+            }
+            self.set_state(
+                work_item_id,
+                if dead { "needs_attention" } else { "leased" },
+                Some(attempt),
+            )?;
+            out["state"] = json!(if dead { "needs_attention" } else { "leased" });
+        }
+        Ok((out, (ok && next_some).then_some(sess)))
+    }
+
+    /// D34: a newly accepted response of `work_item_id` supersedes every earlier accepted one. An item answered again was reopened (a
+    /// same-revision redo reuses the item id): the earlier answer left the passes state then, but its row stayed accepted until now.
+    /// Each earlier row keeps its body as history, with `accepted = 0` and an issue `superseded` that names the redo file the earlier
+    /// answer was moved to (`stale.json` history of the step) and the new response. A reopened item with no new accepted answer yet
+    /// keeps its earlier row accepted. Runs inside the unit that inserts `new_rsp`; returns how many rows it superseded.
+    fn supersede_earlier(
+        &self,
+        sess: &Session<'_>,
+        work_item_id: &str,
+        new_rsp: &str,
+        key: &str,
+    ) -> Result<usize> {
+        let earlier = self.store.query(
+            "SELECT response_id, issues FROM work_item_responses WHERE work_item_id=? AND accepted=1 AND response_id<>? \
+             ORDER BY attempt, response_id",
+            &[json!(work_item_id), json!(new_rsp)],
+        )?;
+        if earlier.is_empty() {
+            return Ok(0);
+        }
+        let (redo_file, redo_at) = last_redo_of(sess, key);
+        let now = self.iso_now();
+        let message = format!(
+            "{key} reopened by a redo{}{}; superseded by {new_rsp}",
+            redo_at.as_deref().map(|a| format!(" at {a}")).unwrap_or_default(),
+            redo_file
+                .as_deref()
+                .map(|f| format!(" ({f})"))
+                .unwrap_or_default(),
+        );
+        for r in &earlier {
+            let mut issues: Vec<Value> = tks_core::json::parse_str(&s(r, "issues"))
+                .ok()
+                .and_then(|v: Value| v.as_array().cloned())
+                .unwrap_or_default();
+            issues.push(json!({
+                "code": "superseded", "severity": "info", "message": message, "step": key, "redo_file": redo_file,
+                "superseded_by": new_rsp, "superseded_at": now,
+            }));
             self.store.execute(
-                "INSERT INTO work_item_responses (response_id, work_item_id, attempt, worker_id, accepted, response, issues, submitted_at) \
-                 VALUES (?,?,?,?,?,?,?,?)",
+                "UPDATE work_item_responses SET accepted=0, issues=? WHERE response_id=? AND accepted=1",
                 &[
-                    json!(format!("rsp_{}", &rsp_hash[..16])), json!(work_item_id), json!(seq), json!(worker), json!(i64::from(ok)),
-                    json!(dumps_answer(&obj)), json!(tks_core::pyval::py_json_dumps_sorted(&Value::Array(issues.clone()))), json!(self.iso_now()),
+                    json!(tks_core::pyval::py_json_dumps_sorted(&Value::Array(issues))),
+                    json!(s(r, "response_id")),
                 ],
             )?;
-            let warn_issues: Vec<Value> = warnings
-                .iter()
-                .map(|w| {
-                    let mut v = issue(w);
-                    if let Some(m) = v.as_object_mut() {
-                        m.insert("severity".into(), json!("warning"));
-                    }
-                    v
-                })
-                .collect();
-            let mut out = json!({
-                "work_item_id": work_item_id, "accepted": ok, "state": null, "attempts_used": attempt,
-                "attempts_left": (max_attempts - attempt).max(0), "issues": issues, "warnings": warn_issues, "effects": null,
-                "next_work_item_ids": [],
-            });
-            if ok {
-                self.release_lease(lease_id, "submitted")?;
-                self.set_state(work_item_id, "submitted", Some(attempt))?;
-                out["state"] = json!("submitted");
-                out["effects"] = effects_of(&sess, &in_stage, in_chunk.as_deref());
-            } else {
-                let dead = attempt >= max_attempts;
-                if dead {
-                    self.release_lease(lease_id, "attempts_exhausted")?;
-                }
-                self.set_state(
-                    work_item_id,
-                    if dead { "needs_attention" } else { "leased" },
-                    Some(attempt),
-                )?;
-                out["state"] = json!(if dead { "needs_attention" } else { "leased" });
-            }
-            Ok(out)
-        })();
-        let mut out = match body {
-            Ok(o) => o,
-            Err(e) => {
-                let _ = self.store.rollback();
-                return Err(e);
-            }
-        };
-        self.store.commit()?;
-        if ok
-            && next_some
-            && let Some((step, scope, kind)) = self.candidates(&sess, None)?
-        {
-            let row = self.ensure_item(&sess, &step, &scope, &kind)?;
-            out["next_work_item_ids"] = json!([s(&row, "work_item_id")]);
         }
-        Ok(out)
+        Ok(earlier.len())
     }
 
     /// QF-6 (RV-1): the answer of a done step that THIS lease wrote before a crash and that has no accepted response row yet:
     /// `(worker, stored answer)`. The passes entry names its answerer (`by`; `labels.json` for pass 1), so a step another worker
-    /// or the CLI answered is not claimed for this lease.
+    /// or the CLI answered is not claimed for this lease. D34: only an accepted row of THIS lease counts as "already recorded" (one
+    /// submitted at or after the lease was taken and after the step's last redo); the accepted row of an answer a redo moved out of
+    /// the passes state does not, so the recovered answer is recorded and supersedes it.
     fn recovered_answer(
         &self,
         sess: &Session<'_>,
@@ -1706,14 +1823,20 @@ impl<'a> Tasks<'a> {
         chunk: Option<&str>,
     ) -> Result<Option<(String, Value)>> {
         let wid = s(item, "work_item_id");
-        let accepted = !self
+        let (_, redo_at) = last_redo_of(sess, &step_key(stage, chunk));
+        let since = |at: &str| -> bool {
+            let sec = |x: &str| x.chars().take(19).collect::<String>(); // `...T09:00:00Z` and `...T09:00:00.000000Z` alike
+            sec(at) >= sec(&s(ls, "acquired_at")) && redo_at.as_deref().is_none_or(|r| sec(at) >= sec(r))
+        };
+        let mine = self
             .store
             .query(
-                "SELECT 1 FROM work_item_responses WHERE work_item_id=? AND accepted=1 LIMIT 1",
+                "SELECT submitted_at FROM work_item_responses WHERE work_item_id=? AND accepted=1",
                 &[json!(wid)],
             )?
-            .is_empty();
-        if accepted {
+            .iter()
+            .any(|r| since(&s(r, "submitted_at")));
+        if mine {
             return Ok(None);
         }
         let worker = s(ls, "worker_id");
@@ -1758,7 +1881,16 @@ impl<'a> Tasks<'a> {
             ));
         }
         if s(&row, "state") == "submitted" {
-            in_transaction(self.store, || self.set_state(&wid, "pending", Some(0)))?;
+            // reopened (`passes redo`): back to the pool under the write lock while the step is still the document's to answer; its
+            // earlier accepted response stays accepted until a new answer is accepted (D34)
+            in_transaction(self.store, || {
+                if s(&self.need(&wid)?, "state") == "submitted"
+                    && !Self::step_done(&self.session(&sess.doc_id)?, &step.stage, step.chunk.as_deref())
+                {
+                    self.set_state(&wid, "pending", Some(0))?;
+                }
+                Ok(())
+            })?;
             row = self.need(&wid)?;
         }
         let ls = self.active_lease(&wid)?;
@@ -1865,17 +1997,25 @@ impl<'a> Tasks<'a> {
             errors.iter().map(|e| issue(e)).collect()
         };
         let h = stable_hex("rsp", &[Part::Str(&id), Part::Int(i128::from(seq))], 24).unwrap_or_default();
+        let rsp = format!("rsp_{}", &h[..16]);
         let mut note = None;
         in_transaction(self.store, || {
             self.store.execute(
                 "INSERT INTO work_item_responses (response_id, work_item_id, attempt, worker_id, accepted, response, issues, submitted_at) \
                  VALUES (?,?,?,?,?,?,?,?)",
                 &[
-                    json!(format!("rsp_{}", &h[..16])), json!(id), json!(seq), json!(worker_id), json!(i64::from(ok)),
+                    json!(rsp), json!(id), json!(seq), json!(worker_id), json!(i64::from(ok)),
                     json!(dumps_answer(obj)), json!(tks_core::pyval::py_json_dumps_sorted(&Value::Array(issues))), json!(self.iso_now()),
                 ],
             )?;
             if ok {
+                let inputs: Value = tks_core::json::parse_str(&s(item, "inputs")).unwrap_or(Value::Null);
+                let key = step_key(
+                    inputs["stage"].as_str().unwrap_or_default(),
+                    inputs["chunk"].as_str(),
+                );
+                let sess = self.session(&s(item, "doc_id"))?;
+                self.supersede_earlier(&sess, &id, &rsp, &key)?;
                 self.release_lease(&s(ls, "lease_id"), "submitted")?;
                 self.set_state(&id, "submitted", Some(attempt))
             } else {

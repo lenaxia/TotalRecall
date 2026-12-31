@@ -41,12 +41,13 @@ that stops at a violation: up to the counterexample). `verdict`: PASS when TLC's
 
 | config | changes | expect | verdict | states | time | TLC says |
 |---|---|---|---|---|---|---|
-| `WorkQueue.cfg` | (base: every guard on) | ok | PASS | 189305 | 12s | no error |
-| `WorkQueue_asis_nolock.cfg` | SubmitUnderLock=FALSE | violate:AtMostOneAnswer | PASS | 887 | 00s | Invariant AtMostOneAnswer is violated. |
-| `WorkQueue_m_checklease.cfg` | CheckLease=FALSE | violate:AcceptedFromLiveLease | PASS | 166 | 00s | Invariant AcceptedFromLiveLease is violated. |
-| `WorkQueue_m_checktoken.cfg` | CheckToken=FALSE | violate:NoStaleAnswer | PASS | 784 | 00s | Invariant NoStaleAnswer is violated. |
-| `WorkQueue_m_unique.cfg` | UniqueActiveLease=FALSE | ok | PASS | 4000889 | 03min 14s | no error |
-| `WorkQueue_m_expirereturns.cfg` | ExpireReturnsItem=FALSE | violate:AllAnswered | PASS | 26217 | 02s | Temporal properties were violated. |
+| `WorkQueue.cfg` | (base: every guard on) | ok | PASS | 189305 | 11s | no error |
+| `WorkQueue_m_nolock.cfg` | SubmitUnderLock=FALSE | violate:AtMostOneAnswer | PASS | 926 | 00s | Invariant AtMostOneAnswer is violated. |
+| `WorkQueue_m_supersede.cfg` | Supersede=FALSE | violate:SingleAccepted | PASS | 2127 | 00s | Invariant SingleAccepted is violated. |
+| `WorkQueue_m_checklease.cfg` | CheckLease=FALSE | violate:AcceptedFromLiveLease | PASS | 186 | 00s | Invariant AcceptedFromLiveLease is violated. |
+| `WorkQueue_m_checktoken.cfg` | CheckToken=FALSE | violate:NoStaleAnswer | PASS | 946 | 00s | Invariant NoStaleAnswer is violated. |
+| `WorkQueue_m_unique.cfg` | UniqueActiveLease=FALSE | ok | PASS | 4000889 | 03min 31s | no error |
+| `WorkQueue_m_expirereturns.cfg` | ExpireReturnsItem=FALSE | violate:AllAnswered | PASS | 26217 | 03s | Temporal properties were violated. |
 | `WorkQueue_v_deep.cfg` | MaxDisrupt=3 | ok | PASS | 1320765 | 18s | no error |
 
 ## RunStateFile

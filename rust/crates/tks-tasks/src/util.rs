@@ -146,6 +146,21 @@ pub fn fault_type_name(kind: tks_core::FaultKind) -> &'static str {
     }
 }
 
+static STEP_HOOK: std::sync::OnceLock<fn(&str)> = std::sync::OnceLock::new();
+
+/// A test hook called at named points of a submission (`submit:checked`, after the lease check; `passes:before_write`, after the
+/// answer validated and before its files are written): the WP07 class test pauses a child process there. Unset in production.
+#[doc(hidden)]
+pub fn set_step_hook(f: fn(&str)) {
+    let _ = STEP_HOOK.set(f);
+}
+
+pub(crate) fn step_hook(point: &str) {
+    if let Some(f) = STEP_HOOK.get() {
+        f(point);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

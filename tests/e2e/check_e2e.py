@@ -17,7 +17,8 @@ answer or its JSON; each `never` phrase must not. Tools:
   model      `misses: true`: the fake model's misses.jsonl is empty
 Assertions whose expectation is a rule rather than a phrase (marks, decided items, the digest's shape, the fake model's calls, the
 review answer and its undo, front matter, a second finish, the undecided-mark variant) have a scripted check (CUSTOM). After the
-last run, `e2e_fix_undo_keeps_later_write` (MUST, D06) runs on a copy of the workspace, and `e2e_policy_write_keeps_every_key`
+last run, `e2e_fix_undo_keeps_later_write` (MUST, D06), `e2e_concurrent_puts_manifest` (D05), `e2e_two_drains_one_answer` (D08) and
+`e2e_redo_one_accepted_answer` (D34) run on copies of the workspace, and `e2e_policy_write_keeps_every_key`
 (MUST, D07/D31) on a fresh one. Before the first run's first `candidates --since`, `e2e_daily_since_out_of_range_refused`
 (MUST, D44) sends that command out-of-range `--since` values: each exits 2 with the D17 refusal (never 101, a panic). Any
 other assertion whose phrases are prose or whose arguments name a placeholder is reported as `manual` (none today). Exit 1 when a MUST assertion fails; SHOULD failures are
@@ -679,6 +680,225 @@ def c_concurrent_puts_manifest(ws: Path, tks: str, env: dict, tmp: Path, rounds:
     return "pass", detail
 
 
+
+class L1:
+    """`tks l1 serve` over a workspace, its clock pinned to `now` (a worker of the work queue)."""
+
+    def __init__(self, tks: str, root: Path, now: str, env: dict):
+        self.p = subprocess.Popen([tks, "l1", "serve", "--root", str(root), "--now", now, "--no-keys"], stdin=subprocess.PIPE,
+                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env)
+
+    def call(self, op: str, args: dict) -> dict:
+        self.p.stdin.write(json.dumps({"op": op, "args": args}) + "\n")
+        self.p.stdin.flush()
+        line = self.p.stdout.readline()
+        return json.loads(line) if line else {"error": {"code": "EOF"}}
+
+    def close(self) -> None:
+        try:
+            self.p.stdin.close()
+            self.p.wait(timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            self.p.kill()
+
+
+def ws_db(w: Path):
+    import sqlite3
+    loc = json.loads((w / "workspace.json").read_text()).get("location", {}).get("path", "tks.db")
+    return sqlite3.connect(f"file:{w / loc}?mode=ro", uri=True)
+
+
+def pass2_answers(w: Path) -> dict:
+    """doc -> [(chunk, work_item_id, accepted answer text)] of the accepted pass-2 answers of the document's CURRENT revision (the
+    newest work item of each chunk: an item id names the revision's text), chunks in order"""
+    db = ws_db(w)
+    newest: dict = {}
+    for wid, doc, inputs, resp in db.execute(
+            "SELECT w.work_item_id, w.doc_id, w.inputs, r.response FROM work_items w JOIN work_item_responses r "
+            "ON r.work_item_id=w.work_item_id AND r.accepted=1 WHERE w.kind='extract_chunk' ORDER BY w.created_at, w.rowid"):
+        i = json.loads(inputs)
+        if i.get("stage") == "pass2" and i.get("chunk"):
+            newest[(doc, i["chunk"])] = (wid, resp)
+    db.close()
+    out: dict = {}
+    for (doc, chunk), (wid, resp) in sorted(newest.items()):
+        out.setdefault(doc, []).append((chunk, wid, resp))
+    return out
+
+
+def redo_step(tks: str, w: Path, env: dict, doc: str, step: str) -> subprocess.CompletedProcess:
+    return subprocess.run([tks, "passes", "redo", doc, "--step", step], env={**env, "TKS_WORKSPACE": str(w)}, cwd=w,
+                          capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=600)
+
+
+def later(now: str, seconds: int) -> str:
+    t = datetime.strptime(now, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp() + seconds
+    return datetime.fromtimestamp(t, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def c_two_drains_one_answer(ws: Path, tks: str, env: dict, tmp: Path, now: str, docs_max: int = 8) -> tuple:
+    """e2e_two_drains_one_answer (D08, TLA WorkQueue SubmitUnderLock; D34): on a copy of the workspace after the last run, the pass-2
+    steps of several documents are reopened (`tks passes redo`, each chunk) and two workers drain them at once through `tks l1
+    serve`: X on the run's clock, Y two hours later, so every lease X holds has lapsed in Y's view and Y takes it over while X answers
+    (the lease of a slow worker lapsing between its check and its write, finding #10). Both submit the step's earlier accepted answer.
+    MUST: every step of the documents is answered again; every work item ends with exactly one accepted response (no step accepted
+    twice by the two workers, and the answer the redo moved out is no longer accepted)."""
+    w = tmp / "drains-ws"
+    if w.exists():
+        shutil.rmtree(w)
+    shutil.copytree(ws, w, symlinks=True)
+    env = {**env, "E2E_WORKSPACE": str(w), "TKS_WORKSPACE": str(w)}
+    answers = {d: v for d, v in pass2_answers(w).items() if v}
+    docs = sorted(answers, key=lambda d: (-len(answers[d]), d))[:docs_max]
+    if len(docs) < 2:
+        shutil.rmtree(w, ignore_errors=True)
+        return "fail", f"fewer than 2 documents with accepted pass-2 answers ({len(docs)})"
+    by_item = {wid: resp for d in docs for _c, wid, resp in answers[d]}
+    bad = []
+    for d in docs:
+        for c, _wid, _r in reversed(answers[d]):
+            p = redo_step(tks, w, env, d, f"pass2:{c}")
+            if p.returncode:
+                bad.append(f"redo {d} pass2:{c}: exit {p.returncode} {(p.stdout + p.stderr).strip()[-160:]}")
+    stats = {"X": [0, 0, 0], "Y": [0, 0, 0]}   # accepted, refused, other errors
+
+    def racer(name: str, clock: str) -> None:
+        c = L1(tks, w, clock, env)
+        idle = 0
+        try:
+            for _ in range(400):
+                r = c.call("tasks.next", {"worker": f"e2e-drain-{name}", "doc_ids": docs, "max_items": 1, "lease_seconds": 30})
+                items = (r.get("ok") or {}).get("items") or []
+                if not items:
+                    idle += 1
+                    if idle > 40:
+                        return
+                    threading.Event().wait(0.02)
+                    continue
+                idle = 0
+                it = items[0]
+                ans = by_item.get(it["work_item_id"])
+                if ans is None:
+                    c.call("tasks.release", {"work_item_id": it["work_item_id"], "lease_id": it["lease"]["lease_id"], "reason": "error"})
+                    continue
+                s = c.call("tasks.submit", {"work_item_id": it["work_item_id"], "lease_id": it["lease"]["lease_id"], "response": ans})
+                if (s.get("ok") or {}).get("accepted") is True:
+                    stats[name][0] += 1
+                elif (s.get("error") or {}).get("code") in ("LEASE_EXPIRED", "WORK_ITEM_STATE", "LEASE_MISMATCH", "WORKSPACE_LOCKED"):
+                    stats[name][1] += 1
+                else:
+                    stats[name][2] += 1
+                    if stats[name][2] <= 2:
+                        bad.append(f"{name}: unexpected answer {json.dumps(s)[:200]}")
+        finally:
+            c.close()
+
+    ts = [threading.Thread(target=racer, args=("X", now)), threading.Thread(target=racer, args=("Y", later(now, 7200)))]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join(timeout=1200)
+    db = ws_db(w)
+    q = ",".join("?" * len(docs))
+    rows = db.execute(
+        f"SELECT w.work_item_id, w.doc_id, w.inputs, SUM(r.accepted=1), SUM(r.accepted=1 AND r.worker_id LIKE 'e2e-drain-%') "
+        f"FROM work_items w JOIN work_item_responses r ON r.work_item_id=w.work_item_id WHERE w.doc_id IN ({q}) "
+        f"AND w.kind='extract_chunk' GROUP BY w.work_item_id", docs).fetchall()
+    pending = db.execute(f"SELECT COUNT(*) FROM work_items WHERE doc_id IN ({q}) AND state NOT IN ('submitted')", docs).fetchone()[0]
+    db.close()
+    shutil.rmtree(w, ignore_errors=True)
+    redone = [r for r in rows if r[0] in by_item]
+    twice = [f"{r[1]} {json.loads(r[2]).get('chunk')}: {r[4]} accepted from the two workers" for r in redone if (r[4] or 0) > 1]
+    stale = [f"{r[1]} {json.loads(r[2]).get('chunk')}: {r[3]} accepted responses" for r in redone if (r[3] or 0) != 1]
+    unanswered = [f"{r[1]} {json.loads(r[2]).get('chunk')}" for r in redone if (r[4] or 0) == 0]
+    detail = (f"{len(docs)} documents, {len(by_item)} steps reopened; X accepted/refused/other {stats['X']}, Y {stats['Y']}; "
+              f"{len(twice)} steps accepted twice by the two workers, {len(stale)} items without exactly one accepted response, "
+              f"{len(unanswered)} not answered again, {pending} items not submitted")
+    if pending:
+        bad.append(f"{pending} work items of the documents are not `submitted` after both workers stopped")
+    if twice or stale or unanswered or bad:
+        return "fail", f"{detail}; {(twice + stale + unanswered + bad)[:4]}"
+    return "pass", detail
+
+
+def c_redo_one_accepted_answer(ws: Path, tks: str, env: dict, tmp: Path, now: str) -> tuple:
+    """e2e_redo_one_accepted_answer (D34, TLA WorkQueue Supersede / SingleAccepted): on a copy of the workspace after the last run, a
+    pass-2 step whose answer has records and facts or unresolved mentions is reopened (`tks passes redo`) and answered again with its
+    records only, then the document is reconciled (`tasks.reconcile`). MUST: the item has exactly one accepted response, the new one;
+    the earlier response is not accepted and carries the issue `superseded` naming the redo file and the new response; nothing the
+    earlier answer alone stated stays applied (its staged facts closed, its unresolved mentions gone)."""
+    w = tmp / "redo-ws"
+    if w.exists():
+        shutil.rmtree(w)
+    shutil.copytree(ws, w, symlinks=True)
+    env = {**env, "E2E_WORKSPACE": str(w), "TKS_WORKSPACE": str(w)}
+    pick = None
+    for d, v in sorted(pass2_answers(w).items()):
+        for c, wid, resp in v:
+            a = json.loads(resp)
+            if a.get("records") and (a.get("facts") or a.get("unresolved_mentions")):
+                pick = (d, c, wid, a)
+                break
+        if pick:
+            break
+    if not pick:
+        shutil.rmtree(w, ignore_errors=True)
+        return "fail", "no accepted pass-2 answer with records and facts or unresolved mentions in the workspace"
+    doc, chunk, wid, old = pick
+    p = redo_step(tks, w, env, doc, f"pass2:{chunk}")
+    if p.returncode:
+        shutil.rmtree(w, ignore_errors=True)
+        return "fail", f"redo exit {p.returncode}: {(p.stdout + p.stderr)[-200:]}"
+    new = {**old, "facts": [], "unresolved_mentions": []}
+    c = L1(tks, w, later(now, 3600), env)
+    bad = []
+    try:
+        r = c.call("tasks.next", {"worker": "e2e-redo", "doc_id": doc, "max_items": 1})
+        items = (r.get("ok") or {}).get("items") or []
+        if not items or items[0]["work_item_id"] != wid:
+            bad.append(f"the reopened step was not served as the same work item: {json.dumps(r)[:200]}")
+        else:
+            s = c.call("tasks.submit", {"work_item_id": wid, "lease_id": items[0]["lease"]["lease_id"], "response": new})
+            if (s.get("ok") or {}).get("accepted") is not True:
+                bad.append(f"the new answer was not accepted: {json.dumps(s)[:300]}")
+        rc = c.call("tasks.reconcile", {"doc_ids": [doc]})
+        if "error" in rc:
+            bad.append(f"reconcile: {json.dumps(rc)[:200]}")
+    finally:
+        c.close()
+    db = ws_db(w)
+    rows = db.execute("SELECT response_id, worker_id, accepted, issues FROM work_item_responses WHERE work_item_id=? ORDER BY attempt",
+                      (wid,)).fetchall()
+    acc = [r for r in rows if r[2] == 1]
+    if len(acc) != 1 or acc[0][1] != "e2e-redo":
+        bad.append(f"{doc} pass2:{chunk}: {len(acc)} accepted responses ({[r[1] for r in acc]}), expected the new one alone")
+    earlier = [r for r in rows if r[1] != "e2e-redo"]
+    for r in earlier:
+        iss = [i for i in json.loads(r[3] or "[]") if isinstance(i, dict) and i.get("code") == "superseded"]
+        if r[2] != 0 or not iss or (acc and acc[0][0] not in iss[0].get("message", "")) or "redo/" not in iss[0].get("message", ""):
+            bad.append(f"earlier response {r[0]}: accepted {r[2]}, superseded issue {iss[:1]}")
+    # what the document's other current answers still state (they may repeat a mention or a fact of the old answer)
+    others = [json.loads(x[0]) for x in db.execute(
+        "SELECT r.response FROM work_item_responses r JOIN work_items w ON w.work_item_id=r.work_item_id "
+        "WHERE w.doc_id=? AND r.accepted=1 AND r.work_item_id<>?", (doc, wid))]
+    still_m = {m for a in others for m in (a.get("unresolved_mentions") or []) if isinstance(m, str)}
+    still_q = {(f.get("subject"), f.get("predicate")) for a in others for f in (a.get("facts") or []) if isinstance(f, dict)}
+    gone_m = {m for m in old.get("unresolved_mentions") or [] if isinstance(m, str)} - still_m
+    gone_q = {(f.get("subject"), f.get("predicate")) for f in old.get("facts") or [] if isinstance(f, dict)} - still_q
+    um = {x[0] for x in db.execute("SELECT surface FROM unresolved_mentions WHERE doc=?", (doc,))}
+    sq = {(x[0], x[1]) for x in db.execute("SELECT subject_surface, predicate FROM staged_facts WHERE doc_id=? AND status='open'",
+                                            (doc,))}
+    db.close()
+    if um & gone_m:
+        bad.append(f"unresolved mentions only the superseded answer stated are still applied: {sorted(um & gone_m)[:3]}")
+    if sq & gone_q:
+        bad.append(f"open staged facts only the superseded answer stated: {len(sq & gone_q)}")
+    shutil.rmtree(w, ignore_errors=True)
+    detail = (f"{doc} pass2:{chunk} ({wid}): {len(rows)} responses, {len(acc)} accepted; the old answer's "
+              f"{len(old.get('facts') or [])} facts, {len(old.get('unresolved_mentions') or [])} mentions dropped")
+    return ("fail", f"{detail}; {bad[:4]}") if bad else ("pass", detail)
+
+
 def check(a: dict, ctx: dict) -> tuple:
     """-> (verdict pass|fail|manual, detail)"""
     if a["id"] in CUSTOM:
@@ -885,6 +1105,16 @@ def main() -> int:
             v, det = "fail", f"harness error {e!r}"
         results.append({"run": runs[-1]["run"], "id": "e2e_concurrent_puts_manifest", "level": "MUST", "verdict": v,
                         "detail": det, "note": "two writers never lose a manifest entry (D05)"})
+        last_now = runs[-1]["now"]
+        for cid, fn, note in (("e2e_two_drains_one_answer", c_two_drains_one_answer,
+                               "two workers draining one step at once leave one accepted answer (D08)"),
+                              ("e2e_redo_one_accepted_answer", c_redo_one_accepted_answer,
+                               "a redo answered again leaves one accepted answer and nothing of the old one applied (D34)")):
+            try:
+                v, det = fn(ws, a.tks, env or dict(os.environ), tmp, last_now)
+            except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness
+                v, det = "fail", f"harness error {e!r}"
+            results.append({"run": runs[-1]["run"], "id": cid, "level": "MUST", "verdict": v, "detail": det, "note": note})
     try:
         v, det = c_policy_write_keeps_every_key(a.tks, env or dict(os.environ), tmp)
     except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness

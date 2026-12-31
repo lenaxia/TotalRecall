@@ -784,44 +784,68 @@ fn submit_cmd(ctx: &Ctx, cmd: &str, args: &[String]) -> Result<u8, String> {
     } else {
         ctx.read_store()?
     };
-    let mut sess = ctx.session(doc, &store)?;
-    sess.agent_guide_version =
-        flag(args, "--guide-version").or_else(|| std::env::var("TKS_PASSES_GUIDE_VERSION").ok());
-    let worker = worker_of(args, true);
-    let tasks = if leases_on(ctx) && cmd == "submit" {
-        Some(Tasks::new(&store, &ctx.ws, ctx.cfg.clone()).map_err(e)?)
-    } else {
-        None
-    };
-    let held = match &tasks {
-        Some(t) => match t.cli_before_submit(&sess, &scope, &worker) {
-            Ok(h) => h,
-            Err(x) => {
-                eprintln!("{}", x.message);
-                return Ok(1);
-            }
-        },
-        None => None,
-    };
-    let res = submit(
-        &sess,
-        &obj,
-        has(args, "--drop-invalid"),
-        cmd == "check",
-        &scope,
-        flag(args, "--by").as_deref(),
-        flag(args, "--step").as_deref(),
-        &ctx.now(),
-        &ctx.ws.corpus_dir.clone(),
-    )
-    .map_err(e)?;
-    if let (Some(t), Some(h)) = (&tasks, &held)
-        && let Some(note) = t
-            .cli_after_submit(h, res.ok, &res.errors, &obj, &worker)
-            .map_err(e)?
-    {
-        eprintln!("{note}");
+    // D08 (WP07): under `leases: on` the lease check, the answer files and the work-item rows are one unit under the write lock
+    let unit = leases_on(ctx) && cmd == "submit";
+    if unit {
+        tks_store::Store::begin(&store).map_err(e)?;
     }
+    let mut wrote = false;
+    let done = (|| -> Result<Result<_, u8>, String> {
+        let mut sess = ctx.session(doc, &store)?;
+        sess.agent_guide_version =
+            flag(args, "--guide-version").or_else(|| std::env::var("TKS_PASSES_GUIDE_VERSION").ok());
+        let worker = worker_of(args, true);
+        let tasks = if unit {
+            Some(Tasks::new(&store, &ctx.ws, ctx.cfg.clone()).map_err(e)?)
+        } else {
+            None
+        };
+        let held = match &tasks {
+            Some(t) => match t.cli_before_submit(&sess, &scope, &worker) {
+                Ok(h) => h,
+                Err(x) => {
+                    eprintln!("{}", x.message);
+                    return Ok(Err(1));
+                }
+            },
+            None => None,
+        };
+        wrote = true;
+        let res = submit(
+            &sess,
+            &obj,
+            has(args, "--drop-invalid"),
+            cmd == "check",
+            &scope,
+            flag(args, "--by").as_deref(),
+            flag(args, "--step").as_deref(),
+            &ctx.now(),
+            &ctx.ws.corpus_dir.clone(),
+        )
+        .map_err(e)?;
+        if let (Some(t), Some(h)) = (&tasks, &held)
+            && let Some(note) = t
+                .cli_after_submit(h, res.ok, &res.errors, &obj, &worker)
+                .map_err(e)?
+        {
+            eprintln!("{note}");
+        }
+        Ok(Ok(res))
+    })();
+    if unit {
+        if done.is_ok() || !wrote {
+            if let Err(x) = tks_store::Store::commit(&store) {
+                let _ = tks_store::Store::rollback(&store);
+                return Err(e(x));
+            }
+        } else {
+            let _ = tks_store::Store::rollback(&store);
+        }
+    }
+    let res = match done? {
+        Ok(r) => r,
+        Err(code) => return Ok(code),
+    };
     for w in &res.warnings {
         println!("warning: {w}");
     }

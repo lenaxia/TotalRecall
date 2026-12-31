@@ -28,6 +28,8 @@ pub mod settle;
 pub type Result<T> = std::result::Result<T, tks_core::Error>;
 
 #[cfg(test)]
+mod class_wp07;
+#[cfg(test)]
 mod dn_class_tests;
 #[cfg(test)]
 mod people_class_tests;

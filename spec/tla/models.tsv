@@ -25,7 +25,8 @@ Registry	cfg/Registry_m_undorevert.cfg	violate:ReplayEqualsLive
 Registry	cfg/Registry_m_rollback.cfg	violate:ReplayEqualsLive
 Registry	cfg/Registry_m_seed.cfg	violate:ReplayEqualsLive
 Registry	cfg/Registry_asis_torntail.cfg	violate:CommittedLinesKept
-WorkQueue	cfg/WorkQueue_asis_nolock.cfg	violate:AtMostOneAnswer
+WorkQueue	cfg/WorkQueue_m_nolock.cfg	violate:AtMostOneAnswer
+WorkQueue	cfg/WorkQueue_m_supersede.cfg	violate:SingleAccepted
 WorkQueue	cfg/WorkQueue_m_checklease.cfg	violate:AcceptedFromLiveLease
 WorkQueue	cfg/WorkQueue_m_checktoken.cfg	violate:NoStaleAnswer
 WorkQueue	cfg/WorkQueue_m_unique.cfg	ok

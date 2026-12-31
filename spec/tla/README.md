@@ -200,9 +200,13 @@ out before its cap, the run-level filter and the "newest listed" mark are redund
 answers, and submits: check (the lease is live and the caller's, the item is leased, the step is current, the step token is
 current), write the answer into the passes files, commit the accepted row. A lapsed lease returns its item to the pool
 (attempts + 1, needs attention at the cap; a person requeues). A restarted worker gets its own live lease back. A person may
-reopen a step (redo): its token changes. A crash between write and commit is found again by the same lease's retry.
+reopen a step (redo): its token changes, and the same work item is served again (the item id has no redo generation); its
+earlier accepted row stays accepted until a new answer is accepted, which supersedes it (`Supersede`, D34). A crash between write
+and commit is found again by the same lease's retry.
 
-Properties: `AtMostOneAnswer` and `AtMostOneAccepted` (per step and token), `AcceptedFromLiveLease` (stale and cross-lease
+Properties: `AtMostOneAnswer` and `AtMostOneAccepted` (per step and token), `SingleAccepted` (at most one accepted row per step
+that is not superseded, across redos), `KeepsOneAccepted` (a step once accepted keeps one such row: a redo without a new accepted
+answer keeps the old one), `AcceptedFromLiveLease` (stale and cross-lease
 submissions are refused), `NoStaleAnswer` (a reopened step is not answered under its old token), `AllAnswered` (liveness, WF of
 the workers' steps, of the lapse of a dead worker's lease and of a person's requeue; or the bounded lease ids run out).
 
@@ -210,7 +214,8 @@ Model: 2 workers, 2 steps, 5 lease ids, 3 attempts, 2 disruptions, 1 redo.
 
 | failure mode | action | property |
 |---|---|---|
-| a lease lapses while its worker is between check and write, another worker takes the step | `ExpireLive`, `NextItem`, `Check`, `Write` | `AtMostOneAnswer` (`asis_nolock`: check..commit must hold one writer lock across processes; DY-1's class of lost update at the queue level) |
+| a lease lapses while its worker is between check and write, another worker takes the step | `ExpireLive`, `NextItem`, `Check`, `Write` | `AtMostOneAnswer` (`m_nolock`, as-is before WP07: check..commit must hold one writer lock across processes; DY-1's class of lost update at the queue level) |
+| a step is redone and answered again: the earlier accepted row of the same item stays accepted | `Redo`, `NextItem`, `Check`, `Write`, `Commit` | `SingleAccepted` (`m_supersede`, as-is before WP07: the new acceptance must supersede the item's earlier rows), `KeepsOneAccepted` |
 | crash between write and commit, retry | `Crash`, `Restart`, `NextItem` (reclaim), `Check` (recovery) | `AtMostOneAccepted`, `AllAnswered` |
 | a submission sent twice (lost answer) | `Resend` | `AtMostOneAccepted` |
 | a submission with another worker's lease | `CrossLease` | `AcceptedFromLiveLease` (mutant `m_checklease`) |

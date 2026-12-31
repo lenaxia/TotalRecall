@@ -48,6 +48,8 @@ mod class_data_rule;
 #[cfg(test)]
 mod class_links_hr;
 #[cfg(test)]
+mod class_wp07;
+#[cfg(test)]
 mod prompt_tests;
 #[cfg(test)]
 mod tests;

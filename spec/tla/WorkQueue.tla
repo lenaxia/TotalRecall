@@ -16,6 +16,10 @@
 (* write and commit is found again by the same lease's retry.              *)
 (* SubmitUnderLock: check..commit run under one writer lock (and lapsed    *)
 (* leases are settled under it too).                                       *)
+(* The work item of a step has no redo generation: a redo reopens the SAME *)
+(* item, and its earlier accepted row stays until a new answer is          *)
+(* accepted. Supersede: that acceptance marks every earlier accepted row   *)
+(* of the item superseded (D34), so one live accepted row per step.        *)
 (***************************************************************************)
 EXTENDS Naturals, FiniteSets
 
@@ -27,7 +31,8 @@ CONSTANTS
     CheckToken,         \* a submission whose step token is not the current one is refused
     UniqueActiveLease,  \* at most one live lease per item
     SubmitUnderLock,    \* check, write and commit of a submission hold one writer lock
-    ExpireReturnsItem   \* a lapsed lease puts its item back into the pool
+    ExpireReturnsItem,  \* a lapsed lease puts its item back into the pool
+    Supersede           \* accepting an answer supersedes the item's earlier accepted rows (D34)
 
 ASSUME NoWorker \notin Workers
 
@@ -38,7 +43,7 @@ VARIABLES
     cursor,     \* steps answered in the passes files
     epoch,      \* bumped by each redo; the step token is (step, epoch)
     written,    \* answers in the passes files: [step, ep (the token's epoch), cur (epoch when written), lease]
-    accepted,   \* accepted response rows: [step, ep, lease, by, live (the lease was live at commit)]
+    accepted,   \* accepted response rows: [step, ep, lease, by, live (the lease was live at commit), sup (superseded)]
     lease,      \* [LeaseIds -> [st, item, ep, worker]]
     nextLease,
     istate,     \* [Steps -> "none"|"pending"|"leased"|"submitted"|"attention"]
@@ -71,6 +76,10 @@ TypeOK ==
 LiveLeases(k) == {l \in LeaseIds : lease[l].st = "live" /\ lease[l].item = k}
 Cur == cursor + 1
 LockFree(w) == ~SubmitUnderLock \/ lock \in {NoWorker, w}
+
+\* the accepted rows after a new accepted row `row` of step k: with Supersede, the item's earlier rows are superseded
+Accept(k, row) ==
+    {IF Supersede /\ a.step = k THEN [a EXCEPT !.sup = TRUE] ELSE a : a \in accepted} \cup {row}
 
 -----------------------------------------------------------------------------
 (* leasing *)
@@ -128,8 +137,8 @@ Check(w) ==
        ELSE IF cursor >= k
          THEN \* the step was answered: QF-6 recovery when this lease wrote it and no row was accepted, else refused
               /\ IF (\E a \in written : a.lease = l /\ a.step = k) /\ ~\E a \in accepted : a.step = k /\ a.ep = lease[l].ep
-                   THEN accepted' = accepted \cup {[step |-> k, ep |-> lease[l].ep, lease |-> l, by |-> w,
-                                                    live |-> lease[l].st = "live"]}
+                   THEN accepted' = Accept(k, [step |-> k, ep |-> lease[l].ep, lease |-> l, by |-> w,
+                                               live |-> lease[l].st = "live", sup |-> FALSE])
                    ELSE UNCHANGED accepted
               /\ lease' = IF lease[l].st = "live" THEN [lease EXCEPT ![l].st = "released"] ELSE lease
               /\ istate' = [istate EXCEPT ![k] = "submitted"]
@@ -169,8 +178,8 @@ Write(w) ==
 Commit(w) ==
     /\ wpc[w] = "written"
     /\ LET l == wl[w]  k == lease[l].item IN
-       /\ accepted' = accepted \cup {[step |-> k, ep |-> lease[l].ep, lease |-> l, by |-> w,
-                                       live |-> lease[l].st = "live"]}
+       /\ accepted' = Accept(k, [step |-> k, ep |-> lease[l].ep, lease |-> l, by |-> w,
+                                  live |-> lease[l].st = "live", sup |-> FALSE])
        /\ lease' = IF lease[l].st = "live" THEN [lease EXCEPT ![l].st = "released"] ELSE lease
        /\ istate' = [istate EXCEPT ![k] = "submitted"]
     /\ wpc' = [wpc EXCEPT ![w] = "idle"]
@@ -207,7 +216,8 @@ CrossLease(w) ==
     /\ wpc' = [wpc EXCEPT ![w] = "holding"] /\ disrupt' = disrupt + 1
     /\ UNCHANGED <<cursor, epoch, written, accepted, lease, nextLease, istate, attempts, lock>>
 
-\* a person reopens the last answered step (redo): it is asked again, under a new token
+\* a person reopens the last answered step (redo): it is asked again, under a new token; the item is the same one (no redo
+\* generation in its id) and its accepted row is left as it is
 Redo ==
     /\ cursor >= 1 /\ epoch < MaxRedo /\ lock = NoWorker
     /\ cursor' = cursor - 1 /\ epoch' = epoch + 1
@@ -245,6 +255,14 @@ AtMostOneAnswer ==
 \* at most one accepted submission per step and token
 AtMostOneAccepted ==
     \A k \in Steps, e \in 0..MaxRedo : Cardinality({a \in accepted : a.step = k /\ a.ep = e}) <= 1
+
+\* D34: at most one live (not superseded) accepted row per step, across redos
+SingleAccepted ==
+    \A k \in Steps : Cardinality({a \in accepted : a.step = k /\ ~a.sup}) <= 1
+
+\* a step that has an accepted row keeps one live accepted row (a redo without a new accepted answer keeps the old one)
+KeepsOneAccepted ==
+    \A k \in Steps : (\E a \in accepted : a.step = k) => (\E a \in accepted : a.step = k /\ ~a.sup)
 
 \* an accepted submission came from the live lease of the worker that held it (stale and cross-lease ones are refused)
 AcceptedFromLiveLease == \A a \in accepted : a.live /\ lease[a.lease].worker = a.by

@@ -234,3 +234,33 @@ pub fn clear_stale_after_reconcile(sess: &Session<'_>) -> Result<()> {
 pub fn key_of(stage: &str, chunk: Option<&str>) -> String {
     step_key(stage, chunk)
 }
+
+/// The newest reopening of step `key` in `stale.json`'s history: `(the file its answer was moved to, relative to the document's passes
+/// directory when it lies under it; when)`. `(None, None)` when the step was never redone (D34: the `superseded` issue names it).
+#[must_use]
+pub fn last_redo(sess: &Session<'_>, key: &str) -> (Option<String>, Option<String>) {
+    let Some(st) = read_json(&sess.p(&["stale.json"])) else {
+        return (None, None);
+    };
+    let Some(h) = st.get("history").and_then(Value::as_array).and_then(|a| {
+        a.iter()
+            .rev()
+            .find(|e| e.get("step").and_then(Value::as_str) == Some(key))
+    }) else {
+        return (None, None);
+    };
+    let file = h.get("moved_to").and_then(Value::as_str).map(|m| {
+        std::path::Path::new(m)
+            .strip_prefix(&sess.dir)
+            .map_or_else(|_| m.to_string(), |r| r.display().to_string())
+    });
+    (file, h.get("at").and_then(Value::as_str).map(str::to_string))
+}
+
+/// Was any step of this document reopened by a redo (`stale.json` has history)?
+#[must_use]
+pub fn was_redone(sess: &Session<'_>) -> bool {
+    read_json(&sess.p(&["stale.json"]))
+        .and_then(|st| st.get("history").and_then(Value::as_array).map(|h| !h.is_empty()))
+        .unwrap_or(false)
+}

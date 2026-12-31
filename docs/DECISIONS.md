@@ -152,3 +152,25 @@ A few rules shape the public interfaces and are worth knowing before changing th
   kept from `Name <machine id>`), a ticket's group or queue (`meta.group`, the `Group:` line; never its assignee, the person it
   was routed to), a chat message's author, else "an automated system". One rule (`tks-asks` `requester`), used by both paths (D49). Class
   test `class_asked_by_is_never_a_machine_identity`.
+- **A submission is one unit under the write lock; a redo answered again supersedes the earlier answer.** `tasks.submit`
+  (`Tasks::submit_as`) runs the settlement of lapsed leases, the lease check, the step check, the answer files and the response,
+  lease and item rows in ONE unit of work, under the database write lock (`BEGIN IMMEDIATE`, D05), so a worker whose lease lapsed
+  cannot have its answer written next to the answer of the worker that took the step over: the second one waits at its `begin` and
+  then finds the lease released or the step answered. A refusal before anything was written commits what the unit settled (lapsed
+  leases, the recovery of a crashed submission) and then answers its error; a failure after the files were written rolls the rows
+  back and the same lease's retry records the answer (QF-6). `reclaim` reads the lapsed leases again inside its unit and expires
+  only a lease that is still unreleased. `passes submit` under `leases: on` runs its lease check, files and rows as one unit too (D08).
+  A same-revision redo (`tks passes redo`, `tks agent redo`) reopens the same work item (its id has no redo generation). `next` and
+  the CLI's `cli_acquire` put a submitted item back into the pool only under the write lock and only while the passes state still
+  asks for its step. The item's earlier accepted response stays accepted until a new answer of the item is accepted; that acceptance,
+  in the same unit, marks every earlier accepted response `accepted = 0` with an issue `{"code": "superseded", "redo_file",
+  "superseded_by", "superseded_at", "message"}` naming the redo file of the step (`stale.json` history) and the new response, so an
+  item has at most one accepted response and it is the answer the passes state holds. The QF-6 recovery counts only an accepted row
+  of THIS lease (submitted since the lease was taken and since the step's last redo), so after a redo a crashed answer is recorded and
+  supersedes the old row. The apply after the redo leaves nothing of the superseded answer applied: an answer's
+  `unresolved_mentions` list (also an empty one) replaces the document's set, and a document a redo reopened is treated as
+  reconciled again when it has a reconcile output, even when `tks agent redo` removed its stamp, so its open staged facts the new answers no longer state are closed
+  (`replaced_by_reextraction`, SJ-4). Commitment rows only the superseded answer stated are pruned by `tks agent redo`'s RP-1 prune as
+  before; a staged entity's type guess is still the first one (INSERT OR IGNORE) (D34). Class tests
+  `class_two_workers_submit_one_step_one_answer`, `class_redo_supersedes_the_earlier_answer`; TLA+ `WorkQueue` `m_nolock`,
+  `m_supersede` (`Supersede`, `SingleAccepted`, `KeepsOneAccepted`); e2e `e2e_two_drains_one_answer`, `e2e_redo_one_accepted_answer`.

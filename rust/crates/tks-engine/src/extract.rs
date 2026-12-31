@@ -253,6 +253,12 @@ pub fn apply_doc(
             for m in &mentions {
                 store.open_clarification(m, doc_id, "open", None, None, None)?;
             }
+        } else if obj.get("unresolved_mentions").is_some_and(Value::is_array)
+            && store.has_table("unresolved_mentions")?
+        {
+            // D34 (WP07): an answer's `unresolved_mentions` is the document's whole set; an apply after a redo whose new answer lists
+            // none clears the set the superseded answer left (an empty list was skipped before, so the old surfaces stayed)
+            store.execute("DELETE FROM unresolved_mentions WHERE doc=?", &[json!(doc_id)])?;
         }
         let reg = StoreRegistry::new(store);
         for (i, cand) in cands.iter().enumerate() {
