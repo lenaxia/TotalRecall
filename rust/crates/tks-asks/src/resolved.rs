@@ -4,7 +4,7 @@
 //! - an item's current status is the `Status:` line of its document header (an adapter's `meta.status`, any kind), with who set it
 //!   (`Resolved by:`) and when (`Resolved at:`); [`item_status`] reads them;
 //! - a status is closed (`Resolved`, `Closed`, `Done`, `Completed`, `Fixed`), open (`Open`, `Reopened`, `Assigned`, `Pending`,
-//!   `Researching`, `Work in progress`, ...) or unknown ([`status_state`]); only its first words count, so `Resolved - fixed` is
+//!   `Investigating`, `Work in progress`, ...) or unknown ([`status_state`]); only its first words count, so `Resolved - fixed` is
 //!   closed and `Pending resolution` is open;
 //! - a ticket comment of the owner that resolves the item (`resolving it`, `closing this ticket`, `marking it as resolved`) is the
 //!   same signal when the item gives no closed status ([`resolves_item`]); a future, a condition or a question resolves nothing;
@@ -63,7 +63,7 @@ static CLOSED_STATUS: Rx = Rx::new(
     true,
 );
 static OPEN_STATUS: Rx = Rx::new(
-    r"^\W*(?:open(?:ed)?|re-?opened|new|assigned|pending|researching|investigating|in\s+progress|work\s+in\s+progress|wip|waiting|on\s+hold|blocked|acknowledged|triaged|in\s+review|not\s+(?:resolved|closed|done|started))\b",
+    r"^\W*(?:open(?:ed)?|re-?opened|new|assigned|pending|investigating|in\s+progress|work\s+in\s+progress|wip|waiting|on\s+hold|blocked|acknowledged|triaged|in\s+review|not\s+(?:resolved|closed|done|started))\b",
     true,
 );
 
@@ -196,7 +196,7 @@ mod tests {
         }
         for s in [
             "Pending",
-            "Researching",
+            "Investigating",
             "Assigned",
             "Work In Progress",
             "Reopened",

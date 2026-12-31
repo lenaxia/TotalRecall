@@ -143,7 +143,7 @@ A few rules shape the public interfaces and are worth knowing before changing th
   condition, a negation or a request resolves nothing) unless a later message reopens it. Resolved by the owner (or by the owner's
   comment): every ask of the item closes, an escalated one too. Resolved by another person or by nobody named: only an ask about
   the item (it names one of the item's identifiers, refers to it as `this ticket` / `the review`, or shares two of its subject's
-  item words). An open current status (`Open`, `Reopened`, `Assigned`, `Pending`, `Researching`, `Work in progress`) closes
+  item words). An open current status (`Open`, `Reopened`, `Assigned`, `Pending`, `Investigating`, `Work in progress`) closes
   nothing and also keeps AP-3's ticket-message and AC-1's ticket-closed rules from closing it on an earlier message (D51). Class
   test `class_resolved_item_closes_its_asks` (when the ask was made: its message, else the item's `Created:` line, else its first message, never the document date, which is the last update); e2e escalation world day 9 (`e2e_resolved_ticket_closes_its_asks`).
 - **Who asked is never a machine identity.** `asked_by` (a stored `stated_by` or D46's fallback) never shows a cloud resource name

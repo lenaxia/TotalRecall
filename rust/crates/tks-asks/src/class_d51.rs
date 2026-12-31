@@ -6,7 +6,7 @@
 //!   `item_resolved`, its `closure.at` (`done_at`) the resolution time and its `closure.status` the item's status. Resolved by the
 //!   reader (by display name, `Last, First` or login), or by the reader's own ticket comment (`..., resolving it.`): every ask of the
 //!   item, an escalated one too. Resolved by another person or by nobody named: only an ask about the item (its id, `this
-//!   ticket`, `the attestation`). Near misses that stay open: `Pending`, `Researching`, `Assigned`, `Reopened` (even after a message
+//!   ticket`, `the attestation`). Near misses that stay open: `Pending`, `Investigating`, `Assigned`, `Reopened` (even after a message
 //!   that said resolved), a resolving comment reopened later, a comment that only promises to resolve, a resolution after `as_of`,
 //!   and the reader's own follow-up that is not about an item someone else resolved. Corpus growth: 0 and 30 unrelated documents.
 //! - `class_asked_by_is_never_a_machine_identity` (D49): `asked_by` never shows a cloud resource name (`arn:...`), a bare UUID or
@@ -397,13 +397,13 @@ fn cases() -> Vec<Case> {
             want: None,
         },
         Case {
-            name: "near miss: Researching",
+            name: "near miss: Investigating",
             docs: vec![tk(
                 "tk-hx7790",
                 "2031-03-01",
                 "Halyard Compliance Bot",
                 "HX-7790 attestation",
-                &["Status: Researching"],
+                &["Status: Investigating"],
                 "Brannoc Tull, approve this attestation.",
                 &[],
             )],
