@@ -787,12 +787,12 @@
     },
     {
      "pointer": "/result/commands/0/stdout",
-     "value": "added: ms-20261120-01  meeting (from header) / STT_SUMMARY  date 2026-11-20 (from header)  \"Reef sync\"\nmodel steps: 2 left (1 chunk(s): categorize, extract) + up to 1 relations step(s); `add` calls no model\nnext: tks agent --workspace <ws> next --as <answerer id> --docs ms-20261120-01    (prints the prompts; `answer` takes the answers; then `run --docs ms-20261120-01`: docs/OPERATING.md section 3a)\n",
+     "value": "added: ms-20261120-01  meeting (from header) / STT_SUMMARY  date 2026-11-20 (from header)  \"Reef sync\"\nmodel steps: 2 left (1 chunk(s): categorize, extract) + up to 1 relations step(s); `add` calls no model\nnext: tks agent --workspace <ws> next --as <answerer id> --docs ms-20261120-01    (prints the prompts; `answer` takes the answers; then `run --docs ms-20261120-01`: docs/sop/drain.md procedure C)\n",
      "decision": "CX-1"
     },
     {
      "pointer": "/result/commands/1/stdout",
-     "value": "added: ms-20261120-02  meeting (from header) / STT_SUMMARY  date 2026-11-20 (from header)  \"Pasted note\"\nmodel steps: 2 left (1 chunk(s): categorize, extract) + up to 1 relations step(s); `add` calls no model\nnext: tks agent --workspace <ws> next --as <answerer id> --docs ms-20261120-02    (prints the prompts; `answer` takes the answers; then `run --docs ms-20261120-02`: docs/OPERATING.md section 3a)\n",
+     "value": "added: ms-20261120-02  meeting (from header) / STT_SUMMARY  date 2026-11-20 (from header)  \"Pasted note\"\nmodel steps: 2 left (1 chunk(s): categorize, extract) + up to 1 relations step(s); `add` calls no model\nnext: tks agent --workspace <ws> next --as <answerer id> --docs ms-20261120-02    (prints the prompts; `answer` takes the answers; then `run --docs ms-20261120-02`: docs/sop/drain.md procedure C)\n",
      "decision": "CX-1"
     },
     {
@@ -802,7 +802,7 @@
     },
     {
      "pointer": "/result/commands/6/stderr",
-     "value": "error: no model transport is configured: answer the prompts with `tks agent next --as <id> --docs <ids>` / `answer`, then finish with `run --docs <ids>`; or add a [transport] section (docs/LEVEL2.md)\n",
+     "value": "error: no model transport is configured: answer the prompts with `tks agent next --as <id> --docs <ids>` / `answer`, then finish with `run --docs <ids>`; or add a [transport] section (docs/workspace-config.md section 9)\n",
      "decision": "CX-1"
     }
    ],

@@ -505,7 +505,7 @@ pub(crate) fn run(a: &Args, out: &mut dyn Write) -> Result<u8, PipeError> {
         say(
             out,
             &format!(
-                "workspace created at {target}\nnext: write {target}/tks-agent.toml (chmod 600) with a [transport] section; see docs/LEVEL2.md"
+                "workspace created at {target}\nnext: write {target}/tks-agent.toml (chmod 600) with a [transport] section; see docs/workspace-config.md section 9 and docs/examples/"
             ),
         );
         return Ok(EXIT_OK);
@@ -926,7 +926,7 @@ fn with_client(
 
 fn finish_only(client: &L1, a: &Args) -> Result<Box<dyn ModelTransport>, PipeError> {
     let Some(docs) = a.docs.clone().filter(|d| !d.is_empty()) else {
-        return Err(ConfigError("no model transport is configured: answer the prompts with `tks agent next --as <id> --docs <ids>` / `answer`, then finish with `run --docs <ids>`; or add a [transport] section (docs/LEVEL2.md)".into()).into());
+        return Err(ConfigError("no model transport is configured: answer the prompts with `tks agent next --as <id> --docs <ids>` / `answer`, then finish with `run --docs <ids>`; or add a [transport] section (docs/workspace-config.md section 9)".into()).into());
     };
     let st: serde_json::Map<String, Value> = crate::pipeline::select_status(client, Some(&docs))?
         .into_iter()

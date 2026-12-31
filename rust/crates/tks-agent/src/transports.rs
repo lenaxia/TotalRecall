@@ -1014,7 +1014,7 @@ pub fn build_transport(
     base_dir: &Path,
 ) -> Result<Box<dyn ModelTransport>, ConfigError> {
     let Some(cfg) = cfg.filter(|c| c.get("type").is_some_and(truthy)) else {
-        return Err(ConfigError("no model transport is configured. Add a [transport] section to the agent config (see docs/LEVEL2.md): type = \"command\" | \"queue\" | \"fixture\" | \"http\". Nothing is enabled by default.".into()));
+        return Err(ConfigError("no model transport is configured. Add a [transport] section to the agent config (docs/workspace-config.md section 9; examples in docs/examples/): type = \"command\" | \"queue\" | \"fixture\" | \"http\". Nothing is enabled by default.".into()));
     };
     let t = py_str(&cfg["type"]);
     let mut c: Map<String, Value> = cfg
