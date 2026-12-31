@@ -68,3 +68,25 @@ A few rules shape the public interfaces and are worth knowing before changing th
   `class_read_only_reader_never_returns_a_torn_result`, `class_read_only_store_unit_runs_on_a_mode_ro_connection`; TLA+
   `IncrementalIngest` `m_putlock`, `WalOpen` `m_postvalidate`, `m_postvalidate_fresh`, `m_unit`; e2e
   `e2e_concurrent_puts_manifest`, `e2e_reader_during_writes`.
+- **One redaction for every store path; the server locks and the unit lock are layers (the sprint/next merge).** (a) Every
+  document write stores `tks_pull::redact::redact_for_store` of its text and title: the meeting-bridge credentials
+  (`redact_secrets`), then the known secret shapes (`BUILTIN_SECRETS`) and the workspace's `config/excludes.toml` `[secrets]`
+  (SEC-2). It runs at the two Level 1 store entries, `documents.put` and `poc.ingest_doc` (`tks-l1` `ops.rs`), which every writer
+  reaches: `tks agent add` and `ingest` (through `documents.put`), MCP `tks_add_document`, HTTP and the SDK. The separate
+  `redact_secrets` calls of D03 are gone, since `redact_for_store` runs it first. `add` and the ingest pipeline call the same function
+  earlier, because they derive the title and the keys from the text, so this is not a second implementation. Both operations hash
+  the request as sent (D24 API-I4), so a retry with the same key and text replays. It is not lower (`put_document` in
+  `tks-engine`), because that would make the engine depend on `tks-pull` and read the workspace config. `tks-l1` therefore keeps its
+  dependency on `tks-pull` (debt: move `redact.rs` with the pattern and TOML readers into a lower crate). Class tests
+  `class_every_document_write_path_redacts_credentials`, `class_every_store_path_stores_redacted_for_a_known_secret_shape`,
+  `class_known_secret_shapes_are_redacted_wherever_they_stand`; e2e E-SEC-1. (b) There are three locks, always taken in this order:
+  the workspace `flock` (`out/.workspace.lock`, held for its life by a writable `tks serve` / `tks mcp`, per step by a maintenance
+  command), then the opt-in host `flock` (`--host-lock`, servers only), then the database write lock of one unit of work
+  (`BEGIN IMMEDIATE`, D05). No holder of a database unit waits for a `flock`, so they cannot deadlock. The workspace lock keeps a
+  second writable server out. The unit lock orders the writers that may run beside each other (concurrent `tks agent add`
+  processes, a maintenance command, the server's own requests) and keeps the corpus manifest and the database in step. Read-only
+  sessions take neither `flock` and follow D14. Tests: `class_one_writable_server_per_workspace`,
+  `class_one_writable_server_per_host_lock`, `class_two_processes_put_documents_and_both_entries_survive`; e2e
+  `e2e_concurrent_puts_manifest`, `e2e_reader_during_writes`. (c) Unique backup names (D41) have one implementation,
+  `tks-backup`'s. (d) `tests/e2e/known_failures.json` follows sprint/next: H-BACKUP, E-FM-1 and E-FM-3 pass and are removed, and
+  E-MA-5, E-MA-11 and E-MA-13 stay known with the corrected diagnosis.
