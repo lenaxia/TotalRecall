@@ -2,7 +2,7 @@
 
 use crate::flags::Flags;
 use crate::serve::{WORKSPACE_SWITCHES, WORKSPACE_VALUED, open_workspace};
-use std::io::{BufReader, Write};
+use std::io::Write;
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::OnceLock;
@@ -71,7 +71,7 @@ impl Api for Lazy {
 
 pub(crate) const USAGE: &str =
     "usage: tks mcp --workspace DIR [--read-only|--readonly] [--tools daily|owner|full|spec|legacy|all]
-                [--passes-config JSON] [--no-require-keys] [--clock-file FILE]";
+                [--passes-config JSON] [--no-require-keys] [--host-lock FILE (or env TKS_HOST_LOCK)] [--clock-file FILE]";
 
 pub fn run(args: &[String]) -> ExitCode {
     let r = (|| -> Result<(), String> {
@@ -92,6 +92,13 @@ pub fn run(args: &[String]) -> ExitCode {
         {
             return Err(format!("cannot open the workspace {root}: no workspace.json"));
         }
+        // lock-fix: a writable session holds the workspace's single-writer lock for its life (see `serve::writer_lock`); a second
+        // writer exits at once with WORKSPACE_LOCKED. `--read-only` takes none.
+        let read_only = f.switch("read-only") || f.switch("readonly");
+        let _writer = match f.value("workspace") {
+            Some(root) => crate::serve::writer_locks(&f, root, read_only, "tks mcp")?,
+            None => (None, None),
+        };
         let lazy = Lazy {
             f,
             ro: OnceLock::new(),
@@ -103,7 +110,7 @@ pub fn run(args: &[String]) -> ExitCode {
         let stdout = std::io::stdout();
         let mut out = stdout.lock();
         server
-            .serve(BufReader::new(stdin.lock()), &mut out)
+            .serve(stdin.lock(), &mut out)
             .map_err(|e| format!("stdio: {}", e.kind()))?;
         let _ = out.flush();
         Ok(())

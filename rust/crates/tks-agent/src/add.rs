@@ -11,7 +11,8 @@ use tks_pull::pystr;
 
 use crate::client::{L1, detail};
 use crate::pipeline::{
-    DOC_FLAGS, MAX_DOC_BYTES, PResult, PipeError, dumps_sorted, parse_front_matter, sha_hex, utc_day,
+    DOC_FLAGS, FrontWarning, MAX_DOC_BYTES, PResult, PipeError, dumps_sorted, read_front_matter, sha_hex,
+    utc_day,
 };
 use crate::transports::ConfigError;
 
@@ -25,6 +26,37 @@ pub const KINDS: [(&str, &str, &str); 7] = [
     ("note", "nt", "STT_SUMMARY"),
     ("slack", "sl", "RAW_TRANSCRIPT"),
 ];
+/// The source-kind names of `pull_sources.json` and the adapter spec (`spec/source-adapter.md`), accepted by `--kind` as aliases
+/// of the add kind they map to (docs/document-format.md section 3).
+pub const KIND_ALIASES: [(&str, &str); 3] = [
+    ("email", "mail"),
+    ("meeting_summary", "meeting"),
+    ("design_doc", "design"),
+];
+
+/// The add kind `--kind K` names: an add kind itself, or a source-kind alias of one; `None` for anything else.
+#[must_use]
+pub fn add_kind(k: &str) -> Option<&'static str> {
+    KINDS
+        .iter()
+        .map(|x| x.0)
+        .find(|x| *x == k)
+        .or_else(|| KIND_ALIASES.iter().find(|x| x.0 == k).map(|x| x.1))
+}
+
+/// The `--kind` refusal: every add kind and every source-kind alias.
+#[must_use]
+pub fn kind_error() -> String {
+    format!(
+        "--kind must be one of {} (or a source kind: {})",
+        KINDS.iter().map(|k| k.0).collect::<Vec<_>>().join(", "),
+        KIND_ALIASES
+            .iter()
+            .map(|(a, k)| format!("{a} = {k}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    )
+}
 static ISO: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)", 0));
 static COMPACT_DATE: LazyLock<Regex> =
     LazyLock::new(|| Regex::constant(r"(?<!\d)(\d{4})(\d{2})(\d{2})(?!\d)", 0));
@@ -335,6 +367,8 @@ pub struct AddArgs {
     pub title: Option<String>,
     pub flags: Vec<String>,
     pub external_key: Option<String>,
+    /// SEC-2: the workspace config directory whose `excludes.toml` `[secrets]` are redacted too (the built-in shapes always are)
+    pub config_dir: Option<PathBuf>,
 }
 
 /// `add(client, source, ...)`.
@@ -356,21 +390,22 @@ pub fn add(client: &L1, a: &AddArgs) -> PResult<Value> {
         path = Some(p);
         t
     };
-    let (front, text) = parse_front_matter(&raw);
-    // SEC-1: meeting-bridge credentials never reach the workspace (a pulled document is already redacted by make-doc)
-    let text = tks_pull::redact::redact_secrets(&text).0;
+    // WSC-5/6/7: a BOM or CRLF does not hide the front matter; a line it does not read is reported (`warnings`), never dropped
+    // silently
+    let fm = read_front_matter(&raw);
+    let front_warnings: Vec<String> = fm.warnings.iter().map(FrontWarning::message).collect();
+    let (front, text) = (fm.meta, fm.body);
+    // SEC-1 / SEC-2: meeting-bridge credentials and known secret shapes never reach the workspace: each value becomes `[REDACTED]`
+    // here (so the title, the key and the idempotency key never see it) and again in Level 1 `documents.put`
+    let rules = tks_pull::redact::SecretRules::for_config_dir(a.config_dir.as_deref());
+    let (text, hidden) = tks_pull::redact::redact_for_store(&text, &rules);
     if pystr::strip(&text).is_empty() {
         return Err(ConfigError("the document is empty".into()).into());
     }
-    if let Some(k) = &a.kind
-        && !KINDS.iter().any(|x| x.0 == k)
-    {
-        return Err(ConfigError(format!(
-            "--kind must be one of {}",
-            KINDS.iter().map(|k| k.0).collect::<Vec<_>>().join(", ")
-        ))
-        .into());
-    }
+    let arg_kind = match a.kind.as_deref() {
+        Some(k) => Some(add_kind(k).ok_or_else(|| ConfigError(kind_error()))?.to_string()),
+        None => None,
+    };
     let mut fl: BTreeSet<String> = a.flags.iter().cloned().collect();
     fl.extend(
         front
@@ -395,9 +430,10 @@ pub fn add(client: &L1, a: &AddArgs) -> PResult<Value> {
         .clone()
         .filter(|t| !t.is_empty())
         .or_else(|| front.get("title").filter(|v| truthy(v)).map(py_str))
-        .or_else(|| guess_title(&text));
+        .or_else(|| guess_title(&text))
+        .map(|t| tks_pull::redact::redact_for_store(&t, &rules).0);
     let (mut kind, mut ksrc): (Option<String>, Option<&str>) =
-        (a.kind.clone(), a.kind.as_ref().map(|_| "argument"));
+        (arg_kind.clone(), arg_kind.as_ref().map(|_| "argument"));
     if kind.is_none() {
         let (k, s) = declared_kind(&text, &front);
         kind = k.map(str::to_string);
@@ -502,11 +538,17 @@ pub fn add(client: &L1, a: &AddArgs) -> PResult<Value> {
                 .cloned()
         })
         .unwrap_or_else(|| json!({}));
-    Ok(
-        json!({"doc_id": did, "created": created, "revised": revised, "unchanged": !created && !revised, "kind": kind, "kind_source": ksrc,
+    let mut res = json!({"doc_id": did, "created": created, "revised": revised, "unchanged": !created && !revised, "kind": kind, "kind_source": ksrc,
               "fidelity": fidelity, "date": date, "date_source": dsrc, "title": title, "flags": fl.iter().collect::<Vec<_>>(), "status": st,
-              "revision": doc.get("revision").cloned().unwrap_or(Value::Null)}),
-    )
+              "revision": doc.get("revision").cloned().unwrap_or(Value::Null)});
+    if hidden > 0 {
+        // SEC-2: how many values became `[REDACTED]` (the count only, never a value)
+        res["secrets_redacted"] = json!(hidden);
+    }
+    if !front_warnings.is_empty() {
+        res["warnings"] = json!(front_warnings);
+    }
+    Ok(res)
 }
 
 fn n(v: &Value, k: &str) -> i64 {
@@ -566,6 +608,11 @@ pub fn format_result(res: &Value, config_hint: &str) -> String {
         first.push_str(&format!("  \"{}\"", py_str(t)));
     }
     let mut lines = vec![first];
+    if let Some(k) = res.get("secrets_redacted").and_then(Value::as_i64) {
+        lines.push(format!(
+            "secrets: {k} value(s) matching a known secret shape stored as [REDACTED]"
+        ));
+    }
     let (left, maybe) = steps_remaining(&st);
     let st_truthy = st.as_object().is_some_and(|m| !m.is_empty());
     if st_truthy && n(&st, "chunks_total") != 0 && left == 0 {
@@ -595,7 +642,7 @@ pub fn format_result(res: &Value, config_hint: &str) -> String {
     }
     let did = str_or_empty(res.get("doc_id"));
     lines.push(format!(
-        "next: tks agent {config_hint} next --as <answerer id> --docs {did}    (prints the prompts; `answer` takes the answers; then `run --docs {did}`: docs/OPERATING.md section 3a)"
+        "next: tks agent {config_hint} next --as <answerer id> --docs {did}    (prints the prompts; `answer` takes the answers; then `run --docs {did}`: docs/sop/drain.md procedure C)"
     ));
     lines.join("\n")
 }

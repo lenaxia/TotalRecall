@@ -178,8 +178,30 @@ default 7, ...), `poc` (corpus and out directories). Environment read by the com
   returns document text unless the operation does (`documents.get` with `include_text`).
 * **Blocked flags.** A document carrying a flag the owner names in `privacy.blocked_flags` / `safety.blocked_flags` is withheld from outside lookups and non-local model transports
   by Level 2; Level 1 never sends text anywhere itself (it has no network or model code). The `possible_hr` flag is accepted on input and dropped.
-* **Safe writes.** Writing calls carry idempotency keys (replay = no second effect, same key with another request = `IDEMPOTENCY_MISMATCH`); one process owns a workspace (an advisory lock; a second
-  writer is `WORKSPACE_LOCKED`); every public mutating operation is one transaction.
+* **Safe writes.** Writing calls carry idempotency keys (replay = no second effect, same key with another request = `IDEMPOTENCY_MISMATCH`); every public mutating operation is one transaction.
+* **One writer per workspace.** A writable `tks serve` and a writable `tks mcp` take the exclusive advisory lock `<out_dir>/.workspace.lock` (`flock`) at start and hold it until they exit
+  (SIGTERM / SIGINT, or end of stdin for MCP); the file then names the holder (`{"pid", "kind"}`). A second writable `tks serve` / `tks mcp` on the same workspace does not wait: it exits 2
+  at once with one line, ``error: WORKSPACE_LOCKED: <lock path> is held by a writable `tks serve` (pid N); ...``. `--read-only` (or `read_only: true` in `workspace.json`) takes no lock, so
+  read-only servers and MCP sessions run beside the writer (they open the database read-only and see its committed writes). The lock is advisory and per open file description, released
+  by the kernel when the process dies (a SIGKILLed server leaves no stale lock; its leftover holder record is ignored and cleared by the next holder).
+  * The **CLI maintenance commands** that write (`merge`, `split`, `alias_guard`, `rebind-facts`, `staged`, `precheck` apply / undo, `commitments fix` apply / undo, `commitments prune`,
+    `passes links`, `tks backup`, ...) take the same lock with their existing wait (60 or 120 s; `tks backup --lock-timeout`, default 30 s) and work as before while no server runs.
+    While a writable server holds the lock they wait that long and then fail with `WORKSPACE_LOCKED` without touching the workspace; stop the server first (or write through it).
+  * **`tks agent` with an in-process client** (`[client] mode = "inprocess"`, the default) does not hold the lock for its life: its own post-passes, `redo` and commitment fixes take
+    it per step from the same process, and `tks daily` starts several `tks agent` processes one after another, so a lifetime lock would refuse the daily run's own steps. Instead it
+    refuses at start, with `WORKSPACE_LOCKED` naming the server's pid, when a live writable `tks serve` / `tks mcp` holds the lock: use `[client] mode = "http"` (or `--url`) to talk to
+    that server. **`tks daily begin`** refuses the same way (`{"locked": true, ...}`, exit 3) instead of its backup and fixes timing out later; the run's own lock is
+    `out/.daily.lock` (one run at a time) and its steps take `.workspace.lock` one at a time, so a daily run never waits for itself. The http client and `tks daily`'s
+    recall check (`tks mcp --read-only`) are not refused.
+* **One writer per host (opt-in).** The workspace lock is per workspace: two containers with different volumes, or a container and a native
+  process on another path, both run. `--host-lock FILE` (or `TKS_HOST_LOCK=FILE`; empty = none) makes a writable `tks serve` / `tks mcp` also take an exclusive
+  non-blocking `flock` on FILE for its life, after the workspace lock. A second writable server on ANY workspace naming the same file (same inode: the same path, a
+  hard link, or one host file bind-mounted into several containers) exits 2 at once with ``error: HOST_LOCKED: FILE is held by another writable TotalRecall on this
+  host (`tks serve`, workspace W, pid N in its own pid namespace, hostname H); ...``. `--read-only` sessions take none. FILE must already exist as a regular file and is
+  never created, so a missing bind mount (docker then makes a directory) fails loudly instead of locking a container-private file. Put it on a LOCAL filesystem (e.g.
+  `/run/lock/totalrecall.lock` via `tmpfiles.d`): over NFS `flock` is emulated with byte-range locks or, with `nolock` / `local_lock`, silently client-local. Like the
+  workspace lock it is released by the kernel on SIGKILL and gone after a reboot. Container wiring: `-e TKS_HOST_LOCK=/run/tks/host.lock -v
+  /run/lock/totalrecall.lock:/run/tks/host.lock` (see `sprint/evidence/singleton-proposal.md`). In-process `tks agent` / `tks daily` do not check it yet.
 * **Resource limits** above; a slow client is cut off after the read timeout; at most `--max-connections` connections.
 
 ### Development guide
@@ -193,6 +215,15 @@ cargo run -p conformance-rs -- --gate all                                       
 cargo run -p conformance-rs -- --baseline conformance-baseline.json                    # the ratchet: per-function pass counts may not fall
 cargo run -p conformance-rs --bin scenarios-rs -- --repo .. --l1                       # the executable scenarios through the dispatcher
 ```
+
+**Disk and time.** A debug test build of the whole workspace (`cargo test --workspace --no-run`) is 8.0 GB of `target/debug` with
+the dev profile of `Cargo.toml` (line tables only, none for dependencies); with full debuginfo it was 29 GB and filled a 30 GB disk.
+Keep about 10 GB free for it (13 GB with a release build beside it). Running the whole suite takes ~25 min on 16 cores: while you work, run the crates you touch (`cargo test -q -p <crate>`) and
+leave `--workspace` for the final check. Panics and `RUST_BACKTRACE=1` still name file:line; for a debugger session, build the crate with
+full debuginfo: `CARGO_PROFILE_DEV_DEBUG=2 cargo test -p <crate>`. `conformance-rs --gate all` takes ~7 min in a debug build and
+writes nothing into the checkout except `rust/conformance-results/` (ignored); the scale cases' generated corpora live under
+`$TMPDIR/tks-conf-run-*` and are removed when it exits (`$TKS_CONF_PYTHON` names the interpreter when `python3` is not in
+`/usr/bin:/bin`).
 
 Every bug fix lands with a class-level regression test (`class_<what it guarantees>`): several synthetic variants that differ in
 wording, names, dates, document kind and position, plus near misses that must not trigger the fix. Test data is invented

@@ -85,10 +85,30 @@ pub struct Workspace {
 #[derive(Debug)]
 pub struct LockGuard {
     file: File,
+    recorded: bool,
+}
+
+impl LockGuard {
+    /// Write `holder` (one JSON object: `pid`, `kind`, ...) into the lock file, so [`Workspace::lock_holder`] can name a long-lived
+    /// holder (a writable `tks serve` / `tks mcp`). Cleared again when the guard drops. Best effort: a failure only loses the name.
+    pub fn record_holder(&mut self, holder: &Value) {
+        use std::io::Write as _;
+        if self.file.set_len(0).is_ok()
+            && self
+                .file
+                .write_all(tks_core::pyjson::dumps(holder).as_bytes())
+                .is_ok()
+        {
+            self.recorded = true;
+        }
+    }
 }
 
 impl Drop for LockGuard {
     fn drop(&mut self) {
+        if self.recorded {
+            let _ = self.file.set_len(0);
+        }
         let _ = self.file.unlock();
     }
 }
@@ -492,7 +512,14 @@ impl Workspace {
         let deadline = Instant::now() + Duration::from_secs_f64(timeout_seconds.max(0.0));
         loop {
             match file.try_lock() {
-                Ok(()) => return Ok(LockGuard { file }),
+                Ok(()) => {
+                    // a holder that was killed (no drop) left its record: it is not this holder
+                    let _ = file.set_len(0);
+                    return Ok(LockGuard {
+                        file,
+                        recorded: false,
+                    });
+                }
                 Err(std::fs::TryLockError::WouldBlock) => {
                     if Instant::now() >= deadline {
                         let mut e = Error::new(
@@ -507,6 +534,26 @@ impl Workspace {
                 Err(std::fs::TryLockError::Error(e)) => return Err(io_err("lock", &e)),
             }
         }
+    }
+
+    /// The holder a live process recorded ([`LockGuard::record_holder`]) while it holds the lock now, else `None` (the lock is free,
+    /// or held by a process that recorded nothing, such as a maintenance command, or the recorded process is gone). Never waits and
+    /// never keeps the lock.
+    #[must_use]
+    pub fn lock_holder(&self) -> Option<Value> {
+        let file = OpenOptions::new().read(true).open(self.lock_path()).ok()?;
+        match file.try_lock() {
+            Ok(()) => {
+                let _ = file.unlock();
+                return None;
+            }
+            Err(std::fs::TryLockError::WouldBlock) => {}
+            Err(std::fs::TryLockError::Error(_)) => return None,
+        }
+        let text = std::fs::read_to_string(self.lock_path()).ok()?;
+        let v = tks_core::json::parse_str(&text).ok().filter(Value::is_object)?;
+        let pid = v.get("pid").and_then(Value::as_u64)?;
+        Path::new(&format!("/proc/{pid}")).exists().then_some(v)
     }
 
     // -- stores ---------------------------------------------------------------------------------------------------------

@@ -26,8 +26,11 @@ cargo test --workspace         # unit, class and conformance tests
 ## Run
 
 ```bash
-tks --workspace ~/tks-ws init                                   # an empty workspace
+echo '{"people": {"me": {"type": "Person", "name": "Ada Brook", "aliases": ["Ada"]}},
+       "services": {"billing": {"type": "Service", "name": "Billing Service", "aliases": ["billing"]}}}' > seed.json   # you, and what you track
+tks --workspace ~/tks-ws init --seed seed.json --owner me       # an empty workspace whose owner (policies.poc.owner) is you
 tks agent --workspace ~/tks-ws add notes.md                     # one document
+cp docs/examples/tks-agent.command-stdin.toml ~/tks-ws/tks-agent.toml && chmod 600 ~/tks-ws/tks-agent.toml   # then set argv
 tks agent --config ~/tks-ws/tks-agent.toml run                  # extract it with the configured model transport
 tks --workspace ~/tks-ws recall "who owns the billing migration?"
 tks --workspace ~/tks-ws asks                                   # what people asked you to do, overdue first
@@ -37,7 +40,11 @@ tks mcp --workspace ~/tks-ws                                    # stdio MCP serv
 tks serve --workspace ~/tks-ws                                  # HTTP API (docs/api.md), bound to 127.0.0.1
 ```
 
-`tks` with no argument lists every command. Example model-transport configurations are in `docs/examples/`.
+`tks` with no argument lists every command. `tks init ~/tks-ws` is the same as `tks --workspace ~/tks-ws init`. `asks` answers for
+the workspace owner: without `--owner` at init, pass `--person ID` or set `"policies": {"poc": {"owner": "ID"}}` in
+`~/tks-ws/workspace.json` (ID an entity of `seed.json`; docs/workspace-config.md). Example model-transport configurations are in
+`docs/examples/` (the `[transport]` keys: docs/workspace-config.md section 9); without a transport, answer the prompts yourself with
+`tks agent next` / `answer` (docs/sop/drain.md, procedure C). Undo files of the maintenance commands: docs/undo-files.md.
 
 ## Daily ingest and sources
 
@@ -64,5 +71,8 @@ your infrastructure identifiers) come from an optional **site profile**, a JSON 
 ## Privacy
 
 The repository holds code, the spec and synthetic tests only. A workspace holds your documents and its database; keep it out of any
-repository (`.gitignore` refuses `*.db` and workspace directories). Documents are screened by exclusion rules (`config/excludes.toml`)
-and known secret shapes are redacted before anything is stored.
+repository (`.gitignore` refuses `*.db` and workspace directories). Pulled documents (`tks daily`) are screened by exclusion rules
+(`config/excludes.toml`): a match, a `[secrets]` one included, is not written at all. Every other way in (`tks agent add`, `ingest`,
+`run PATH`, and Level 1 `documents.put` over HTTP, MCP or the SDK) replaces each known secret shape (AWS access key id, private key
+block, password / secret key / api key line, bearer token, and the workspace's own `[secrets]` patterns) with `[REDACTED]` before
+anything is stored; only the count is reported.

@@ -342,8 +342,8 @@ fn facts_timeline(i: &Value) -> Result<Value, Fault> {
 }
 
 /// Area `scale` (coverage round 2): `l1.scale_session`, the Rust side of `conformance/runner/adapters_scale.py`. A Level-1 session over a
-/// GENERATED corpus: the generator (`conformance/tools/corpusgen/lanterns.py`, standard-library Python, deterministic; `$TKS_CONF_PYTHON`
-/// names the interpreter, default `python3`) writes the documents and their ground truth; the case's sha256 of the slice proves the input
+/// GENERATED corpus: the generator (`conformance/tools/corpusgen/lanterns.py`, standard-library Python, deterministic; the interpreter
+/// is `$TKS_CONF_PYTHON`, else `python3` on the caller's PATH, else `/usr/bin/python3`: `scale::python_interpreter`) writes the documents and their ground truth; the case's sha256 of the slice proves the input
 /// is the reference's. The setup (seed registry, `documents.put` of each document, `tasks.plan`, `drain` with the ground truth as the
 /// model's answer, reconcile) is built once per (corpus, policies, start) and copied for each case, as the reference does.
 /// TL-1: removes the scale area's cached workspace directories; `main` calls it before the process exits.
@@ -402,6 +402,33 @@ mod scale {
         }
     }
 
+    /// PE-2: the interpreter of the corpus generator, resolved BEFORE the child's environment is cleared: a non-empty
+    /// `TKS_CONF_PYTHON`, else the first executable `python3` on the caller's `PATH`, else `/usr/bin/python3` (when it exists).
+    /// The child itself still runs with a clean environment (`PATH=/usr/bin:/bin`, `PYTHONHASHSEED=0`).
+    pub(crate) fn python_interpreter(
+        conf: Option<&std::ffi::OsStr>,
+        path: Option<&std::ffi::OsStr>,
+    ) -> Option<std::path::PathBuf> {
+        if let Some(c) = conf.filter(|c| !c.is_empty()) {
+            return Some(c.into());
+        }
+        let found = path
+            .into_iter()
+            .flat_map(std::env::split_paths)
+            .filter(|d| d.is_absolute())
+            .map(|d| d.join("python3"))
+            .find(|p| is_executable(p));
+        found.or_else(|| {
+            let p = std::path::PathBuf::from("/usr/bin/python3");
+            is_executable(&p).then_some(p)
+        })
+    }
+
+    fn is_executable(p: &std::path::Path) -> bool {
+        use std::os::unix::fs::PermissionsExt as _;
+        std::fs::metadata(p).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+    }
+
     fn generate(generator: &str, seed: i64) -> Result<Arc<Corpus>, Fault> {
         let key = (generator.to_string(), seed);
         if let Some(c) = corpora().lock().map_err(other)?.get(&key) {
@@ -416,7 +443,13 @@ mod scale {
         let guard = crate::scratch::tempdir(&format!("tks-conf-gen-{generator}-{seed}-")).map_err(other)?;
         // TL-1: a guard, not `keep()`: the directory goes on every return, the error paths included
         let out = guard.path();
-        let py = std::env::var("TKS_CONF_PYTHON").unwrap_or_else(|_| "python3".into());
+        let py = python_interpreter(
+            std::env::var_os("TKS_CONF_PYTHON").as_deref(),
+            std::env::var_os("PATH").as_deref(),
+        )
+        .ok_or_else(|| {
+            other("corpus generator: no python3 (set TKS_CONF_PYTHON, or put python3 on PATH)".to_string())
+        })?;
         let st = std::process::Command::new(py)
             .arg(&script)
             .arg("--out")
@@ -732,5 +765,77 @@ mod scale {
             .map_or(&[][..], Vec::as_slice);
         let out = run_calls(&s, calls)?;
         Ok(json!({"corpus": {"docs": n, "bytes": bytes, "sha256": sha}, "setup": setup, "calls": out}))
+    }
+}
+
+/// PE-2 class test: the corpus generator's interpreter is resolved from the caller's environment before the child's is cleared.
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
+mod class_corpus_python_resolved {
+    use super::scale::python_interpreter;
+    use std::ffi::OsString;
+    use std::os::unix::fs::PermissionsExt as _;
+    use std::path::{Path, PathBuf};
+
+    fn exe(dir: &Path, mode: u32) -> PathBuf {
+        std::fs::create_dir_all(dir).unwrap();
+        let p = dir.join("python3");
+        std::fs::write(&p, "#!/bin/sh\n").unwrap();
+        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(mode)).unwrap();
+        p
+    }
+
+    fn path_of(dirs: &[&Path]) -> OsString {
+        std::env::join_paths(dirs).unwrap()
+    }
+
+    fn fallback() -> Option<PathBuf> {
+        let p = PathBuf::from("/usr/bin/python3");
+        p.is_file().then_some(p)
+    }
+
+    #[test]
+    fn class_corpus_python_resolved_before_env_clear() {
+        let t = tempfile::tempdir().unwrap();
+        let a = t.path().join("a");
+        let b = t.path().join("b");
+        let c = t.path().join("c");
+        let pa = exe(&a, 0o755);
+        let pb = exe(&b, 0o755);
+        exe(&c, 0o644); // a near miss: there, but not executable
+        let empty = t.path().join("empty");
+        std::fs::create_dir_all(&empty).unwrap();
+
+        // TKS_CONF_PYTHON wins over PATH, as given (a name or a path)
+        let conf = OsString::from("/opt/example.com/py");
+        assert_eq!(
+            python_interpreter(Some(&conf), Some(&path_of(&[&a]))),
+            Some(PathBuf::from("/opt/example.com/py"))
+        );
+        // an empty TKS_CONF_PYTHON is unset (near miss)
+        assert_eq!(
+            python_interpreter(Some(&OsString::new()), Some(&path_of(&[&a]))),
+            Some(pa.clone())
+        );
+        // the first executable python3 on the caller's PATH, in PATH order
+        assert_eq!(
+            python_interpreter(None, Some(&path_of(&[&empty, &b, &a]))),
+            Some(pb)
+        );
+        assert_eq!(
+            python_interpreter(None, Some(&path_of(&[&a, &b]))),
+            Some(pa.clone())
+        );
+        // a non-executable python3 is skipped
+        assert_eq!(python_interpreter(None, Some(&path_of(&[&c, &a]))), Some(pa));
+        // a relative PATH entry is never searched (it would depend on the cwd)
+        let rel = OsString::from("a");
+        assert_eq!(python_interpreter(None, Some(&rel)), fallback());
+        // nothing on PATH, no PATH at all: /usr/bin/python3 when it exists, else none
+        assert_eq!(
+            python_interpreter(None, Some(&path_of(&[&empty, &c]))),
+            fallback()
+        );
+        assert_eq!(python_interpreter(None, None), fallback());
     }
 }

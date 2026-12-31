@@ -310,3 +310,57 @@ fn class_passes_status_lines_from_workspace_json() {
         assert_eq!(got, *want, "case {k}: {manifest:?} TKS_STATUS_LINES={var:?}");
     }
 }
+
+/// lock-fix, class `class_lock_holder_names_a_live_recorded_holder_only`: [`Workspace::lock_holder`] names the process that holds
+/// `out/.workspace.lock` AND recorded itself (a writable `tks serve` / `tks mcp`); variants differ in the recorded kind and extra
+/// fields. Near misses: a free lock, a held lock with no record (a maintenance command), a record left by a holder that is gone
+/// (the lock is free), a record naming a pid that does not exist, a record that is not JSON; and a new holder clears an old record.
+#[test]
+fn class_lock_holder_names_a_live_recorded_holder_only() {
+    let me = u64::from(std::process::id());
+    for (kind, extra) in [
+        ("tks serve", json!(null)),
+        ("tks mcp", json!("x")),
+        ("tks serve", json!({"url": "http://127.0.0.1:2029"})),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let ws = Workspace::create(dir.path(), Some("w"), None, None, false, Some(&json!({}))).unwrap();
+        let other = Workspace::open(dir.path(), true, None).unwrap();
+        assert_eq!(other.lock_holder(), None, "no lock file yet");
+        let mut g = ws.lock(0.0, 0.01).unwrap();
+        assert_eq!(other.lock_holder(), None, "held without a record");
+        let rec = json!({"pid": me, "kind": kind, "extra": extra});
+        g.record_holder(&rec);
+        assert_eq!(other.lock_holder(), Some(rec.clone()));
+        // a second writer is refused; the record stays the first holder's
+        assert_eq!(
+            other.lock(0.0, 0.01).unwrap_err().code,
+            ErrorCode::WorkspaceLocked
+        );
+        assert_eq!(other.lock_holder(), Some(rec));
+        drop(g);
+        assert_eq!(other.lock_holder(), None, "released");
+        assert_eq!(
+            std::fs::read(ws.lock_path()).unwrap(),
+            b"",
+            "the record is cleared on drop"
+        );
+        // a record left behind (a killed holder) is not a holder, and the next holder starts clean
+        std::fs::write(ws.lock_path(), format!("{{\"pid\": {me}, \"kind\": \"{kind}\"}}")).unwrap();
+        assert_eq!(other.lock_holder(), None, "stale record, free lock");
+        let g2 = ws.lock(0.0, 0.01).unwrap();
+        assert_eq!(other.lock_holder(), None, "a new holder clears the stale record");
+        drop(g2);
+        for bad in [
+            "not json",
+            "{\"kind\": \"tks serve\"}",
+            "{\"pid\": 4294967295, \"kind\": \"tks serve\"}",
+        ] {
+            let mut g = ws.lock(0.0, 0.01).unwrap();
+            g.record_holder(&json!({}));
+            std::fs::write(ws.lock_path(), bad).unwrap();
+            assert_eq!(other.lock_holder(), None, "{bad}");
+            drop(g);
+        }
+    }
+}

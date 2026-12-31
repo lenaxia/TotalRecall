@@ -27,8 +27,9 @@ merge - own - apply,undo,list
 clarify - clarify - -
 statedump - statedump - -
 retrieve - retrieve - -
-mcp - mcp workspace,passes-config,clock-file,tools,read-only,readonly,no-require-keys -
+mcp - mcp workspace,passes-config,clock-file,host-lock,tools,read-only,readonly,no-require-keys -
 init - init - -
+init w init - -
 l1 - l1 - -
 rebuild - gen workspace,built-at,again,corpus,out,replace,auto,strip-auto,responses-from,target,now -
 daily - daily - -
@@ -58,7 +59,7 @@ verify usage: tks verify BACKUP [--against-live DIR] [--strict-live] [--json]
 restore usage: tks restore BACKUP --target DIR [--json]
 statedump usage: tks statedump DB
 retrieve usage: tks retrieve ask|query|documents|search|commitments|describe|serve ...
-init usage: tks init DIR [--name NAME] [--seed seed.json] [--policies policies.json]
+init usage: tks --workspace DIR init [--name NAME] [--seed seed.json] [--policies policies.json] [--owner ENTITY_ID]   (or: tks init DIR ...)
 l1 usage: tks l1 serve (--root DIR [--create] | --db DB --corpus DIR) ...
 daily usage: tks daily begin|candidates|take|drop|make|source|add|pending|finish|digest|abort ...
 agent usage: tks agent [--config FILE] [--workspace DIR] add|review|run|next|answer|drain|status ...

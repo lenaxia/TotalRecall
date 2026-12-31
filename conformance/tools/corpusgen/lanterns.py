@@ -17,10 +17,15 @@ from datetime import date, timedelta
 import random
 
 import sys
+# DI-2 (debuginfo, 2026-12-30): --out is required and --help prints the usage. The default used to be conformance/tools/scale/corpus
+# inside the checkout, so a bare run (or `--help`, which was ignored) wrote 450 untracked files into the repository; conformance-rs
+# always passes --out under its own scratch root ($TMPDIR/tks-conf-run-*), removed when it exits.
+if '--out' not in sys.argv[1:-1] or '-h' in sys.argv or '--help' in sys.argv:
+    sys.stderr.write('usage: lanterns.py --out DIR [--seed N]   (writes DIR/docs/*.md, manifest.json, ground_truth.json, questions.json)\n')
+    sys.exit(0 if ('-h' in sys.argv or '--help' in sys.argv) else 2)
 _SEED = int(sys.argv[sys.argv.index('--seed') + 1]) if '--seed' in sys.argv else 20261212
 R = random.Random(_SEED)
-HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else os.path.normpath(os.path.join(HERE, '..', 'scale', 'corpus'))
+OUT = sys.argv[sys.argv.index('--out') + 1]
 DOCS_DIR = os.path.join(OUT, 'docs')
 START, END, TODAY = date(2026, 6, 1), date(2026, 12, 11), date(2026, 12, 12)
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',

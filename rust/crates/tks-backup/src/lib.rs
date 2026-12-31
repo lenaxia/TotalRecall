@@ -2,7 +2,7 @@
 //! restore | backups` (port of `tools/backup_workspace.py`). Same outputs, the same `backup.json` (format 1), the same exit codes; a backup
 //! written by either implementation verifies and restores with the other.
 //!
-//! A backup is `<dest>/<workspace name>-<UTC stamp>/` (0700 / 0600): every workspace file but the database files, the lock files, `*.tmp`,
+//! A backup is `<dest>/<workspace name>-<UTC stamp>[-<n>]/` (0700 / 0600; `-2`, `-3`, ... for another backup in the same second): every workspace file but the database files, the lock files, `*.tmp`,
 //! `__pycache__`, the agent's queue, the derived caches and the server discovery file; a consistent snapshot of the database taken with
 //! `VACUUM INTO` from a read-only connection while the workspace write lock (`<out>/.workspace.lock`, the same `flock` every Level-1 writer
 //! takes) is held; and `backup.json` (integrity, `user_version`, row counts, the sha256 of the canonical state dump, the sha256 / size of
@@ -318,7 +318,7 @@ impl WriterLock {
             }
             if Instant::now() >= deadline {
                 return err(format!(
-                    "the workspace is locked by a writer ({}); try again when it finished, or use --no-lock for a best-effort copy",
+                    "WORKSPACE_LOCKED: the workspace is locked by a writer ({}); try again when it finished, or use --no-lock for a best-effort copy",
                     path.display()
                 ));
             }
@@ -456,21 +456,46 @@ pub fn backup(workspace: &Path, dest: &Path, o: &BackupOptions) -> R<Value> {
     }
     let (stamp, created) = stamps(o.now.unwrap_or_else(now_secs));
     let wname = man.get("name").and_then(Value::as_str).unwrap_or("").to_string();
-    let name = format!("{wname}-{stamp}");
     mkdir_private(dest)?;
-    let (fin, part) = (dest.join(&name), dest.join(format!(".partial-{name}")));
-    if fin.exists() || part.exists() {
-        return err(format!(
-            "{} already exists (two backups in the same second)",
-            fin.display()
-        ));
-    }
+    // D41 (H-BACKUP): a name per call. The first backup of a second is `<name>-<stamp>`; another one in the same second (the
+    // closing backup of a `tks daily` run under a pinned clock, two runs in one second) is `<name>-<stamp>-2`, `-3`, ...; the
+    // `.partial-*` directory is created exclusively, so two processes racing for one name get two names. Numbering continues after
+    // the highest sequence of the second already in `dest` (final or partial), never into a slot rotation freed: a later call
+    // always sorts newer, so `keep` rotation keeps the newest.
+    let mut seq: u32 = std::fs::read_dir(dest).map_or(1, |rd| {
+        rd.flatten()
+            .filter_map(|e| {
+                let n = e.file_name().to_string_lossy().to_string();
+                let n = n.strip_prefix(".partial-").unwrap_or(&n).to_string();
+                parse_name(&n).and_then(|(h, s, q)| (h == wname && s == stamp).then_some(q))
+            })
+            .max()
+            .map_or(1, |q| q.saturating_add(1))
+    });
+    let (fin, part) = loop {
+        let name = if seq == 1 {
+            format!("{wname}-{stamp}")
+        } else {
+            format!("{wname}-{stamp}-{seq}")
+        };
+        let (fin, part) = (dest.join(&name), dest.join(format!(".partial-{name}")));
+        if !fin.exists() && !part.exists() {
+            match std::fs::DirBuilder::new().mode(0o700).create(&part) {
+                Ok(()) => break (fin, part),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(e) => return Err(io(&e)),
+            }
+        }
+        if seq >= MAX_SAME_SECOND {
+            return err(format!(
+                "{} already exists ({MAX_SAME_SECOND} backups in the same second)",
+                fin.display()
+            ));
+        }
+        seq += 1;
+    };
     let mut patterns: Vec<String> = DEFAULT_EXCLUDES.iter().map(|s| (*s).to_string()).collect();
     patterns.extend(o.exclude.iter().cloned());
-    std::fs::DirBuilder::new()
-        .mode(0o700)
-        .create(&part)
-        .map_err(|e| io(&e))?;
     let made = (|| -> R<(Map<String, Value>, String)> {
         let lock = if o.use_lock {
             Some(WriterLock::take(&ws, o.lock_timeout)?)
@@ -558,30 +583,50 @@ pub fn backup(workspace: &Path, dest: &Path, o: &BackupOptions) -> R<Value> {
     Ok(res)
 }
 
-fn stamp_of(name: &str) -> Option<String> {
+/// The most backups of one workspace `backup` names within one second (`<name>-<stamp>`, then `-2` .. `-<this>`).
+const MAX_SAME_SECOND: u32 = 999;
+
+/// `<head>-<stamp>[-<seq>]` -> `(head, stamp, seq)`: the stamp `YYYYmmddTHHMMSSZ`, the sequence 1 without a suffix, else 2 ..
+/// [`MAX_SAME_SECOND`] (no leading zero).
+fn parse_name(name: &str) -> Option<(&str, &str, u32)> {
+    fn is_stamp(t: &str) -> bool {
+        let c: Vec<char> = t.chars().collect();
+        c.len() == 16
+            && c[8] == 'T'
+            && c[15] == 'Z'
+            && c[..8].iter().chain(&c[9..15]).all(char::is_ascii_digit)
+    }
     let (head, tail) = name.rsplit_once('-')?;
-    let c: Vec<char> = tail.chars().collect();
-    let ok = c.len() == 16
-        && c[8] == 'T'
-        && c[15] == 'Z'
-        && c[..8].iter().chain(&c[9..15]).all(char::is_ascii_digit);
-    (ok && !head.is_empty()).then(|| tail.to_string())
+    if is_stamp(tail) {
+        return (!head.is_empty()).then_some((head, tail, 1));
+    }
+    let seq: u32 = (!tail.is_empty() && tail.bytes().all(|b| b.is_ascii_digit()) && !tail.starts_with('0'))
+        .then(|| tail.parse().ok())
+        .flatten()
+        .filter(|n| (2..=MAX_SAME_SECOND).contains(n))?;
+    let (head, stamp) = head.rsplit_once('-')?;
+    (is_stamp(stamp) && !head.is_empty()).then_some((head, stamp, seq))
 }
 
-/// `list_backups(dest, name)`: `<name>-<stamp>` directories, oldest first.
+#[cfg(test)]
+fn stamp_of(name: &str) -> Option<String> {
+    parse_name(name).map(|(_, s, _)| s.to_string())
+}
+
+/// `list_backups(dest, name)`: `<name>-<stamp>[-<seq>]` directories, oldest first (by stamp, then by sequence).
 #[must_use]
 pub fn list_backups(dest: &Path, name: Option<&str>) -> Vec<PathBuf> {
     let Ok(rd) = std::fs::read_dir(dest) else {
         return Vec::new();
     };
-    let mut out: Vec<(String, PathBuf)> = rd
+    let mut out: Vec<((String, u32), PathBuf)> = rd
         .flatten()
         .filter_map(|e| {
             let n = e.file_name().to_string_lossy().to_string();
-            let s = stamp_of(&n)?;
+            let (head, s, seq) = parse_name(&n)?;
             let p = e.path();
-            (p.is_dir() && !n.starts_with('.') && name.is_none_or(|w| n == format!("{w}-{s}")))
-                .then_some((s, p))
+            (p.is_dir() && !n.starts_with('.') && name.is_none_or(|w| head == w))
+                .then(|| ((s.to_string(), seq), p))
         })
         .collect();
     out.sort_dyn();
@@ -962,6 +1007,26 @@ pub fn check(root: &Path) -> R<(String, u8)> {
     Ok((text, u8::from(integ != "ok")))
 }
 
+/// PE-1: the alias guard judges one-word aliases against dictionary files; when none of its word files exists (a host without
+/// `/usr/share/hunspell/en_US.dic` or `/usr/share/dict/words`, or a `word_files` list naming no file) only the built-in common
+/// words are known and the guard lets more aliases through than on a host with a dictionary. A warning on stderr (`tks check`),
+/// never a failure, never part of the report.
+#[must_use]
+pub fn no_dictionary_warning(corpus_dir: &Path) -> Option<String> {
+    let g = tks_registry::alias_guard::guard_for(Some(corpus_dir));
+    g.sources.is_empty().then(|| {
+        format!(
+            "WARNING: the alias guard found no dictionary file (default {}); only its built-in common words are known. Install \
+             hunspell-en-us, or set word_files in {}.",
+            tks_registry::alias_guard::DEFAULT_WORD_FILES.join(", "),
+            corpus_dir
+                .join("config")
+                .join(tks_registry::alias_guard::CONFIG_FILE)
+                .display()
+        )
+    })
+}
+
 /// The table names in `sqlite_master` order (the reference's check lists them unordered and only counts them).
 fn table_names_any(c: &rusqlite::Connection) -> rusqlite::Result<Vec<String>> {
     let mut st =
@@ -1134,9 +1199,15 @@ pub fn check_main(args: &[String]) -> u8 {
         .cloned()
         .or_else(|| std::env::var("TKS_WORKSPACE").ok().filter(|v| !v.is_empty()))
         .unwrap_or_else(|| "~/tks-ws".into());
-    match check(&path(&root)) {
+    let root = path(&root);
+    match check(&root) {
         Ok((text, code)) => {
             println!("{text}");
+            if let Ok(ws) = tks_workspace::Workspace::open(&root, true, None)
+                && let Some(w) = no_dictionary_warning(&ws.corpus_dir)
+            {
+                eprintln!("{w}");
+            }
             code
         }
         Err(e) => {
@@ -1170,6 +1241,49 @@ mod tests {
             Some("20261213T223159Z")
         );
         assert_eq!(stamp_of("tks-live-2026"), None);
+    }
+
+    /// PE-1 class test: the no-dictionary warning names the config file when no word file exists, and is absent when one does.
+    #[test]
+    fn class_check_warns_without_dictionary() {
+        let t = tempfile::tempdir().expect("tempdir");
+        let corpus = |n: &str, cfg: Option<&str>| {
+            let c = t.path().join(n);
+            std::fs::create_dir_all(c.join("config")).ok();
+            if let Some(cfg) = cfg {
+                std::fs::write(c.join("config").join("alias_guard.json"), cfg).ok();
+            }
+            c
+        };
+        let dic = t.path().join("team.dic");
+        std::fs::write(&dic, "lanternix\n").ok();
+        let d = dic.to_string_lossy().to_string();
+        // a configured existing file: no warning
+        let ok = corpus("ok", Some(&format!("{{\"word_files\": [\"{d}\"]}}")));
+        assert_eq!(no_dictionary_warning(&ok), None);
+        // a relative configured file that exists under config/: no warning
+        let rel = corpus("rel", Some("{\"word_files\": [\"team.dic\"]}"));
+        std::fs::write(rel.join("config").join("team.dic"), "lanternix\n").ok();
+        assert_eq!(no_dictionary_warning(&rel), None);
+        // configured files that do not exist, an empty list: a warning naming the config file
+        for (n, cfg) in [
+            (
+                "missing",
+                "{\"word_files\": [\"/nonexistent.example.com/words\"]}",
+            ),
+            ("empty", "{\"word_files\": []}"),
+        ] {
+            let c = corpus(n, Some(cfg));
+            let w = no_dictionary_warning(&c).unwrap_or_default();
+            assert!(
+                w.starts_with("WARNING: the alias guard found no dictionary file"),
+                "{n}: {w}"
+            );
+            assert!(
+                w.contains(&c.join("config").join("alias_guard.json").display().to_string()),
+                "{w}"
+            );
+        }
     }
 
     #[test]
@@ -1216,6 +1330,177 @@ mod tests {
         let (text, code) = check(&ws).unwrap_or_default();
         assert_eq!(code, 0);
         assert!(text.contains(": integrity ok, schema version "));
+    }
+
+    /// D41 (H-BACKUP) class test: backups of one workspace taken within one second (a pinned clock, as `TKS_FIXED_NOW` pins it for
+    /// `tks daily begin` and `finish`, or two runs in one real second) all succeed under distinct names, all verify, `backups` lists
+    /// them oldest first, and rotation keeps the newest `keep` (a `-10` after a `-9`, a later second after every suffix); near misses:
+    /// names that only look like a sequence suffix (`-0`, `-1`, `-02`, out of range, not digits) and partial directories are no backups,
+    /// and another workspace's backups are never rotated.
+    #[test]
+    fn class_backup_names_are_unique_per_call() {
+        let Ok(t) = tempfile::tempdir() else { return };
+        // (workspace name, pinned second, keep, backups in that second)
+        let variants: [(&str, i64, i64, usize); 4] = [
+            ("tks-live", 1_893_456_000, 2, 3),           // 2030-01-01T00:00:00Z
+            ("alpha-2", 1_861_920_000, 1, 2),            // 2029-01-01
+            ("b-20290101T000000Z", 1_924_992_000, 3, 4), // 2031-01-01
+            ("ws", 1_900_000_000, 12, 11),               // 2030-03-17, past -9 into -10 and -11
+        ];
+        let dest = t.path().join("bk");
+        let mut every: Vec<String> = Vec::new();
+        for (wi, (wname, secs, keep, n)) in variants.iter().enumerate() {
+            let ws = t.path().join(format!("w{wi}"));
+            let made = tks_sdk::Tks::create(
+                &ws,
+                &tks_sdk::CreateOptions {
+                    name: Some((*wname).to_string()),
+                    ..tks_sdk::CreateOptions::default()
+                },
+                &tks_sdk::OpenOptions::default(),
+            );
+            if made.is_err() {
+                return;
+            }
+            std::fs::write(ws.join("note.txt"), format!("note {wi}")).ok();
+            let o = BackupOptions {
+                verify: true,
+                keep: 1000,
+                now: Some(*secs),
+                ..BackupOptions::default()
+            };
+            let mut names = Vec::new();
+            for _ in 0..*n {
+                let res = backup(&ws, &dest, &o);
+                assert!(res.is_ok(), "{wname}: {res:?}");
+                let res = res.unwrap_or_default();
+                assert_eq!(res["verify"]["ok"], true, "{wname}: {res}");
+                let b = PathBuf::from(res["backup"].as_str().unwrap_or(""));
+                assert_eq!(verify(&b, None, false).unwrap_or_default()["ok"], true);
+                names.push(b.file_name().unwrap_or_default().to_string_lossy().to_string());
+            }
+            let stamp = stamps(*secs).0;
+            let want: Vec<String> = (1..=*n)
+                .map(|i| {
+                    if i == 1 {
+                        format!("{wname}-{stamp}")
+                    } else {
+                        format!("{wname}-{stamp}-{i}")
+                    }
+                })
+                .collect();
+            assert_eq!(names, want, "{wname}: one name per call, in call order");
+            let listed: Vec<String> = list_backups(&dest, Some(wname))
+                .iter()
+                .map(|d| d.file_name().unwrap_or_default().to_string_lossy().to_string())
+                .collect();
+            assert_eq!(listed, want, "{wname}: listed oldest first");
+            // one more, a second later, with the configured keep: the newest `keep` stay, the later second newest of all
+            let later = backup(
+                &ws,
+                &dest,
+                &BackupOptions {
+                    keep: *keep,
+                    now: Some(secs + 1),
+                    ..o.clone()
+                },
+            )
+            .unwrap_or_default();
+            let last = format!("{wname}-{}", stamps(secs + 1).0);
+            assert!(
+                later["backup"].as_str().is_some_and(|b| b.ends_with(&last)),
+                "{later}"
+            );
+            let mut all = want.clone();
+            all.push(last);
+            let k = usize::try_from(*keep).unwrap_or(0);
+            let kept: Vec<String> = all[all.len().saturating_sub(k)..].to_vec();
+            let listed: Vec<String> = list_backups(&dest, Some(wname))
+                .iter()
+                .map(|d| d.file_name().unwrap_or_default().to_string_lossy().to_string())
+                .collect();
+            assert_eq!(listed, kept, "{wname}: keep {keep}");
+            let gone: Vec<String> = all[..all.len() - kept.len()].to_vec();
+            assert_eq!(later["rotated"], json!(gone), "{wname}");
+            every.extend(kept);
+        }
+        // the other workspaces' backups survived each rotation; the listing of every workspace holds them all
+        let listed: Vec<String> = list_backups(&dest, None)
+            .iter()
+            .map(|d| d.file_name().unwrap_or_default().to_string_lossy().to_string())
+            .collect();
+        let mut got = listed.clone();
+        got.sort();
+        let mut all_kept = every.clone();
+        all_kept.sort();
+        assert_eq!(got, all_kept);
+        // near misses of the name grammar
+        for (n, want) in [
+            ("ws-20300101T000000Z", Some(("ws", "20300101T000000Z", 1))),
+            ("ws-20300101T000000Z-2", Some(("ws", "20300101T000000Z", 2))),
+            ("ws-20300101T000000Z-999", Some(("ws", "20300101T000000Z", 999))),
+            ("a-b-20300101T000000Z-17", Some(("a-b", "20300101T000000Z", 17))),
+            ("ws-20300101T000000Z-1", None),
+            ("ws-20300101T000000Z-0", None),
+            ("ws-20300101T000000Z-02", None),
+            ("ws-20300101T000000Z-1000", None),
+            ("ws-20300101T000000Z-x", None),
+            ("ws-20300101T000000Z-", None),
+            ("-20300101T000000Z-2", None),
+            ("20300101T000000Z-2", None),
+            ("ws-2030010T000000Z-2", None),
+            ("ws-2", None),
+        ] {
+            assert_eq!(parse_name(n), want, "{n}");
+        }
+        // a stale `.partial-*` of the first name is skipped, not reused or listed
+        let ws = t.path().join("w3");
+        let stale = stamps(1_950_000_000).0;
+        std::fs::create_dir_all(dest.join(format!(".partial-ws-{stale}"))).ok();
+        let res = backup(
+            &ws,
+            &dest,
+            &BackupOptions {
+                now: Some(1_950_000_000),
+                ..BackupOptions::default()
+            },
+        )
+        .unwrap_or_default();
+        assert!(
+            res["backup"]
+                .as_str()
+                .is_some_and(|b| b.ends_with(&format!("ws-{stale}-2"))),
+            "{res}"
+        );
+        // a slot rotation freed is never reused: with keep 1 in one pinned second every call gets the next sequence, and the
+        // one kept is always the newest call's
+        let ws = t.path().join("w0");
+        let pin = 1_960_000_000;
+        let ps = stamps(pin).0;
+        for i in 1..=4u32 {
+            let res = backup(
+                &ws,
+                &dest,
+                &BackupOptions {
+                    keep: 1,
+                    now: Some(pin),
+                    ..BackupOptions::default()
+                },
+            )
+            .unwrap_or_default();
+            let want = if i == 1 {
+                format!("tks-live-{ps}")
+            } else {
+                format!("tks-live-{ps}-{i}")
+            };
+            assert!(
+                res["backup"].as_str().is_some_and(|b| b.ends_with(&want)),
+                "{i}: {res}"
+            );
+            let listed = list_backups(&dest, Some("tks-live"));
+            assert_eq!(listed.len(), 1);
+            assert!(listed[0].ends_with(&want), "{listed:?}");
+        }
     }
 
     /// CA-2 class test: no derived cache of a workspace gets into a backup, wherever a past invocation wrote it (`out/cache` from a

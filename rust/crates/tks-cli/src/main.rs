@@ -1,8 +1,9 @@
 //! `tks`: the command line.
 //!
 //! ```text
-//! tks init DIR [--name N] [--seed seed.json] [--policies policies.json]
-//!     create a workspace (workspace.json, corpus/, out/tks.db); `--policies` sets its `policies` object (checked, every key kept)
+//! tks --workspace DIR init [--name N] [--seed seed.json] [--policies policies.json] [--owner ID]   (or: tks init DIR ...)
+//!     create a workspace (workspace.json, corpus/, out/tks.db); `--policies` sets its `policies` object (checked, every key kept);
+//!     `--owner` sets `policies.poc.owner`
 //! tks serve --workspace DIR [--bind ADDR:PORT] [--token-env VAR | --token-file F] [--allow-non-loopback] [--read-only] [...]
 //!     the HTTP RPC server of Level 1 (`POST /v1/<group>.<verb>`, see `serve.rs` and rust/README.md)
 //! tks mcp --workspace DIR [--read-only] [--tools owner|full|spec|legacy|all]
@@ -283,9 +284,9 @@ Serve and run:
 Maintain:
   tks check --workspace DIR      tks --workspace DIR seed      tks backup | verify | restore | backups ...
   tks clarify ...   tks passes ...   tks --workspace DIR extract ...   tks --workspace DIR commitments ...   tks --workspace DIR restate ...
-  tks init DIR      tks statedump DB      tks rebuild ...      tks --workspace DIR prune [--dry-run]
+  tks --workspace DIR init [--owner ID]   (or tks init DIR)      tks statedump DB      tks rebuild ...      tks --workspace DIR prune [--dry-run]
   tks agent redo --docs D ...   tks --workspace DIR commitments prune ...   tks --workspace DIR commitments fix undo --run RUN
-  tks --workspace DIR rebind-facts ...   tks --workspace DIR staged recheck ...   tks --workspace DIR precheck ...   (undo files: docs/OPERATING.md 5b)
+  tks --workspace DIR rebind-facts ...   tks --workspace DIR staged recheck ...   tks --workspace DIR precheck ...   (undo files: docs/undo-files.md)
   tks --workspace DIR precheck undo RUN [--restore]   (drops the run's judged marks, or with --restore puts back the earlier ones)
   tks merge ...   tks split ...   tks alias_guard ...   (registry decisions: merge, split or take aliases off entities; each has undo)
 
@@ -399,6 +400,8 @@ fn main() -> ExitCode {
             Some("recall") => return recall::run(std::path::Path::new(&args[1]), &args[3..]),
             // `tks --workspace DIR prune [--dry-run]` (RS-3: retention of work_item_responses)
             Some("prune") => return prune::run(std::path::Path::new(&args[1]), &args[3..]),
+            // `tks --workspace DIR init [--name N] [--seed F] [--policies F] [--owner ID]`: the form every other command uses (`tks init DIR` too)
+            Some("init") => return serve::init_in(&args[1], &args[3..]),
             _ => {}
         }
     }

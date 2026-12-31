@@ -7,7 +7,7 @@
   "semantic": "mandatory for every implementation",
   "state_after": "tks.statedump canonical logical state (see docs/STATE.md); mandatory"
  },
- "derived_from": "README `Daily use` (add -> extract -> apply -> ask) and docs/OPERATING.md: a meeting summary added, extracted through the work-item protocol, reconciled, then read through every daily surface",
+ "derived_from": "README `Daily use` (add -> extract -> apply -> ask) and docs/sop/drain.md (procedure C): a meeting summary added, extracted through the work-item protocol, reconciled, then read through every daily surface",
  "description": "After a meeting: documents.put of the summary, the work items served by hand, tasks.reconcile, then ask / query / search / entity page / commitments / my asks; a second meeting changes the owner and the date; a rebuild from the registry log keeps the state.",
  "kind": "reference-sdk",
  "name": "poc-wf-after-a-meeting",

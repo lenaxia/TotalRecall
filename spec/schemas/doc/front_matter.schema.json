@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tks.invalid/v1/doc/front_matter.schema.json",
   "title": "Front matter (parsed)",
-  "description": "The map `parse_front_matter` returns for a document that starts with `---\\n` and has a later `\\n---\\n`. Only the six FRONT_KEYS are allowed: any other key, an upper-case key or a line that is not `key: value` makes the parser ignore the WHOLE block (it returns an empty map and the block stays in the body), so an extra key is invalid here. Every value is a string except `flags`, a list split on commas. A repeated key keeps its last value. Consumers check the values further: see front_matter_written and document_args.",
-  "x-source": "rust/crates/tks-agent/src/pipeline.rs:108",
+  "description": "The map `parse_front_matter` / `read_front_matter` returns for a document that starts with `---\\n` (after an optional UTF-8 BOM, CRLF read as LF: WSC-5/7) and has a later `\\n---\\n`. Only the six FRONT_KEYS are kept: a `key: value` line naming any other key (or an upper-case key) is skipped with a warning naming its line (WSC-6), so an extra key is invalid here. A line that is not `key: value`, or a block with no known key, makes the parser ignore the WHOLE block (empty map, the block stays in the body). Every value is a string except `flags`, a list split on commas. A repeated key keeps its last value. Consumers check the values further: see front_matter_written and document_args.",
+  "x-source": "rust/crates/tks-agent/src/pipeline.rs:167",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -11,7 +11,7 @@
       "type": "string",
       "pattern": "^[^\\n]*$",
       "description": "consumers: when non-empty it must be YYYY-MM-DD (ingest `doc_date`, add `guess_date`); empty = not given",
-      "x-source": "rust/crates/tks-agent/src/pipeline.rs:166"
+      "x-source": "rust/crates/tks-agent/src/pipeline.rs:270"
     },
     "fidelity": {
       "type": "string",
@@ -42,7 +42,7 @@
         "pattern": "^[^,\\n]*$"
       },
       "description": "`flags: a, b` or `flags: [a, b]`: outer `[]` stripped, split on `,`, each part stripped, empty parts dropped. Quotes inside the list are kept (`[\"draft\"]` gives `\"draft\"`, which no consumer accepts).",
-      "x-source": "rust/crates/tks-agent/src/pipeline.rs:131"
+      "x-source": "rust/crates/tks-agent/src/pipeline.rs:224"
     }
   }
 }

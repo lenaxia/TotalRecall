@@ -15,7 +15,7 @@ Code: `rust/crates/tks-agent/src/pipeline.rs` (`parse_front_matter`, `doc_date`,
 
 ```
 document      = [ front-matter ] body
-front-matter  = "---" LF { fm-line LF } "---" LF          ; the first LF "---" LF after the opening line closes it
+front-matter  = [ BOM ] "---" NL { fm-line NL } "---" NL  ; NL = LF or CRLF; the first NL "---" NL after the opening line closes it
 fm-line       = blank | key ":" ws* value
 key           = "date" | "fidelity" | "title" | "flags" | "external_key" | "kind"   ; exact, lower case
 value         = { any character except LF }                ; stripped, then leading/trailing ' and " removed
@@ -30,16 +30,21 @@ hvalue        = { any character except LF }                ; stripped
 
 Rules the grammar alone does not say:
 
-1. **Front matter is all or nothing.** It is recognised only when the text begins with exactly `---\n` and a later `\n---\n`
-   exists. If any non-blank line inside is not `key: value` (key `[A-Za-z_]+`, matched case-sensitively), or names a key other
-   than the six, the parser returns an empty map and keeps the whole block in the body, silently. `Date: 2030-01-02` therefore
-   turns the block into body text.
-2. **Line ends.** The front matter is LF only: a file whose first line is `---\r\n` has no front matter. The header block reads
-   CRLF as LF. `documents.put` stores the text with every CRLF and lone CR turned into LF.
+1. **Front matter.** It is recognised when the text begins with `---\n` (after an optional BOM and with CRLF read as LF, rules 2
+   and 4) and a later `\n---\n` exists. Every non-blank line inside is `key: value` with one of the six keys (key `[A-Za-z_]+`,
+   matched case-sensitively). WSC-6: a `key: value` line naming any other key (`owner: rowan`, an upper-case `Date:`) is skipped
+   with one warning naming its line number in the file (the opening `---` is line 1) and the line, and the rest of the block is
+   still read: `tks agent add` prints `warning: front matter line N: unknown key ...` on stderr and lists it under `warnings` in
+   its JSON result; `tks agent ingest` logs a `warning` event and lists it under the item's `warnings`. A block that holds no
+   known key at all (prose between two rules, a pasted mail header) is not front matter and stays in the body silently; a block
+   with a known key and a line that is not `key: value` also stays in the body, with one warning naming that line.
+2. **Line ends.** WSC-5: when the first line is `---\r\n`, the whole text is read with CRLF as LF, so a CRLF front matter is
+   read like an LF one and the body is returned with LF line ends. The header block reads CRLF as LF. `documents.put` stores the
+   text with every CRLF and lone CR turned into LF.
 3. **Empty block.** `---\n---\n` is not an empty front matter: the closing delimiter must follow a newline, so the parser looks for
    the next `\n---\n` in the body. Write `---\n\n---\n` for an empty block, or none at all. A closing `---` at the very end of the
    file with no newline after it is not found either.
-4. **Byte order mark.** A leading UTF-8 BOM hides the front matter (the text must start with `---`).
+4. **Byte order mark.** WSC-7: one leading UTF-8 BOM is dropped before the front matter is looked for.
 5. **Repeated key.** The last occurrence wins. In the header block the FIRST occurrence wins.
 6. **Quotes.** `title: "Plan"` gives `Plan`. Any run of `'` and `"` at either end is removed, so `title: 'Q3' plan` gives
    `Q3' plan`. Quotes inside a flags list are kept: `flags: ["draft"]` gives the flag `"draft"`, which every consumer refuses.
@@ -77,7 +82,7 @@ they have a value, then one blank line. Schema of the parsed front matter: `doc/
 
 | property | `tks agent add` (first that gives a value) | `tks agent ingest` |
 |---|---|---|
-| date | `--date` (must be YYYY-MM-DD) > front matter `date` > a `Date:`/`Sent:`/`Created:`/`Meeting date:` line in the first 40 lines (ISO date in it, else an RFC 2822 date) > an ISO date in the first 10 lines > the file name (`YYYY-MM-DD` or `YYYYMMDD`, digit-bounded) > the file's mtime (UTC) > today (local day) for stdin. `date_source`: `argument`, `front_matter`, `header`, `text`, `file_name`, `file_mtime`, `today` | front matter `date` > `--date` > `YYYY-MM-DD` anywhere in the file name > mtime (UTC). `date_source`: `front_matter`, `argument`, `filename`, `mtime` |
+| date | `--date` (must be YYYY-MM-DD) > front matter `date` > a `Date:`/`Sent:`/`Created:`/`Meeting date:` line in the first 40 lines (ISO date in it, else an RFC 2822 date) > an ISO date in the first 10 lines > the file name (`YYYY-MM-DD` or `YYYYMMDD`, digit-bounded) > the file's mtime (UTC) > today (local day) for stdin. `date_source`: `argument`, `front_matter`, `header`, `text`, `file_name`, `file_mtime`, `today` | `--date` > front matter `date` (WSC-11: the same order as add) > `YYYY-MM-DD` anywhere in the file name > mtime (UTC). `date_source`: `argument`, `front_matter`, `filename`, `mtime` |
 | kind | `--kind` > front matter `kind` > header `kind:` > header `source:` (each through the kind words, §3) > guessed (§3). `kind_source`: `argument`, `front_matter`, `header`, `inferred` | not used |
 | fidelity | front matter `fidelity` > the kind's fidelity | front matter `fidelity` (refused unless a fidelity) > `--fidelity` > `[defaults] fidelity` of tks-agent.toml (STT_SUMMARY) |
 | title | `--title` > front matter `title` > first `Subject:` line of the first 15 lines (cut to 200 characters) > a first non-empty line starting with `#` (cut to 200) > none | front matter `title` > none |
@@ -101,6 +106,9 @@ Three vocabularies meet:
 | slack | `slack` | slack | sl | RAW_TRANSCRIPT |
 | (none) | | transcript | tr | RAW_TRANSCRIPT |
 | (none) | | note | nt | STT_SUMMARY |
+
+`tks agent add --kind` takes an add kind or the pull kind of the same row as its alias (`email` = mail, `meeting_summary` = meeting,
+`design_doc` = design; `tks-agent/src/add.rs` `KIND_ALIASES`); any other spelling is refused with both lists.
 
 An adapter may override the `Source:` header (`header_source`, a short word) and the file prefix (`name_prefix`); the daily then
 passes the source's `add_kind` as `--kind`, because an arbitrary header word may map to no kind.

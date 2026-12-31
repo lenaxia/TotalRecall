@@ -110,6 +110,169 @@ pub fn redact_secrets(text: &str) -> (String, usize) {
     (out, n)
 }
 
+/// SEC-2: the built-in secret shapes (the `[secrets]` set of `docs/examples/pull-config/excludes.toml`), in Python `re` syntax. Every
+/// Level-2 ingest path and Level 1 `documents.put` replace each match with [`REDACTED`] before the text is stored; `tks daily`
+/// still excludes a pulled document that matches its `[secrets]` rules. A `(?P<secret>...)` group names the part that is replaced
+/// (the label before it stays); a pattern without one is replaced as a whole. Each pattern matches exactly what the example's does.
+pub const BUILTIN_SECRETS: [(&str, &str, &str); 6] = [
+    (
+        "aws_access_key_id",
+        r"\b(AKIA|ASIA)[0-9A-Z]{16}\b",
+        r"\b(?P<secret>(AKIA|ASIA)[0-9A-Z]{16})\b",
+    ),
+    (
+        "private_key_block",
+        r"-----BEGIN [A-Z ]*PRIVATE KEY",
+        // the whole block when its END line is there, else the BEGIN line and the whole base64 lines (16+ characters) after it
+        r"(?m)(?P<secret>-----BEGIN [A-Z ]*PRIVATE KEY(?:-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----|[^\n]*(?:\r?\n[A-Za-z0-9+/=]{16,}\r?$)*))",
+    ),
+    (
+        "password_line",
+        r"(?i)\bpassword\s*[:=]\s*\S{4,}",
+        r"(?i)\bpassword\s*[:=]\s*(?P<secret>\S{4,})",
+    ),
+    (
+        "secret_key_line",
+        r"(?i)secret_?(access_)?key\s*[:=]\s*\S{6,}",
+        r"(?i)secret_?(access_)?key\s*[:=]\s*(?P<secret>\S{6,})",
+    ),
+    (
+        "api_key_line",
+        r"(?i)api[_-]?key\s*[:=]\s*[A-Za-z0-9]{16,}",
+        r"(?i)api[_-]?key\s*[:=]\s*(?P<secret>[A-Za-z0-9]{16,})",
+    ),
+    (
+        "bearer_token",
+        r"Bearer [A-Za-z0-9._\-]{25,}",
+        r"Bearer (?P<secret>[A-Za-z0-9._\-]{25,})",
+    ),
+];
+
+/// One compiled secret shape: a built-in (the linear-time `regex` crate: a 1 MiB document never backtracks) or an owner pattern of
+/// `excludes.toml` (Python syntax, [`crate::pyrx`], as the exclusion screen reads it).
+#[derive(Debug, Clone)]
+enum Shape {
+    Builtin(Regex),
+    Owner(crate::pyrx::Regex),
+}
+
+/// The secret shapes one workspace redacts: [`BUILTIN_SECRETS`] and the `[secrets]` table of its `config/excludes.toml`.
+#[derive(Debug, Clone)]
+pub struct SecretRules(Vec<(String, Shape)>);
+
+impl Default for SecretRules {
+    fn default() -> Self {
+        Self::builtin()
+    }
+}
+
+fn builtin_shapes() -> &'static [(String, Shape)] {
+    static B: OnceLock<Vec<(String, Shape)>> = OnceLock::new();
+    B.get_or_init(|| {
+        BUILTIN_SECRETS
+            .iter()
+            .map(|(n, _, p)| {
+                let rx = Regex::new(p).unwrap_or_else(|_| unreachable!("constant pattern"));
+                ((*n).to_string(), Shape::Builtin(rx))
+            })
+            .collect()
+    })
+}
+
+impl SecretRules {
+    /// The built-in shapes only.
+    #[must_use]
+    pub fn builtin() -> Self {
+        Self(builtin_shapes().to_vec())
+    }
+
+    /// The built-in shapes and the `[secrets]` patterns of `config_dir/excludes.toml` (when that file is there and has the table).
+    /// A pattern the built-ins already hold (the same text) is not added twice; an unreadable file or an invalid pattern is skipped
+    /// and the built-ins stay (the rules never fall back to nothing, and a store path never refuses for a config problem).
+    #[must_use]
+    pub fn for_config_dir(config_dir: Option<&std::path::Path>) -> Self {
+        let mut r = Self::builtin();
+        let Some(dir) = config_dir else { return r };
+        let Ok(text) = std::fs::read_to_string(dir.join("excludes.toml")) else {
+            return r;
+        };
+        let Ok(serde_json::Value::Object(m)) = crate::toml::loads(&text) else {
+            return r;
+        };
+        let Some(serde_json::Value::Object(sec)) = m.get("secrets") else {
+            return r;
+        };
+        let mut items: Vec<(&String, &serde_json::Value)> = sec.iter().collect();
+        items.sort_by(|a, b| a.0.cmp(b.0));
+        for (name, v) in items {
+            let Some(p) = v.as_str() else { continue };
+            if BUILTIN_SECRETS.iter().any(|(_, orig, _)| *orig == p) {
+                continue;
+            }
+            if let Ok(rx) = crate::pyrx::Regex::new(p, 0) {
+                r.0.push((name.clone(), Shape::Owner(rx)));
+            }
+        }
+        r
+    }
+
+    /// The rule names, in the order they are applied.
+    #[must_use]
+    pub fn names(&self) -> Vec<&str> {
+        self.0.iter().map(|(n, _)| n.as_str()).collect()
+    }
+}
+
+/// `text` with every match of a known secret shape ([`SecretRules`]) replaced by [`REDACTED`], and how many values were replaced.
+/// A built-in replaces its `secret` group (the label before it stays: `password: [REDACTED]`); an owner pattern replaces its whole
+/// match. An empty match, or a value that already holds a [`REDACTED`], is left alone, so redaction is idempotent. The matched values
+/// are never returned, printed or logged.
+#[must_use]
+pub fn redact_known_secrets(text: &str, rules: &SecretRules) -> (String, usize) {
+    let mut out = text.to_string();
+    let mut n = 0usize;
+    for (_, shape) in &rules.0 {
+        out = match shape {
+            Shape::Builtin(rx) => rx
+                .replace_all(&out, |c: &Captures<'_>| {
+                    let whole = c.get(0).map_or("", |m| m.as_str());
+                    let Some(v) = c.name("secret").or_else(|| c.get(0)) else {
+                        return whole.to_string();
+                    };
+                    if v.as_str().is_empty() || v.as_str().contains(REDACTED) {
+                        return whole.to_string();
+                    }
+                    n += 1;
+                    let base = c.get(0).map_or(0, |m| m.start());
+                    format!(
+                        "{}{REDACTED}{}",
+                        &whole[..v.start() - base],
+                        &whole[v.end() - base..]
+                    )
+                })
+                .into_owned(),
+            Shape::Owner(rx) => rx.sub_with(&out, |t, c| {
+                let whole: String = t[c.start()..c.end()].iter().collect();
+                if whole.is_empty() || whole.contains(REDACTED) {
+                    return whole;
+                }
+                n += 1;
+                REDACTED.to_string()
+            }),
+        };
+    }
+    (out, n)
+}
+
+/// What every store path applies (SEC-1 and SEC-2): the meeting-bridge credentials of [`redact_secrets`], then the secret shapes of
+/// [`redact_known_secrets`]; the total count of replaced values.
+#[must_use]
+pub fn redact_for_store(text: &str, rules: &SecretRules) -> (String, usize) {
+    let (a, n) = redact_secrets(text);
+    let (b, m) = redact_known_secrets(&a, rules);
+    (b, n + m)
+}
+
 /// Does `text` hold a credential [`redact_secrets`] would replace?
 #[must_use]
 pub fn has_secrets(text: &str) -> bool {

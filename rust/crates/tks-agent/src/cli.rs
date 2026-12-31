@@ -333,6 +333,53 @@ fn fmt_report(rep: &Value) -> String {
     lines.join("\n")
 }
 
+/// The most doc ids [`fmt_drain`] spells out in its reconcile hint.
+const MAX_DOCS_NAMED: usize = 10;
+
+/// `drain`'s text report. agent-ux AU-2: `drain` is the model loop alone (the reference's `drain`; `run` is plan -> drain ->
+/// reconcile -> apply), so a drain that had steps accepted ends with a line saying those documents are not reconciled yet (nothing
+/// of them is in recall) and the command that reconciles them.
+#[must_use]
+pub fn fmt_drain(res: &crate::drain::DrainResult, hint: &str) -> String {
+    let mut l = format!(
+        "drain: stopped because {}; {}",
+        res.stopped_because,
+        py_repr(&res.counts)
+    );
+    let docs = &res.accepted_docs;
+    if !docs.is_empty() {
+        // a long list is not spelled out: `run` without `--docs` reconciles every complete document
+        let cmd = if docs.len() <= MAX_DOCS_NAMED {
+            format!("tks agent {hint}run --docs {}", docs.join(" "))
+        } else {
+            format!("tks agent {hint}run")
+        };
+        l.push_str(&format!(
+            "\nnot reconciled yet: {} document(s) with accepted steps are not in recall until reconciled; reconcile + apply: {cmd}",
+            docs.len()
+        ));
+    }
+    l
+}
+
+/// `review-apply`'s text line. agent-ux AU-1: a replay of answers already applied says so (`applied 0 answer(s), already applied N`)
+/// and counts only what this call changed ([`crate::pipeline::already_applied`]).
+#[must_use]
+pub fn fmt_review_apply(res: &Value, dry_run: bool) -> String {
+    let errors = res.get("errors").and_then(Value::as_array).map_or(0, Vec::len);
+    format!(
+        "{} {} answer(s){}, skipped {}, unanswered {}, {} facts promoted, {} owners bound, {errors} error(s)",
+        if dry_run { "would apply" } else { "applied" },
+        g(res, "applied"),
+        res.get("already_applied")
+            .map_or_else(String::new, |n| format!(", already applied {}", py_str(n))),
+        g(res, "skipped"),
+        g(res, "unanswered"),
+        g(res, "facts_promoted"),
+        g(res, "owners_bound")
+    )
+}
+
 fn fmt_estimate(est: &Value) -> String {
     let docs = est["documents"].as_array().cloned().unwrap_or_default();
     let mut lines = vec![
@@ -432,7 +479,7 @@ pub fn main(argv: &[String]) -> u8 {
 }
 
 #[allow(clippy::too_many_lines)]
-fn run(a: &Args, out: &mut dyn Write) -> Result<u8, PipeError> {
+pub(crate) fn run(a: &Args, out: &mut dyn Write) -> Result<u8, PipeError> {
     if a.cmd == "init" {
         let target = &a.positional[0];
         let seed = match &a.seed {
@@ -458,7 +505,7 @@ fn run(a: &Args, out: &mut dyn Write) -> Result<u8, PipeError> {
         say(
             out,
             &format!(
-                "workspace created at {target}\nnext: write {target}/tks-agent.toml (chmod 600) with a [transport] section; see docs/LEVEL2.md"
+                "workspace created at {target}\nnext: write {target}/tks-agent.toml (chmod 600) with a [transport] section; see docs/workspace-config.md section 9 and docs/examples/"
             ),
         );
         return Ok(EXIT_OK);
@@ -539,6 +586,8 @@ fn with_client(
         a.verbose,
     );
     let mut pipe = Pipeline::new(client, state_dir.to_path_buf(), &cfg.defaults, &log);
+    let secrets_dir = cfg.workspace.as_ref().map(|w| w.join("config"));
+    pipe.secret_rules = tks_pull::redact::SecretRules::for_config_dir(secrets_dir.as_deref());
     // rows-a4 (item 8): `run` reconciles with the post-passes when it holds the workspace (an in-process client); the daily finish
     // runs them itself and passes `--no-postpass`
     if a.cmd == "run"
@@ -572,8 +621,13 @@ fn with_client(
                     title: a.title.clone(),
                     flags: a.flags.clone(),
                     external_key: a.external_key.clone(),
+                    config_dir: secrets_dir.clone(),
                 },
             )?;
+            // WSC-6: one stderr line per front-matter line that was not read (also under `warnings` in the result)
+            for w in res["warnings"].as_array().into_iter().flatten() {
+                eprintln!("warning: {}", py_str(w));
+            }
             let hint = hint_sp.trim_end().to_string();
             say(
                 out,
@@ -725,18 +779,7 @@ fn with_client(
                     .collect();
                 say(out, &tks_core::pyjson::dumps(&Value::Object(v)));
             } else {
-                say(
-                    out,
-                    &format!(
-                        "{} {} answer(s), skipped {}, unanswered {}, {} facts promoted, {} owners bound, {errors} error(s)",
-                        if a.dry_run { "would apply" } else { "applied" },
-                        g(&res, "applied"),
-                        g(&res, "skipped"),
-                        g(&res, "unanswered"),
-                        g(&res, "facts_promoted"),
-                        g(&res, "owners_bound")
-                    ),
-                );
+                say(out, &fmt_review_apply(&res, a.dry_run));
             }
             return Ok(if errors == 0 { EXIT_OK } else { EXIT_PARTIAL });
         }
@@ -776,6 +819,12 @@ fn with_client(
                         "; {} revised, chunks {}",
                         g(&r, "revised"),
                         py_repr(&r["chunks"])
+                    ));
+                }
+                if let Some(k) = r.get("secrets_redacted").filter(|v| truthy(v)) {
+                    l.push_str(&format!(
+                        "; {} value(s) matching a known secret shape stored as [REDACTED]",
+                        py_str(k)
                     ));
                 }
                 say(out, &l);
@@ -846,13 +895,12 @@ fn with_client(
             say(
                 out,
                 &if a.json {
-                    tks_core::pyjson::dumps(&res.to_dict())
+                    let mut d = res.to_dict();
+                    d["accepted_docs"] = json!(res.accepted_docs);
+                    d["reconciled"] = json!(false);
+                    tks_core::pyjson::dumps(&d)
                 } else {
-                    format!(
-                        "drain: stopped because {}; {}",
-                        res.stopped_because,
-                        py_repr(&res.counts)
-                    )
+                    fmt_drain(&res, &hint_sp)
                 },
             );
             Ok(if res.stopped_because == "drained" {
@@ -882,7 +930,7 @@ fn with_client(
 
 fn finish_only(client: &L1, a: &Args) -> Result<Box<dyn ModelTransport>, PipeError> {
     let Some(docs) = a.docs.clone().filter(|d| !d.is_empty()) else {
-        return Err(ConfigError("no model transport is configured: answer the prompts with `tks agent next --as <id> --docs <ids>` / `answer`, then finish with `run --docs <ids>`; or add a [transport] section (docs/LEVEL2.md)".into()).into());
+        return Err(ConfigError("no model transport is configured: answer the prompts with `tks agent next --as <id> --docs <ids>` / `answer`, then finish with `run --docs <ids>`; or add a [transport] section (docs/workspace-config.md section 9)".into()).into());
     };
     let st: serde_json::Map<String, Value> = crate::pipeline::select_status(client, Some(&docs))?
         .into_iter()

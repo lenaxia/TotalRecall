@@ -1109,8 +1109,9 @@ fn handle(d: &OpDef, c: &mut Ctx<'_>) -> Res<Value> {
             );
             let doc_type = c.text("doc_type").unwrap_or("STT_SUMMARY").to_string();
             let (doc_id, key) = (c.text("doc_id").map(str::to_string), c.key().map(str::to_string));
-            // D03: the stored text has no meeting-bridge credential; the request is hashed as sent
-            let stored = tks_pull::redact::redact_secrets(&text).0;
+            // D03 / SEC-2: the stored text has no meeting-bridge credential and no known secret shape (the same `redact_for_store`
+            // as documents.put); the request is hashed as sent
+            let stored = tks_pull::redact::redact_for_store(&text, &secret_rules(c.tks)).0;
             let r = c
                 .tks
                 .ingest_doc_stored(
@@ -1674,6 +1675,12 @@ pub(crate) fn req_without_key(a: &Map<String, Value>) -> Value {
     )
 }
 
+/// SEC-2: the secret shapes a store path of this workspace redacts (the built-ins and `<root>/config/excludes.toml` `[secrets]`).
+fn secret_rules(tks: &Tks) -> tks_pull::redact::SecretRules {
+    let dir = tks.ws.root.as_ref().map(|r| r.join("config"));
+    tks_pull::redact::SecretRules::for_config_dir(dir.as_deref())
+}
+
 #[allow(clippy::too_many_lines)] // the checks and the body of one operation
 fn documents_put(c: &mut Ctx<'_>) -> Res<Value> {
     let ek = match c.a.get("external_key") {
@@ -1737,9 +1744,12 @@ fn documents_put(c: &mut Ctx<'_>) -> Res<Value> {
     };
     let doc_id = c.text("doc_id").map(str::to_string);
     let title_arg = c.text("title").filter(|t| !t.is_empty()).map(str::to_string);
-    // D03 (WSC-15): every writer of documents.put (ingest, MCP, HTTP, SDK) stores the text without meeting-bridge credentials, as
-    // `add` and make-doc do; the idempotency hash keeps the request as sent
-    let text_n = tks_pull::redact::redact_secrets(&tks_textnorm::normalize_newlines(&text)).0;
+    // SEC-2 (with D03 / SEC-1): known secret shapes and meeting-bridge credentials become `[REDACTED]` before anything is stored,
+    // whoever writes (HTTP, MCP, SDK, Level 2 ingest and add); the shapes are the built-ins and the workspace's `config/excludes.toml`
+    // `[secrets]`. One redaction (`redact_for_store`) for every store path; the idempotency hash keeps the request as sent (D24 API-I4)
+    let rules = secret_rules(c.tks);
+    let text_n = tks_textnorm::normalize_newlines(&tks_pull::redact::redact_for_store(&text, &rules).0);
+    let title_arg = title_arg.map(|t| tks_pull::redact::redact_for_store(&t, &rules).0);
     let cfg = c.cfg.chunk_config();
     let key = c.key().map(str::to_string);
     let req = req_without_key(c.a);

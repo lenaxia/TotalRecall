@@ -1244,7 +1244,9 @@ fn open_asks_memo(
         Value::Null => {
             let Some(o) = adr.owner.as_ref() else {
                 return Err(bad(
-                    "person is required: the workspace has no owner (policy poc.owner)",
+                    "person is required: the workspace has no owner. Pass person (`tks asks --person ID`), or set \
+                     \"policies\": {\"poc\": {\"owner\": \"ID\"}} in the workspace's workspace.json, ID an entity of the registry \
+                     (seed.json); a new workspace takes it from `tks --workspace DIR init --seed seed.json --owner ID`",
                     "person",
                 ));
             };

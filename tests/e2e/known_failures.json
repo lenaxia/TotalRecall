@@ -8,8 +8,8 @@
     },
     "E-MA-5": {
       "defect": "D36 (proposed)",
-      "what": "a chat promise for a past slot ('joins the 3pm sync on 2030-03-05') is overdue on 03-08, lapsed only from 03-18",
-      "suspect": "rust/crates/tks-asks/src/chat.rs (lapsed window) and my_asks.rs bands"
+      "what": "the expectation, not the code (asks-defects): the 3pm-sync chat promise (window ended 2030-03-05) lapses on 03-09, after AC-6's LAPSE_GRACE_DAYS = 3; the assertion reads it on 03-08 (R05), inside the grace, where the class tests pin `overdue`",
+      "suspect": "owner decision: move E-MA-5's `3pm sync: lapsed` to R06 or later, or shrink AC-6's grace (tks-asks chat.rs LAPSE_GRACE_DAYS, which also sets APP-1's)"
     },
     "E-DG-1": {
       "defect": "D37 (proposed)",
@@ -28,33 +28,18 @@
     },
     "E-MA-13": {
       "defect": "D40 (proposed)",
-      "what": "the rollback runbook draft ask is not done on 03-21 after the document that reports it done",
-      "suspect": "rust/crates/tks-asks (done evidence of a later document)"
+      "what": "the expectation, not the code (asks-defects): on 03-21 the row `Rowan Vale sends a draft of the Quarry rollback runbook by 2030-03-21.` is [done]; the phrase `rollback runbook draft` is not a substring of that row text (from the fixture's canned extraction)",
+      "suspect": "tests/e2e/fixtures/tools/expectations_def.py E-MA-13 phrase (for example `draft of the Quarry rollback runbook: done`)"
     },
     "E-MA-11": {
       "defect": "D40 (proposed)",
-      "what": "SHOULD: the runbook draft ask is overdue (03-13) instead of due_soon (03-21) after the revision that moved its due date",
-      "suspect": "rust/crates/tks-asks (due date of a revised ask)"
-    },
-    "H-BACKUP": {
-      "defect": "D41 (proposed)",
-      "what": "with a pinned clock, finish's closing backup has the same name as begin's backup and fails ('closing backup exit 2'); two runs in one second collide the same way",
-      "suspect": "rust/crates/tks-agent/src/daily.rs (backup_now name: the run start stamp)"
+      "what": "SHOULD; the expectation, not the code (asks-defects): on 03-19 the row `... sends a draft of the Quarry rollback runbook by 2030-03-21.` is [due_soon] 2030-03-21, next to the 03-13 row overdue (the shape the note accepts); the phrase `rollback runbook draft` is not a substring of the row text",
+      "suspect": "tests/e2e/fixtures/tools/expectations_def.py E-MA-11 phrase (for example `Quarry rollback runbook: due_soon (2030-03-21)`)"
     },
     "E-DG-6": {
       "defect": "D42 (proposed)",
       "what": "SHOULD: a second finish on the same day repeats the digest instead of saying nothing changed since the earlier one",
       "suspect": "rust/crates/tks-agent/src/digest.rs (same-day digest)"
-    },
-    "E-FM-1": {
-      "defect": "D20",
-      "what": "SHOULD: a CRLF + BOM front matter (offsite-notes.md via tks agent add) is not read: no title, no draft flag, the --- lines stay in the text (WSC-5/7)",
-      "suspect": "rust/crates/tks-agent/src/pipeline.rs parse_front_matter"
-    },
-    "E-FM-3": {
-      "defect": "D20",
-      "what": "SHOULD: an unknown front-matter key (vendor-notes.md, `owner: rowan`) silently turns the block into text, with no warning naming the line (WSC-6)",
-      "suspect": "rust/crates/tks-agent/src/pipeline.rs parse_front_matter"
     }
   }
 }

@@ -408,6 +408,25 @@ fn check_lock(ws: &Path, run: &Run) -> R<()> {
     Ok(())
 }
 
+/// lock-fix: a daily run writes the workspace in process (the backup, the post-passes, the commitment fixes take `out/.workspace.lock`
+/// per step), so `begin` refuses at once (`locked`, exit 3) while a writable `tks serve` / `tks mcp` holds that lock for its life,
+/// instead of its backup waiting 30 s and its fixes 60 s for a lock that is never released. The run takes no lifetime lock itself:
+/// its own steps (and the `tks agent` processes it starts) take the lock one after another, and would wait for the run.
+fn refuse_beside_a_server(ws: &Path) -> R<()> {
+    let Ok(w) = tks_workspace::Workspace::open(ws, true, None) else {
+        return Ok(());
+    };
+    match w.lock_holder() {
+        None => Ok(()),
+        Some(h) => Err(DailyError::Locked(format!(
+            "WORKSPACE_LOCKED: {} is held by a writable `{}` (pid {}); stop it (or restart it with --read-only) for the daily run",
+            w.lock_path().display(),
+            h.get("kind").and_then(Value::as_str).unwrap_or("tks"),
+            h.get("pid").and_then(Value::as_u64).unwrap_or(0)
+        ))),
+    }
+}
+
 /// The pull SOP's writer lock, waited for up to `wait_s`.
 fn with_pull_lock<T>(ws: &Path, wait_s: f64, f: impl FnOnce() -> R<T>) -> R<T> {
     let p = ws.join("out").join(".pull.lock");
@@ -563,6 +582,7 @@ type Prep = (Value, Value, (Vec<String>, Vec<Value>));
 fn cmd_begin(o: &Opts, max_items: i64, lock_max_age: f64) -> R<Value> {
     use std::os::unix::fs::DirBuilderExt;
     check_site_for_adapters(&o.workspace)?;
+    refuse_beside_a_server(&o.workspace)?;
     let _ = std::fs::DirBuilder::new()
         .recursive(true)
         .mode(0o700)

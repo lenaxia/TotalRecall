@@ -146,6 +146,21 @@ docs/word-lists.md. `extra_words` adds words, `allow` lists aliases that are alw
 single plain word shorter than this is unspecific (a value that is not a positive integer gives 3). The built-in common-word list
 is always part of the dictionary.
 
+**Host dependency.** Without `word_files`, the guard reads the dictionaries of the machine it runs on: the same alias can be
+refused on a host with hunspell en_US and allowed on one without (a minimal container often has neither file), and the guard's
+rules record what they found as `word_sources` (also used by project matching, `tks-engine/src/record_project.rs`
+`dictionary_word_of`). `tks check` prints a warning on stderr when no word file exists. For results that are the same on every
+machine, ship the list with the workspace and name it, e.g. copy a `.dic` to `<corpus>/config/words/en_US.dic` and write
+
+```json
+{"word_files": ["words/en_US.dic"]}
+```
+
+to `<corpus>/config/alias_guard.json` (relative to `<corpus>/config/`; `~` is expanded). Env `TKS_DICT_ROOT=<dir>` instead
+reads the DEFAULT files under `<dir>` (`<dir>/usr/share/hunspell/en_US.dic`, ...), still recording the logical paths; the
+conformance runner uses it with the dictionary vendored in `conformance/dict` (see its README). A configured `word_files` is never
+relocated.
+
 ## 6. `<corpus>/config/entity_anchors.json`
 
 `{"service_names": ["lantern", "orchard-api"]}`: names the provisional anchor scan finds as whole words, case-sensitively

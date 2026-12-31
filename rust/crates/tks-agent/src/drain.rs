@@ -163,6 +163,10 @@ pub struct DrainResult {
     pub wall_seconds: f64,
     pub restricted_docs: Vec<String>,
     pub flagged_outside: usize,
+    /// agent-ux AU-2: the documents with at least one step accepted by this drain, sorted. The drain does not reconcile (the
+    /// reference's `drain` is the model loop alone; `run` is plan -> drain -> reconcile -> apply), so these are not in recall until
+    /// `tks agent run --docs <ids>` reconciles them. Not part of [`DrainResult::to_dict`] (the run report keeps its shape).
+    pub accepted_docs: Vec<String>,
 }
 
 impl DrainResult {
@@ -397,6 +401,7 @@ pub struct Drain<'a> {
     flagged_outside: Mutex<usize>,
     eligible: Mutex<Option<Vec<String>>>,
     reclaim_own: AtomicBool,
+    accepted_docs: Mutex<BTreeSet<String>>,
 }
 
 impl std::fmt::Debug for Drain<'_> {
@@ -437,6 +442,7 @@ impl<'a> Drain<'a> {
             flagged_outside: Mutex::new(0),
             eligible: Mutex::new(None),
             reclaim_own: AtomicBool::new(false),
+            accepted_docs: Mutex::new(BTreeSet::new()),
         }
     }
 
@@ -544,6 +550,11 @@ impl<'a> Drain<'a> {
                 .map(|r| r.iter().cloned().collect())
                 .unwrap_or_default(),
             flagged_outside: self.flagged_outside.lock().map_or(0, |g| *g),
+            accepted_docs: self
+                .accepted_docs
+                .lock()
+                .map(|d| d.iter().cloned().collect())
+                .unwrap_or_default(),
         };
         self.log.event(
             "stop",
@@ -1146,6 +1157,10 @@ impl<'a> Drain<'a> {
             if res.get("accepted").is_some_and(truthy) {
                 st.inc("accepted");
                 st.inc_key("accepted_by_kind", &str_or_empty(item.get("kind")));
+                let doc = str_or_empty(item.get("doc_id"));
+                if let (false, Ok(mut d)) = (doc.is_empty(), self.accepted_docs.lock()) {
+                    d.insert(doc);
+                }
                 self.log.event(
                     "submit",
                     &[("item", wid.clone()), ("accepted", json!(true)), ("kind", kind)],
