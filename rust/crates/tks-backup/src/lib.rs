@@ -318,7 +318,7 @@ impl WriterLock {
             }
             if Instant::now() >= deadline {
                 return err(format!(
-                    "the workspace is locked by a writer ({}); try again when it finished, or use --no-lock for a best-effort copy",
+                    "WORKSPACE_LOCKED: the workspace is locked by a writer ({}); try again when it finished, or use --no-lock for a best-effort copy",
                     path.display()
                 ));
             }

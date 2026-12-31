@@ -92,6 +92,13 @@ pub fn run(args: &[String]) -> ExitCode {
         {
             return Err(format!("cannot open the workspace {root}: no workspace.json"));
         }
+        // lock-fix: a writable session holds the workspace's single-writer lock for its life (see `serve::writer_lock`); a second
+        // writer exits at once with WORKSPACE_LOCKED. `--read-only` takes none.
+        let read_only = f.switch("read-only") || f.switch("readonly");
+        let _writer = match f.value("workspace") {
+            Some(root) => crate::serve::writer_lock(root, read_only, "tks mcp")?,
+            None => None,
+        };
         let lazy = Lazy {
             f,
             ro: OnceLock::new(),
