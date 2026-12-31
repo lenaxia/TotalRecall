@@ -19,7 +19,7 @@ Assertions whose expectation is a rule rather than a phrase (marks, decided item
 review answer and its undo, front matter, a second finish, the undecided-mark variant) have a scripted check (CUSTOM). After the
 last run, `e2e_fix_undo_keeps_later_write` (MUST, D06), `e2e_concurrent_puts_manifest` (D05), `e2e_two_drains_one_answer` (D08) and
 `e2e_redo_one_accepted_answer` (D34) and `e2e_registry_torn_tail` (MUST, D04) run on copies of the workspace, and `e2e_policy_write_keeps_every_key`
-(MUST, D07/D31) on a fresh one. Before the first run's first `candidates --since`, `e2e_daily_since_out_of_range_refused`
+(MUST, D07/D31) and `e2e_ingest_symlink_loop` (MUST, D22) on a fresh one. Before the first run's first `candidates --since`, `e2e_daily_since_out_of_range_refused`
 (MUST, D44) sends that command out-of-range `--since` values: each exits 2 with the D17 refusal (never 101, a panic). Any
 other assertion whose phrases are prose or whose arguments name a placeholder is reported as `manual` (none today). Exit 1 when a MUST assertion fails; SHOULD failures are
 listed with their notes.
@@ -286,16 +286,24 @@ def c_fm(which):
                 bad.append(f"flags {dd.get('flags') or d.get('flags')}")
             if re.search(r"(?m)^---\s*$", str(doc.get("text", ""))):
                 bad.append("the --- lines are in the text")
-        else:  # E-FM-2: the same file through `ingest` in a second workspace gets the same date
+        else:  # E-FM-2: the same file through `ingest` in a second workspace: the same date, title, flags and fidelity (D21)
             ws2 = ctx["ws"].parent / "fm2-ws"
             if not ws2.exists():
                 subprocess.run([ctx["tks"], "agent", "init", str(ws2)], env=ctx["env"], capture_output=True, stdin=subprocess.DEVNULL, timeout=300)
                 subprocess.run([ctx["tks"], "agent", "--workspace", str(ws2), "ingest", str(FX / "corpus/manual/offsite-notes.md"),
                                 "--date", "2030-03-18"], env=ctx["env"], capture_output=True, stdin=subprocess.DEVNULL, timeout=600)
             man = json.loads((ws2 / "corpus" / "manifest.json").read_text() or "{}") if (ws2 / "corpus" / "manifest.json").exists() else {}
-            dates = {e.get("date") for e in man.values() if isinstance(e, dict)}
-            if dd.get("date", d.get("date")) not in dates:
-                bad.append(f"add date {dd.get('date', d.get('date'))}, ingest dates {sorted(x for x in dates if x)}")
+            ents = [e for e in man.values() if isinstance(e, dict)]
+            if len(ents) != 1:
+                bad.append(f"the ingest workspace holds {len(ents)} documents, want 1")
+            for e in ents[:1]:
+                # the manifest entry carries date, title and flags (not the fidelity: the class test compares that)
+                for k in ("date", "title", "flags"):
+                    va, vi = dd.get(k), e.get(k)
+                    if k == "flags":
+                        va, vi = sorted(va or []), sorted(vi or [])
+                    if va != vi:
+                        bad.append(f"{k}: add {va!r}, ingest {vi!r}")
         return ("fail", "; ".join(bad)) if bad else ("pass", "")
     return f
 
@@ -423,6 +431,65 @@ def c_since_out_of_range(argv: list, env: dict) -> tuple:
         if p.returncode != 2 or "is not a date or an ISO time" not in said or v not in said:
             bad.append(f"{v}: exit {p.returncode} {(p.stdout + p.stderr).strip()[-120:]!r}")
     return ("fail", "; ".join(bad)[:600]) if bad else ("pass", "")
+
+
+def c_ingest_symlink_loop(tks: str, env: dict, tmp: Path) -> tuple:
+    """e2e_ingest_symlink_loop (D22, WSC-28): `tks agent ingest` of a folder holding the two manual documents, a link back to the
+    folder, a link to itself one level down, a second link back from below (2^depth paths when links are followed), a hidden folder
+    and a picture, into a fresh workspace. MUST: the command ends within 120 s with exit 0, stores each document once, and its JSON
+    lists every other entry in `skips` with its reason (`symlink_loop` x3, `hidden`, `suffix`), each counted in `skipped`."""
+    d = tmp / "loop-ingest"
+    if d.exists():
+        shutil.rmtree(d)
+    tree = d / "notes"
+    (tree / "sub").mkdir(parents=True)
+    for n in ("offsite-notes.md", "vendor-notes.md"):
+        shutil.copy(FX / "corpus" / "manual" / n, (tree if n.startswith("off") else tree / "sub") / n)
+    os.symlink("..", tree / "sub" / "back")
+    os.symlink(".", tree / "sub" / "here")
+    os.symlink("..", tree / "sub" / "back2")
+    (tree / ".cache").mkdir()
+    (tree / ".cache" / "old.md").write_text("cached\n")
+    (tree / "chart.png").write_bytes(b"\x89PNG")
+    want = {"sub/back": "symlink_loop", "sub/back2": "symlink_loop", "sub/here": "symlink_loop", ".cache": "hidden",
+            "chart.png": "suffix"}
+    w = d / "ws"
+    p = subprocess.run([tks, "agent", "init", str(w)], env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+    if p.returncode != 0:
+        return "fail", f"tks agent init: exit {p.returncode}: {p.stderr.strip()[-200:]}"
+    try:
+        p = subprocess.run([tks, "agent", "--workspace", str(w), "--json", "ingest", str(tree), "--date", "2030-03-18"], env=env,
+                           capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
+    except subprocess.TimeoutExpired:
+        shutil.rmtree(d, ignore_errors=True)
+        return "fail", "tks agent ingest did not end within 120 s (the walk follows the link cycle)"
+    try:
+        if p.returncode != 0:
+            return "fail", f"tks agent ingest: exit {p.returncode}: {p.stderr.strip()[-300:]}"
+        try:
+            r = json.loads(p.stdout)
+        except ValueError:
+            return "fail", f"no JSON result: {p.stdout[:200]!r}"
+        bad = []
+        if r.get("created") != 2 or r.get("files") != 2:
+            bad.append(f"files {r.get('files')}, created {r.get('created')}, want 2 and 2")
+        got = {}
+        for sk in r.get("skips") or []:
+            rel = os.path.relpath(sk.get("path", ""), tree)
+            got[rel] = sk.get("reason")
+        for k, v in want.items():
+            if got.get(k) != v:
+                bad.append(f"{k}: skip {got.get(k)!r}, want {v}")
+        extra = sorted(set(got) - set(want))
+        if extra:
+            bad.append(f"unexpected skips {extra}")
+        sk = r.get("skipped") or {}
+        if sk.get("symlink_loop") != 3 or sk.get("hidden") != 1 or sk.get("suffix") != 1:
+            bad.append(f"skipped {sk}")
+        detail = f"files {r.get('files')}, created {r.get('created')}, skips {sorted(got.items())}"
+        return ("fail", f"{detail}; {bad[:4]}") if bad else ("pass", detail)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
 
 
 def c_policy_write_keeps_every_key(tks: str, env: dict, tmp: Path) -> tuple:
@@ -1198,6 +1265,12 @@ def main() -> int:
             except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness
                 v, det = "fail", f"harness error {e!r}"
             results.append({"run": runs[-1]["run"], "id": cid, "level": "MUST", "verdict": v, "detail": det, "note": note})
+    try:
+        v, det = c_ingest_symlink_loop(a.tks, env or dict(os.environ), tmp)
+    except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness
+        v, det = "fail", f"harness error {e!r}"
+    results.append({"run": runs[-1]["run"] if runs else "R00", "id": "e2e_ingest_symlink_loop", "level": "MUST",
+                    "verdict": v, "detail": det, "note": "the ingest walk ends on a link cycle and reports every skip (D22)"})
     try:
         v, det = c_policy_write_keeps_every_key(a.tks, env or dict(os.environ), tmp)
     except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness

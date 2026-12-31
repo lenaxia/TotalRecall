@@ -1368,7 +1368,9 @@
     "doc": "offsite-notes.md via tks add --date 2030-03-18"
    },
    "covers": [
+    "e2e_front_matter_paths_agree",
     "frontmatter:crlf-bom",
+    "D20",
     "WSC-5",
     "WSC-7"
    ],
@@ -1379,9 +1381,9 @@
    ],
    "id": "E-FM-1",
    "invariant": false,
-   "level": "SHOULD",
+   "level": "MUST",
    "never": [],
-   "note": "as-is (WSC-5/7) a BOM or CRLF hides the front matter, which then becomes document text; the target strips the BOM and normalises newlines first",
+   "note": "a BOM and CRLF line ends do not hide the front matter (146111ec); MUST since D20 (WP09)",
    "tool": "store"
   },
   {
@@ -1390,16 +1392,20 @@
     "doc": "offsite-notes.md via tks add AND via tks ingest"
    },
    "covers": [
-    "WSC-11"
+    "e2e_front_matter_paths_agree",
+    "D21",
+    "WSC-11",
+    "WSC-13",
+    "WSC-19"
    ],
    "expect": [
-    "the same date by both paths"
+    "the same date, title and flags by both paths"
    ],
    "id": "E-FM-2",
    "invariant": false,
-   "level": "SHOULD",
+   "level": "MUST",
    "never": [],
-   "note": "add takes --date (2030-03-18) over the front matter (2030-03-19), ingest the reverse (WSC-11); the target is one precedence, argument first",
+   "note": "add and ingest store the same document from the same file: one date precedence (argument first), one title rule, the same flag and fidelity checks (doc_args, D21)",
    "tool": "store"
   },
   {
@@ -1408,6 +1414,8 @@
     "doc": "vendor-notes.md via tks add"
    },
    "covers": [
+    "e2e_front_matter_paths_agree",
+    "D20",
     "WSC-6"
    ],
    "expect": [
@@ -1415,9 +1423,9 @@
    ],
    "id": "E-FM-3",
    "invariant": false,
-   "level": "SHOULD",
+   "level": "MUST",
    "never": [],
-   "note": "as-is the unknown key and the upper-case `Date:` silently discard the whole front matter",
+   "note": "an unknown key is reported with its line, not a silent discard of the whole block (146111ec); MUST since D20 (WP09)",
    "tool": "store"
   }
  ],

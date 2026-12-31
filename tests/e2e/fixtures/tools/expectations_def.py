@@ -207,12 +207,14 @@ a("E-SEC-1", "R01", "store", {"ingest_redacts": "corpus/manual/ plus a meeting i
   note="every document writer (ingest, MCP, HTTP, SDK) redacts meeting-bridge credentials as add and make-doc do; grep of the second "
        "workspace finds none, and the meeting id and the rest of the text are kept")
 a("E-FM-1", "R12", "store", {"doc": "offsite-notes.md via tks add --date 2030-03-18"},
-  expect=["title Offsite notes", "flags draft", "the --- lines are not part of the text"], level="SHOULD",
-  covers=["frontmatter:crlf-bom", "WSC-5", "WSC-7"],
-  note="as-is (WSC-5/7) a BOM or CRLF hides the front matter, which then becomes document text; the target strips the BOM and "
-       "normalises newlines first")
-a("E-FM-2", "R12", "store", {"doc": "offsite-notes.md via tks add AND via tks ingest"}, expect=["the same date by both paths"],
-  level="SHOULD", covers=["WSC-11"], note="add takes --date (2030-03-18) over the front matter (2030-03-19), ingest the reverse "
-                                         "(WSC-11); the target is one precedence, argument first")
+  expect=["title Offsite notes", "flags draft", "the --- lines are not part of the text"], level="MUST",
+  covers=["e2e_front_matter_paths_agree", "frontmatter:crlf-bom", "D20", "WSC-5", "WSC-7"],
+  note="a BOM and CRLF line ends do not hide the front matter (146111ec); MUST since D20 (WP09)")
+a("E-FM-2", "R12", "store", {"doc": "offsite-notes.md via tks add AND via tks ingest"},
+  expect=["the same date, title and flags by both paths"], level="MUST",
+  covers=["e2e_front_matter_paths_agree", "D21", "WSC-11", "WSC-13", "WSC-19"],
+  note="add and ingest store the same document from the same file: one date precedence (argument first), one title rule, the "
+       "same flag and fidelity checks (doc_args, D21)")
 a("E-FM-3", "R12", "store", {"doc": "vendor-notes.md via tks add"}, expect=["a warning or refusal naming the line `owner: rowan`"],
-  level="SHOULD", covers=["WSC-6"], note="as-is the unknown key and the upper-case `Date:` silently discard the whole front matter")
+  level="MUST", covers=["e2e_front_matter_paths_agree", "D20", "WSC-6"],
+  note="an unknown key is reported with its line, not a silent discard of the whole block (146111ec); MUST since D20 (WP09)")

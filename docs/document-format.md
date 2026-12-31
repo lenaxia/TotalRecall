@@ -6,8 +6,9 @@ added with `tks agent add`. This page gives the text grammar the readers accept,
 limits. Schemas: `doc/front_matter`, `doc/front_matter_written`, `doc/header_block`, `doc/document_args` (shared shapes in
 `doc/common`).
 
-Code: `rust/crates/tks-agent/src/pipeline.rs` (`parse_front_matter`, `doc_date`, `expand_paths`, `ingest`),
-`rust/crates/tks-agent/src/add.rs` (`header_block`, `declared_kind`, `guess_kind`, `guess_date`, `guess_title`, `add`),
+Code: `rust/crates/tks-agent/src/pipeline.rs` (`read_front_matter`, `unquote`, `expand_paths_report`, `ingest`),
+`rust/crates/tks-agent/src/add.rs` (`header_block`, `declared_kind`, `guess_kind`, `add`), `rust/crates/tks-agent/src/doc_args.rs`
+(`doc_date`, `doc_title`, `guess_title`, `check_flags`, `front_fidelity`, `check_key`, `path_key`),
 `rust/crates/tks-pull/src/make_doc.rs` (`front_matter`, `header_lines`, `build_document`), `rust/crates/tks-l1/src/ops.rs`
 (`documents_put`).
 
@@ -98,18 +99,23 @@ they have a value, then one blank line. Schema of the parsed front matter: `doc/
 
 ## 2. Where each property comes from
 
-| property | `tks agent add` (first that gives a value) | `tks agent ingest` |
-|---|---|---|
-| date | `--date` (must be YYYY-MM-DD) > front matter `date` > a `Date:`/`Sent:`/`Created:`/`Meeting date:` line in the first 40 lines (ISO date in it, else an RFC 2822 date) > an ISO date in the first 10 lines > the file name (`YYYY-MM-DD` or `YYYYMMDD`, digit-bounded) > the file's mtime (UTC) > today (local day) for stdin. `date_source`: `argument`, `front_matter`, `header`, `text`, `file_name`, `file_mtime`, `today` | `--date` > front matter `date` (WSC-11: the same order as add) > `YYYY-MM-DD` anywhere in the file name > mtime (UTC). `date_source`: `argument`, `front_matter`, `filename`, `mtime` |
-| kind | `--kind` > front matter `kind` > header `kind:` > header `source:` (each through the kind words, §3) > guessed (§3). `kind_source`: `argument`, `front_matter`, `header`, `inferred` | not used |
-| fidelity | front matter `fidelity` > the kind's fidelity | front matter `fidelity` (refused unless a fidelity) > `--fidelity` > `[defaults] fidelity` of tks-agent.toml (STT_SUMMARY) |
-| title | `--title` > front matter `title` > first `Subject:` line of the first 15 lines (cut to 200 characters) > a first non-empty line starting with `#` (cut to 200) > none | front matter `title` > none |
-| external_key | `--external-key` > front matter `external_key` > the file's canonical path > `paste:<32 hex of sha256(text)>` for stdin | front matter `external_key` > the path relative to `--key-root` (refused outside it) > the canonical path |
-| flags | `--flag` ∪ front matter `flags`, each a document flag (refused otherwise), `possible_hr` then dropped | `--flag` ∪ `[defaults] flags` (checked) ∪ front matter `flags` (NOT checked here; documents.put refuses a bad one and the file is counted `skipped.other`) |
-| doc_id | `<prefix>-YYYYMMDD-NN`, the first free NN from 01 (prefix of the kind, date of the document); a key already known reuses its document | chosen by documents.put |
-| text | the body after the front matter, credentials redacted (`redact_secrets`) | the body after the front matter, as is |
+D21: `add` and `ingest` take each property by the same rule (`rust/crates/tks-agent/src/doc_args.rs`), so the same file stores the
+same document through either command; the rows marked "add only" are what only add has.
 
-Neither command uses the header block for anything but the kind.
+| property | rule (first that gives a value) |
+|---|---|
+| date | `--date` (must be YYYY-MM-DD) > front matter `date` (must be YYYY-MM-DD) > the header block's `Date:` / `Sent:` / `Created:` / `Meeting date:` (first key that holds an ISO date, else an RFC 2822 date) > the file name (`YYYY-MM-DD`, else `YYYYMMDD`, digit-bounded) > the file's mtime (UTC) > today (local day) for a pasted text (add's stdin). `date_source`: `argument`, `front_matter`, `header`, `file_name`, `file_mtime`, `today`. Only the header block counts: a `Date:` line further down the body (a quoted mail) or a date in a line of prose is document text, not the document's date. |
+| title | `--title` (add only) > front matter `title` > the header block's `Subject:` > a first non-empty line (of the first 10) starting with `#`; cut to 200 characters; credentials redacted > none |
+| flags | `--flag` ∪ `[defaults] flags` (ingest) ∪ front matter `flags`; the whole set is checked against the document flags; `possible_hr` is accepted and dropped (HR-0) |
+| fidelity | front matter `fidelity` (checked) > add: the kind's fidelity; ingest: `--fidelity` > `[defaults] fidelity` of tks-agent.toml (STT_SUMMARY) |
+| external_key | `--external-key` (add only) > front matter `external_key` (at most 512 characters) > ingest: the path relative to `--key-root` (refused outside it) > the canonical path; a path key over 512 characters becomes `sha256:<64 hex of the key>`; add's stdin: `paste:<32 hex of sha256(text)>` |
+| kind (add only) | `--kind` > front matter `kind` > header `kind:` > header `source:` (each through the kind words, §3) > guessed (§3). `kind_source`: `argument`, `front_matter`, `header`, `inferred` |
+| doc_id | add: `<prefix>-YYYYMMDD-NN`, the first free NN from 01 (prefix of the kind, date of the document), a key already known reuses its document; ingest: chosen by documents.put |
+| text | the body after the front matter, credentials redacted (`redact_for_store`) |
+
+A front-matter value one of the rules refuses (an unknown flag, a fidelity outside the four, a date not YYYY-MM-DD, a key over 512
+characters): `add` exits 2 naming it; `ingest` counts the file `skipped.bad_front_matter`, lists it in `skips` with the value named
+and goes on with the next file. A bad `--date` or `--flag` refuses the whole command before any file is read.
 
 ## 3. Kind vocabularies
 
@@ -146,12 +152,20 @@ mail; one of `ticket`, `issue`, `ticket id`, `issue id` with one of `status`, `s
 ## 4. Files, size and encoding
 
 * `ingest DIR` walks the directory recursively, keeps files whose suffix (lower-cased) is `.md`, `.txt`, `.text`, `.markdown`,
-  `.eml`, `.log`, `.csv`, `.html`, `.htm`, `.json` or none, skips any path part starting with `.`, and sorts the result. A file
-  named on the command line is taken whatever its suffix. `.eml`, `.html` and `.json` are read as plain text (no MIME or HTML
-  decoding).
+  `.eml`, `.log`, `.csv`, `.html`, `.htm`, `.json` or none, and sorts the result. A file named on the command line is taken
+  whatever its suffix or name. `.eml`, `.html` and `.json` are read as plain text (no MIME or HTML decoding). D22: the walk enters
+  each directory once (by device and inode), so a link cycle ends; every entry it does not take is counted under
+  `skipped.<reason>` and listed in `skips` (`path`, `reason`, `detail`; the text output prints one `skipped <reason>: <path>` line
+  each). Reasons: `hidden` (a name starting with `.`; a hidden directory once, not walked), `suffix` (another suffix),
+  `symlink_loop` (a link to the directory itself or one above it, or a link that resolves to itself), `duplicate_dir` (a link to a
+  directory already walked under another path; its files are stored once, under the first path), `missing` (a dangling link, or a
+  named file that does not exist), `unreadable` (no permission, a read error; a directory too), `not_a_file` (a socket, a FIFO),
+  and per file `too_large`, `not_text`, `bad_front_matter`, `other` (documents.put refused it). A link to a directory outside the
+  walked one is followed. The five counters `changed`, `not_text`, `too_large`, `missing`, `other` are always present; the others
+  only when they count something.
 * A file over 1 MiB (1,048,576 bytes) is skipped by ingest (`skipped.too_large`) and refused by add. `documents.put` refuses text
   over 1,048,576 characters (TOO_LARGE).
-* The file must be valid UTF-8 (ingest: `skipped.not_text`; add: refused). A text that is only whitespace after the front matter
+* The file must be valid UTF-8 (ingest: `skipped.not_text`; add: refused); a file that cannot be read is `skipped.unreadable`. A text that is only whitespace after the front matter
   is skipped (ingest) or refused (add).
 
 ## 5. What documents.put accepts

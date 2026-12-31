@@ -25,6 +25,7 @@ pub mod client;
 pub mod config;
 pub mod daily;
 pub mod digest;
+pub mod doc_args;
 pub mod drain;
 pub mod pipeline;
 pub mod postpass;
@@ -35,6 +36,8 @@ pub mod runlog;
 pub mod statefile;
 pub mod transports;
 
+#[cfg(test)]
+mod class_add_ingest;
 #[cfg(test)]
 mod class_answer_after_write;
 #[cfg(test)]
@@ -49,6 +52,8 @@ mod class_drain_hint;
 mod class_front_matter;
 #[cfg(test)]
 mod class_front_matter_forms;
+#[cfg(test)]
+mod class_ingest_walk;
 #[cfg(test)]
 mod class_kind_alias;
 #[cfg(test)]

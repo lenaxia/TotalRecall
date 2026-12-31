@@ -17,7 +17,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tks_core::SortDyn;
-use tks_pull::pyjson::{py_str, truthy};
+use tks_pull::pyjson::{py_str, str_or_empty, truthy};
 
 use crate::add::{self as ADD, AddArgs};
 use crate::client::L1;
@@ -828,6 +828,18 @@ fn with_client(
                     ));
                 }
                 say(out, &l);
+                // D22: every entry not stored, one line each (path, reason, why)
+                for sk in r["skips"].as_array().into_iter().flatten() {
+                    say(
+                        out,
+                        &format!(
+                            "  skipped {}: {} ({})",
+                            str_or_empty(sk.get("reason")),
+                            str_or_empty(sk.get("path")),
+                            str_or_empty(sk.get("detail"))
+                        ),
+                    );
+                }
             }
             return Ok(EXIT_OK);
         }

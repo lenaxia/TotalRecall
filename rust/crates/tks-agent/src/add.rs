@@ -3,16 +3,17 @@
 
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::LazyLock;
 use tks_pull::pyjson::{py_str, str_or_empty, truthy};
 use tks_pull::pyrx::{I, Regex};
 use tks_pull::pystr;
 
 use crate::client::{L1, detail};
+use crate::doc_args;
+pub use crate::doc_args::guess_title;
 use crate::pipeline::{
-    DOC_FLAGS, FrontWarning, MAX_DOC_BYTES, PResult, PipeError, dumps_sorted, read_front_matter, sha_hex,
-    utc_day,
+    FrontWarning, MAX_DOC_BYTES, PResult, PipeError, dumps_sorted, read_front_matter, sha_hex,
 };
 use crate::transports::ConfigError;
 
@@ -57,29 +58,30 @@ pub fn kind_error() -> String {
             .join(", ")
     )
 }
-static ISO: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)", 0));
-static COMPACT_DATE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::constant(r"(?<!\d)(\d{4})(\d{2})(\d{2})(?!\d)", 0));
 static MEETING_WORDS: LazyLock<Regex> = LazyLock::new(|| {
     Regex::constant(
         r"\b(meeting|sync|standup|stand-up|1:1|one-on-one|retro|retrospective|minutes|kickoff|review)\b",
         I,
     )
 });
-static HEADER_LINE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::constant(r"^([A-Za-z][A-Za-z0-9_-]{0,30}):[ \t]*(.*)$", 0));
+/// A header line: a key of 1 to 31 characters (words of letters, digits, `_` and `-`, one space between words: `Meeting date`),
+/// `:`, the value. D21: the date and title hints are read from this block, so a two-word key ends it no more.
+static HEADER_LINE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::constant(
+        r"^(?=[^:]{1,31}:)([A-Za-z][A-Za-z0-9_-]*(?: [A-Za-z0-9_-]+)*):[ \t]*(.*)$",
+        0,
+    )
+});
 static TURN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::constant(
         r"^\s*(\[?\d{1,2}:\d{2}(:\d{2})?\]?\s*)?[A-Z][\w .'-]{1,40}:\s+\S",
         0,
     )
 });
-static DATE_HEADER: LazyLock<Regex> =
-    LazyLock::new(|| Regex::constant(r"(?i)^(date|sent|created|meeting date)\s*:\s*(.+)$", 0));
-static SUBJECT: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"(?i)^subject\s*:\s*(.+)$", 0));
 static SEP: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"[\s_-]+", 0));
 
-const KIND_WORDS: [(&str, &str); 29] = [
+/// WSC-17: 28 entries, no sentinel.
+const KIND_WORDS: [(&str, &str); 28] = [
     ("ticket", "ticket"),
     ("issue", "ticket"),
     ("bug", "ticket"),
@@ -108,14 +110,10 @@ const KIND_WORDS: [(&str, &str); 29] = [
     ("note", "note"),
     ("notes", "note"),
     ("slack", "slack"),
-    ("", ""),
 ];
 
 fn kind_word(v: &str) -> Option<&'static str> {
-    KIND_WORDS
-        .iter()
-        .find(|(k, _)| !k.is_empty() && *k == v)
-        .map(|(_, x)| *x)
+    KIND_WORDS.iter().find(|(k, _)| *k == v).map(|(_, x)| *x)
 }
 
 fn chars(s: &str) -> Vec<char> {
@@ -229,7 +227,7 @@ pub fn guess_kind(text: &str, title: Option<&str>) -> &'static str {
 }
 
 /// `parsedate_to_datetime(v)` -> `YYYY-MM-DD` for the RFC 2822 shapes mail carries (`[Day, ]DD Mon YYYY HH:MM[:SS] zone`).
-fn rfc2822_day(v: &str) -> Option<String> {
+pub(crate) fn rfc2822_day(v: &str) -> Option<String> {
     let mut toks: Vec<&str> = v.split_whitespace().collect();
     if toks.first().is_some_and(|t| {
         t.ends_with(',')
@@ -263,85 +261,6 @@ fn rfc2822_day(v: &str) -> Option<String> {
         return None;
     }
     Some(format!("{yv:04}-{m:02}-{d:02}"))
-}
-
-/// `guess_date(text, front, path)` -> (date, source).
-pub fn guess_date(
-    text: &str,
-    front: &Map<String, Value>,
-    path: Option<&Path>,
-) -> Result<(String, &'static str), ConfigError> {
-    if let Some(d) = front.get("date").filter(|v| truthy(v)).map(py_str) {
-        if ISO.fullmatch(&chars(&d)).is_none() {
-            return Err(ConfigError(format!("front matter date {d:?} must be YYYY-MM-DD")));
-        }
-        return Ok((d, "front_matter"));
-    }
-    for ln in head(text, 40) {
-        let lc = chars(&ln);
-        if let Some(m) = DATE_HEADER.match_at(&lc, 0) {
-            let v = pystr::strip(&m.text(&lc, 2).unwrap_or_default()).to_string();
-            let vc = chars(&v);
-            if let Some(iso) = ISO.search(&vc) {
-                return Ok((vc[iso.start()..iso.end()].iter().collect(), "header"));
-            }
-            if let Some(d) = rfc2822_day(&v) {
-                return Ok((d, "header"));
-            }
-        }
-    }
-    for ln in head(text, 10) {
-        let lc = chars(&ln);
-        if let Some(iso) = ISO.search(&lc) {
-            return Ok((lc[iso.start()..iso.end()].iter().collect(), "text"));
-        }
-    }
-    if let Some(p) = path {
-        let name = chars(
-            &p.file_name()
-                .map(|n| n.to_string_lossy().to_string())
-                .unwrap_or_default(),
-        );
-        if let Some(m) = ISO.search(&name).or_else(|| COMPACT_DATE.search(&name)) {
-            let g = |i| m.text(&name, i).unwrap_or_default();
-            return Ok((format!("{}-{}-{}", g(1), g(2), g(3)), "file_name"));
-        }
-        let secs = std::fs::metadata(p)
-            .and_then(|m| m.modified())
-            .ok()
-            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-            .map_or(0, |d| d.as_secs());
-        return Ok((utc_day(i64::try_from(secs).unwrap_or(0)), "file_mtime"));
-    }
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs());
-    // DY-2: the user's local day, the day a pulled document of this moment is dated (`make_doc.local_date`)
-    Ok((tks_pull::tz::local_day(i64::try_from(now).unwrap_or(0)), "today"))
-}
-
-/// `guess_title(text)`: a `Subject:` header, else a leading markdown heading.
-#[must_use]
-pub fn guess_title(text: &str) -> Option<String> {
-    for ln in head(text, 15) {
-        let lc = chars(&ln);
-        if let Some(m) = SUBJECT.match_at(&lc, 0) {
-            return Some(pystr::head(
-                pystr::strip(&m.text(&lc, 1).unwrap_or_default()),
-                200,
-            ));
-        }
-    }
-    let first = head(text, 10)
-        .into_iter()
-        .find(|l| !l.is_empty())
-        .unwrap_or_default();
-    if first.starts_with('#') {
-        let t = pystr::strip(first.trim_start_matches('#')).to_string();
-        let t = pystr::head(&t, 200);
-        return (!t.is_empty()).then_some(t);
-    }
-    None
 }
 
 fn free_id(client: &L1, prefix: &str, date: &str) -> PResult<String> {
@@ -406,31 +325,11 @@ pub fn add(client: &L1, a: &AddArgs) -> PResult<Value> {
         Some(k) => Some(add_kind(k).ok_or_else(|| ConfigError(kind_error()))?.to_string()),
         None => None,
     };
+    // D21: the merged flag set is checked, `possible_hr` dropped (HR-0), the title found, as ingest does (`doc_args`)
     let mut fl: BTreeSet<String> = a.flags.iter().cloned().collect();
-    fl.extend(
-        front
-            .get("flags")
-            .and_then(Value::as_array)
-            .map(|x| x.iter().map(py_str).collect::<Vec<_>>())
-            .unwrap_or_default(),
-    );
-    let bad: Vec<&String> = fl.iter().filter(|f| !DOC_FLAGS.contains(&f.as_str())).collect();
-    if !bad.is_empty() {
-        return Err(ConfigError(format!(
-            "unknown document flag(s) {} (allowed: {})",
-            bad.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", "),
-            DOC_FLAGS.join(", ")
-        ))
-        .into());
-    }
-    // HR-0: `--flag possible_hr` still parses and is a no-op (the screen and its withholding are removed)
-    fl.remove("possible_hr");
-    let title = a
-        .title
-        .clone()
-        .filter(|t| !t.is_empty())
-        .or_else(|| front.get("title").filter(|v| truthy(v)).map(py_str))
-        .or_else(|| guess_title(&text))
+    fl.extend(doc_args::front_flags(&front));
+    let fl = doc_args::check_flags(fl).map_err(ConfigError)?;
+    let title = doc_args::doc_title(&text, &front, a.title.as_deref())
         .map(|t| tks_pull::redact::redact_for_store(&t, &rules).0);
     let (mut kind, mut ksrc): (Option<String>, Option<&str>) =
         (arg_kind.clone(), arg_kind.as_ref().map(|_| "argument"));
@@ -444,31 +343,28 @@ pub fn add(client: &L1, a: &AddArgs) -> PResult<Value> {
         guess_kind(&text, title.as_deref()).to_string()
     });
     let &(_, prefix, kfid) = KINDS.iter().find(|x| x.0 == kind).unwrap_or(&KINDS[5]);
-    let fidelity = front
-        .get("fidelity")
-        .filter(|v| truthy(v))
-        .map_or_else(|| kfid.to_string(), py_str);
-    let (date, dsrc) = match &a.date {
-        Some(d) if !d.is_empty() => {
-            if ISO.fullmatch(&chars(d)).is_none() {
-                return Err(ConfigError(format!("--date {d:?} must be YYYY-MM-DD")).into());
-            }
-            (d.clone(), "argument")
-        }
-        _ => guess_date(&text, &front, path.as_deref())?,
-    };
-    let ek = a
-        .external_key
-        .clone()
-        .filter(|k| !k.is_empty())
-        .or_else(|| front.get("external_key").filter(|v| truthy(v)).map(py_str))
-        .unwrap_or_else(|| match &path {
-            Some(p) => std::fs::canonicalize(p)
-                .unwrap_or_else(|_| p.clone())
-                .to_string_lossy()
-                .to_string(),
+    // WSC-14: a front-matter fidelity is checked here too
+    let fidelity = doc_args::front_fidelity(&front)
+        .map_err(ConfigError)?
+        .unwrap_or_else(|| kfid.to_string());
+    let (date, dsrc) =
+        doc_args::doc_date(&text, &front, a.date.as_deref(), path.as_deref()).map_err(ConfigError)?;
+    // WSC-27: a given key over 512 characters is refused; a path key over 512 characters is hashed
+    let ek = match (
+        a.external_key.clone().filter(|k| !k.is_empty()),
+        front.get("external_key").filter(|v| truthy(v)).map(py_str),
+    ) {
+        (Some(k), _) => doc_args::check_key(&k, "--external-key").map_err(ConfigError)?,
+        (None, Some(k)) => doc_args::check_key(&k, "front matter external_key").map_err(ConfigError)?,
+        (None, None) => match &path {
+            Some(p) => doc_args::path_key(
+                &std::fs::canonicalize(p)
+                    .unwrap_or_else(|_| p.clone())
+                    .to_string_lossy(),
+            ),
             None => format!("paste:{}", sha_hex(&text, 32)),
-        });
+        },
+    };
     let mut args = Map::new();
     args.insert("external_key".into(), json!(ek));
     args.insert("text".into(), json!(text));

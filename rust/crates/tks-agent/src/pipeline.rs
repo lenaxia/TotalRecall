@@ -38,14 +38,12 @@ const TEXT_SUFFIXES: [&str; 11] = [
 const FRONT_KEYS: [&str; 6] = ["date", "fidelity", "title", "flags", "external_key", "kind"];
 pub const FIDELITIES: [&str; 4] = ["DESIGN_DOC", "RAW_TRANSCRIPT", "STT_SUMMARY", "DERIVED"];
 pub const DOC_FLAGS: [&str; 4] = ["possible_hr", "sensitive", "draft", "generated"];
-static DATE_IN_NAME: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"(\d{4}-\d{2}-\d{2})", 0));
 static FRONT_LINE: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"([A-Za-z_]+):\s*(.*)", 0));
 /// WSC-6: any other `key: value` line (digits, `-` in the key) is an unknown key to report, not prose.
 static FRONT_OTHER_KEY: LazyLock<Regex> =
     LazyLock::new(|| Regex::constant(r"\s*([A-Za-z_][A-Za-z0-9_-]*)\s*:.*", 0));
 /// WSC-10: one item of a YAML block list under `flags:`.
 static FLAG_ITEM: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"\s*-\s+(.*)", 0));
-static YMD: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"\d{4}-\d{2}-\d{2}", 0));
 pub const SHOW_HELD: &str = "show held";
 
 /// A failure of a pipeline step: a configuration the user must fix, or a Level-1 error.
@@ -326,42 +324,14 @@ pub fn utc_day(secs: i64) -> String {
     tks_pull::make_doc::iso_of(secs)[..10].to_string()
 }
 
-fn mtime_secs(p: &Path) -> i64 {
-    std::fs::metadata(p)
-        .and_then(|m| m.modified())
-        .ok()
-        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0))
-}
-
-/// `doc_date(path, front, explicit)` -> (date, source): `--date` > front matter `date` > file name > mtime.
+/// `doc_date(path, front, explicit)` -> (date, source): the shared rule of `add` and `ingest` ([`crate::doc_args::doc_date`]),
+/// for a file whose body has no header block.
 pub fn doc_date(
     path: &Path,
     front: &Map<String, Value>,
     explicit: Option<&str>,
 ) -> Result<(String, &'static str), String> {
-    // WSC-11: one precedence for `add` and `ingest`, the argument first (before, ingest let the front matter win)
-    for (src, val) in [
-        ("argument", explicit.map(str::to_string)),
-        ("front_matter", front.get("date").map(py_str)),
-    ] {
-        if let Some(v) = val.filter(|v| !v.is_empty()) {
-            if !YMD.full(&v) {
-                return Err(format!("date {v:?} must be YYYY-MM-DD"));
-            }
-            return Ok((v, src));
-        }
-    }
-    let name: Vec<char> = path
-        .file_name()
-        .map(|n| n.to_string_lossy().to_string())
-        .unwrap_or_default()
-        .chars()
-        .collect();
-    if let Some(m) = DATE_IN_NAME.search(&name) {
-        return Ok((m.text(&name, 1).unwrap_or_default(), "filename"));
-    }
-    Ok((utc_day(mtime_secs(path)), "mtime"))
+    crate::doc_args::doc_date("", front, explicit, Some(path))
 }
 
 fn suffix_of(p: &Path) -> String {
@@ -376,47 +346,155 @@ fn suffix_of(p: &Path) -> String {
     }
 }
 
-fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = std::fs::read_dir(dir) else { return };
-    for e in rd.flatten() {
-        let p = e.path();
-        if p.is_dir() {
-            walk(&p, out);
-        } else {
-            out.push(p);
+/// One entry the walk or ingest did not store (D22): the path, the `skipped` counter it is counted under, and why.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Skip {
+    pub path: PathBuf,
+    pub reason: &'static str,
+    pub detail: String,
+}
+
+impl Skip {
+    fn new(path: &Path, reason: &'static str, detail: impl Into<String>) -> Self {
+        Self {
+            path: path.to_path_buf(),
+            reason,
+            detail: detail.into(),
+        }
+    }
+
+    /// `{path, reason, detail}`.
+    #[must_use]
+    pub fn to_json(&self) -> Value {
+        json!({"path": self.path.to_string_lossy(), "reason": self.reason, "detail": self.detail})
+    }
+}
+
+/// The walk of one directory named on the command line (D22). A directory is entered once, by `(device, inode)`: reached again
+/// through a link it is a skip (`symlink_loop` when it is the directory itself or one above it, `duplicate_dir` when it was
+/// walked under another path), so a link cycle ends. Hidden entries (a name starting with `.`) are skipped whole, a file of
+/// another suffix is `suffix`, a dangling link `missing`, an entry that cannot be read `unreadable`, anything that is neither a
+/// file nor a directory `not_a_file`; each is reported.
+struct Walk<'a> {
+    seen: std::collections::HashMap<(u64, u64), PathBuf>,
+    files: Vec<PathBuf>,
+    skips: &'a mut Vec<Skip>,
+}
+
+impl Walk<'_> {
+    fn dir(&mut self, dir: &Path, stack: &mut Vec<(u64, u64)>) {
+        let rd = match std::fs::read_dir(dir) {
+            Ok(rd) => rd,
+            Err(e) => {
+                self.skips
+                    .push(Skip::new(dir, "unreadable", e.kind().to_string()));
+                return;
+            }
+        };
+        let mut entries: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
+        entries.sort();
+        for p in entries {
+            let name = p
+                .file_name()
+                .map(|n| n.to_string_lossy().to_string())
+                .unwrap_or_default();
+            if name.starts_with('.') {
+                self.skips.push(Skip::new(&p, "hidden", "a name starting with ."));
+                continue;
+            }
+            let meta = match std::fs::metadata(&p) {
+                Ok(m) => m,
+                Err(e) => {
+                    let link = std::fs::symlink_metadata(&p).is_ok_and(|m| m.file_type().is_symlink());
+                    if link && e.raw_os_error() == Some(40) {
+                        // ELOOP: a link that resolves to itself
+                        self.skips
+                            .push(Skip::new(&p, "symlink_loop", "a link that resolves to itself"));
+                    } else if link {
+                        self.skips.push(Skip::new(&p, "missing", "a link to nothing"));
+                    } else {
+                        self.skips.push(Skip::new(&p, "unreadable", e.kind().to_string()));
+                    }
+                    continue;
+                }
+            };
+            if meta.is_dir() {
+                use std::os::unix::fs::MetadataExt as _;
+                let id = (meta.dev(), meta.ino());
+                if stack.contains(&id) {
+                    self.skips.push(Skip::new(
+                        &p,
+                        "symlink_loop",
+                        "a link back to this directory or one above it",
+                    ));
+                } else if let Some(first) = self.seen.get(&id) {
+                    self.skips.push(Skip::new(
+                        &p,
+                        "duplicate_dir",
+                        format!("the same directory as {}", first.display()),
+                    ));
+                } else {
+                    self.seen.insert(id, p.clone());
+                    stack.push(id);
+                    self.dir(&p, stack);
+                    stack.pop();
+                }
+            } else if meta.is_file() {
+                if TEXT_SUFFIXES.contains(&suffix_of(&p).as_str()) {
+                    self.files.push(p);
+                } else {
+                    self.skips.push(Skip::new(
+                        &p,
+                        "suffix",
+                        format!("suffix {:?} is not read", suffix_of(&p)),
+                    ));
+                }
+            } else {
+                self.skips
+                    .push(Skip::new(&p, "not_a_file", "neither a file nor a directory"));
+            }
         }
     }
 }
 
-/// `expand_paths(paths)`: files as given; directories recursively (text suffixes, no hidden parts), sorted.
+/// `expand_paths(paths)`: files as given; directories walked ([`expand_paths_report`]), sorted.
 #[must_use]
 pub fn expand_paths(paths: &[String]) -> Vec<PathBuf> {
+    expand_paths_report(paths).0
+}
+
+/// `expand_paths` and every entry the walk skipped, with its reason (D22, WSC-28). A path named on the command line is taken
+/// whatever its suffix or name; a directory is walked recursively (text suffixes, no hidden parts, each directory once), its
+/// files sorted.
+#[must_use]
+pub fn expand_paths_report(paths: &[String]) -> (Vec<PathBuf>, Vec<Skip>) {
     let mut out = Vec::new();
+    let mut skips = Vec::new();
     for p in paths {
         let p = crate::config::expand_user(p);
         if p.is_dir() {
-            let mut all = Vec::new();
-            walk(&p, &mut all);
-            let mut keep: Vec<PathBuf> = all
-                .into_iter()
-                .filter(|f| f.is_file() && TEXT_SUFFIXES.contains(&suffix_of(f).as_str()))
-                .filter(|f| {
-                    f.strip_prefix(&p).is_ok_and(|r| {
-                        !r.components()
-                            .any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
-                    })
-                })
-                .collect();
+            use std::os::unix::fs::MetadataExt as _;
+            let mut w = Walk {
+                seen: std::collections::HashMap::new(),
+                files: Vec::new(),
+                skips: &mut skips,
+            };
+            let mut stack = Vec::new();
+            if let Ok(m) = std::fs::metadata(&p) {
+                w.seen.insert((m.dev(), m.ino()), p.clone());
+                stack.push((m.dev(), m.ino()));
+            }
+            w.dir(&p, &mut stack);
+            let mut keep = w.files;
             keep.sort_dyn();
             out.extend(keep);
         } else {
             out.push(p);
         }
     }
-    out
+    (out, skips)
 }
 
-/// `select_status(client, doc_ids)`: one `tasks.status` call; per document when one is unknown.
 pub fn select_status(client: &L1, doc_ids: Option<&[String]>) -> Result<Vec<Value>, TksError> {
     let docs = |r: &Value| {
         r.get("documents")
@@ -564,6 +642,10 @@ impl<'a> Pipeline<'a> {
             ))
             .into());
         }
+        if let Some(d) = date.filter(|d| !d.is_empty()) {
+            // a bad `--date` is the user's to fix before any file is read (it was found only at the first file)
+            crate::doc_args::doc_date("", &Map::new(), Some(d), None).map_err(ConfigError)?;
+        }
         let mut res = json!({"files": 0, "created": 0, "existing": 0, "revised": 0,
                              "skipped": {"changed": 0, "not_text": 0, "too_large": 0, "missing": 0, "other": 0},
                              "chunks": {"new": 0, "changed": 0, "unchanged": 0, "removed": 0}, "date_from_mtime": 0, "doc_ids": [], "items": []});
@@ -584,28 +666,45 @@ impl<'a> Pipeline<'a> {
                 }
             }
         }
-        for f in expand_paths(paths) {
+        // D22: every entry not stored is counted under `skipped.<reason>` and listed in `skips` (path, reason, detail); a counter
+        // other than the five is present only when it counts something
+        let mut skips: Vec<Skip> = Vec::new();
+        let (files, walk_skips) = expand_paths_report(paths);
+        for sk in walk_skips {
+            bump(&mut res, &["skipped", sk.reason], 1);
+            skips.push(sk);
+        }
+        let mut skip = |res: &mut Value, f: &Path, reason: &'static str, detail: String| {
+            bump(res, &["skipped", reason], 1);
+            self.log.event(
+                "warning",
+                &[
+                    ("what", json!(format!("file skipped: {reason}"))),
+                    ("detail", json!(detail)),
+                    ("file_index", res["files"].clone()),
+                ],
+            );
+            skips.push(Skip::new(f, reason, detail));
+        };
+        for f in files {
             bump(&mut res, &["files"], 1);
             if !f.is_file() {
-                bump(&mut res, &["skipped", "missing"], 1);
+                skip(&mut res, &f, "missing", "no such file".into());
                 continue;
             }
             if std::fs::metadata(&f).map_or(0, |m| m.len()) > MAX_DOC_BYTES {
-                bump(&mut res, &["skipped", "too_large"], 1);
-                self.log.event(
-                    "warning",
-                    &[
-                        ("what", json!("document over 1 MiB skipped")),
-                        ("file_index", res["files"].clone()),
-                    ],
-                );
+                skip(&mut res, &f, "too_large", "document over 1 MiB skipped".into());
                 continue;
             }
-            let Ok(raw) = std::fs::read(&f)
-                .map_err(|_| ())
-                .and_then(|b| String::from_utf8(b).map_err(|_| ()))
-            else {
-                bump(&mut res, &["skipped", "not_text"], 1);
+            let bytes = match std::fs::read(&f) {
+                Ok(b) => b,
+                Err(e) => {
+                    skip(&mut res, &f, "unreadable", e.kind().to_string());
+                    continue;
+                }
+            };
+            let Ok(raw) = String::from_utf8(bytes) else {
+                skip(&mut res, &f, "not_text", "not valid UTF-8".into());
                 continue;
             };
             // WSC-5/6/7: BOM and CRLF are read; each front-matter line that is not read is a warning naming its line and key
@@ -629,31 +728,36 @@ impl<'a> Pipeline<'a> {
                 );
             }
             if tks_pull::pystr::strip(&text).is_empty() {
-                bump(&mut res, &["skipped", "not_text"], 1);
+                skip(&mut res, &f, "not_text", "no text after the front matter".into());
                 continue;
             }
-            let (d, src) = doc_date(&f, &front, date).map_err(ConfigError)?;
+            // D21: the same date, flags, fidelity, title and key rules as `add` (`doc_args`); a front-matter value either refuses is
+            // this file's skip (`bad_front_matter`), not the end of the whole run
             let mut fl = base.clone();
-            fl.extend(
-                front
-                    .get("flags")
-                    .and_then(Value::as_array)
-                    .map(|a| a.iter().map(py_str).collect::<Vec<_>>())
-                    .unwrap_or_default(),
-            );
-            if let Some(ff) = front.get("fidelity").filter(|v| truthy(v)).map(py_str)
-                && !FIDELITIES.contains(&ff.as_str())
-            {
-                return Err(ConfigError(format!(
-                    "front matter fidelity {ff:?} is not one of {}",
-                    FIDELITIES.join(", ")
-                ))
-                .into());
-            }
+            fl.extend(crate::doc_args::front_flags(&front));
+            let checked = crate::doc_args::doc_date(&text, &front, date, Some(&f)).and_then(|d| {
+                let fl = crate::doc_args::check_flags(fl)?;
+                let ff = crate::doc_args::front_fidelity(&front)?;
+                let ek = match front.get("external_key").filter(|v| truthy(v)) {
+                    Some(k) => Some(crate::doc_args::check_key(
+                        &py_str(k),
+                        "front matter external_key",
+                    )?),
+                    None => None,
+                };
+                Ok((d, fl, ff, ek))
+            });
+            let ((d, src), fl, front_fid, front_key) = match checked {
+                Ok(x) => x,
+                Err(e) => {
+                    skip(&mut res, &f, "bad_front_matter", e);
+                    continue;
+                }
+            };
             let abs = std::fs::canonicalize(&f).unwrap_or_else(|_| f.clone());
-            let ek = match front.get("external_key").filter(|v| truthy(v)) {
-                Some(k) => py_str(k),
-                None => match key_root {
+            let ek = match front_key {
+                Some(k) => k,
+                None => crate::doc_args::path_key(&match key_root {
                     Some(kr) => {
                         let kr = std::fs::canonicalize(kr).unwrap_or_else(|_| kr.to_path_buf());
                         abs.strip_prefix(&kr)
@@ -668,30 +772,21 @@ impl<'a> Pipeline<'a> {
                             .to_string()
                     }
                     None => abs.to_string_lossy().to_string(),
-                },
+                }),
             };
             let mut args = Map::new();
             args.insert("external_key".into(), json!(ek));
             args.insert("text".into(), json!(text));
             args.insert("date".into(), json!(d));
-            args.insert(
-                "fidelity".into(),
-                json!(
-                    front
-                        .get("fidelity")
-                        .filter(|v| truthy(v))
-                        .map_or_else(|| fid.clone(), py_str)
-                ),
-            );
+            args.insert("fidelity".into(), json!(front_fid.unwrap_or_else(|| fid.clone())));
             if !fl.is_empty() {
                 args.insert("flags".into(), json!(fl.iter().collect::<Vec<_>>()));
             }
-            if let Some(t) = front.get("title").filter(|v| truthy(v)) {
-                let t = match t.as_str() {
-                    Some(x) => json!(tks_pull::redact::redact_for_store(x, &self.secret_rules).0),
-                    None => t.clone(),
-                };
-                args.insert("title".into(), t);
+            if let Some(t) = crate::doc_args::doc_title(&text, &front, None) {
+                args.insert(
+                    "title".into(),
+                    json!(tks_pull::redact::redact_for_store(&t, &self.secret_rules).0),
+                );
             }
             let mut cur = 0i64;
             if let Some(did) = doc_of_key.get(&ek) {
@@ -718,15 +813,11 @@ impl<'a> Pipeline<'a> {
             let r = match self.client.call("documents.put", &Value::Object(args)) {
                 Ok(r) => r,
                 Err(e) if e.code == "TOO_LARGE" => {
-                    bump(&mut res, &["skipped", "too_large"], 1);
+                    skip(&mut res, &f, "too_large", format!("documents.put: {}", e.code));
                     continue;
                 }
                 Err(e) => {
-                    bump(&mut res, &["skipped", "other"], 1);
-                    self.log.event(
-                        "warning",
-                        &[("what", json!("documents.put failed")), ("code", json!(e.code))],
-                    );
+                    skip(&mut res, &f, "other", format!("documents.put failed: {}", e.code));
                     continue;
                 }
             };
@@ -756,7 +847,7 @@ impl<'a> Pipeline<'a> {
             } else {
                 bump(&mut res, &[if new { "created" } else { "existing" }], 1);
             }
-            bump(&mut res, &["date_from_mtime"], i64::from(src == "mtime"));
+            bump(&mut res, &["date_from_mtime"], i64::from(src == "file_mtime"));
             let did = str_or_empty(doc.get("doc_id"));
             if let Some(a) = res["doc_ids"].as_array_mut() {
                 a.push(json!(did));
@@ -779,6 +870,10 @@ impl<'a> Pipeline<'a> {
             doc_of_key.insert(ek, json!(did));
             self.log
                 .event("ingest", &[("doc", json!(did)), ("created", json!(new))]);
+        }
+        drop(skip);
+        if !skips.is_empty() {
+            res["skips"] = Value::Array(skips.iter().map(Skip::to_json).collect());
         }
         self.save_state(&loaded, &state)
             .map_err(|e| ConfigError(format!("{}: {e}", self.state_path().display())))?;

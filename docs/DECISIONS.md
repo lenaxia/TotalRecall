@@ -201,3 +201,23 @@ A few rules shape the public interfaces and are worth knowing before changing th
   or as a YAML block list after an empty `flags:`. make-doc writes an `external_key` or `title` that starts or ends with a quote in
   single quotes (`fm_value`), so every value round-trips. The duplicate `""` of `TEXT_SUFFIXES` goes (D20, WSC-2/4/5/8/9/10). Class
   test `class_front_matter_reads_every_line_ending_and_quote_form`; e2e `e2e_front_matter_paths_agree` (E-FM-1, E-FM-3).
+- **`add` and `ingest` store the same document from the same file; the ingest walk ends and reports every skip.** The two
+  commands took the date, title, flags, fidelity and key by different rules (D21). One module, `tks-agent/src/doc_args.rs`, now
+  serves both: date `--date` > front matter > the header block's `Date:`/`Sent:`/`Created:`/`Meeting date:` > the file name
+  (`YYYY-MM-DD`, else `YYYYMMDD`, digit-bounded) > the file's mtime > today, labels `argument`, `front_matter`, `header`,
+  `file_name`, `file_mtime`, `today`; title `--title` (add) > front matter > the header block's `Subject:` > a leading `#` heading.
+  Only the header block gives hints: add used to take a `Subject:` or `Date:` line anywhere in the first 15 / 40 lines and an ISO
+  date in the first 10 lines, which made a quoted mail's subject the title or a date in prose the document's date; that scan is
+  gone (a document dated that way before now falls back to its file name or time). The argument stays first for the title as for
+  the date (the plan named the front matter first; add's `--title` already won, and ingest has no `--title`, so the two agree
+  either way). The merged flag set is checked in both and `possible_hr` accepted and dropped in both (HR-0); a front-matter
+  fidelity is checked in both. A value one of these rules refuses ends `add` with a message naming it and makes `ingest` skip
+  that file (`skipped.bad_front_matter`) and go on, where ingest used to end the whole run on a bad fidelity or date and let a bad
+  flag fail `documents.put` (`skipped.other`). A key from a path over 512 characters becomes `sha256:<hex>` of it; one given in the
+  front matter or as an argument over 512 characters is refused (WSC-27). The walk (D22, WSC-28) enters each directory once by
+  device and inode, so a link cycle ends (`symlink_loop`; a second path to a walked directory is `duplicate_dir`), does not
+  descend into hidden directories, and every entry it or ingest does not store is counted under `skipped.<reason>` and listed in
+  `skips` with its path and why (`hidden`, `suffix`, `missing`, `unreadable`, `not_a_file`, `too_large`, `not_text`,
+  `bad_front_matter`, `other`); the five old counters stay, a new one appears only when it counts something, and the text output
+  prints one line per skip. Class tests `class_add_and_ingest_store_the_same_document`,
+  `class_ingest_walk_terminates_and_reports_every_skip`; e2e `e2e_front_matter_paths_agree` (E-FM-2), `e2e_ingest_symlink_loop`.

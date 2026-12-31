@@ -3,20 +3,20 @@
   "$id": "https://schemas.tks.invalid/v1/doc/front_matter.schema.json",
   "title": "Front matter (parsed)",
   "description": "The map `parse_front_matter` / `read_front_matter` returns for a document that starts with `---` and a line end (after an optional UTF-8 BOM; CRLF and lone CR read as LF: WSC-5/7) and has a later line that is exactly `---` (the very next line: an empty block, WSC-4; the last line of the text without a line end: WSC-8). Only the six FRONT_KEYS are kept: a `key: value` line naming any other key (or an upper-case key) is skipped with a warning naming its line (WSC-6), so an extra key is invalid here. A line that is not `key: value` (nor an item of a `flags:` block list), or a block with no known key, makes the parser ignore the WHOLE block (empty map, the block stays in the body). Every value is a string except `flags`, a list. A value in one matching pair of quotes loses that pair (YAML: `''` in single quotes is `'`, `\\\"` and `\\\\\\\\` in double quotes are `\"` and `\\\\`); any other value is kept as written (WSC-9). A repeated key keeps its last value. Consumers check the values further: see front_matter_written and document_args.",
-  "x-source": "rust/crates/tks-agent/src/pipeline.rs:172",
+  "x-source": "rust/crates/tks-agent/src/pipeline.rs:170",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "date": {
       "type": "string",
       "pattern": "^[^\\n]*$",
-      "description": "consumers: when non-empty it must be YYYY-MM-DD (ingest `doc_date`, add `guess_date`); empty = not given",
-      "x-source": "rust/crates/tks-agent/src/pipeline.rs:270"
+      "description": "consumers: when non-empty it must be YYYY-MM-DD (`doc_args::doc_date`, shared by add and ingest; add errs, ingest skips the file as `bad_front_matter`)",
+      "x-source": "rust/crates/tks-agent/src/doc_args.rs:83"
     },
     "fidelity": {
       "type": "string",
       "pattern": "^[^\\n]*$",
-      "description": "consumers: when non-empty one of the fidelities (ingest refuses another value, add leaves it to documents.put)"
+      "description": "consumers: when non-empty one of the fidelities (add and ingest both refuse another value: add errs, ingest skips the file as `bad_front_matter`, D21)"
     },
     "title": {
       "type": "string",
@@ -26,13 +26,13 @@
     "external_key": {
       "type": "string",
       "pattern": "^[^\\n]*$",
-      "description": "source key; empty = not given (documents.put then needs 1..512 characters)"
+      "description": "source key; empty = not given. Over 512 characters it is refused (add errs, ingest skips the file as `bad_front_matter`)"
     },
     "kind": {
       "type": "string",
       "pattern": "^[^\\n]*$",
       "description": "read by `tks agent add` only (declared_kind, through KIND_WORDS); ignored by `ingest`; never written by make-doc",
-      "x-source": "rust/crates/tks-agent/src/add.rs:121"
+      "x-source": "rust/crates/tks-agent/src/add.rs:148"
     },
     "flags": {
       "type": "array",
@@ -42,7 +42,7 @@
         "pattern": "^[^,\\n]*$"
       },
       "description": "`flags: a, b`, `flags: [a, b]`, `flags: [\"a\", 'b']`, `flags: \"a, b\"` or a YAML block list (`  - a` lines right after an empty `flags:`): one outer `[]` removed, a list in one pair of quotes unquoted, split on `,`, each part stripped and unquoted (WSC-10), empty parts dropped.",
-      "x-source": "rust/crates/tks-agent/src/pipeline.rs:304"
+      "x-source": "rust/crates/tks-agent/src/pipeline.rs:302"
     }
   },
   "examples": [
