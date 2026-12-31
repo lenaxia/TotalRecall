@@ -586,6 +586,8 @@ fn with_client(
         a.verbose,
     );
     let mut pipe = Pipeline::new(client, state_dir.to_path_buf(), &cfg.defaults, &log);
+    let secrets_dir = cfg.workspace.as_ref().map(|w| w.join("config"));
+    pipe.secret_rules = tks_pull::redact::SecretRules::for_config_dir(secrets_dir.as_deref());
     // rows-a4 (item 8): `run` reconciles with the post-passes when it holds the workspace (an in-process client); the daily finish
     // runs them itself and passes `--no-postpass`
     if a.cmd == "run"
@@ -619,6 +621,7 @@ fn with_client(
                     title: a.title.clone(),
                     flags: a.flags.clone(),
                     external_key: a.external_key.clone(),
+                    config_dir: secrets_dir.clone(),
                 },
             )?;
             let hint = hint_sp.trim_end().to_string();
@@ -812,6 +815,12 @@ fn with_client(
                         "; {} revised, chunks {}",
                         g(&r, "revised"),
                         py_repr(&r["chunks"])
+                    ));
+                }
+                if let Some(k) = r.get("secrets_redacted").filter(|v| truthy(v)) {
+                    l.push_str(&format!(
+                        "; {} value(s) matching a known secret shape stored as [REDACTED]",
+                        py_str(k)
                     ));
                 }
                 say(out, &l);

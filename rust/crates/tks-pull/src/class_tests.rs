@@ -119,3 +119,167 @@ fn class_credential_near_misses_are_untouched() {
         }
     }
 }
+
+/// SEC-2: (a line holding a built-in secret shape with `{v}` for the value, the value, what must stay of the line). Invented values.
+const SHAPES: [(&str, &str, &str); 12] = [
+    (
+        "aws_access_key_id = {v}",
+        "AKIAIOSFODNN7EXAMPLE",
+        "aws_access_key_id = ",
+    ),
+    ("key {v} in the log", "ASIAIOSFODNN7EXAMPLE", "key "),
+    (
+        "Authorization: Bearer {v}",
+        "abcdefghijklmnopqrstuvwxyz0123456789",
+        "Authorization: Bearer ",
+    ),
+    (
+        "token=Bearer {v}",
+        "eyJhbGciOi.JIUzI1NiJ9-x_y.zzzzzzzzzz",
+        "token=Bearer ",
+    ),
+    ("password: {v}", "correcthorsebattery", "password: "),
+    ("Password={v}", "Tr0ub4dor&3x", "Password="),
+    ("secret_key: {v}", "s3cr3t-k3y-value-2030", "secret_key: "),
+    (
+        "SECRET_ACCESS_KEY = {v}",
+        "wJalrXUtnFEMIK7MDENGbPxRfiCYEXAMPLEKEY",
+        "SECRET_ACCESS_KEY = ",
+    ),
+    ("api_key: {v}", "Zx81Qw72Er63Ty54Ui", "api_key: "),
+    ("X-Api-Key={v}", "abcd1234efgh5678ijkl", "X-Api-Key="),
+    (
+        "-----BEGIN RSA PRIVATE KEY-----\n{v}\n-----END RSA PRIVATE KEY-----",
+        "MIIEpAIBAAKCAQEAinventedinventedinvented0123",
+        "",
+    ),
+    (
+        "-----BEGIN OPENSSH PRIVATE KEY-----\n{v}",
+        "b3BlbnNzaC1rZXktdjEinventedAAAA",
+        "",
+    ),
+];
+
+fn shape_docs(line: &str) -> Vec<String> {
+    vec![
+        format!("# Halvard deploy design\n\nDate: 2030-04-02\n\n{line}\n\nThe rollout starts 2030-04-09.\n"),
+        format!(
+            "Source: email\nSubject: creds for the Umber box\nDate: 2031-01-06\n\nHi Ivo,\n{line}\nThanks, Nell\n"
+        ),
+        format!("{line}\n\nNotes from 2029-11-30: the Corvid importer is fixed."),
+        format!("Ticket TT-4471 (2030-05-05)\n- step one\n- {line}\n- step three\n"),
+    ]
+}
+
+/// SEC-2: every built-in secret shape, in a design doc, a mail, at the start and in a list: the value never survives
+/// [`redact_known_secrets`], the label before it and every other line do, redaction is idempotent, and the count is reported.
+#[test]
+fn class_known_secret_shapes_are_redacted_wherever_they_stand() {
+    use crate::redact::{REDACTED, SecretRules, redact_for_store, redact_known_secrets};
+    let rules = SecretRules::builtin();
+    assert_eq!(
+        rules.names(),
+        [
+            "aws_access_key_id",
+            "private_key_block",
+            "password_line",
+            "secret_key_line",
+            "api_key_line",
+            "bearer_token"
+        ]
+    );
+    for (form, value, keep) in SHAPES {
+        let line = form.replace("{v}", value);
+        for doc in shape_docs(&line) {
+            let (out, n) = redact_known_secrets(&doc, &rules);
+            assert!(!out.contains(value), "{form:?}: value survived");
+            assert!(n >= 1 && out.contains(REDACTED), "{form:?}");
+            assert!(
+                out.contains(&format!("{keep}{REDACTED}")),
+                "{form:?}: label lost:\n{out}"
+            );
+            for stay in [
+                "2030-04-09",
+                "Thanks, Nell",
+                "the Corvid importer is fixed",
+                "- step three",
+                "Date: 20",
+            ] {
+                assert_eq!(doc.contains(stay), out.contains(stay), "{stay} lost for {form:?}");
+            }
+            assert_eq!(
+                redact_known_secrets(&out, &rules),
+                (out.clone(), 0),
+                "idempotent: {form:?}"
+            );
+            let (both, m) = redact_for_store(&doc, &rules);
+            assert!(!both.contains(value) && m >= 1);
+        }
+    }
+}
+
+/// SEC-2 near misses: the word "password" in prose, a 15-character AKIA string, a short bearer word, an api key that is too short,
+/// a public key block, a "secret key" without a value: left exactly as they are by the built-in shapes.
+#[test]
+fn class_known_secret_near_misses_are_untouched() {
+    use crate::redact::{SecretRules, redact_known_secrets};
+    let rules = SecretRules::builtin();
+    for t in [
+        "Reset your password before 2030-02-01 via the portal.",
+        "The password policy: twelve characters, rotated yearly.",
+        "password: abc",
+        "id AKIAQWERTYUIOPASDF is fifteen after the prefix",
+        "AKIAQWERTYUIOPASDFGHJ is too long to be a key id",
+        "akiaqwertyuiopasdfgh is lower case",
+        "Authorization: Bearer short-token",
+        "the Bearer of bad news arrived on 2031-03-03",
+        "api_key: tooShort123",
+        "-----BEGIN PUBLIC KEY-----",
+        "Keep the secret key in the vault, not in the wiki.",
+        "secret_key: abc",
+    ] {
+        for doc in [
+            t.to_string(),
+            format!("Subject: x\n\n{t}\n"),
+            format!("Notes\n- {t}\n"),
+        ] {
+            assert_eq!(redact_known_secrets(&doc, &rules), (doc.clone(), 0), "{doc:?}");
+        }
+    }
+}
+
+/// SEC-2: the workspace's `config/excludes.toml` `[secrets]` patterns are redacted too (an owner pattern replaces its whole match);
+/// a pattern equal to a built-in is not applied twice; no file, a file without the table, or an invalid pattern keep the built-ins.
+#[test]
+fn class_workspace_secret_patterns_are_redacted_too() {
+    use crate::redact::{SecretRules, redact_known_secrets};
+    for (i, (pat, hit)) in [
+        (r"tok_[0-9a-f]{12}", "tok_0123456789ab"),
+        (r"(?i)vault-pin\s*:\s*\d{6}", "Vault-PIN: 662211"),
+        (r"\bSESS-[A-Z]{5}\b", "SESS-QWERT"),
+    ]
+    .iter()
+    .enumerate()
+    {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("excludes.toml"),
+            format!(
+                "ids = []\n[secrets]\nowner_{i} = '{pat}'\npassword_line = '(?i)\\bpassword\\s*[:=]\\s*\\S{{4,}}'\nbad = '(unclosed'\n"
+            ),
+        )
+        .unwrap();
+        let rules = SecretRules::for_config_dir(Some(dir.path()));
+        assert_eq!(rules.names().len(), 7, "{:?}", rules.names());
+        let doc = format!("Notes 2030-06-01\nuse {hit} for the job\npassword: hunter2222\n");
+        let (out, n) = redact_known_secrets(&doc, &rules);
+        assert_eq!(n, 2, "{out}");
+        assert!(!out.contains(hit) && !out.contains("hunter2222"), "{out}");
+        assert!(out.contains("Notes 2030-06-01") && out.contains("password: [REDACTED]"));
+        // near miss: without the workspace file the owner pattern is not known
+        let (plain, _) = redact_known_secrets(&doc, &SecretRules::for_config_dir(None));
+        assert!(plain.contains(hit));
+        std::fs::write(dir.path().join("excludes.toml"), "ids = []\n").unwrap();
+        assert_eq!(SecretRules::for_config_dir(Some(dir.path())).names().len(), 6);
+    }
+}

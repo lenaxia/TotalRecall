@@ -1103,8 +1103,9 @@ fn handle(d: &OpDef, c: &mut Ctx<'_>) -> Res<Value> {
         "clarifications.pack" => pack(c),
         "clarifications.apply_pack" => apply_pack(c),
         "poc.ingest_doc" => {
+            let rules = secret_rules(c.tks);
             let (text, source, date) = (
-                c.req_text("text")?.to_string(),
+                tks_pull::redact::redact_for_store(c.req_text("text")?, &rules).0,
                 c.req_text("source")?.to_string(),
                 c.req_text("date")?.to_string(),
             );
@@ -1670,6 +1671,12 @@ fn req_without_key(a: &Map<String, Value>) -> Value {
     )
 }
 
+/// SEC-2: the secret shapes a store path of this workspace redacts (the built-ins and `<root>/config/excludes.toml` `[secrets]`).
+fn secret_rules(tks: &Tks) -> tks_pull::redact::SecretRules {
+    let dir = tks.ws.root.as_ref().map(|r| r.join("config"));
+    tks_pull::redact::SecretRules::for_config_dir(dir.as_deref())
+}
+
 #[allow(clippy::too_many_lines)] // the checks and the body of one operation
 fn documents_put(c: &mut Ctx<'_>) -> Res<Value> {
     let ek = match c.a.get("external_key") {
@@ -1722,7 +1729,11 @@ fn documents_put(c: &mut Ctx<'_>) -> Res<Value> {
     };
     let doc_id = c.text("doc_id").map(str::to_string);
     let title_arg = c.text("title").filter(|t| !t.is_empty()).map(str::to_string);
-    let text_n = tks_textnorm::normalize_newlines(&text);
+    // SEC-2: known secret shapes (and meeting-bridge credentials) become `[REDACTED]` before anything is stored, whoever writes
+    // (HTTP, MCP, SDK, Level 2); the shapes are the built-ins and the workspace's `config/excludes.toml` `[secrets]`
+    let rules = secret_rules(c.tks);
+    let text_n = tks_textnorm::normalize_newlines(&tks_pull::redact::redact_for_store(&text, &rules).0);
+    let title_arg = title_arg.map(|t| tks_pull::redact::redact_for_store(&t, &rules).0);
     let cfg = c.cfg.chunk_config();
     let key = c.key().map(str::to_string);
     let req = req_without_key(c.a);
