@@ -1,30 +1,10 @@
 {
   "_doc": "e2e assertions that fail on today's code. Each names its defect; check_e2e.py reports them as `known`, and FAILS when one passes (remove it from this list in the commit that fixes the defect). Never weaken or delete the assertion instead.",
   "known": {
-    "E-AO-4": {
-      "defect": "D35",
-      "what": "tks_recall with as_of shows text-fallback passages of a document revision stated after as_of",
-      "suspect": "rust/crates/tks-recall (text fallback / passage rows: not revision-scoped by as_of)"
-    },
     "E-MA-5": {
       "defect": "D36 (proposed)",
       "what": "the expectation, not the code (asks-defects): the 3pm-sync chat promise (window ended 2030-03-05) lapses on 03-09, after AC-6's LAPSE_GRACE_DAYS = 3; the assertion reads it on 03-08 (R05), inside the grace, where the class tests pin `overdue`",
       "suspect": "owner decision: move E-MA-5's `3pm sync: lapsed` to R06 or later, or shrink AC-6's grace (tks-asks chat.rs LAPSE_GRACE_DAYS, which also sets APP-1's)"
-    },
-    "E-DG-1": {
-      "defect": "D37 (proposed)",
-      "what": "the R05 digest has no row for the staging TLS certificate ask closed by its ticket (What changed)",
-      "suspect": "rust/crates/tks-agent/src/digest.rs (what-changed rows of closed asks)"
-    },
-    "E-RC-8": {
-      "defect": "D38 (proposed)",
-      "what": "an owner change written in the first person in chat ('I'm taking over lantern-ingest') is recalled without the new owner's name",
-      "suspect": "rust/crates/tks-recall row text (quote shown, speaker not resolved) or the chat extraction of the speaker"
-    },
-    "E-RV-1": {
-      "defect": "D39 (proposed)",
-      "what": "the vendor Pellworth, typed Person by the model, is not offered as a review question (TQ is)",
-      "suspect": "rust/crates/tks-review (pack candidates / precheck of person-typed names)"
     },
     "E-MA-13": {
       "defect": "D40 (proposed)",
@@ -35,11 +15,6 @@
       "defect": "D40 (proposed)",
       "what": "SHOULD; the expectation, not the code (asks-defects): on 03-19 the row `... sends a draft of the Quarry rollback runbook by 2030-03-21.` is [due_soon] 2030-03-21, next to the 03-13 row overdue (the shape the note accepts); the phrase `rollback runbook draft` is not a substring of the row text",
       "suspect": "tests/e2e/fixtures/tools/expectations_def.py E-MA-11 phrase (for example `Quarry rollback runbook: due_soon (2030-03-21)`)"
-    },
-    "E-DG-6": {
-      "defect": "D42 (proposed)",
-      "what": "SHOULD: a second finish on the same day repeats the digest instead of saying nothing changed since the earlier one",
-      "suspect": "rust/crates/tks-agent/src/digest.rs (same-day digest)"
     }
   }
 }

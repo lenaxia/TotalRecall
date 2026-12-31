@@ -303,14 +303,22 @@ def c_dg6(a, ctx):
     """begin + finish again on the same clock after the last run: the second digest says nothing changed since the first"""
     g = ["--workspace", str(ctx["ws"]), "--backup-dest", str(ctx["ws"].parent / "e2e-backups-again"),
          "--review-dir", str(ctx["ws"].parent / "e2e-review-again")]
-    for sub in ("begin", "finish"):
-        p = subprocess.run([ctx["tks"], "daily", *g, sub], env=ctx["env"], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=1800)
+    # the checker's own writable MCP server holds the workspace lock, and a daily run refuses beside it (exit 3); `finish` would
+    # then answer the finished R15 run's digest again. Stop it for the two commands, as a user stops theirs for the daily run.
+    ctx["mcp"].close()
+    try:
+        for sub in ("begin", "finish"):
+            p = subprocess.run([ctx["tks"], "daily", *g, sub], env=ctx["env"], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=1800)
+            if sub == "begin" and p.returncode != 0:
+                return "fail", f"second begin exit {p.returncode}: {p.stdout[:200]} {p.stderr[-200:]}"
+    finally:
+        ctx["mcp"] = Mcp(ctx["tks"], ctx["ws"], ctx["env"])
     try:
         lines = json.loads(p.stdout)["digest"]["lines"]
     except (ValueError, KeyError, TypeError):
         return "fail", f"no digest: {p.stdout[:200]} {p.stderr[-200:]}"
     first = lines[0] if lines else ""
-    return ("pass", "") if re.search(r"0 to act on|nothing (new|changed)", first) else ("fail", f"first line {first!r}")
+    return ("pass", "") if re.search(r"(?<!\d)0 to act on|nothing (new|changed)", first) else ("fail", f"first line {first!r}")
 
 
 def c_mk2(a, ctx):
@@ -681,6 +689,13 @@ def check(a: dict, ctx: dict) -> tuple:
     if a["id"] in STATEFUL:
         return "manual", "needs the scripted review answer"
     tool = a["tool"]
+    if tool == "tks_review_next":
+        # a review phrase `<name> (` names a QUESTION: match it against each question's head (`- c0: TQ (unknown type, ...`), not
+        # the choice labels (`Alias of Pellworth (0.69)` on another question once Pellworth is an entity) or the JSON part
+        raw = ctx["mcp"].tool(tool, a["ask"])
+        text = "\n".join(m.group(1) + " (" for m in re.finditer(r"(?m)^- c\d+: (.*?) \(", raw))
+        res = phrase_check(a, text, ctx)
+        return res if res[0] == "pass" else ("fail", f"{res[1]} | questions: {text[:300]!r}")
     if tool.startswith("tks_"):
         text = ctx["mcp"].tool(tool, a["ask"])
     elif tool == "store":
@@ -851,7 +866,7 @@ def main() -> int:
             c = out_json(ctx, rid, f"candidates-{src}") or {}
             for cand in c.get("candidates", []):
                 taken.add((src, cand.get("key"), cand.get("last")))
-        mcp.close()
+        ctx["mcp"].close()  # c_dg6 restarts the server
         # harness check: finish reports no failure of its own
         fin = [f.read_text() for f in sorted((out / rid).glob("*-finish.out"))]
         bad = [ln.strip() for t in fin for ln in t.splitlines() if "Failures:" in ln]

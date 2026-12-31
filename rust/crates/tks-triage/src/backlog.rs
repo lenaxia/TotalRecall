@@ -196,11 +196,18 @@ pub fn score_groups(st: &mut State, store: &dyn Store, ctx: &BacklogCtx) -> tks_
                 .map(|r| if closed.contains(r) { w_closed } else { 1.0 })
                 .sum()
         };
-        let blocked = !(g.facts.is_empty() && g.owners.is_empty() && g.subjects.is_empty());
+        // D39 (digest-review): a group that blocks no record but that the extractor typed Person is a would-be owner: answering it
+        // decides whether the name can own and be asked (a vendor typed Person would enter people's views), so it counts as one
+        // owner and is not dormant
+        let person_alone = g.facts.is_empty()
+            && g.owners.is_empty()
+            && g.subjects.is_empty()
+            && crate::state::typed_person(Some(&g.type_guess));
+        let blocked = person_alone || !(g.facts.is_empty() && g.owners.is_empty() && g.subjects.is_empty());
         let mut parts = PayoffParts {
             fact_alone: g.facts_alone,
             fact: g.facts.len() - g.facts_alone,
-            owner: rec(&g.owners),
+            owner: rec(&g.owners) + if person_alone { 1.0 } else { 0.0 },
             subject: rec(&g.subjects),
             ..PayoffParts::default()
         };

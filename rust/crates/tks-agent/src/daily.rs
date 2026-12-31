@@ -275,8 +275,26 @@ fn runs(run_root: &Path) -> Vec<PathBuf> {
                 .collect()
         })
         .unwrap_or_default();
-    v.sort_dyn();
+    v.sort_by_key_dyn(|p| {
+        crate::digest::run_order(
+            &p.file_name()
+                .map_or_else(String::new, |n| n.to_string_lossy().into_owned()),
+        )
+    });
     v
+}
+
+/// D42 (digest-review): the id of a new run started at `stamp`: the stamp, or `<stamp>-2`, `-3`, ... when a run of that second
+/// already exists under `run_root` (a second `begin` under a pinned clock, or two runs in one second), so the new run never collides
+/// with a finished one (which made `begin` fail and `finish` answer the earlier run's digest again).
+fn new_run_id(run_root: &Path, stamp: &str) -> String {
+    if !run_root.join(stamp).exists() {
+        return stamp.to_string();
+    }
+    (2u32..=u32::MAX)
+        .map(|n| format!("{stamp}-{n}"))
+        .find(|id| !run_root.join(id).exists())
+        .unwrap_or_else(|| stamp.to_string())
 }
 
 fn pick_run(run_root: &Path, run_id: Option<&str>) -> R<Run> {
@@ -593,7 +611,9 @@ fn cmd_begin(o: &Opts, max_items: i64, lock_max_age: f64) -> R<Value> {
         .filter(|r| r.state.get("status").and_then(Value::as_str) == Some("open"))
         .collect();
     let resume = open_runs.into_iter().last();
-    let run_id = resume.as_ref().map_or_else(|| compact_stamp(now_secs()), Run::id);
+    let run_id = resume
+        .as_ref()
+        .map_or_else(|| new_run_id(&o.run_root, &compact_stamp(now_secs())), Run::id);
     let stale = take_lock(&o.workspace, &run_id, lock_max_age)?;
     if let Some(mut run) = resume {
         let n = run.state.get("resumed").and_then(Value::as_i64).unwrap_or(0) + 1;
@@ -1967,10 +1987,18 @@ fn build_digest(
                 .join(", ")
         )
     };
+    // DG-a: a second run the same day posts only when it shows something the day's earlier digest did not; D42: its header says so
+    let no_change = sec.same_as_today && failures.is_empty() && !needs_user;
     let header = format!(
-        "TKS {today}: {} to act on, {} changed. {docs_part}{}{}",
+        "TKS {today}: {}{} to act on, {} changed{}. {docs_part}{}{}",
+        if no_change {
+            "nothing new since the earlier digest today ("
+        } else {
+            ""
+        },
         sec.act_total,
         sec.changed_total,
+        if no_change { ")" } else { "" },
         if sources_ok && silent.is_empty() {
             " Sources ok."
         } else {
@@ -2019,8 +2047,6 @@ fn build_digest(
         .map(|b| b.join("\n"))
         .collect::<Vec<_>>()
         .join("\n\n");
-    // DG-a: a second run the same day posts only when it shows something the day's earlier digest did not
-    let no_change = sec.same_as_today && failures.is_empty() && !needs_user;
     let post = (!changed.is_empty() || !failures.is_empty() || needs_user) && !no_change;
     let mut d = json!({"post": post, "title": digest_title(&run.id(), sec.act_total), "lines": lines, "text": text, "docs_in": changed.len(), "by_kind": by_kind, "failures": failures, "needs_user": needs_user,
            "asks": sec.new_asks, "act_on": sec.act_total, "changed": sec.changed_total, "slips": slips.len(), "review_pack": pack,
@@ -2061,6 +2087,12 @@ fn digest_inputs(
         records,
         person,
         docs: ids.into_iter().collect(),
+        revised: run
+            .items_ref()
+            .values()
+            .filter(|v| v.get("change").and_then(Value::as_str) == Some("revised"))
+            .filter_map(|v| v.get("doc_id").and_then(Value::as_str).map(str::to_string))
+            .collect(),
         priors: crate::digest::load_priors(&root, &run.id()),
         today,
         upto: as_of.map(str::to_string),
@@ -3698,6 +3730,125 @@ mod tests {
             docs: docs.iter().map(|d| (*d).to_string()).collect(),
             today: "2026-12-13".into(),
             ..Default::default()
+        }
+    }
+
+    /// D42 (digest-review), class `class_second_run_of_a_second_gets_its_own_id_and_says_nothing_new`: a `begin` in the same second
+    /// as an earlier run (a pinned clock, or two runs in one second) gets `<stamp>-2`, `-3`, ... instead of colliding with the
+    /// earlier run's directory (which made `begin` fail and the next `finish` answer the earlier, finished run's digest again); runs
+    /// order by stamp then sequence (`-10` after `-9`, after the bare stamp), so `pick_run` takes the newest; the second run reads the
+    /// first one's posted digest as a prior of the same day, and with nothing new its digest's first line says "nothing new since
+    /// the earlier digest today" and it does not post. Variants: stamps in 2029-2031, 1 to 11 earlier runs in the second, a finished
+    /// or never-finished earlier run. Near misses: a stamp a second later (its own bare id; the earlier second's runs are priors but
+    /// not the same id); an id that is no stamp (`R`, `x-2`) keeps its order and reads no priors; a run of the same second with a new
+    /// ask posts as usual and says nothing of the earlier digest.
+    #[test]
+    fn class_second_run_of_a_second_gets_its_own_id_and_says_nothing_new() {
+        let stamps = ["20290412T233000Z", "20300322T233000Z", "20311107T081502Z"];
+        for (v, stamp) in stamps.iter().enumerate() {
+            for earlier in [1usize, 2, 11] {
+                let Ok(t) = tempfile::tempdir() else { return };
+                let root = t.path().join("runs");
+                std::fs::create_dir_all(&root).unwrap();
+                let mut ids = Vec::new();
+                for _ in 0..earlier {
+                    let id = new_run_id(&root, stamp);
+                    assert!(!ids.contains(&id), "{v}/{earlier}: {id} reused");
+                    std::fs::create_dir_all(root.join(&id)).unwrap();
+                    let st = json!({"run_id": id, "status": "finished", "finish": {"digest": {"post": true, "lines": [],
+                        "listed": {"act": [{"key": "em-1|Send the Halvard tally", "rec_id": "r1", "asked": true, "since": "2029-01-01"}], "changed": []}}}});
+                    std::fs::write(root.join(&id).join("state.json"), st.to_string()).unwrap();
+                    ids.push(id);
+                }
+                assert_eq!(ids[0], *stamp, "{v}");
+                for (i, id) in ids.iter().enumerate().skip(1) {
+                    assert_eq!(*id, format!("{stamp}-{}", i + 1), "{v}");
+                }
+                // order: the bare stamp, then -2 .. -N numerically; pick_run takes the newest
+                let got: Vec<String> = runs(&root)
+                    .iter()
+                    .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+                    .collect();
+                assert_eq!(got, ids, "{v}/{earlier}");
+                assert_eq!(
+                    pick_run(&root, None).unwrap().id(),
+                    *ids.last().unwrap(),
+                    "{v}/{earlier}"
+                );
+                // the next run of the second reads every earlier one as a prior of the same day
+                let next = new_run_id(&root, stamp);
+                assert_eq!(next, format!("{stamp}-{}", earlier + 1));
+                let pri = crate::digest::load_priors(&root, &next);
+                assert_eq!(pri.len(), earlier, "{v}/{earlier}");
+                let day = crate::digest::run_day(stamp).unwrap();
+                assert!(pri.iter().all(|p| p.day == day));
+                // a run is never its own prior; the first of the second sees none of its own second's later runs
+                assert!(
+                    crate::digest::load_priors(&root, stamp).is_empty(),
+                    "{v}/{earlier}"
+                );
+                // near miss: a second later is a bare id, and the earlier second's runs are its priors
+                let secs = crate::digest::run_secs(stamp).unwrap() + 1;
+                let later = compact_stamp(secs);
+                assert_eq!(new_run_id(&root, &later), later);
+                assert_eq!(crate::digest::load_priors(&root, &later).len(), earlier);
+                // near miss: ids that are no stamp
+                assert_eq!(crate::digest::run_order("R"), ("R".to_string(), 1));
+                assert_eq!(crate::digest::run_order("x-2"), ("x-2".to_string(), 1));
+                assert!(crate::digest::load_priors(&root, "R").is_empty());
+
+                // the digest of the next run: nothing new -> says so and does not post; a new ask -> posts as usual
+                let mut run = Run::open(&root.join(&next));
+                run.state = json!({"run_id": next, "status": "open", "items": {}, "docs": [], "sources": {"email": {"status": "ok"}},
+                                   "source_names": ["email"], "source_meta": [], "windows": {}});
+                let ask = json!({"rec_id": "r1-b", "text": "Send the Halvard tally", "role": "addressee", "asked_by": "Varga, Ines",
+                                 "band": "undated", "source": {"doc_id": "em-1", "date": day}});
+                let mut inp = crate::digest::Inputs {
+                    asks: vec![ask.clone()],
+                    person: "reader".into(),
+                    priors: pri.clone(),
+                    today: day.clone(),
+                    ..Default::default()
+                };
+                let d = build_digest(
+                    &run,
+                    &inp,
+                    &[],
+                    &json!({"questions": 0}),
+                    &json!({"documents": []}),
+                    &[],
+                );
+                let first = d["lines"][0].as_str().unwrap_or("").to_string();
+                assert!(
+                    first.starts_with(&format!(
+                        "TKS {day}: nothing new since the earlier digest today (1 to act on, 0 changed)."
+                    )),
+                    "{v}/{earlier}: {first}"
+                );
+                assert_eq!(
+                    (d["post"].clone(), d["no_change"].clone()),
+                    (json!(false), json!(true)),
+                    "{v}/{earlier}"
+                );
+                inp.asks.push(json!({"rec_id": "r9", "text": "Book the Ostra review", "role": "addressee", "asked_by": "Varga, Ines",
+                                     "band": "undated", "source": {"doc_id": "em-2", "date": day}}));
+                inp.docs = ["em-2".to_string()].into_iter().collect();
+                let mut items = Map::new();
+                items.insert("k".into(), json!({"source": "email", "outcome": "written", "change": "created", "kind": "mail", "doc_id": "em-2"}));
+                run.state["items"] = Value::Object(items);
+                let d2 = build_digest(
+                    &run,
+                    &inp,
+                    &[],
+                    &json!({"questions": 0}),
+                    &json!({"documents": []}),
+                    &[],
+                );
+                let first2 = d2["lines"][0].as_str().unwrap_or("");
+                assert!(!first2.contains("nothing new"), "{v}/{earlier}: {first2}");
+                assert_eq!(d2["post"], json!(true), "{v}/{earlier}");
+                assert!(d2.get("no_change").is_none());
+            }
         }
     }
 

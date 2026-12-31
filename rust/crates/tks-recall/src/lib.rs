@@ -751,6 +751,44 @@ impl Run<'_> {
         }
     }
 
+    /// D35: a document with its text as it stood on `as_of`: the newest revision stated (anchor date) on or before that day, `Null`
+    /// when every revision is later; without `as_of` (or a backend that lists no revisions) the current text.
+    fn doc_text(&mut self, doc: &str, as_of: Option<&str>) -> Value {
+        let current = json!({"doc_id": doc, "include_text": true});
+        let Some(day) = as_of else {
+            return self.call("documents.get", current);
+        };
+        let revs = self.call("documents.revisions", json!({"doc_id": doc}));
+        let Some(list) = revs
+            .get("revisions")
+            .and_then(Value::as_array)
+            .filter(|l| !l.is_empty())
+        else {
+            return self.call("documents.get", current);
+        };
+        let known = |r: &&Value| {
+            let a = s(r, "anchor_date");
+            let a = if a.is_empty() { s(r, "ingested_at") } else { a };
+            !a.is_empty() && a.get(..10).unwrap_or(a) <= day
+        };
+        let Some(rev) = list
+            .iter()
+            .filter(known)
+            .filter_map(|r| r.get("revision").and_then(Value::as_i64))
+            .max()
+        else {
+            return Value::Null;
+        };
+        let cur = revs.get("current_revision").and_then(Value::as_i64);
+        if cur == Some(rev) {
+            return self.call("documents.get", current);
+        }
+        self.call(
+            "documents.get",
+            json!({"doc_id": doc, "include_text": true, "revision": rev}),
+        )
+    }
+
     fn search(&mut self, text: &str, limit: usize, matching: &str, extra: &[(&str, Value)]) -> Vec<Value> {
         let mut req = self.base.clone();
         req.insert("text".into(), json!(clip_chars(text, TEXT_MAX)));
@@ -2187,7 +2225,7 @@ pub fn recall(api: &dyn Api, req: &Map<String, Value>) -> Result<Value, TksError
         if over(run.calls.len(), &mut cut) {
             break;
         }
-        let g = run.call("documents.get", json!({"doc_id": d, "include_text": true}));
+        let g = run.doc_text(d, as_of);
         let l = passages(&g, &terms, &idf);
         if !l.is_empty() {
             lists.push(l);
@@ -2219,7 +2257,7 @@ pub fn recall(api: &dyn Api, req: &Map<String, Value>) -> Result<Value, TksError
             for (d, _) in hs.iter().take(status::STATUS_DOCS) {
                 let g = fetched
                     .entry(d.clone())
-                    .or_insert_with(|| run.call("documents.get", json!({"doc_id": d, "include_text": true})))
+                    .or_insert_with(|| run.doc_text(d, as_of))
                     .clone();
                 // the question's other rare words (not its status words) are in the document too: a product name that recurs
                 // in unrelated tickets (`the north-region Gateway fix`) is no subject of its own
@@ -2316,7 +2354,7 @@ pub fn recall(api: &dyn Api, req: &Map<String, Value>) -> Result<Value, TksError
             }
             let g = fetched
                 .entry(d.clone())
-                .or_insert_with(|| run.call("documents.get", json!({"doc_id": d, "include_text": true})))
+                .or_insert_with(|| run.doc_text(d, as_of))
                 .clone();
             let rows: Vec<Value> = status::ticket_rows(&g).into_iter().take(2).collect();
             status_keys.extend(rows.iter().map(row_key));
@@ -3273,6 +3311,8 @@ fn fill_dates(run: &Run<'_>, answer: &mut [Map<String, Value>], ranked: &mut [Ma
 
 #[cfg(test)]
 mod class_a4;
+#[cfg(test)]
+mod class_ao;
 #[cfg(test)]
 mod class_aq;
 #[cfg(test)]

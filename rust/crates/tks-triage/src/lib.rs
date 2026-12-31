@@ -32,6 +32,8 @@ pub mod text;
 pub mod util;
 
 #[cfg(test)]
+mod d39_class_tests;
+#[cfg(test)]
 mod recheck_class_tests;
 #[cfg(test)]
 mod sg3_class_tests;

@@ -394,9 +394,14 @@ pub fn groups(stmts: &[Stmt]) -> Vec<Group> {
         out[gi].stmts.push(x.clone());
     }
     for g in &mut out {
+        // D38: a retraction ends its value, it does not state it: in a group that also states a value (`I'm taking over X from
+        // Ivo`: Ivo retracted, the writer stated), the group's value is what it states, so the walk sees the change
+        let states = |x: &Stmt| x.mode != tks_ontology::RETRACTION;
+        let any_stated = g.stmts.iter().any(states);
         let mut vals: Vec<String> = g
             .stmts
             .iter()
+            .filter(|x| !any_stated || states(x))
             .map(|x| x.value.clone())
             .collect::<BTreeSet<_>>()
             .into_iter()
@@ -404,7 +409,7 @@ pub fn groups(stmts: &[Stmt]) -> Vec<Group> {
         let cued: Vec<String> = g
             .stmts
             .iter()
-            .filter(|x| x.cue)
+            .filter(|x| x.cue && (!any_stated || states(x)))
             .map(|x| x.value.clone())
             .collect::<BTreeSet<_>>()
             .into_iter()
