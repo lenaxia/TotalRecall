@@ -809,3 +809,276 @@ fn class_a_writable_mcp_holds_the_lock_for_its_session() {
     assert_eq!(put_doc(&s.url, "after-mcp").0, 200);
     assert!(stop(s).success());
 }
+
+/// Run `tks args` with `env` to its end (10 s cap): it must be refused at once with one `HOST_LOCKED` line naming `lock` and the
+/// holder `pid` / `holder_ws`.
+fn assert_host_locked(
+    name: &str,
+    args: &[&str],
+    env: &[(&str, &str)],
+    lock: &Path,
+    pid: u32,
+    holder_ws: &str,
+) {
+    let mut c = tks();
+    c.env_remove("TKS_HOST_LOCK").args(args);
+    for (k, v) in env {
+        c.env(k, v);
+    }
+    let (code, err, took) = run_bounded(c, Duration::from_secs(10));
+    eprintln!("{name}: exit {code:?} after {took:?}: {}", err.trim());
+    let line = err.trim();
+    assert!(
+        code == Some(2)
+            && took < Duration::from_secs(2)
+            && line.lines().count() == 1
+            && line.contains("HOST_LOCKED")
+            && !line.contains("WORKSPACE_LOCKED")
+            && line.contains(lock.to_str().unwrap())
+            && line.contains(&format!("pid {pid}"))
+            && line.contains(holder_ws),
+        "{name}: {code:?} {took:?} {err}"
+    );
+}
+
+/// A writable serve with `env` starts on `ws`, answers and stops cleanly (a near miss of the host lock).
+fn assert_starts(name: &str, ws: &Path, extra: &[&str], env: &[(&str, &str)]) {
+    let s = spawn_server(ws, extra, env);
+    let st = http(&s.url, "GET", "/healthz", "", None).0;
+    eprintln!("{name}: started, /healthz {st}");
+    assert_eq!(st, 200, "{name}");
+    assert!(stop(s).success(), "{name}");
+}
+
+/// singleton, class `class_one_writable_server_per_host_lock`: with `--host-lock FILE` / `TKS_HOST_LOCK=FILE` a writable `tks
+/// serve` holds an exclusive flock on FILE for its life, so a writable `tks serve` / `tks mcp` on a DIFFERENT workspace that names
+/// the same file (same path, the env, a hard link to the same inode: the native stand-in for a bind mount of one host file into
+/// two containers) exits 2 within 2 s with one `HOST_LOCKED` line naming the file, the holder's pid and its workspace. A
+/// read-only (0444) lock file works the same. A second writer on the SAME workspace still gets `WORKSPACE_LOCKED`. Near misses: no
+/// host lock (flag absent, env empty), another lock file, `--read-only` serve / mcp; a missing path or a directory is refused
+/// without creating anything; after SIGKILL of the holder the next writer takes the lock and records itself.
+#[test]
+fn class_one_writable_server_per_host_lock() {
+    let tmp = tempfile::tempdir().unwrap();
+    std::fs::create_dir(tmp.path().join("ws_a")).unwrap();
+    std::fs::create_dir(tmp.path().join("ws_b")).unwrap();
+    let ws_a = init(&tmp.path().join("ws_a"));
+    let ws_b = init(&tmp.path().join("ws_b"));
+    let (wa, wb) = (
+        ws_a.to_str().unwrap().to_string(),
+        ws_b.to_str().unwrap().to_string(),
+    );
+    for (variant, mode) in [("rw lock file", 0o644), ("read-only lock file", 0o444)] {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let lockf = dir.path().join("host.lock");
+        std::fs::write(&lockf, "").unwrap();
+        std::fs::create_dir(dir.path().join("mnt")).unwrap();
+        let alias = dir.path().join("mnt").join("other-name.lock");
+        std::fs::hard_link(&lockf, &alias).unwrap();
+        std::fs::set_permissions(&lockf, std::fs::Permissions::from_mode(mode)).unwrap();
+        let fs = lockf.to_str().unwrap().to_string();
+        let al = alias.to_str().unwrap().to_string();
+        let mut holder = spawn_server(&ws_a, &["--host-lock", &fs], &[]);
+        let pid = holder.child.id();
+        assert_eq!(put_doc(&holder.url, &format!("host-{mode:o}")).0, 200);
+        let rec = std::fs::read_to_string(&lockf).unwrap();
+        eprintln!("{variant}: holder record {rec:?}");
+        if mode == 0o644 {
+            assert!(
+                rec.contains(&format!("\"pid\": {pid}")) && rec.contains("tks serve"),
+                "{rec}"
+            );
+        } else {
+            assert!(
+                rec.is_empty(),
+                "a read-only lock file is locked, not written: {rec}"
+            );
+        }
+        let srv = |w: &str| {
+            vec![
+                "serve".to_string(),
+                "--workspace".into(),
+                w.to_string(),
+                "--bind".into(),
+                "127.0.0.1:0".into(),
+            ]
+        };
+        let s_b = srv(&wb);
+        let s_b: Vec<&str> = s_b.iter().map(String::as_str).collect();
+        // with a record the refusal names the holder; without one (read-only file) it still refuses
+        let (holder_pid, hw) = if mode == 0o644 {
+            (pid, wa.as_str())
+        } else {
+            (0, "HOST_LOCKED")
+        };
+        let check = |name: &str, args: &[&str], env: &[(&str, &str)], lock: &Path| {
+            if mode == 0o644 {
+                assert_host_locked(&format!("{variant}: {name}"), args, env, lock, holder_pid, hw);
+            } else {
+                let mut c = tks();
+                c.env_remove("TKS_HOST_LOCK").args(args);
+                for (k, v) in env {
+                    c.env(k, v);
+                }
+                let (code, err, took) = run_bounded(c, Duration::from_secs(10));
+                eprintln!("{variant}: {name}: exit {code:?} after {took:?}: {}", err.trim());
+                assert!(
+                    code == Some(2)
+                        && took < Duration::from_secs(2)
+                        && err.contains("HOST_LOCKED")
+                        && err.contains(lock.to_str().unwrap()),
+                    "{err}"
+                );
+            }
+        };
+        check(
+            "serve on another workspace, --host-lock",
+            &[&s_b[..], &["--host-lock", &fs]].concat(),
+            &[],
+            &lockf,
+        );
+        check(
+            "serve on another workspace, TKS_HOST_LOCK",
+            &s_b,
+            &[("TKS_HOST_LOCK", &fs)],
+            &lockf,
+        );
+        check(
+            "serve on another workspace, hard link (same inode)",
+            &[&s_b[..], &["--host-lock", &al]].concat(),
+            &[],
+            &alias,
+        );
+        check(
+            "mcp on another workspace, --host-lock",
+            &["mcp", "--workspace", &wb, "--host-lock", &fs],
+            &[],
+            &lockf,
+        );
+        check(
+            "mcp on another workspace, TKS_HOST_LOCK",
+            &["mcp", "--workspace", &wb],
+            &[("TKS_HOST_LOCK", &fs)],
+            &lockf,
+        );
+        // the same workspace: the more specific workspace refusal wins
+        let mut c = tks();
+        c.args([
+            "serve",
+            "--workspace",
+            &wa,
+            "--bind",
+            "127.0.0.1:0",
+            "--host-lock",
+            &fs,
+        ]);
+        let (code, err, _) = run_bounded(c, Duration::from_secs(10));
+        assert!(
+            code == Some(2) && err.contains("WORKSPACE_LOCKED") && !err.contains("HOST_LOCKED"),
+            "{err}"
+        );
+        // near misses: they start beside the holder
+        if mode == 0o644 {
+            assert_starts("no host lock", &ws_b, &[], &[]);
+            assert_starts("TKS_HOST_LOCK empty", &ws_b, &[], &[("TKS_HOST_LOCK", "")]);
+            let other = dir.path().join("other.lock");
+            std::fs::write(&other, "").unwrap();
+            assert_starts(
+                "another lock file",
+                &ws_b,
+                &["--host-lock", other.to_str().unwrap()],
+                &[],
+            );
+            assert_starts(
+                "read-only serve with the host lock",
+                &ws_b,
+                &["--read-only", "--host-lock", &fs],
+                &[],
+            );
+            let mut child = tks()
+                .args(["mcp", "--workspace", &wb, "--read-only", "--host-lock", &fs])
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::null())
+                .spawn()
+                .unwrap();
+            let mut stdin = child.stdin.take().unwrap();
+            writeln!(stdin, r#"{{"jsonrpc":"2.0","id":1,"method":"tools/list"}}"#).unwrap();
+            drop(stdin);
+            let mut out = String::new();
+            child.stdout.take().unwrap().read_to_string(&mut out).unwrap();
+            assert!(
+                child.wait().unwrap().success() && out.contains("\"tools\""),
+                "read-only mcp: {out}"
+            );
+        }
+        assert_eq!(put_doc(&holder.url, &format!("host-{mode:o}-again")).0, 200);
+        // SIGKILL: no stale lock; the next writer takes it (and records itself over the dead holder's record)
+        assert!(
+            Command::new("kill")
+                .args(["-KILL", &pid.to_string()])
+                .status()
+                .unwrap()
+                .success()
+        );
+        let _ = holder.child.wait();
+        eprintln!("{variant}: holder {pid} SIGKILLed");
+        let next = spawn_server(&ws_b, &["--host-lock", &al], &[]);
+        assert_eq!(put_doc(&next.url, &format!("after-kill-{mode:o}")).0, 200);
+        let rec = std::fs::read_to_string(&lockf).unwrap();
+        if mode == 0o644 {
+            assert!(
+                rec.contains(&format!("\"pid\": {}", next.child.id()))
+                    && !rec.contains(&format!("\"pid\": {pid}")),
+                "{rec}"
+            );
+            assert_host_locked(
+                &format!("{variant}: serve on workspace a after the kill"),
+                &[
+                    &srv(&wa).iter().map(String::as_str).collect::<Vec<_>>()[..],
+                    &["--host-lock", &fs],
+                ]
+                .concat(),
+                &[],
+                &lockf,
+                next.child.id(),
+                &wb,
+            );
+        }
+        assert!(stop(next).success());
+        if mode == 0o644 {
+            assert_eq!(
+                std::fs::read_to_string(&lockf).unwrap(),
+                "",
+                "the record is cleared on a clean stop"
+            );
+        }
+    }
+    // misconfiguration is loud and creates nothing
+    let missing = tmp.path().join("no-such").join("host.lock");
+    let dir_lock = tmp.path().join("made-by-docker");
+    std::fs::create_dir(&dir_lock).unwrap();
+    for (name, bad_path, want) in [
+        ("missing path", &missing, "never created"),
+        ("a directory", &dir_lock, "not a regular file"),
+    ] {
+        for env in [false, true] {
+            let mut c = tks();
+            c.env_remove("TKS_HOST_LOCK")
+                .args(["serve", "--workspace", &wb, "--bind", "127.0.0.1:0"]);
+            if env {
+                c.env("TKS_HOST_LOCK", bad_path);
+            } else {
+                c.arg("--host-lock").arg(bad_path);
+            }
+            let (code, err, _) = run_bounded(c, Duration::from_secs(10));
+            eprintln!("{name} (env {env}): exit {code:?}: {}", err.trim());
+            assert!(
+                code == Some(2) && err.contains(want) && err.contains(bad_path.to_str().unwrap()),
+                "{name}: {err}"
+            );
+        }
+    }
+    assert!(!missing.exists() && !missing.parent().unwrap().exists());
+}

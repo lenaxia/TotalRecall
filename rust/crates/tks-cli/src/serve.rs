@@ -14,10 +14,10 @@ use tks_tasks::PassConfig;
 pub const SERVE_USAGE: &str = "usage: tks serve --workspace DIR [--bind ADDR:PORT] [--token-env VAR | --token-file FILE] [--allow-non-loopback]
                  [--read-only] [--passes-config JSON] [--rate-limit-per-minute N] [--no-require-keys] [--log-requests]
                  [--read-timeout-secs N] [--idle-timeout-secs N] [--call-timeout-secs N] [--max-connections N] [--grace-secs N]
-                 [--clock-file FILE]   (the last one is for tests: the workspace clock is read from FILE)";
+                 [--host-lock FILE (or env TKS_HOST_LOCK)] [--clock-file FILE]   (the last one is for tests: the workspace clock is read from FILE)";
 
 /// The options `serve` and `mcp` share: which workspace, how it opens.
-pub const WORKSPACE_VALUED: &[&str] = &["workspace", "passes-config", "clock-file"];
+pub const WORKSPACE_VALUED: &[&str] = &["workspace", "passes-config", "clock-file", "host-lock"];
 pub const WORKSPACE_SWITCHES: &[&str] = &["read-only", "no-require-keys"];
 
 /// The single-writer lock (`<out_dir>/.workspace.lock`, [`tks_workspace::Workspace::lock`]) a WRITABLE `tks serve` / `tks mcp` holds
@@ -49,6 +49,105 @@ pub fn writer_lock(
         }
         Err(e) => Err(format!("cannot lock the workspace {root}: {e}")),
     }
+}
+
+/// The opt-in host lock (singleton): `--host-lock PATH`, else `TKS_HOST_LOCK`; empty means none.
+#[must_use]
+pub fn host_lock_path(f: &Flags) -> Option<PathBuf> {
+    let v = match f.value("host-lock") {
+        Some(v) => v.to_string(),
+        None => std::env::var("TKS_HOST_LOCK").unwrap_or_default(),
+    };
+    (!v.trim().is_empty()).then(|| PathBuf::from(v.trim()))
+}
+
+/// The host-wide single-writer lock a WRITABLE `tks serve` / `tks mcp` holds for its life beside the workspace lock (singleton),
+/// so two writers on DIFFERENT workspaces of one host (two containers bind-mounting the same host file, or a container and a native
+/// process) cannot both run. An exclusive, non-blocking `flock` on an EXISTING regular file: never created, so a missing bind mount
+/// (or the directory docker makes for a missing `-v` source) fails loudly instead of locking a private file. Released by the kernel
+/// when the process dies; the holder record is cleared on drop and by the next holder.
+pub struct HostLock {
+    file: std::fs::File,
+    recorded: bool,
+}
+
+impl Drop for HostLock {
+    fn drop(&mut self) {
+        if self.recorded {
+            let _ = self.file.set_len(0);
+        }
+        let _ = self.file.unlock();
+    }
+}
+
+/// Take the host lock at `path` for a writable session of `kind` on `workspace`; a busy lock is `HOST_LOCKED: ...`.
+pub fn host_lock(path: &Path, kind: &str, workspace: &str) -> Result<HostLock, String> {
+    use std::io::{Read as _, Write as _};
+    let shown = path.display();
+    let meta = std::fs::metadata(path).map_err(|e| {
+        format!("--host-lock / TKS_HOST_LOCK {shown}: {} (create it on the host and bind-mount that file; it is never created here)", e.kind())
+    })?;
+    if !meta.is_file() {
+        return Err(format!(
+            "--host-lock / TKS_HOST_LOCK {shown}: not a regular file (a directory usually means the host file was missing when the container started)"
+        ));
+    }
+    let (mut file, writable) = match std::fs::OpenOptions::new().read(true).write(true).open(path) {
+        Ok(f) => (f, true),
+        Err(_) => (
+            std::fs::File::open(path).map_err(|e| format!("--host-lock {shown}: {}", e.kind()))?,
+            false,
+        ),
+    };
+    match file.try_lock() {
+        Ok(()) => {}
+        Err(std::fs::TryLockError::WouldBlock) => {
+            let mut body = String::new();
+            let _ = file.read_to_string(&mut body);
+            let who = tks_core::json::parse_str(body.trim()).ok().map_or_else(
+                || "another writable TotalRecall on this host".to_string(),
+                |h: Value| {
+                    let s = |k: &str| h.get(k).and_then(Value::as_str).unwrap_or("?").to_string();
+                    format!(
+                        "another writable TotalRecall on this host (`{}`, workspace {}, pid {} in its own pid namespace, hostname {})",
+                        s("kind"),
+                        s("workspace"),
+                        h.get("pid").and_then(Value::as_u64).unwrap_or(0),
+                        s("hostname")
+                    )
+                },
+            );
+            return Err(format!(
+                "HOST_LOCKED: {shown} is held by {who}; stop it, or start this one with --read-only"
+            ));
+        }
+        Err(std::fs::TryLockError::Error(e)) => {
+            return Err(format!("--host-lock {shown}: cannot lock: {}", e.kind()));
+        }
+    }
+    let mut recorded = false;
+    if writable && file.set_len(0).is_ok() {
+        let host = std::fs::read_to_string("/proc/sys/kernel/hostname").unwrap_or_default();
+        let rec = serde_json::json!({"pid": std::process::id(), "kind": kind, "workspace": workspace, "hostname": host.trim()});
+        recorded = file.write_all(tks_core::pyjson::dumps(&rec).as_bytes()).is_ok();
+    }
+    Ok(HostLock { file, recorded })
+}
+
+/// The workspace lock, then (only when that was taken: a writable session) the host lock of `--host-lock` / `TKS_HOST_LOCK`.
+/// The workspace lock comes first, so a second writer on the SAME workspace still gets the more specific `WORKSPACE_LOCKED`.
+pub fn writer_locks(
+    f: &Flags,
+    root: &str,
+    read_only: bool,
+    kind: &str,
+) -> Result<(Option<tks_workspace::LockGuard>, Option<HostLock>), String> {
+    let ws = writer_lock(root, read_only, kind)?;
+    let host = match (&ws, host_lock_path(f)) {
+        (Some(_), Some(p)) => Some(host_lock(&p, kind, root)?),
+        _ => None,
+    };
+    Ok((ws, host))
 }
 
 /// The one line a refused second writer prints (after `error: `).
@@ -252,7 +351,7 @@ fn run(args: &[String]) -> Result<(), String> {
     }
     let options = open_options(&f)?;
     // lock-fix: held until this function returns (after the server stopped and the owner closed the workspace)
-    let _writer = writer_lock(&workspace, options.read_only, "tks serve")?;
+    let _writer = writer_locks(&f, &workspace, options.read_only, "tks serve")?;
     let root = PathBuf::from(&workspace);
     let owner = Arc::new(
         Owner::spawn(move || Tks::open(&root, &options), call_timeout)
