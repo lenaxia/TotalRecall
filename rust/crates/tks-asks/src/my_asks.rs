@@ -566,14 +566,19 @@ pub fn view_all(
     for r in found {
         let g = |k: &str| r.get(k).cloned().unwrap_or(Value::Null);
         let rid = r.get("rec_id").and_then(Value::as_str).unwrap_or("").to_string();
-        let mut asked = r
+        // D49: a stored `stated_by` that is a machine identity names nobody; the item's own readable requester stands for it
+        let stated = r
             .get("stated_by")
             .and_then(Value::as_str)
             .filter(|x| !x.is_empty())
             .map(str::to_string);
-        if asked.is_none() {
-            asked = asker_of(r);
-        }
+        let mut asked = match stated {
+            Some(s) if crate::requester::is_machine_identity(&s) => {
+                asker_of(r).or_else(|| crate::requester::readable([Some(s)]))
+            }
+            Some(s) => Some(s),
+            None => asker_of(r),
+        };
         if asked.as_deref().is_some_and(|a| !a.is_empty() && is_me(a)) {
             asked = None;
         }

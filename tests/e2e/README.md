@@ -8,7 +8,7 @@ in 2030, a fake source adapter, a deterministic fake model, the scripted daily r
 |---|---|---|
 | fixtures against the published schemas | `python3 tests/e2e/fixtures/validate_fixtures.py [--skip-slow]` | yes (`tks-schema`, `--skip-slow`) |
 | adapter conformance: the protocol client and make-doc against every variant of the fake adapter (TEST-PLAN C) | `cargo test -p tks-pull --test adapter_conformance` | yes |
-| D47: the escalation world (`escalation/build_world.py`: an automated ticket naming the owner, bot reminders, an escalation mail, the manager's message) over daily runs on day 1, 4, 5, 8 | `python3 tests/e2e/check_escalation.py --tks rust/target/release/tks [--json OUT] [--keep]` | no (needs a release build; about 2 minutes) |
+| D47: the escalation world (`escalation/build_world.py`: an automated ticket naming the owner, bot reminders, an escalation mail, the manager's message; on day 9 the owner resolves the ticket, D51) over daily runs on day 1, 4, 5, 8, 9 | `python3 tests/e2e/check_escalation.py --tks rust/target/release/tks [--json OUT] [--keep]` | no (needs a release build; about 2 minutes) |
 | the scripted daily runs R01-R15 with the assertions of `fixtures/expected/expected.json` | `python3 tests/e2e/check_e2e.py --tks rust/target/release/tks [--runs R01-R15] [--json OUT]` | no (needs a release build; about 10-30 minutes) |
 
 `check_e2e.py` starts from an empty temporary workspace, pins the clock with `TKS_FIXED_NOW` per run, and keeps every file it

@@ -110,6 +110,36 @@
    "src": "tickets"
   },
   {
+   "day": "2030-04-09",
+   "id": "QT-40417@r3",
+   "key": "QT-40417",
+   "last": "2030-04-09T16:45:00Z",
+   "meta": {
+    "assignee": "access-review-queue",
+    "automated": true,
+    "created_at": "2030-04-01T17:00:00Z",
+    "description": "Nell Ashby: access review QT-40417 names you as its approving owner. Please confirm the review within 7 days; reviews left unanswered after that are passed to the skip-level manager.",
+    "entries": [
+     {
+      "at": "2030-04-08T09:25:00Z",
+      "author": "Access Review System",
+      "text": "The review window has closed without a reply. QT-40417 has been handed over to the skip-level manager.",
+      "type": "correspondence"
+     }
+    ],
+    "external_key": "QT-40417",
+    "from": "Access Review System",
+    "kind": "ticket",
+    "received_at": "2030-04-09T16:45:00Z",
+    "resolved_at": "2030-04-09T16:45:00Z",
+    "resolved_by": "Ashby, Nell",
+    "status": "Resolved",
+    "subject": "QT-40417 access review: action required"
+   },
+   "rev": 3,
+   "src": "tickets"
+  },
+  {
    "day": "2030-04-08",
    "id": "m-401@r1",
    "key": "m-401",

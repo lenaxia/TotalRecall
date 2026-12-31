@@ -42,6 +42,8 @@ pub mod precision;
 pub mod promise;
 pub mod py;
 pub mod release;
+pub mod requester;
+pub mod resolved;
 pub mod settle;
 pub mod sid;
 pub mod status;

@@ -15,6 +15,8 @@ pub const SAME_ITEM: &str = "same_item";
 pub const WITHDRAWN: &str = "withdrawn";
 /// A6b-4: the reader handed it to someone who took it.
 pub const HANDED_OFF: &str = "handed_off";
+/// D51: the item the ask came from is resolved (its current status, or the reader's own resolving comment).
+pub const ITEM_RESOLVED: &str = "item_resolved";
 /// AP-3: the ticket's own messages say it is resolved.
 pub const TICKET_MESSAGE: &str = "ticket_message";
 /// AP-3: the reader contacted the person the ask names.

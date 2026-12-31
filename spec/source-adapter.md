@@ -201,6 +201,9 @@ The last message of a listing; exactly one, and nothing but `log` lines may foll
 | `addressed_to_owner` | all | `true` when the adapter knows the item is addressed to the owner (a direct message to them, assigned to them) |
 | `to` | all | the direct recipients as written (`Last, First <address>`) |
 | `created_at` | all | the item's creation time (ISO with zone), written as the `Created:` line: the day a relative deadline (`within 7 days`) counts from |
+| `status` | all | the item's current status as the source shows it (`Resolved`, `Closed`, `Pending`, ...), the `Status:` line. A closed status (`Resolved`, `Closed`, `Done`, `Completed`, `Fixed`) closes the item's asks in the asks view (D51); an open one (`Open`, `Reopened`, `Assigned`, `Pending`, `Researching`, ...) keeps them open |
+| `resolved_by`, `resolved_at` | all | who set the closed status and when (ISO with zone): the `Resolved by:` / `Resolved at:` lines. Resolved by the owner, every ask of the item closes; by someone else (or nobody named), only an ask about the item. The close time is `resolved_at`, else the item's newest message |
+| `group` | ticket | the ticket's assigned group or queue, the `Group:` line; shown as who asked when the requester and `From:` are machine identities (D49) |
 
 `body_html` of the message is the body of a `design_doc` or `meeting_summary`. For `email`, `ticket` and `slack` it is ignored:
 their text comes from `messages`, `description` and `entries`. A `meta` that make-doc refuses (no text, no date, a bad field)

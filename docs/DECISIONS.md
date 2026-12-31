@@ -133,3 +133,22 @@ A few rules shape the public interfaces and are worth knowing before changing th
   ("signed forms are passed to payroll") or a deadline it is no clause, and `or go to the portal` is none. A report "has been /
   was handed over (passed, routed) to" marks it escalated. The D47 fixtures, examples and the e2e escalation world use invented
   wording of several shapes (D47-w). Class test `class_escalation_deadline_becomes_a_due_ask` (2 new forms, 3 new near misses).
+- **A resolved item closes its asks.** An item's current status is part of its document: an adapter's `meta.status`,
+  `resolved_by` and `resolved_at` (any kind) are the header's `Status:`, `Resolved by:` and `Resolved at:` lines. In the asks view
+  (the derive chain's AP-3 step, the one place a later closure of an ask is read; nothing is written), an ask extracted from an
+  item whose status is closed (`Resolved`, `Closed`, `Done`, `Completed`, `Fixed`), set after the ask and by `as_of`, is `done`
+  with closure basis `item_resolved`, `at` the resolution time (the ask's `done_at`: `resolved_at`, else the item's newest
+  message), `status` the status as written and `by` who resolved it. A ticket with no closed status is resolved the same way by the
+  owner's own later comment that resolves it (`..., resolving it.`, `closing this ticket`, `marking it as resolved`; a future, a
+  condition, a negation or a request resolves nothing) unless a later message reopens it. Resolved by the owner (or by the owner's
+  comment): every ask of the item closes, an escalated one too. Resolved by another person or by nobody named: only an ask about
+  the item (it names one of the item's identifiers, refers to it as `this ticket` / `the review`, or shares two of its subject's
+  item words). An open current status (`Open`, `Reopened`, `Assigned`, `Pending`, `Researching`, `Work in progress`) closes
+  nothing and also keeps AP-3's ticket-message and AC-1's ticket-closed rules from closing it on an earlier message (D51). Class
+  test `class_resolved_item_closes_its_asks` (when the ask was made: its message, else the item's `Created:` line, else its first message, never the document date, which is the last update); e2e escalation world day 9 (`e2e_resolved_ticket_closes_its_asks`).
+- **Who asked is never a machine identity.** `asked_by` (a stored `stated_by` or D46's fallback) never shows a cloud resource name
+  (`arn:...`), a bare UUID or long hex token, a cloud principal's or chat platform's id, a service account, or an address whose
+  local part is one of those. It shows the first readable name the item gives: the requester, the `From:` line (a display name is
+  kept from `Name <machine id>`), a ticket's group or queue (`meta.group`, the `Group:` line; never its assignee, the person it
+  was routed to), a chat message's author, else "an automated system". One rule (`tks-asks` `requester`), used by both paths (D49). Class
+  test `class_asked_by_is_never_a_machine_identity`.

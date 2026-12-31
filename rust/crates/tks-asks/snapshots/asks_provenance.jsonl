@@ -1439,6 +1439,70 @@
 {"test":"d47_cases::class_asked_by_defaults_to_sender","world":3,"as_of":"2030-07-08","ask":{"rec_id":"p4","band":"undated"}}
 {"test":"d47_cases::class_asked_by_defaults_to_sender","world":4,"as_of":"2030-03-04","ask":{"rec_id":"p5","band":"undated"}}
 {"test":"d47_cases::class_asked_by_defaults_to_sender","world":5,"as_of":"2030-03-04","ask":{"rec_id":"p6","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","worlds":36,"reads":36}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":0,"as_of":"2030-05-06","ask":{"rec_id":"a1","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2030-05-03","at":"2030-05-03T18:20:00Z","doc_id":"tk-wr5521","status":"Resolved","by":"Tull, Brannoc","derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":1,"as_of":"2030-05-06","ask":{"rec_id":"a1","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2030-05-03","at":"2030-05-03T18:20:00Z","doc_id":"tk-wr5521","status":"Resolved","by":"Tull, Brannoc","derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":2,"as_of":"2031-02-14","ask":{"rec_id":"a2","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2031-02-12","at":"2031-02-12T21:05:00Z","doc_id":"tk-hx7731","status":"Closed","by":"btull","derived":true},"due_history":null}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":3,"as_of":"2031-02-14","ask":{"rec_id":"a2","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2031-02-12","at":"2031-02-12T21:05:00Z","doc_id":"tk-hx7731","status":"Closed","by":"btull","derived":true},"due_history":null}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":4,"as_of":"2029-11-25","ask":{"rec_id":"a3","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2029-11-20","at":"2029-11-20T22:40:00","doc_id":"tk-qt60218","status":"resolved by comment","by":"Tull, Brannoc","derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":5,"as_of":"2029-11-25","ask":{"rec_id":"a3","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2029-11-20","at":"2029-11-20T22:40:00","doc_id":"tk-qt60218","status":"resolved by comment","by":"Tull, Brannoc","derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":6,"as_of":"2030-09-12","ask":{"rec_id":"a4","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2030-09-09","at":"2030-09-09T16:00:00Z","doc_id":"em-rq3303","status":"Done","by":"Brannoc Tull","derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":7,"as_of":"2030-09-12","ask":{"rec_id":"a4","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2030-09-09","at":"2030-09-09T16:00:00Z","doc_id":"em-rq3303","status":"Done","by":"Brannoc Tull","derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":8,"as_of":"2031-06-04","ask":{"rec_id":"a5","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2031-06-02","at":"2031-06-02T19:30:00Z","doc_id":"sl-sup-71","status":"Resolved","by":"Vance, Oriel","derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":9,"as_of":"2031-06-04","ask":{"rec_id":"a5","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2031-06-02","at":"2031-06-02T19:30:00Z","doc_id":"sl-sup-71","status":"Resolved","by":"Vance, Oriel","derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":10,"as_of":"2030-03-02","ask":{"rec_id":"a6","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2030-02-27","at":"2030-02-27T01:15:00Z","doc_id":"tk-pn4410","status":"Done","by":"Marr, Ysolde","derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":11,"as_of":"2030-03-02","ask":{"rec_id":"a6","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2030-02-27","at":"2030-02-27T01:15:00Z","doc_id":"tk-pn4410","status":"Done","by":"Marr, Ysolde","derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":12,"as_of":"2029-04-20","ask":{"rec_id":"a7","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2029-04-18","at":"2029-04-18T12:00:00","doc_id":"tk-ox0912","status":"Completed","by":null,"derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":13,"as_of":"2029-04-20","ask":{"rec_id":"a7","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2029-04-18","at":"2029-04-18T12:00:00","doc_id":"tk-ox0912","status":"Completed","by":null,"derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":14,"as_of":"2030-11-16","ask":{"rec_id":"a8","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2030-11-12","at":"2030-11-12T19:10:00Z","doc_id":"tk-qt61007","status":"Resolved","by":"Tull, Brannoc","derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":15,"as_of":"2030-11-16","ask":{"rec_id":"a8","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2030-11-12","at":"2030-11-12T19:10:00Z","doc_id":"tk-qt61007","status":"Resolved","by":"Tull, Brannoc","derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":16,"as_of":"2031-05-23","ask":{"rec_id":"a9","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2031-05-19","at":"2031-05-19T20:15:00","doc_id":"tk-hx9120","status":"resolved by comment","by":"Tull, Brannoc","derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":17,"as_of":"2031-05-23","ask":{"rec_id":"a9","band":"done","closure":{"state":"done","basis":"item_resolved","date":"2031-05-19","at":"2031-05-19T20:15:00","doc_id":"tk-hx9120","status":"resolved by comment","by":"Tull, Brannoc","derived":true}}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":18,"as_of":"2030-08-22","ask":{"rec_id":"n9","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":19,"as_of":"2030-08-22","ask":{"rec_id":"n9","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":20,"as_of":"2030-05-10","ask":{"rec_id":"n1","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":21,"as_of":"2030-05-10","ask":{"rec_id":"n1","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":22,"as_of":"2031-03-03","ask":{"rec_id":"n2","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":23,"as_of":"2031-03-03","ask":{"rec_id":"n2","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":24,"as_of":"2030-10-03","ask":{"rec_id":"n3","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":25,"as_of":"2030-10-03","ask":{"rec_id":"n3","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":26,"as_of":"2029-12-06","ask":{"rec_id":"n4","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":27,"as_of":"2029-12-06","ask":{"rec_id":"n4","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":28,"as_of":"2030-01-16","ask":{"rec_id":"n5","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":29,"as_of":"2030-01-16","ask":{"rec_id":"n5","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":30,"as_of":"2030-03-22","ask":{"rec_id":"n6","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":31,"as_of":"2030-03-22","ask":{"rec_id":"n6","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":32,"as_of":"2030-06-05","ask":{"rec_id":"n7","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":33,"as_of":"2030-06-05","ask":{"rec_id":"n7","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":34,"as_of":"2029-08-10","ask":{"rec_id":"n8","band":"undated"}}
+{"test":"d51_cases::class_resolved_item_closes_its_asks","world":35,"as_of":"2029-08-10","ask":{"rec_id":"n8","band":"undated"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","worlds":9,"reads":9}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-00","band":"stale"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-01","band":"stale"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-02","band":"undated"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-03","band":"stale"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-04","band":"stale"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-05","band":"undated"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-06","band":"stale"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-07","band":"stale"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-08","band":"undated"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-09","band":"stale"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-10","band":"stale"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-11","band":"undated"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-12","band":"stale"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-13","band":"stale"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-14","band":"undated"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-15","band":"stale"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-16","band":"stale"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":0,"as_of":"2031-10-01","ask":{"rec_id":"tk-sh-17","band":"undated"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":1,"as_of":"2030-07-02","ask":{"rec_id":"q1","band":"undated"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":2,"as_of":"2031-01-06","ask":{"rec_id":"q2","band":"undated"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":3,"as_of":"2029-03-04","ask":{"rec_id":"q3","band":"undated"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":4,"as_of":"2030-08-09","ask":{"rec_id":"q4","band":"undated"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":5,"as_of":"2031-04-05","ask":{"rec_id":"q5","band":"undated"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":6,"as_of":"2029-10-11","ask":{"rec_id":"q6","band":"undated"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":7,"as_of":"2030-12-13","ask":{"rec_id":"q7","band":"undated"}}
+{"test":"d51_cases::class_asked_by_is_never_a_machine_identity","world":8,"as_of":"2030-07-08","ask":{"rec_id":"q8","band":"undated"}}
 {"test":"ak_cases::class_a_first_message_quote_is_read_in_its_message","worlds":28,"reads":28}
 {"test":"ak_cases::class_a_first_message_quote_is_read_in_its_message","world":0,"as_of":"2031-04-14","ask":{"rec_id":"a","band":"done","closure":{"state":"done","basis":"reader_says_done","date":"2031-04-14","at":"2031-04-14T09:40:00","doc_id":"c1","reply":"sent!","derived":true}}}
 {"test":"ak_cases::class_a_first_message_quote_is_read_in_its_message","world":1,"as_of":"2031-04-14","ask":{"rec_id":"a","band":"done","closure":{"state":"done","basis":"reader_says_done","date":"2031-04-14","at":"2031-04-14T09:40:00","doc_id":"c1","reply":"sent!","derived":true}}}

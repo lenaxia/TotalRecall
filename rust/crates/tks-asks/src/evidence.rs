@@ -17,6 +17,7 @@ use crate::locate;
 use crate::my_asks::{Derive, Derived, Joins};
 use crate::precision;
 use crate::py::{cslice, strip};
+use crate::resolved;
 use crate::view::Addressees;
 
 mod chain;
@@ -1866,6 +1867,7 @@ impl StoreDerive<'_, '_> {
         let ask = &cx.ev;
         self.withdrawn(cx)
             .or_else(|| self.handed_off(ask))
+            .or_else(|| self.item_resolved(ask))
             .or_else(|| self.ticket_resolved(ask))
             .or_else(|| self.contacted(ask))
             .or_else(|| self.outcome_reported(cx))
@@ -2021,6 +2023,91 @@ impl StoreDerive<'_, '_> {
         v
     }
 
+    /// D51: the item the ask was extracted from is resolved now: its current status ([`resolved::item_status`], the header's
+    /// `Status:` line) is closed and was set after the ask and on or before `as_of`, or (a ticket with no closed status) the reader's
+    /// own later comment resolves it ([`resolved::resolves_item`]) and no later message reopens it. Resolved by the reader (or with
+    /// the reader's own comment): every ask of the item closes; resolved by someone else, or by nobody named: only an ask about the
+    /// item ([`resolved::about_item`]). An open current status (`Reopened`, `Pending`) closes nothing. `done`, basis
+    /// `item_resolved`, `at` = the resolution time (the ask's `done_at`), `status` = the item's status as written, `by` = who resolved
+    /// it.
+    fn item_resolved(&self, ask: &Ev) -> Option<Value> {
+        let head = self
+            .adr
+            .with_body(&ask.doc, |b| b.lines().take(40).collect::<Vec<_>>().join("\n"))?;
+        let st = resolved::item_status(&head);
+        if st.as_ref().is_some_and(|s| s.closed == Some(false)) {
+            return None;
+        }
+        let msgs = self.adr.messages(&ask.doc);
+        // when the ask was made: its own message, else (an ask of the item's description) the item's creation (`Created:`), else its
+        // first message; the document's date is its last update and says nothing about it. Unknown: any time.
+        let ask_at = self
+            .ts(&ask.doc, &ask.quote)
+            .as_deref()
+            .and_then(epoch)
+            .or_else(|| {
+                head.lines()
+                    .find_map(|l| l.strip_prefix("Created:"))
+                    .and_then(|c| epoch(c.trim()))
+            })
+            .or_else(|| msgs.iter().filter_map(|m| epoch(&m.0)).min());
+        let after_ask = |ts: &str| ask_at.is_none_or(|a| epoch(ts).is_none_or(|t| t >= a));
+        let in_view = |ts: &str| ts.get(..10).is_some_and(|d| d <= self.as_of.as_str());
+        let (status, by, at) = if let Some(s) = st.filter(|s| s.closed == Some(true)) {
+            // the resolution time: as written, else the item's newest message, else its document date
+            let at =
+                s.at.clone()
+                    .or_else(|| msgs.iter().map(|m| m.0.clone()).max())
+                    .unwrap_or_else(|| ask.day.clone());
+            if !in_view(&at) || !after_ask(&at) {
+                return None;
+            }
+            (s.status, s.by, at)
+        } else {
+            if !addressee::is_ticket(self.adr.source_type(&ask.doc).as_deref()) {
+                return None;
+            }
+            let (idx, msg) = msgs
+                .iter()
+                .enumerate()
+                .filter(|(_, m)| in_view(&m.0) && after_ask(&m.0))
+                .filter(|(_, m)| self.reader_wrote(&m.1) && resolved::resolves_item(&m.2))
+                .max_by(|x, y| x.1.0.cmp(&y.1.0))?;
+            // a later message that reopens it keeps the ask open
+            let when = epoch(&msg.0);
+            if msgs.iter().enumerate().any(|(j, later)| {
+                j != idx
+                    && in_view(&later.0)
+                    && matches!((when, epoch(&later.0)), (Some(x), Some(y)) if y > x)
+                    && precision::ticket_state(&later.2) == Some(false)
+            }) {
+                return None;
+            }
+            (
+                "resolved by comment".to_string(),
+                Some(msg.1.clone()),
+                msg.0.clone(),
+            )
+        };
+        let by_reader = by.as_deref().is_some_and(|b| self.reader_wrote(b));
+        if !by_reader {
+            let ids: BTreeSet<String> = closure::ids_in(&head);
+            let subject = head
+                .lines()
+                .find_map(|l| l.strip_prefix("Subject:"))
+                .unwrap_or("");
+            let skip = |w: &str| self.skip.contains(&w.to_lowercase());
+            let words = closure::item_words(subject, &skip);
+            if !resolved::about_item(&format!("{} {}", ask.text, ask.quote), &ids, &words, &skip) {
+                return None;
+            }
+        }
+        Some(
+            json!({"state": "done", "basis": basis::ITEM_RESOLVED, "date": cslice(&at, 0, 10), "at": at, "doc_id": ask.doc,
+                    "status": status, "by": by, "derived": true}),
+        )
+    }
+
     /// AP-3: in a ticket, the newest later message about the ticket's own state says it is resolved or closed (a later reopening
     /// keeps the ask open): `done`, basis `ticket_message`.
     fn ticket_resolved(&self, ask: &Ev) -> Option<Value> {
@@ -2035,6 +2122,15 @@ impl StoreDerive<'_, '_> {
     /// The newest state the ticket's own messages give after the ask and up to `as_of` ([`precision::ticket_state`]): `(time,
     /// closed)`, `closed` false for a reopen; `None` when no message says either.
     fn ticket_newest_state(&self, ask: &Ev) -> Option<(String, bool)> {
+        // D51: an item whose current status is open (`Reopened`, `Pending`) is open, whatever an earlier message said
+        if let Some(st) = self
+            .adr
+            .with_body(&ask.doc, resolved::item_status)
+            .flatten()
+            .filter(|s| s.closed == Some(false))
+        {
+            return Some((st.at.unwrap_or_else(|| ask.day.clone()), false));
+        }
         let at = self.ts(&ask.doc, &ask.quote).as_deref().and_then(epoch);
         let mut states: Vec<(i64, String, bool)> = Vec::new();
         for (ts, _, text) in self.adr.messages(&ask.doc) {

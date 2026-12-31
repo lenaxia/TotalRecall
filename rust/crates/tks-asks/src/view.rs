@@ -1121,6 +1121,25 @@ impl Addressees {
             .collect()
     }
 
+    /// D49: the value of one `<name>:` line of a document's leading header (`None` when absent or empty).
+    #[must_use]
+    pub fn header_field(&self, key: &str, name: &str) -> Option<String> {
+        let file = self.meta_of(key).0;
+        let p = doc_path(self.docs_dir.as_deref(), file.as_deref(), key)?;
+        for ln in head_lines(&p, 30)? {
+            let ln = ln.trim_end_matches('\n');
+            if strip(ln).is_empty() {
+                break;
+            }
+            if let Some((k, v)) = ln.split_once(':')
+                && k.trim().eq_ignore_ascii_case(name)
+            {
+                return Some(v.trim().to_string()).filter(|x| !x.is_empty());
+            }
+        }
+        None
+    }
+
     /// The `From:` of a document's leading header (`_Senders.of` of `tks.my_asks`).
     #[must_use]
     pub fn sender(&self, key: &str) -> Option<String> {
@@ -1509,17 +1528,21 @@ fn open_asks_memo(
                 .get("source_type")
                 .and_then(Value::as_str)
                 .map(str::to_string);
+            // D49: the first readable candidate of the item (never a machine identity), else "an automated system"
             if addressee::is_mail(st.as_deref()) {
-                adr.sender(&key) // a message's sender; a meeting summary's `From:` is the tool that wrote it
+                // a message's sender; a meeting summary's `From:` is the tool that wrote it
+                crate::requester::readable([adr.sender(&key)])
             } else if addressee::is_ticket(st.as_deref()) {
                 // a ticket's requester asked for it (SJ-10); D46: a ticket a system opened without one, its `From:` (the system or
-                // queue as written)
-                adr.ticket_fields(&key)
-                    .and_then(|t| t.requester)
-                    .or_else(|| adr.sender(&key))
+                // queue as written); D49: else the ticket's group or queue (never its assignee: a person it was routed to)
+                crate::requester::readable([
+                    adr.ticket_fields(&key).and_then(|t| t.requester),
+                    adr.sender(&key),
+                    adr.header_field(&key, "Group"),
+                ])
             } else if crate::chat::is_chat(st.as_deref()) {
                 // D46: a chat ask was put by the author of the message that holds it, else the conversation's `From:`
-                adr.message_author(&key, quote).or_else(|| adr.sender(&key))
+                crate::requester::readable([adr.message_author(&key, quote), adr.sender(&key)])
             } else {
                 None
             }

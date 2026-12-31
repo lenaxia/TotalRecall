@@ -319,6 +319,14 @@ const TESTS: &[(&str, ClassTest)] = &[
         super::d47_cases::class_asked_by_defaults_to_sender,
     ),
     (
+        "d51_cases::class_resolved_item_closes_its_asks",
+        super::d51_cases::class_resolved_item_closes_its_asks,
+    ),
+    (
+        "d51_cases::class_asked_by_is_never_a_machine_identity",
+        super::d51_cases::class_asked_by_is_never_a_machine_identity,
+    ),
+    (
         "ak_cases::class_a_first_message_quote_is_read_in_its_message",
         super::ak_cases::class_a_first_message_quote_is_read_in_its_message,
     ),

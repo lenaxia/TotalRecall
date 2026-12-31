@@ -13,7 +13,10 @@ procedure with every listed candidate taken (`tks daily begin`, `candidates`, `t
 * `e2e_digest_warns_before_escalation`: day 5's digest (lead 3 days) lists the ask first under "Act on" with
   `[escalates 2030-04-08 to the skip-level manager]` and its document;
 * `e2e_escalated_by_the_manager`: after day 8 the ask is `escalated`, and the reporting documents include the manager's direct message;
-* `e2e_asked_by_is_the_sender` (D46): the ticket's ask names the system that opened it as who asked, the manager's ask the manager.
+* `e2e_asked_by_is_the_sender` (D46): the ticket's ask names the system that opened it as who asked, the manager's ask the manager;
+* `e2e_resolved_ticket_closes_its_asks` (D51): after day 9, when the owner has resolved the ticket (its status), every ask of the
+  ticket is `done` (closure basis `item_resolved`, `at` the resolution time, `status` Resolved) and day 9's digest lists none of them
+  under "Act on".
 
 Exit 1 when a MUST fails.
 """
@@ -36,7 +39,9 @@ sys.path.insert(0, str(HERE))
 from check_e2e import Mcp, doc_ids_by_key  # noqa: E402
 
 SOURCES = ("tickets", "mail", "chat")
-RUNS = [("D1", "2030-04-01T23:30:00Z"), ("D4", "2030-04-04T23:30:00Z"), ("D5", "2030-04-05T23:30:00Z"), ("D8", "2030-04-08T23:30:00Z")]
+RUNS = [("D1", "2030-04-01T23:30:00Z"), ("D4", "2030-04-04T23:30:00Z"), ("D5", "2030-04-05T23:30:00Z"), ("D8", "2030-04-08T23:30:00Z"),
+        ("D9", "2030-04-09T23:30:00Z")]
+RESOLVED_AT = "2030-04-09T16:45:00Z"
 TICKET = "QT-40417"
 
 
@@ -163,6 +168,16 @@ def main() -> int:
                 tby = x.get("asked_by") or ""
                 must(rid, "e2e_asked_by_is_the_sender", "Pike" in by and tby == "Access Review System",
                      f"manager ask asked_by {by!r}; ticket ask asked_by {tby!r}")
+            if rid == "D9":
+                tasks = [y for y in asks if (y.get("source") or {}).get("doc_id") == tdoc]
+                cl = [(y.get("band"), (y.get("closure") or {}).get("basis"), (y.get("closure") or {}).get("at"),
+                       (y.get("closure") or {}).get("status")) for y in tasks]
+                text = ((r["finish"].get("digest") or {}).get("text")) or ""
+                act = [ln for ln in text.splitlines() if ln[:3].strip().rstrip(".").isdigit()]
+                in_act = [ln for ln in act if tdoc and tdoc in ln]
+                must(rid, "e2e_resolved_ticket_closes_its_asks",
+                     bool(tasks) and all(c == ("done", "item_resolved", RESOLVED_AT, "Resolved") for c in cl) and not in_act,
+                     f"ticket doc {tdoc}; asks (band, basis, at, status) {cl}; Act-on lines naming it {in_act}")
     except Exception as e:  # noqa: BLE001 - a broken run is a failure of the harness
         must("-", "harness", False, repr(e))
     fails = [r for r in results if r["verdict"] == "fail"]

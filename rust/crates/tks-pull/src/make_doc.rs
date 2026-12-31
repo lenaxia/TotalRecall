@@ -486,6 +486,7 @@ pub fn build_document(meta: &Value, rules: Option<&Excludes>, known: Option<&Val
     if meta.get("created_at").is_some_and(|v| !v.is_string()) {
         return refused("created_at must be an ISO time");
     }
+
     let key = match meta.get("external_key") {
         Some(Value::String(k)) if !pystr::strip(k).is_empty() && !k.contains('\n') => {
             pystr::strip(k).to_string()
@@ -605,6 +606,19 @@ pub fn build_document(meta: &Value, rules: Option<&Excludes>, known: Option<&Val
     let mut extra = extra;
     if let Some(c) = meta.get("created_at").filter(|v| v.is_string() && truthy(v)) {
         extra.push(("Created", py_str(c)));
+    }
+    // D51: the item's current status and who resolved it when; D49: a ticket's group or queue (a readable requester)
+    for (k, line) in [
+        ("group", "Group"),
+        ("status", "Status"),
+        ("resolved_by", "Resolved by"),
+        ("resolved_at", "Resolved at"),
+    ] {
+        if (k != "group" || kind == "ticket")
+            && let Some(v) = meta.get(k).filter(|v| v.is_string() && truthy(v))
+        {
+            extra.push((line, py_str(v)));
+        }
     }
     let source = meta
         .get("source")
@@ -836,4 +850,36 @@ pub fn make(
         json!({"status": "written", "path": path.to_string_lossy(), "key": doc["front"]["external_key"], "date": doc["front"]["date"],
               "flags": doc["flags"], "hr_hits": doc["hr_hits"], "chars": pystr::clen(text)}),
     )
+}
+
+#[cfg(test)]
+mod d51_tests {
+    use serde_json::json;
+
+    /// D51 / D49: an item's status, who resolved it and when, and a ticket's group are header lines of the document; absent or
+    /// not text, no line.
+    #[test]
+    fn status_and_group_lines() {
+        let meta = json!({"kind": "ticket", "external_key": "QT-5", "date": "2030-04-09", "from": "Intake System",
+                          "description": "Please confirm.", "entries": [], "group": "review-queue", "status": "Resolved",
+                          "resolved_by": "Ashby, Nell", "resolved_at": "2030-04-09T17:00:00Z"});
+        let d = super::build_document(&meta, None, None).unwrap();
+        let t = d["text"].as_str().unwrap();
+        let head = t.split("\n\n").next().unwrap();
+        for l in [
+            "Group: review-queue",
+            "Status: Resolved",
+            "Resolved by: Ashby, Nell",
+            "Resolved at: 2030-04-09T17:00:00Z",
+        ] {
+            assert!(head.lines().any(|x| x == l), "{l} in {head}");
+        }
+        let mail = json!({"kind": "email", "external_key": "m-9", "date": "2030-04-09", "group": "ignored", "status": {"x": 1},
+                          "messages": [{"sender": "a", "at": "2030-04-09T10:00:00Z", "text": "hello"}]});
+        let t = super::build_document(&mail, None, None).unwrap()["text"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        assert!(!t.contains("Group:") && !t.contains("Status:"), "{t}");
+    }
 }

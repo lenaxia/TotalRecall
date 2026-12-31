@@ -181,6 +181,22 @@
     "created_at": {
       "type": "string",
       "description": "D47: the item's creation time (ISO date-time with zone); written as the `Created:` line, the day a relative deadline (`within 7 days`) counts from. Absent: the time of the message that states the deadline, else the document date."
+    },
+    "status": {
+      "type": "string",
+      "description": "D51: the item's current status as the source shows it, written as the `Status:` line. A closed status (`Resolved`, `Closed`, `Done`, `Completed`, `Fixed`) closes the item's asks in the asks view; an open one (`Open`, `Reopened`, `Assigned`, `Pending`, `Researching`) keeps them open. A value that is not text writes no line."
+    },
+    "resolved_by": {
+      "type": "string",
+      "description": "D51: who set the closed status, as written (`Resolved by:` line). The owner: every ask of the item closes; another person or none: only an ask about the item."
+    },
+    "resolved_at": {
+      "type": "string",
+      "description": "D51: when the status was set (ISO date-time with zone), the `Resolved at:` line; the close time of the item's asks. Absent: the item's newest message."
+    },
+    "group": {
+      "type": "string",
+      "description": "D49, ticket: the assigned group or queue, the `Group:` line; who asked when the requester and `From:` are machine identities."
     }
   },
   "additionalProperties": true,

@@ -2845,3 +2845,6 @@ mod snapshot;
 
 #[path = "class_d47.rs"]
 mod d47_cases;
+
+#[path = "class_d51.rs"]
+mod d51_cases;

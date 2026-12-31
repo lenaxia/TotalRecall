@@ -5,8 +5,9 @@
 The world replays, in synthetic form, the shape of an automated ticket the owner must act on before it escalates: an access-review
 system opens a ticket naming the owner (Nell Ashby) as its approving owner, to confirm within 7 days before it passes to the
 skip-level manager; a review bot sends the owner two direct messages (at creation, then a reminder); the ticket is handed over
-on day 8, an escalation mail reports it, and the owner's manager (Dana Pike) writes to the owner the same day. Every message but the
-manager's is automated. Daily runs on day 1, 4, 5 and 8 (2030-04-01, -04, -05, -08), 16:30 Pacific. Everything is invented.
+on day 8, an escalation mail reports it, and the owner's manager (Dana Pike) writes to the owner the same day. On day 9 the owner
+confirms the review and the ticket's status becomes Resolved, set by the owner (D51). Every message but the manager's is
+automated. Daily runs on day 1, 4, 5, 8 and 9 (2030-04-01, -04, -05, -08, -09), 16:30 Pacific. Everything is invented.
 """
 from __future__ import annotations
 
@@ -27,13 +28,14 @@ DM1 = f"Owner action needed on access review {TICKET}: please confirm it from th
 DM2 = f"Reminder: {TICKET} still needs your acknowledgement."
 ESCALATION = f"Overdue review: {TICKET}, assigned to {OWNER[0]}, has been escalated to the skip-level manager."
 MGR = f"Nell, {TICKET} was reassigned to me this morning. Can you confirm it today?"
+RESOLVED_AT = "2030-04-09T16:45:00Z"
 
 
-def ticket(rev: int, last: str, entries: list) -> dict:
+def ticket(rev: int, last: str, entries: list, **extra) -> dict:
     return {"day": last[:10], "id": f"{TICKET}@r{rev}", "key": TICKET, "last": last, "rev": rev, "src": "tickets",
             "meta": {"kind": "ticket", "external_key": TICKET, "subject": f"{TICKET} access review: action required",
                      "from": "Access Review System", "assignee": "access-review-queue", "received_at": last,
-                     "created_at": CREATED, "automated": True, "description": DESC, "entries": entries}}
+                     "created_at": CREATED, "automated": True, "description": DESC, "entries": entries, **extra}}
 
 
 def dm(key: str, at: str, text: str) -> dict:
@@ -51,6 +53,10 @@ ITEMS = [
     dm("bot/dm-2", "2030-04-04T09:28:00Z", DM2),
     ticket(2, "2030-04-08T09:25:00Z", [{"author": "Access Review System", "at": "2030-04-08T09:25:00Z",
                                         "type": "correspondence", "text": REFERRED}]),
+    # D51, day 9: the owner confirms the review in the system, which sets the ticket's status (no comment)
+    ticket(3, RESOLVED_AT, [{"author": "Access Review System", "at": "2030-04-08T09:25:00Z",
+                             "type": "correspondence", "text": REFERRED}],
+           status="Resolved", resolved_by=OWNER[1], resolved_at=RESOLVED_AT),
     {"day": "2030-04-08", "id": "m-401@r1", "key": "m-401", "last": "2030-04-08T10:00:00Z", "rev": 1, "src": "mail",
      "meta": {"kind": "email", "external_key": "m-401", "subject": f"Overdue review {TICKET}", "from": "Escalations <escalations@example.org>",
               "received_at": "2030-04-08T10:00:00Z", "automated": True, "to": [f"{OWNER[1]} <{OWNER[3]}>"],

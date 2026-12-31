@@ -1,0 +1,14 @@
+{
+ "kind": "ticket",
+ "external_key": "QT-40417",
+ "subject": "Access review: action required",
+ "received_at": "2030-04-09T17:00:00Z",
+ "from": "Access Review System",
+ "group": "access-review-queue",
+ "assignee": "nashby",
+ "status": "Resolved",
+ "resolved_by": "Ashby, Nell",
+ "resolved_at": "2030-04-09T17:00:00Z",
+ "description": "Nell Ashby: please confirm the access review within 7 days.",
+ "entries": []
+}
