@@ -272,6 +272,12 @@ impl Collector<'_> {
     }
 }
 
+/// D39: the extractor typed the surface Person (any case).
+#[must_use]
+pub fn typed_person(type_guess: Option<&str>) -> bool {
+    type_guess.is_some_and(|t| t.trim().eq_ignore_ascii_case("person"))
+}
+
 type FactU = BTreeMap<String, BTreeSet<String>>;
 type CommitU = BTreeMap<String, BTreeMap<String, String>>;
 
@@ -370,7 +376,10 @@ fn collect_pool(store: &dyn Store, include_mentions: bool) -> Result<(Pool, Fact
         for r in store.staged_entities()? {
             let surface = text(&r, "surface").unwrap_or_default();
             let k = key_of(&surface);
-            if c.pool.contains(&k) || (include_mentions && c.unresolved(&surface)?) {
+            // D39 (digest-review): a name the model typed Person that the registry does not know is a review question by itself
+            // (a new person, or a mistyped vendor / team), so it joins the pool without another use
+            let typed_person = typed_person(row_str(&r, "type_guess"));
+            if c.pool.contains(&k) || ((include_mentions || typed_person) && c.unresolved(&surface)?) {
                 c.add(
                     &surface,
                     row_str(&r, "doc"),

@@ -323,6 +323,7 @@ fn class_digest_still_open_counts_are_the_default_views() {
                 records,
                 person,
                 docs: BTreeSet::new(),
+                revised: BTreeSet::new(),
                 priors: Vec::new(),
                 today: as_of.clone(),
                 upto: Some(as_of.clone()),

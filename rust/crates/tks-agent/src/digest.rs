@@ -49,6 +49,18 @@ fn closure_doc(x: &Value) -> &str {
     x.get("closure").map_or("", |c| gs(c, "doc_id"))
 }
 
+/// D37 (digest-review): the document that closed a settled row. A closure record names it; a row with no closure record whose band
+/// is `done` was closed by its own record (a newer revision of its document stated it done, e.g. a ticket resolved by its
+/// correspondence), so the closing document is the row's own.
+fn closing_doc(x: &Value) -> &str {
+    let c = closure_doc(x);
+    if c.is_empty() && x.get("closure").is_none_or(Value::is_null) && gs(x, "band") == "done" {
+        doc_of(x)
+    } else {
+        c
+    }
+}
+
 /// Is the row the user's (not a waiting row)? [`tks_asks::my_asks::MINE`].
 pub(crate) fn is_mine(x: &Value) -> bool {
     tks_asks::my_asks::MINE.contains(&gs(x, "role"))
@@ -177,21 +189,36 @@ impl Prior {
     }
 }
 
-/// The posted digests of the runs before `run_id` under `run_root`, oldest first, started at most [`PRIOR_DAYS`] days before it.
+/// D42 (digest-review): the order of run ids: by stamp, then by the sequence a run started in the same second as an earlier one
+/// carries (`<stamp>`, `<stamp>-2`, `<stamp>-3`, ..., `-10` after `-9`).
+pub(crate) fn run_order(run_id: &str) -> (String, u32) {
+    match run_id.rsplit_once('-') {
+        Some((stamp, n))
+            if !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) && run_secs(stamp).is_some() =>
+        {
+            (stamp.to_string(), n.parse().unwrap_or(u32::MAX))
+        }
+        _ => (run_id.to_string(), 1),
+    }
+}
+
+/// The posted digests of the runs before `run_id` under `run_root` ([`run_order`]: an earlier run of the same second counts), oldest
+/// first, started at most [`PRIOR_DAYS`] days before it.
 pub(crate) fn load_priors(run_root: &Path, run_id: &str) -> Vec<Prior> {
     let Some(start) = run_secs(run_id) else {
         return Vec::new();
     };
+    let me = run_order(run_id);
     let mut names: Vec<String> = std::fs::read_dir(run_root)
         .into_iter()
         .flatten()
         .flatten()
         .filter_map(|e| e.file_name().into_string().ok())
         .filter(|n| {
-            n.as_str() < run_id && run_secs(n).is_some_and(|s| s >= start - PRIOR_DAYS * 86_400 && s < start)
+            run_order(n) < me && run_secs(n).is_some_and(|s| s >= start - PRIOR_DAYS * 86_400 && s <= start)
         })
         .collect();
-    names.sort_dyn();
+    names.sort_by_key_dyn(|n| run_order(n));
     names
         .iter()
         .filter_map(|n| {
@@ -212,6 +239,8 @@ pub(crate) struct Inputs {
     pub person: String,
     /// the run's documents
     pub docs: BTreeSet<String>,
+    /// the run's documents that came in as a newer revision (D37: a row its own revision closed is a change)
+    pub revised: BTreeSet<String>,
     /// the earlier posted digests, oldest first
     pub priors: Vec<Prior>,
     /// the digest's day (the user's local day)
@@ -584,10 +613,19 @@ pub(crate) fn sections(inp: &Inputs, slips: &[Value], act_room: usize, changed_r
         .collect();
     let mut items: Vec<(String, String)> = Vec::new();
     let mut withdrawn: Vec<String> = Vec::new();
+    // D37: a row closed by its own record counts when its document came in as a revision this run or an earlier digest listed
+    // the row (a document that arrives already reporting the item done is not a change for the reader)
+    let own_close_ok =
+        |x: &Value| !closure_doc(x).is_empty() || inp.revised.contains(doc_of(x)) || listed(x).is_some();
     let mut closures: Vec<&Value> = rows
         .iter()
         .copied()
-        .filter(|x| is_mine(x) && tks_asks::my_asks::settled(x, until) && inp.docs.contains(closure_doc(x)))
+        .filter(|x| {
+            is_mine(x)
+                && tks_asks::my_asks::settled(x, until)
+                && inp.docs.contains(closing_doc(x))
+                && own_close_ok(x)
+        })
         .collect();
     closures.sort_by_key_dyn(|x| (!asked(x), closure_state(x) != "done", key_of(x)));
     let mut cseen = BTreeSet::new();
@@ -607,7 +645,7 @@ pub(crate) fn sections(inp: &Inputs, slips: &[Value], act_room: usize, changed_r
         };
         items.push((
             k,
-            format!("- {state}: {} ({})", short(gs(x, "text"), 80), closure_doc(x)),
+            format!("- {state}: {} ({})", short(gs(x, "text"), 80), closing_doc(x)),
         ));
     }
     for c in slips {
@@ -843,6 +881,7 @@ mod tests {
             records: w.records.clone(),
             person: "reader".into(),
             docs: [w.run_doc.clone(), w.other_doc.clone()].into_iter().collect(),
+            revised: BTreeSet::new(),
             priors,
             today: w.today.clone(),
             upto: None,
@@ -1134,6 +1173,152 @@ mod tests {
                 s6.act_lines
             );
             let _ = &w.old_doc;
+        }
+    }
+
+    /// D37 (digest-review), class `class_digest_what_changed_lists_rows_closed_by_their_own_revision`: a row of the reader's that a
+    /// newer revision of its own document closed (a ticket resolved in its correspondence: band `done`, no closure record) is a
+    /// "What changed" `done` row naming that document, when the document came in revised this run or an earlier digest listed the
+    /// row; it is recorded under the same key as any closure, so the next digest does not repeat it. Variants: names, wording, doc
+    /// kinds, years 2029-2031, row order, the row asked by a person or the reader's own, listed before or not; corpus growth: 0 / 20
+    /// unrelated done rows of older documents. Near misses: the same row when its document is not one of the run's (closed earlier:
+    /// nothing changed now); a document new this run that arrives already done and no digest listed (not a change for the reader);
+    /// a waiting row (someone else's) closed the same way; a row with a closure record keeps its closure's document.
+    #[test]
+    fn class_digest_what_changed_lists_rows_closed_by_their_own_revision() {
+        let names = [
+            "Varga, Ines",
+            "Ostrander, Kemal",
+            "Achebe, Ruta",
+            "Lindqvist, Pavo",
+            "Brannigan, Tove",
+            "Quill, Orsolya",
+        ];
+        let things = [
+            "staging TLS certificate",
+            "vault signing key",
+            "audit log bucket",
+            "build cache",
+            "VPN profile",
+            "backup tape",
+        ];
+        let kinds = ["tk", "em", "sl", "ms"];
+        for growth in [0usize, 20] {
+            for v in 0..6 {
+                let year = 2029 + (v % 3);
+                let today = format!("{year}-05-{:02}", 10 + v);
+                let k = kinds[v % 4];
+                let doc = format!("{k}-{year}0501-{v:02}");
+                let fresh = format!("{}-{year}0510-{v:02}", kinds[(v + 1) % 4]);
+                let asked = v % 2 == 0;
+                let text = format!("Rowan rotates the {} by {today}.", things[v]);
+                let mut row = json!({"rec_id": format!("t{v}-r2"), "text": text, "role": if asked { "owner" } else { "own" },
+                                     "band": "done", "closure": null, "source": {"doc_id": doc, "date": today}});
+                if asked {
+                    row["asked_by"] = json!(names[v]);
+                }
+                let fresh_row = json!({"rec_id": format!("f{v}"), "text": format!("Rowan files the {} report.", things[v]), "role": "own",
+                                       "band": "done", "source": {"doc_id": fresh, "date": today}});
+                let waiting = json!({"rec_id": format!("w{v}"), "text": format!("Ivo renews the {} lease.", things[v]), "role": "waiting",
+                                     "band": "done", "source": {"doc_id": doc, "date": today}});
+                let with_record = json!({"rec_id": format!("c{v}"), "text": format!("Rowan answers {} about the offsite.", names[v]),
+                                         "role": "addressee", "asked_by": names[v], "band": "done",
+                                         "closure": {"state": "done", "doc_id": fresh, "date": today},
+                                         "source": {"doc_id": format!("em-{year}0401-{v:02}"), "date": format!("{year}-04-01")}});
+                let mut asks = vec![row.clone(), fresh_row, waiting, with_record];
+                for g in 0..growth {
+                    asks.push(json!({"rec_id": format!("g{g}"), "text": format!("Old filler task {g}"), "role": "own", "band": "done",
+                                     "source": {"doc_id": format!("dd-{year}0101-{g:02}"), "date": format!("{year}-01-01")}}));
+                }
+                if v % 2 == 1 {
+                    asks.reverse();
+                }
+                let listed_before = v % 3 == 0;
+                let prior = Prior {
+                    day: format!("{year}-05-{:02}", 9 + v),
+                    act: vec![
+                        json!({"key": key_of(&row), "rec_id": format!("t{v}-r1"), "asked": asked, "since": format!("{year}-05-01")}),
+                    ],
+                    ..Prior::default()
+                };
+                let mk = |docs: &[&str], revised: &[&str], priors: Vec<Prior>| Inputs {
+                    asks: asks.clone(),
+                    person: "reader".into(),
+                    docs: docs.iter().map(|d| (*d).to_string()).collect(),
+                    revised: revised.iter().map(|d| (*d).to_string()).collect(),
+                    priors,
+                    today: today.clone(),
+                    ..Inputs::default()
+                };
+                let tag = format!("growth {growth} variant {v}");
+                // the run brought the document in as a revision (listed before or not)
+                let priors = if listed_before {
+                    vec![prior.clone()]
+                } else {
+                    Vec::new()
+                };
+                let s = sections(&mk(&[&doc, &fresh], &[&doc], priors), &[], ACT_MAX, CHANGED_MAX);
+                let ch = s.changed_lines.join("\n");
+                let want = format!("- done: {} ({doc})", short(&text, 80));
+                assert!(s.changed_lines.contains(&want), "{tag}: {ch}");
+                assert!(
+                    !ch.contains("report."),
+                    "{tag}: a document that arrived done is not a change: {ch}"
+                );
+                assert!(!ch.contains("lease."), "{tag}: a waiting row: {ch}");
+                assert!(
+                    ch.contains(&format!("about the offsite. ({fresh})")),
+                    "{tag}: closure record: {ch}"
+                );
+                assert!(!ch.contains("filler"), "{tag}: {ch}");
+                assert!(s.changed_keys.contains(&format!("c|{}", key_of(&row))), "{tag}");
+                // listed by an earlier digest, the document not marked revised (a source that cannot tell): still a change
+                let s2 = sections(&mk(&[&doc], &[], vec![prior.clone()]), &[], ACT_MAX, CHANGED_MAX);
+                assert!(s2.changed_lines.contains(&want), "{tag}: {:?}", s2.changed_lines);
+                // the next digest (it recorded the key) does not repeat it
+                let next = Prior {
+                    day: today.clone(),
+                    act: Vec::new(),
+                    changed: s.changed_keys.iter().cloned().collect(),
+                    lines: Vec::new(),
+                };
+                let s3 = sections(
+                    &mk(&[&doc], &[&doc], vec![prior.clone(), next]),
+                    &[],
+                    ACT_MAX,
+                    CHANGED_MAX,
+                );
+                assert!(
+                    !s3.changed_lines.contains(&want),
+                    "{tag}: repeated {:?}",
+                    s3.changed_lines
+                );
+                // near miss: the document is not one of the run's
+                let s4 = sections(
+                    &mk(&[&fresh], &[], vec![prior.clone()]),
+                    &[],
+                    ACT_MAX,
+                    CHANGED_MAX,
+                );
+                assert!(
+                    !s4.changed_lines.join("\n").contains(things[v]),
+                    "{tag}: {:?}",
+                    s4.changed_lines
+                );
+                // near miss: new this run, not revised, never listed
+                let s5 = sections(&mk(&[&doc], &[], Vec::new()), &[], ACT_MAX, CHANGED_MAX);
+                assert!(
+                    !s5.changed_lines.join("\n").contains(things[v]),
+                    "{tag}: {:?}",
+                    s5.changed_lines
+                );
+                // the closed row is never in "Act on"
+                assert!(
+                    !s.act_lines.join("\n").contains(things[v]),
+                    "{tag}: {:?}",
+                    s.act_lines
+                );
+            }
         }
     }
 

@@ -6,16 +6,6 @@
       "what": "the expectation, not the code (asks-defects): the 3pm-sync chat promise (window ended 2030-03-05) lapses on 03-09, after AC-6's LAPSE_GRACE_DAYS = 3; the assertion reads it on 03-08 (R05), inside the grace, where the class tests pin `overdue`",
       "suspect": "owner decision: move E-MA-5's `3pm sync: lapsed` to R06 or later, or shrink AC-6's grace (tks-asks chat.rs LAPSE_GRACE_DAYS, which also sets APP-1's)"
     },
-    "E-DG-1": {
-      "defect": "D37 (proposed)",
-      "what": "the R05 digest has no row for the staging TLS certificate ask closed by its ticket (What changed)",
-      "suspect": "rust/crates/tks-agent/src/digest.rs (what-changed rows of closed asks)"
-    },
-    "E-RV-1": {
-      "defect": "D39 (proposed)",
-      "what": "the vendor Pellworth, typed Person by the model, is not offered as a review question (TQ is)",
-      "suspect": "rust/crates/tks-review (pack candidates / precheck of person-typed names)"
-    },
     "E-MA-13": {
       "defect": "D40 (proposed)",
       "what": "the expectation, not the code (asks-defects): on 03-21 the row `Rowan Vale sends a draft of the Quarry rollback runbook by 2030-03-21.` is [done]; the phrase `rollback runbook draft` is not a substring of that row text (from the fixture's canned extraction)",
@@ -25,11 +15,6 @@
       "defect": "D40 (proposed)",
       "what": "SHOULD; the expectation, not the code (asks-defects): on 03-19 the row `... sends a draft of the Quarry rollback runbook by 2030-03-21.` is [due_soon] 2030-03-21, next to the 03-13 row overdue (the shape the note accepts); the phrase `rollback runbook draft` is not a substring of the row text",
       "suspect": "tests/e2e/fixtures/tools/expectations_def.py E-MA-11 phrase (for example `Quarry rollback runbook: due_soon (2030-03-21)`)"
-    },
-    "E-DG-6": {
-      "defect": "D42 (proposed)",
-      "what": "SHOULD: a second finish on the same day repeats the digest instead of saying nothing changed since the earlier one",
-      "suspect": "rust/crates/tks-agent/src/digest.rs (same-day digest)"
     }
   }
 }
