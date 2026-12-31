@@ -415,3 +415,121 @@ fn class_a_confirmed_edge_hides_its_staged_copy() {
     }
     assert!(fails.is_empty(), "{}", fails.join("\n"));
 }
+
+/// One owner statement of the walk: `mode` `OBSERVATION`, `FORWARD_DECISION` or `RETRACTION` (D38).
+fn own_stmt(id: &str, who: &str, day: &str, doc: &str, mode: &str) -> crate::slot::Stmt {
+    crate::slot::Stmt {
+        fact_id: id.into(),
+        value: who.into(),
+        raw: Some(who.into()),
+        valid_from: Some(day.into()),
+        span: None,
+        observed_at: day.into(),
+        doc_id: doc.into(),
+        quote: Some(format!("statement {id}")),
+        mode: mode.into(),
+        confirmed: true,
+        eligible: true,
+        cue: false,
+        item: None,
+        item_label: None,
+        item_rule: None,
+        date_other_clause: None,
+        revision: None,
+        withdrawn_in_revision: None,
+    }
+}
+
+/// `class_a_takeover_with_its_retraction_is_an_owner_change` (D38, e2e E-RC-8): a message that hands a thing over (`I'm taking over
+/// X from Ivo`) is extracted as two statements of one group: the new owner (stated) and the old one (`RETRACTION`). The group's
+/// value is the stated owner, so the walk records a change from the old owner to the new one, whatever the old owner's restatements
+/// before, the takeover's mode (decision or observation) or how many owners the message names. Near misses: a message that only
+/// retracts (no stated owner) stays a statement of the retracted value as before; a message that names two owners with no retraction
+/// stays mixed (a restatement of the current one); a retraction and a restatement of the same owner restate it (no change).
+#[test]
+fn class_a_takeover_with_its_retraction_is_an_owner_change() {
+    use crate::slot::episodes;
+    let people = [
+        ("person:ivo-quarne", "person:tamsin-reel"),
+        ("person:orla-vint", "person:bram-hollis"),
+        ("team:larkspur", "team:ferrow"),
+        ("person:kit-amble", "person:nell-osk"),
+    ];
+    let mut fails = Vec::new();
+    for (v, (old, new)) in people.iter().enumerate() {
+        let year = 2029 + v % 3;
+        let d0 = format!("{year}-02-03");
+        for restated in 0..3usize {
+            for mode in ["FORWARD_DECISION", "OBSERVATION"] {
+                let mut ss = vec![own_stmt("a0", old, &d0, "mail-1", "OBSERVATION")];
+                for k in 0..restated {
+                    ss.push(own_stmt(
+                        &format!("r{k}"),
+                        old,
+                        &format!("{year}-02-1{k}"),
+                        &format!("mail-r{k}"),
+                        "OBSERVATION",
+                    ));
+                }
+                let day = format!("{year}-03-11");
+                // the retraction first (fact ids sort either way)
+                ss.push(own_stmt("t0", old, &day, "chat-1", "RETRACTION"));
+                ss.push(own_stmt("t1", new, &day, "chat-1", mode));
+                let w = episodes(&ss, false);
+                let got: Vec<&str> = w.episodes.iter().map(|e| e.value.as_str()).collect();
+                if got != [*old, *new] {
+                    fails.push(format!("v{v} restated {restated} {mode}: {got:?}"));
+                }
+                // a third party also kept in the same message (a second stated owner) is a mixed change, never the old owner
+                let mut ss2 = ss.clone();
+                ss2.push(own_stmt("t2", "person:third-wend", &day, "chat-1", mode));
+                let w = episodes(&ss2, false);
+                if w.current().is_none_or(|e| e.value.contains(old)) {
+                    fails.push(format!(
+                        "v{v} two new owners: {:?}",
+                        w.current().map(|e| &e.value)
+                    ));
+                }
+            }
+        }
+        // near miss: only a retraction (no stated owner) in the message: as before, a statement of the retracted owner
+        let ss = vec![
+            own_stmt("a0", old, &d0, "mail-1", "OBSERVATION"),
+            own_stmt("t0", old, &format!("{year}-03-11"), "chat-1", "RETRACTION"),
+        ];
+        let w = episodes(&ss, false);
+        if w.episodes.len() != 1 || w.episodes[0].value != *old {
+            fails.push(format!(
+                "v{v} retraction only: {:?}",
+                w.episodes.iter().map(|e| &e.value).collect::<Vec<_>>()
+            ));
+        }
+        // near miss: two stated owners, no retraction: mixed, a restatement of the current owner
+        let ss = vec![
+            own_stmt("a0", old, &d0, "mail-1", "OBSERVATION"),
+            own_stmt("t0", old, &format!("{year}-03-11"), "chat-1", "OBSERVATION"),
+            own_stmt("t1", new, &format!("{year}-03-11"), "chat-1", "OBSERVATION"),
+        ];
+        let w = episodes(&ss, false);
+        if w.episodes.len() != 1 || w.count_role("restated") != 1 {
+            fails.push(format!(
+                "v{v} two stated: {:?}",
+                w.episodes.iter().map(|e| &e.value).collect::<Vec<_>>()
+            ));
+        }
+        // near miss: a retraction and a restatement of the same owner: a restatement, no change
+        let ss = vec![
+            own_stmt("a0", old, &d0, "mail-1", "OBSERVATION"),
+            own_stmt("t0", old, &format!("{year}-03-11"), "chat-1", "RETRACTION"),
+            own_stmt("t1", old, &format!("{year}-03-11"), "chat-1", "OBSERVATION"),
+        ];
+        let w = episodes(&ss, false);
+        if w.episodes.len() != 1 || w.count_role("restated") != 1 {
+            fails.push(format!(
+                "v{v} retract+restate: {:?}",
+                w.episodes.iter().map(|e| &e.value).collect::<Vec<_>>()
+            ));
+        }
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
