@@ -40,6 +40,9 @@ pub const FIDELITIES: [&str; 4] = ["DESIGN_DOC", "RAW_TRANSCRIPT", "STT_SUMMARY"
 pub const DOC_FLAGS: [&str; 4] = ["possible_hr", "sensitive", "draft", "generated"];
 static DATE_IN_NAME: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"(\d{4}-\d{2}-\d{2})", 0));
 static FRONT_LINE: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"([A-Za-z_]+):\s*(.*)", 0));
+/// WSC-6: any other `key: value` line (digits, `-` in the key) is an unknown key to report, not prose.
+static FRONT_OTHER_KEY: LazyLock<Regex> =
+    LazyLock::new(|| Regex::constant(r"\s*([A-Za-z_][A-Za-z0-9_-]*)\s*:.*", 0));
 static YMD: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"\d{4}-\d{2}-\d{2}", 0));
 pub const SHOW_HELD: &str = "show held";
 
@@ -103,28 +106,119 @@ pub fn sha_hex(s: &str, n: usize) -> String {
     hex_encode(&Sha256::digest(s.as_bytes()))[..n].to_string()
 }
 
-/// `parse_front_matter(text)` -> (meta, text without it).
+/// One front-matter line that was not read (WSC-6): its 1-based line number in the file (the opening `---` is line 1), the key it
+/// names (`None` when the line is not `key: value` at all) and the line as written.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FrontWarning {
+    pub line: usize,
+    pub key: Option<String>,
+    pub text: String,
+}
+
+impl FrontWarning {
+    /// The one-line warning: names the line number, the key and the line.
+    #[must_use]
+    pub fn message(&self) -> String {
+        match &self.key {
+            Some(k) => {
+                let hint = if FRONT_KEYS.contains(&k.to_lowercase().as_str()) {
+                    format!("keys are lower case: did you mean `{}`?", k.to_lowercase())
+                } else {
+                    format!("the keys are {}", FRONT_KEYS.join(", "))
+                };
+                format!(
+                    "front matter line {}: unknown key `{k}` ignored (`{}`); {hint}",
+                    self.line, self.text
+                )
+            }
+            None => format!(
+                "front matter line {}: `{}` is not `key: value`, so the block was not read and stays in the document text",
+                self.line, self.text
+            ),
+        }
+    }
+}
+
+/// What [`read_front_matter`] found: the map, the text without the block, and the lines it did not read.
+#[derive(Debug, Clone, Default)]
+pub struct FrontMatter {
+    pub meta: Map<String, Value>,
+    pub body: String,
+    pub warnings: Vec<FrontWarning>,
+}
+
+/// `parse_front_matter(text)` -> (meta, text without it); the warnings are dropped (see [`read_front_matter`]).
 #[must_use]
 pub fn parse_front_matter(text: &str) -> (Map<String, Value>, String) {
-    let Some(rest) = text.strip_prefix("---\n") else {
-        return (Map::new(), text.to_string());
+    let fm = read_front_matter(text);
+    (fm.meta, fm.body)
+}
+
+/// Read the front matter of `text` (docs/document-format.md section 1).
+///
+/// WSC-7: a leading UTF-8 BOM does not hide it; WSC-5: CRLF line ends are read as LF (the body after a block read this way is
+/// returned with LF line ends, as `documents.put` stores it anyway). WSC-6: a line naming a key other than the six (an upper-case
+/// `Date:` included) is skipped with a warning naming its line and key, and the rest of the block is still read. A line that is
+/// not `key: value` at all means the block is not front matter (a `---` rule over prose): the text is returned unchanged, with
+/// one warning when the block also held a known key (it was meant as front matter). A block with no known key at all (only
+/// unknown `Key: value` lines, say a pasted mail header between two rules) is not front matter either and is kept silently. A text
+/// without a block is returned as is.
+#[must_use]
+pub fn read_front_matter(text: &str) -> FrontMatter {
+    let unchanged = || FrontMatter {
+        meta: Map::new(),
+        body: text.to_string(),
+        warnings: Vec::new(),
+    };
+    let t = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let norm;
+    let t = if t.starts_with("---\r\n") {
+        norm = t.replace("\r\n", "\n");
+        norm.as_str()
+    } else {
+        t
+    };
+    let Some(rest) = t.strip_prefix("---\n") else {
+        return unchanged();
     };
     let Some(end) = rest.find("\n---\n") else {
-        return (Map::new(), text.to_string());
+        return unchanged();
     };
     let mut meta = Map::new();
-    for line in rest[..end].split('\n') {
+    let mut warnings = Vec::new();
+    let mut known = false;
+    let mut not_kv: Option<FrontWarning> = None;
+    for (i, line) in rest[..end].split('\n').enumerate() {
         if tks_pull::pystr::strip(line).is_empty() {
             continue;
         }
         let lc: Vec<char> = line.chars().collect();
         let Some(m) = FRONT_LINE.fullmatch(&lc) else {
-            return (Map::new(), text.to_string());
+            if let Some(o) = FRONT_OTHER_KEY.fullmatch(&lc) {
+                warnings.push(FrontWarning {
+                    line: i + 2,
+                    key: o.text(&lc, 1),
+                    text: line.to_string(),
+                });
+                continue;
+            }
+            not_kv.get_or_insert(FrontWarning {
+                line: i + 2,
+                key: None,
+                text: line.to_string(),
+            });
+            continue;
         };
         let k = m.text(&lc, 1).unwrap_or_default();
         if !FRONT_KEYS.contains(&k.as_str()) {
-            return (Map::new(), text.to_string());
+            warnings.push(FrontWarning {
+                line: i + 2,
+                key: Some(k),
+                text: line.to_string(),
+            });
+            continue;
         }
+        known = true;
         let v = m.text(&lc, 2).unwrap_or_default();
         let v = tks_pull::pystr::strip_chars(tks_pull::pystr::strip(&v), "'\"").to_string();
         if k == "flags" {
@@ -140,7 +234,22 @@ pub fn parse_front_matter(text: &str) -> (Map<String, Value>, String) {
             meta.insert(k, json!(v));
         }
     }
-    (meta, rest[end + 5..].to_string())
+    if let Some(w) = not_kv {
+        let mut out = unchanged();
+        if known {
+            out.warnings.push(w);
+        }
+        return out;
+    }
+    if !known && !warnings.is_empty() {
+        // only unknown keys (say a pasted `From:` / `Subject:` header between two rules): not front matter, the text is kept
+        return unchanged();
+    }
+    FrontMatter {
+        meta,
+        body: rest[end + 5..].to_string(),
+        warnings,
+    }
 }
 
 /// `YYYY-MM-DD` of a Unix time in UTC.
@@ -157,15 +266,16 @@ fn mtime_secs(p: &Path) -> i64 {
         .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0))
 }
 
-/// `doc_date(path, front, explicit)` -> (date, source).
+/// `doc_date(path, front, explicit)` -> (date, source): `--date` > front matter `date` > file name > mtime.
 pub fn doc_date(
     path: &Path,
     front: &Map<String, Value>,
     explicit: Option<&str>,
 ) -> Result<(String, &'static str), String> {
+    // WSC-11: one precedence for `add` and `ingest`, the argument first (before, ingest let the front matter win)
     for (src, val) in [
-        ("front_matter", front.get("date").map(py_str)),
         ("argument", explicit.map(str::to_string)),
+        ("front_matter", front.get("date").map(py_str)),
     ] {
         if let Some(v) = val.filter(|v| !v.is_empty()) {
             if !YMD.full(&v) {
@@ -430,7 +540,16 @@ impl<'a> Pipeline<'a> {
                 bump(&mut res, &["skipped", "not_text"], 1);
                 continue;
             };
-            let (front, text) = parse_front_matter(&raw);
+            // WSC-5/6/7: BOM and CRLF are read; each front-matter line that is not read is a warning naming its line and key
+            let fm = read_front_matter(&raw);
+            let front_warnings: Vec<String> = fm.warnings.iter().map(FrontWarning::message).collect();
+            for w in &front_warnings {
+                self.log.event(
+                    "warning",
+                    &[("what", json!(w)), ("file_index", res["files"].clone())],
+                );
+            }
+            let (front, text) = (fm.meta, fm.body);
             // SEC-2: each known secret shape (and a meeting-bridge credential) becomes `[REDACTED]` before the text is sent
             let (text, hidden) = tks_pull::redact::redact_for_store(&text, &self.secret_rules);
             if hidden > 0 {
@@ -575,6 +694,9 @@ impl<'a> Pipeline<'a> {
                 a.push(json!(did));
             }
             let mut item = json!({"doc_id": did, "created": new, "date": d, "date_source": src, "flags": fl.iter().collect::<Vec<_>>()});
+            if !front_warnings.is_empty() {
+                item["warnings"] = json!(front_warnings);
+            }
             if revised {
                 item["revision"] = rd.get("revision").cloned().unwrap_or(Value::Null);
                 item["chunks"] = rd.get("chunks").cloned().unwrap_or(Value::Null);

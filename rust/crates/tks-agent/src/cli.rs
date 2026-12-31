@@ -624,6 +624,10 @@ fn with_client(
                     config_dir: secrets_dir.clone(),
                 },
             )?;
+            // WSC-6: one stderr line per front-matter line that was not read (also under `warnings` in the result)
+            for w in res["warnings"].as_array().into_iter().flatten() {
+                eprintln!("warning: {}", py_str(w));
+            }
             let hint = hint_sp.trim_end().to_string();
             say(
                 out,

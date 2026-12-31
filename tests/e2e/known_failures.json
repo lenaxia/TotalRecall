@@ -40,16 +40,6 @@
       "defect": "D42 (proposed)",
       "what": "SHOULD: a second finish on the same day repeats the digest instead of saying nothing changed since the earlier one",
       "suspect": "rust/crates/tks-agent/src/digest.rs (same-day digest)"
-    },
-    "E-FM-1": {
-      "defect": "D20",
-      "what": "SHOULD: a CRLF + BOM front matter (offsite-notes.md via tks agent add) is not read: no title, no draft flag, the --- lines stay in the text (WSC-5/7)",
-      "suspect": "rust/crates/tks-agent/src/pipeline.rs parse_front_matter"
-    },
-    "E-FM-3": {
-      "defect": "D20",
-      "what": "SHOULD: an unknown front-matter key (vendor-notes.md, `owner: rowan`) silently turns the block into text, with no warning naming the line (WSC-6)",
-      "suspect": "rust/crates/tks-agent/src/pipeline.rs parse_front_matter"
     }
   }
 }

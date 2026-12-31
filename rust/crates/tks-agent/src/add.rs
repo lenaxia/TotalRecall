@@ -11,7 +11,8 @@ use tks_pull::pystr;
 
 use crate::client::{L1, detail};
 use crate::pipeline::{
-    DOC_FLAGS, MAX_DOC_BYTES, PResult, PipeError, dumps_sorted, parse_front_matter, sha_hex, utc_day,
+    DOC_FLAGS, FrontWarning, MAX_DOC_BYTES, PResult, PipeError, dumps_sorted, read_front_matter, sha_hex,
+    utc_day,
 };
 use crate::transports::ConfigError;
 
@@ -389,7 +390,11 @@ pub fn add(client: &L1, a: &AddArgs) -> PResult<Value> {
         path = Some(p);
         t
     };
-    let (front, text) = parse_front_matter(&raw);
+    // WSC-5/6/7: a BOM or CRLF does not hide the front matter; a line it does not read is reported (`warnings`), never dropped
+    // silently
+    let fm = read_front_matter(&raw);
+    let front_warnings: Vec<String> = fm.warnings.iter().map(FrontWarning::message).collect();
+    let (front, text) = (fm.meta, fm.body);
     // SEC-1 / SEC-2: meeting-bridge credentials and known secret shapes never reach the workspace: each value becomes `[REDACTED]`
     // here (so the title, the key and the idempotency key never see it) and again in Level 1 `documents.put`
     let rules = tks_pull::redact::SecretRules::for_config_dir(a.config_dir.as_deref());
@@ -539,6 +544,9 @@ pub fn add(client: &L1, a: &AddArgs) -> PResult<Value> {
     if hidden > 0 {
         // SEC-2: how many values became `[REDACTED]` (the count only, never a value)
         res["secrets_redacted"] = json!(hidden);
+    }
+    if !front_warnings.is_empty() {
+        res["warnings"] = json!(front_warnings);
     }
     Ok(res)
 }
