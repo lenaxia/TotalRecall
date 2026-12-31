@@ -66,7 +66,9 @@ struct Mcp {
 impl Mcp {
     fn start(ws: &Path) -> Self {
         let mut child = tks()
-            .args(["mcp", "--workspace", ws.to_str().unwrap()])
+            // read-only: the CLI writes (`commitments fix apply`, ...) while this session lives, and a writable session would
+            // hold the workspace lock (lock-fix) and refuse them with WORKSPACE_LOCKED
+            .args(["mcp", "--workspace", ws.to_str().unwrap(), "--read-only"])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())

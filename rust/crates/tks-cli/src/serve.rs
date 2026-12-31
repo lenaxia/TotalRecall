@@ -20,6 +20,56 @@ pub const SERVE_USAGE: &str = "usage: tks serve --workspace DIR [--bind ADDR:POR
 pub const WORKSPACE_VALUED: &[&str] = &["workspace", "passes-config", "clock-file"];
 pub const WORKSPACE_SWITCHES: &[&str] = &["read-only", "no-require-keys"];
 
+/// The single-writer lock (`<out_dir>/.workspace.lock`, [`tks_workspace::Workspace::lock`]) a WRITABLE `tks serve` / `tks mcp` holds
+/// for its whole life, so a second writer on the same workspace is refused at start (lock-fix) instead of both accepting writes. Not
+/// waited for: the second process exits at once with a one-line `WORKSPACE_LOCKED: <lock path> ...` message. `--read-only` (or a
+/// manifest with `read_only: true`) takes no lock and may run beside a writer. The CLI maintenance commands take the same lock with
+/// their own wait (60 / 120 s), so while a writable server runs they fail with `WORKSPACE_LOCKED` instead of writing beside it.
+pub fn writer_lock(
+    root: &str,
+    read_only: bool,
+    kind: &str,
+) -> Result<Option<tks_workspace::LockGuard>, String> {
+    if read_only {
+        return Ok(None);
+    }
+    let ws = tks_workspace::Workspace::open(Path::new(root), false, None)
+        .map_err(|e| format!("cannot open the workspace {root}: {e}"))?;
+    if ws.read_only {
+        return Ok(None);
+    }
+    match ws.lock(0.0, 0.05) {
+        Ok(mut g) => {
+            // who holds it, for the refusal of the next writer and for `tks agent` / `tks daily` in process
+            g.record_holder(&serde_json::json!({"pid": std::process::id(), "kind": kind}));
+            Ok(Some(g))
+        }
+        Err(e) if e.code == tks_core::ErrorCode::WorkspaceLocked => {
+            Err(locked_message(&ws.lock_path(), ws.lock_holder().as_ref()))
+        }
+        Err(e) => Err(format!("cannot lock the workspace {root}: {e}")),
+    }
+}
+
+/// The one line a refused second writer prints (after `error: `).
+#[must_use]
+pub fn locked_message(lock: &Path, holder: Option<&Value>) -> String {
+    let who = holder.map_or_else(
+        || "another writer (a writable `tks serve` or `tks mcp`, or a maintenance command)".to_string(),
+        |h| {
+            format!(
+                "a writable `{}` (pid {})",
+                h.get("kind").and_then(Value::as_str).unwrap_or("tks"),
+                h.get("pid").and_then(Value::as_u64).unwrap_or(0)
+            )
+        },
+    );
+    format!(
+        "WORKSPACE_LOCKED: {} is held by {who}; stop it, or start this one with --read-only",
+        lock.display()
+    )
+}
+
 /// Open the workspace named by `--workspace` the way the flags say.
 pub fn open_workspace(f: &Flags, no_keys: bool) -> Result<Tks, String> {
     let root = f.value("workspace").ok_or("--workspace DIR is required")?;
@@ -201,6 +251,8 @@ fn run(args: &[String]) -> Result<(), String> {
         }
     }
     let options = open_options(&f)?;
+    // lock-fix: held until this function returns (after the server stopped and the owner closed the workspace)
+    let _writer = writer_lock(&workspace, options.read_only, "tks serve")?;
     let root = PathBuf::from(&workspace);
     let owner = Arc::new(
         Owner::spawn(move || Tks::open(&root, &options), call_timeout)
@@ -241,6 +293,10 @@ fn write_discovery(f: &Flags, url: &str, loopback: bool, token: bool) -> Option<
     let root = PathBuf::from(f.value("workspace")?);
     let ws = tks_workspace::Workspace::open(&root, true, None).ok()?;
     let path = ws.out_dir.join(DISCOVERY_FILE);
+    // a read-only server beside a live writer leaves the writer's file alone (the CLI keeps finding the writer)
+    if f.switch("read-only") && live_discovery(&path) {
+        return None;
+    }
     let mut body = serde_json::Map::new();
     body.insert("url".into(), Value::from(url));
     body.insert("pid".into(), Value::from(std::process::id()));
@@ -272,6 +328,17 @@ fn write_discovery(f: &Flags, url: &str, loopback: bool, token: bool) -> Option<
         .ok()?;
     std::fs::rename(&tmp, &path).ok()?;
     Some(path)
+}
+
+/// Does `path` name a server process that is still running (not this one)?
+fn live_discovery(path: &Path) -> bool {
+    std::fs::read_to_string(path)
+        .ok()
+        .and_then(|t| tks_core::json::parse_str(&t).ok())
+        .and_then(|v| v.get("pid").and_then(Value::as_u64))
+        .is_some_and(|pid| {
+            pid != u64::from(std::process::id()) && Path::new(&format!("/proc/{pid}")).exists()
+        })
 }
 
 /// Remove the discovery file when it is still this process's.

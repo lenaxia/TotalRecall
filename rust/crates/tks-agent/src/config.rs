@@ -222,6 +222,7 @@ impl AgentConfig {
         let ws = self.workspace.as_ref().ok_or_else(|| {
             ConfigError("no workspace: set `workspace = \"...\"` in the config or pass --workspace".into())
         })?;
+        refuse_beside_a_server(ws)?;
         let mut opts = tks_sdk::OpenOptions::default();
         if let Some(cf) = &self.clock_file {
             let c = tks_sdk::FileClock::open(cf.clone()).map_err(ConfigError)?;
@@ -438,4 +439,25 @@ pub fn load_config(
         return Err(ConfigError("drain.workers must be >= 1".into()));
     }
     Ok(cfg)
+}
+
+/// lock-fix: an in-process client does not hold the workspace lock for its life (its own post-passes, `redo` and the commitment
+/// fixes take `ws.lock` per step from this same process, and `tks daily` runs several `tks agent` processes one after another and
+/// beside each other, so a lifetime lock would refuse them or itself), but it refuses to write beside a live writable `tks serve` /
+/// `tks mcp` (the holder recorded in `out/.workspace.lock`): `WORKSPACE_LOCKED`, naming the server, so the config is switched to
+/// `[client] mode = "http"` instead of two processes writing one database.
+fn refuse_beside_a_server(ws: &Path) -> Result<(), ConfigError> {
+    let Ok(w) = tks_workspace::Workspace::open(ws, true, None) else {
+        return Ok(()); // the open below reports it
+    };
+    let Some(h) = w.lock_holder() else {
+        return Ok(());
+    };
+    Err(ConfigError(format!(
+        "WORKSPACE_LOCKED: {} is held by a writable `{}` (pid {}): talk to it with [client] mode = \"http\" (its URL is in {}), or stop it",
+        w.lock_path().display(),
+        h.get("kind").and_then(Value::as_str).unwrap_or("tks"),
+        h.get("pid").and_then(Value::as_u64).unwrap_or(0),
+        w.out_dir.join(".tks-server.json").display()
+    )))
 }

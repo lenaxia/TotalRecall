@@ -178,8 +178,21 @@ default 7, ...), `poc` (corpus and out directories). Environment read by the com
   returns document text unless the operation does (`documents.get` with `include_text`).
 * **Blocked flags.** A document carrying a flag the owner names in `privacy.blocked_flags` / `safety.blocked_flags` is withheld from outside lookups and non-local model transports
   by Level 2; Level 1 never sends text anywhere itself (it has no network or model code). The `possible_hr` flag is accepted on input and dropped.
-* **Safe writes.** Writing calls carry idempotency keys (replay = no second effect, same key with another request = `IDEMPOTENCY_MISMATCH`); one process owns a workspace (an advisory lock; a second
-  writer is `WORKSPACE_LOCKED`); every public mutating operation is one transaction.
+* **Safe writes.** Writing calls carry idempotency keys (replay = no second effect, same key with another request = `IDEMPOTENCY_MISMATCH`); every public mutating operation is one transaction.
+* **One writer per workspace.** A writable `tks serve` and a writable `tks mcp` take the exclusive advisory lock `<out_dir>/.workspace.lock` (`flock`) at start and hold it until they exit
+  (SIGTERM / SIGINT, or end of stdin for MCP); the file then names the holder (`{"pid", "kind"}`). A second writable `tks serve` / `tks mcp` on the same workspace does not wait: it exits 2
+  at once with one line, ``error: WORKSPACE_LOCKED: <lock path> is held by a writable `tks serve` (pid N); ...``. `--read-only` (or `read_only: true` in `workspace.json`) takes no lock, so
+  read-only servers and MCP sessions run beside the writer (they open the database read-only and see its committed writes). The lock is advisory and per open file description, released
+  by the kernel when the process dies (a SIGKILLed server leaves no stale lock; its leftover holder record is ignored and cleared by the next holder).
+  * The **CLI maintenance commands** that write (`merge`, `split`, `alias_guard`, `rebind-facts`, `staged`, `precheck` apply / undo, `commitments fix` apply / undo, `commitments prune`,
+    `passes links`, `tks backup`, ...) take the same lock with their existing wait (60 or 120 s; `tks backup --lock-timeout`, default 30 s) and work as before while no server runs.
+    While a writable server holds the lock they wait that long and then fail with `WORKSPACE_LOCKED` without touching the workspace; stop the server first (or write through it).
+  * **`tks agent` with an in-process client** (`[client] mode = "inprocess"`, the default) does not hold the lock for its life: its own post-passes, `redo` and commitment fixes take
+    it per step from the same process, and `tks daily` starts several `tks agent` processes one after another, so a lifetime lock would refuse the daily run's own steps. Instead it
+    refuses at start, with `WORKSPACE_LOCKED` naming the server's pid, when a live writable `tks serve` / `tks mcp` holds the lock: use `[client] mode = "http"` (or `--url`) to talk to
+    that server. **`tks daily begin`** refuses the same way (`{"locked": true, ...}`, exit 3) instead of its backup and fixes timing out later; the run's own lock is
+    `out/.daily.lock` (one run at a time) and its steps take `.workspace.lock` one at a time, so a daily run never waits for itself. The http client and `tks daily`'s
+    recall check (`tks mcp --read-only`) are not refused.
 * **Resource limits** above; a slow client is cut off after the read timeout; at most `--max-connections` connections.
 
 ### Development guide
