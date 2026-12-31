@@ -1,6 +1,7 @@
 {
   "flags": [
-    "\"draft\""
+    "draft",
+    "sensitive"
   ],
   "external_key": "notes/2030/ivo.md"
 }

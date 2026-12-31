@@ -48,6 +48,8 @@ mod class_drain_hint;
 #[cfg(test)]
 mod class_front_matter;
 #[cfg(test)]
+mod class_front_matter_forms;
+#[cfg(test)]
 mod class_kind_alias;
 #[cfg(test)]
 mod class_lease_docs;

@@ -21,7 +21,8 @@ use crate::runlog::ProgressLog;
 use crate::transports::{ConfigError, ModelTransport};
 
 pub const MAX_DOC_BYTES: u64 = 1024 * 1024;
-const TEXT_SUFFIXES: [&str; 12] = [
+/// WSC-2: the suffixes a directory walk keeps (`""` = no suffix), each once.
+const TEXT_SUFFIXES: [&str; 11] = [
     ".md",
     ".txt",
     ".text",
@@ -33,7 +34,6 @@ const TEXT_SUFFIXES: [&str; 12] = [
     ".htm",
     ".json",
     "",
-    "",
 ];
 const FRONT_KEYS: [&str; 6] = ["date", "fidelity", "title", "flags", "external_key", "kind"];
 pub const FIDELITIES: [&str; 4] = ["DESIGN_DOC", "RAW_TRANSCRIPT", "STT_SUMMARY", "DERIVED"];
@@ -43,6 +43,8 @@ static FRONT_LINE: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"([A-Za-z
 /// WSC-6: any other `key: value` line (digits, `-` in the key) is an unknown key to report, not prose.
 static FRONT_OTHER_KEY: LazyLock<Regex> =
     LazyLock::new(|| Regex::constant(r"\s*([A-Za-z_][A-Za-z0-9_-]*)\s*:.*", 0));
+/// WSC-10: one item of a YAML block list under `flags:`.
+static FLAG_ITEM: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"\s*-\s+(.*)", 0));
 static YMD: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"\d{4}-\d{2}-\d{2}", 0));
 pub const SHOW_HELD: &str = "show held";
 
@@ -156,8 +158,11 @@ pub fn parse_front_matter(text: &str) -> (Map<String, Value>, String) {
 
 /// Read the front matter of `text` (docs/document-format.md section 1).
 ///
-/// WSC-7: a leading UTF-8 BOM does not hide it; WSC-5: CRLF line ends are read as LF (the body after a block read this way is
-/// returned with LF line ends, as `documents.put` stores it anyway). WSC-6: a line naming a key other than the six (an upper-case
+/// WSC-7: a leading UTF-8 BOM does not hide it; WSC-5: CRLF and lone CR line ends are read as LF (the body after a block read
+/// this way is returned with LF line ends, as `documents.put` stores it anyway). WSC-4: an empty block (`---` on the line after
+/// the opening one) is front matter; WSC-8: so is a block whose closing `---` ends the text without a newline. WSC-9: a value in
+/// one matching pair of quotes loses that pair only ([`unquote`]); WSC-10: so does each item of `flags`, written inline or as a
+/// YAML block list. WSC-6: a line naming a key other than the six (an upper-case
 /// `Date:` included) is skipped with a warning naming its line and key, and the rest of the block is still read. A line that is
 /// not `key: value` at all means the block is not front matter (a `---` rule over prose): the text is returned unchanged, with
 /// one warning when the block also held a known key (it was meant as front matter). A block with no known key at all (only
@@ -171,28 +176,47 @@ pub fn read_front_matter(text: &str) -> FrontMatter {
         warnings: Vec::new(),
     };
     let t = text.strip_prefix('\u{feff}').unwrap_or(text);
-    let norm;
-    let t = if t.starts_with("---\r\n") {
-        norm = t.replace("\r\n", "\n");
-        norm.as_str()
-    } else {
-        t
-    };
-    let Some(rest) = t.strip_prefix("---\n") else {
+    // WSC-5: a block opened by `---` and any line end (LF, CRLF or a lone CR) is read with every line end as LF; the body is
+    // returned that way too (`documents.put` stores it so anyway)
+    if !(t.starts_with("---\n") || t.starts_with("---\r")) {
         return unchanged();
-    };
-    let Some(end) = rest.find("\n---\n") else {
+    }
+    let norm = t.replace("\r\n", "\n").replace('\r', "\n");
+    let rest = &norm[4..];
+    // WSC-4: an empty block `---` right after the opening line; WSC-8: a closing `---` at the very end of the text
+    let (block, body) = if let Some(b) = rest.strip_prefix("---\n") {
+        ("", b)
+    } else if rest == "---" {
+        ("", "")
+    } else if let Some(end) = rest.find("\n---\n") {
+        (&rest[..end], &rest[end + 5..])
+    } else if let Some(b) = rest.strip_suffix("\n---") {
+        (b, "")
+    } else {
         return unchanged();
     };
     let mut meta = Map::new();
     let mut warnings = Vec::new();
     let mut known = false;
     let mut not_kv: Option<FrontWarning> = None;
-    for (i, line) in rest[..end].split('\n').enumerate() {
+    // WSC-10: `flags:` with no value may be followed by a YAML block list (`  - draft`)
+    let mut in_flags_list = false;
+    for (i, line) in block.split('\n').enumerate() {
         if tks_pull::pystr::strip(line).is_empty() {
             continue;
         }
         let lc: Vec<char> = line.chars().collect();
+        if in_flags_list && let Some(item) = FLAG_ITEM.fullmatch(&lc) {
+            let item = item.text(&lc, 1).unwrap_or_default();
+            let item = unquote(tks_pull::pystr::strip(&item));
+            if !item.is_empty()
+                && let Some(Value::Array(a)) = meta.get_mut("flags")
+            {
+                a.push(json!(item));
+            }
+            continue;
+        }
+        in_flags_list = false;
         let Some(m) = FRONT_LINE.fullmatch(&lc) else {
             if let Some(o) = FRONT_OTHER_KEY.fullmatch(&lc) {
                 warnings.push(FrontWarning {
@@ -220,18 +244,16 @@ pub fn read_front_matter(text: &str) -> FrontMatter {
         }
         known = true;
         let v = m.text(&lc, 2).unwrap_or_default();
-        let v = tks_pull::pystr::strip_chars(tks_pull::pystr::strip(&v), "'\"").to_string();
+        let v = tks_pull::pystr::strip(&v);
         if k == "flags" {
-            let inner = tks_pull::pystr::strip_chars(&v, "[]");
-            let fl: Vec<Value> = inner
-                .split(',')
-                .map(tks_pull::pystr::strip)
-                .filter(|x| !x.is_empty())
-                .map(|x| json!(x))
-                .collect();
-            meta.insert(k, Value::Array(fl));
+            in_flags_list = v.is_empty();
+            meta.insert(
+                k,
+                Value::Array(flag_items(v).into_iter().map(Value::String).collect()),
+            );
         } else {
-            meta.insert(k, json!(v));
+            // WSC-9: one matching pair of quotes is removed, not every quote at either end
+            meta.insert(k, json!(unquote(v)));
         }
     }
     if let Some(w) = not_kv {
@@ -247,9 +269,55 @@ pub fn read_front_matter(text: &str) -> FrontMatter {
     }
     FrontMatter {
         meta,
-        body: rest[end + 5..].to_string(),
+        body: body.to_string(),
         warnings,
     }
+}
+
+/// WSC-9: a value written in one matching pair of quotes loses that pair (YAML: `''` inside single quotes is one `'`, `\"` and
+/// `\\` inside double quotes are `"` and `\`); any other value is kept as written (`'Q3' plan`, `Plan "B"`, a lone `"`).
+#[must_use]
+pub fn unquote(v: &str) -> String {
+    let mut cs = v.chars();
+    match (cs.next(), cs.next_back()) {
+        (Some('\''), Some('\'')) => cs.as_str().replace("''", "'"),
+        (Some('"'), Some('"')) => {
+            let mut out = String::new();
+            let mut it = cs.as_str().chars();
+            while let Some(c) = it.next() {
+                match (c, it.clone().next()) {
+                    ('\\', Some(n @ ('"' | '\\'))) => {
+                        out.push(n);
+                        it.next();
+                    }
+                    _ => out.push(c),
+                }
+            }
+            out
+        }
+        _ => v.to_string(),
+    }
+}
+
+/// WSC-10: the items of a `flags:` value: `a, b`, `[a, b]`, `["a", 'b']` or one quoted list `"a, b"`; each item stripped and
+/// unquoted, empty items dropped.
+fn flag_items(v: &str) -> Vec<String> {
+    let inner = v
+        .strip_prefix('[')
+        .and_then(|x| x.strip_suffix(']'))
+        .map_or(v, tks_pull::pystr::strip);
+    let whole = unquote(inner);
+    let q = inner.chars().next();
+    let inner = if whole != inner && q.is_some_and(|q| !whole.contains(q)) {
+        whole
+    } else {
+        inner.to_string()
+    };
+    inner
+        .split(',')
+        .map(|x| unquote(tks_pull::pystr::strip(x)))
+        .filter(|x| !x.is_empty())
+        .collect()
 }
 
 /// `YYYY-MM-DD` of a Unix time in UTC.

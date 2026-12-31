@@ -15,39 +15,55 @@ Code: `rust/crates/tks-agent/src/pipeline.rs` (`parse_front_matter`, `doc_date`,
 
 ```
 document      = [ front-matter ] body
-front-matter  = [ BOM ] "---" NL { fm-line NL } "---" NL  ; NL = LF or CRLF; the first NL "---" NL after the opening line closes it
-fm-line       = blank | key ":" ws* value
+front-matter  = [ BOM ] "---" NL { fm-line NL } "---" ( NL | end of text )  ; NL = LF, CRLF or CR; the first "---" line after
+                                                           ; the opening one closes it (the very next line: an empty block)
+fm-line       = blank | key ":" ws* value | flag-item
 key           = "date" | "fidelity" | "title" | "flags" | "external_key" | "kind"   ; exact, lower case
-value         = { any character except LF }                ; stripped, then leading/trailing ' and " removed
-flags-value   = [ "[" ] item { "," item } [ "]" ]          ; outer [ ] removed, split on ",", items stripped, empty dropped
+value         = { any character except LF }                ; stripped, then one matching pair of ' or " removed (rule 6)
+flags-value   = [ "[" ] item { "," item } [ "]" ]          ; one outer [ ] removed, split on ",", items stripped and unquoted,
+                                                           ; empty dropped; a whole list in one pair of quotes is unquoted first
+flag-item     = ws* "-" ws+ item                           ; a YAML block list, only on the lines right after an empty "flags:"
 blank         = { whitespace }                             ; skipped
 body          = [ header-block ] rest
 header-block  = header-line { LF header-line }             ; at most 40 lines; ends at the first line that is not a header-line
 header-line   = ws* hkey ":" [ SP | TAB ]* hvalue ws*
-hkey          = letter { letter | digit | "_" | "-" }      ; 1 to 31 characters, ASCII; casefolded
+hkey          = letter { letter | digit | "_" | "-" } { SP ( letter | digit | "_" | "-" ) { letter | digit | "_" | "-" } }  ; 1 to 31 characters, ASCII; casefolded
 hvalue        = { any character except LF }                ; stripped
 ```
 
 Rules the grammar alone does not say:
 
-1. **Front matter.** It is recognised when the text begins with `---\n` (after an optional BOM and with CRLF read as LF, rules 2
-   and 4) and a later `\n---\n` exists. Every non-blank line inside is `key: value` with one of the six keys (key `[A-Za-z_]+`,
+1. **Front matter.** It is recognised when the text begins with `---\n` (after an optional BOM and with CRLF or CR read as LF,
+   rules 2 and 4) and a later `---` line closes it (rule 3). Every non-blank line inside is `key: value` with one of the six keys (key `[A-Za-z_]+`,
    matched case-sensitively). WSC-6: a `key: value` line naming any other key (`owner: rowan`, an upper-case `Date:`) is skipped
    with one warning naming its line number in the file (the opening `---` is line 1) and the line, and the rest of the block is
    still read: `tks agent add` prints `warning: front matter line N: unknown key ...` on stderr and lists it under `warnings` in
    its JSON result; `tks agent ingest` logs a `warning` event and lists it under the item's `warnings`. A block that holds no
    known key at all (prose between two rules, a pasted mail header) is not front matter and stays in the body silently; a block
    with a known key and a line that is not `key: value` also stays in the body, with one warning naming that line.
-2. **Line ends.** WSC-5: when the first line is `---\r\n`, the whole text is read with CRLF as LF, so a CRLF front matter is
-   read like an LF one and the body is returned with LF line ends. The header block reads CRLF as LF. `documents.put` stores the
-   text with every CRLF and lone CR turned into LF.
-3. **Empty block.** `---\n---\n` is not an empty front matter: the closing delimiter must follow a newline, so the parser looks for
-   the next `\n---\n` in the body. Write `---\n\n---\n` for an empty block, or none at all. A closing `---` at the very end of the
-   file with no newline after it is not found either.
+2. **Line ends.** WSC-5: when the first line is `---` followed by any line end (LF, CRLF or a lone CR), the whole text is read
+   with every CRLF and lone CR as LF, so a CRLF or CR front matter (or an LF opening line over CRLF lines) is read like an LF one
+   and the body is returned with LF line ends. The header block reads CRLF as LF. `documents.put` stores the text with every CRLF
+   and lone CR turned into LF.
+3. **Closing line.** The block ends at the first line after the opening one that is exactly `---`. WSC-4: `---\n---\n` is an
+   empty front matter (no key; the body starts after it, a later `---` rule in the body stays there). WSC-8: a closing `---` at
+   the very end of the text, with no line end after it, closes the block too (the body is then empty).
 4. **Byte order mark.** WSC-7: one leading UTF-8 BOM is dropped before the front matter is looked for.
 5. **Repeated key.** The last occurrence wins. In the header block the FIRST occurrence wins.
-6. **Quotes.** `title: "Plan"` gives `Plan`. Any run of `'` and `"` at either end is removed, so `title: 'Q3' plan` gives
-   `Q3' plan`. Quotes inside a flags list are kept: `flags: ["draft"]` gives the flag `"draft"`, which every consumer refuses.
+6. **Quotes.** WSC-9: a value written in one matching pair of quotes loses that pair, YAML style: `title: "Plan"` and
+   `title: 'Plan'` give `Plan`; inside single quotes `''` is one `'` (`'Orla''s plan'`), inside double quotes `\"` is `"` and `\\`
+   is `\`. Any other value is kept as written: `title: 'Q3' plan` gives `'Q3' plan`, `Plan "B"` stays, a lone `"` stays.
+   WSC-10: each flags item is unquoted the same way, inline (`flags: ["draft", 'sensitive']`, `flags: "draft, sensitive"`) or
+   as a YAML block list after an empty `flags:` line:
+
+   ```
+   ---
+   title: Depot move
+   flags:
+     - draft
+     - 'sensitive'
+   ---
+   ```
 7. **The header block ends at the first blank line** (a blank line is not a header line). Its lines stay in the document text;
    they are chunked and read like the rest.
 
@@ -73,7 +89,9 @@ The cutover moves to Thursday.
 ### What make-doc writes
 
 `front_matter()`: `---`, `external_key`, `date`, `fidelity`, then `flags: a, b` when there are flags (sorted, possible_hr removed),
-then `title: <subject on one line>` when the subject is non-empty, then `---`. It never writes `kind` and never quotes a value.
+then `title: <subject on one line>` when the subject is non-empty, then `---`. It never writes `kind`. WSC-9: an `external_key`
+or `title` that starts or ends with `'` or `"` is written in single quotes with each `'` doubled (`make_doc::fm_value`), so rule 6
+reads back exactly the value; every other value is written as is.
 `header_lines()`: `Source:`, `Id:`, `Subject:`, `From:` (`unknown` when empty; a ticket adds ` (requester: R)`), `Date:`
 (a calendar day, else the pull is refused), then for tickets `Assignee:` / `Requester:` and for slack `Channel:` / `Url:` when
 they have a value, then one blank line. Schema of the parsed front matter: `doc/front_matter_written`.

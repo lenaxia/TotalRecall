@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tks.invalid/v1/doc/front_matter.schema.json",
   "title": "Front matter (parsed)",
-  "description": "The map `parse_front_matter` / `read_front_matter` returns for a document that starts with `---\\n` (after an optional UTF-8 BOM, CRLF read as LF: WSC-5/7) and has a later `\\n---\\n`. Only the six FRONT_KEYS are kept: a `key: value` line naming any other key (or an upper-case key) is skipped with a warning naming its line (WSC-6), so an extra key is invalid here. A line that is not `key: value`, or a block with no known key, makes the parser ignore the WHOLE block (empty map, the block stays in the body). Every value is a string except `flags`, a list split on commas. A repeated key keeps its last value. Consumers check the values further: see front_matter_written and document_args.",
-  "x-source": "rust/crates/tks-agent/src/pipeline.rs:167",
+  "description": "The map `parse_front_matter` / `read_front_matter` returns for a document that starts with `---` and a line end (after an optional UTF-8 BOM; CRLF and lone CR read as LF: WSC-5/7) and has a later line that is exactly `---` (the very next line: an empty block, WSC-4; the last line of the text without a line end: WSC-8). Only the six FRONT_KEYS are kept: a `key: value` line naming any other key (or an upper-case key) is skipped with a warning naming its line (WSC-6), so an extra key is invalid here. A line that is not `key: value` (nor an item of a `flags:` block list), or a block with no known key, makes the parser ignore the WHOLE block (empty map, the block stays in the body). Every value is a string except `flags`, a list. A value in one matching pair of quotes loses that pair (YAML: `''` in single quotes is `'`, `\\\"` and `\\\\\\\\` in double quotes are `\"` and `\\\\`); any other value is kept as written (WSC-9). A repeated key keeps its last value. Consumers check the values further: see front_matter_written and document_args.",
+  "x-source": "rust/crates/tks-agent/src/pipeline.rs:172",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -41,8 +41,35 @@
         "minLength": 1,
         "pattern": "^[^,\\n]*$"
       },
-      "description": "`flags: a, b` or `flags: [a, b]`: outer `[]` stripped, split on `,`, each part stripped, empty parts dropped. Quotes inside the list are kept (`[\"draft\"]` gives `\"draft\"`, which no consumer accepts).",
-      "x-source": "rust/crates/tks-agent/src/pipeline.rs:224"
+      "description": "`flags: a, b`, `flags: [a, b]`, `flags: [\"a\", 'b']`, `flags: \"a, b\"` or a YAML block list (`  - a` lines right after an empty `flags:`): one outer `[]` removed, a list in one pair of quotes unquoted, split on `,`, each part stripped and unquoted (WSC-10), empty parts dropped.",
+      "x-source": "rust/crates/tks-agent/src/pipeline.rs:304"
     }
-  }
+  },
+  "examples": [
+    {
+      "title": "Harbor review",
+      "date": "2030-05-14",
+      "flags": [
+        "draft",
+        "sensitive"
+      ]
+    },
+    {
+      "title": "Orla's plan",
+      "flags": [
+        "draft"
+      ]
+    },
+    {
+      "title": "'Q3' plan",
+      "external_key": "notes/2031/q3.md"
+    },
+    {}
+  ],
+  "x-examples-source": [
+    "---\\r\\ntitle: Harbor review\\r\\ndate: 2030-05-14\\r\\nflags: [\"draft\", 'sensitive']\\r\\n---\\r\\n",
+    "---\\ntitle: 'Orla''s plan'\\nflags:\\n  - draft\\n---\\n",
+    "---\\ntitle: 'Q3' plan\\nexternal_key: \"notes/2031/q3.md\"\\n---",
+    "---\\n---\\n"
+  ]
 }

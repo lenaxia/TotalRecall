@@ -716,7 +716,7 @@ pub fn front_matter(front: &Value) -> String {
     let g = |k: &str| str_or_empty(front.get(k));
     let mut lines = vec![
         "---".to_string(),
-        format!("external_key: {}", g("external_key")),
+        format!("external_key: {}", fm_value(&g("external_key"))),
         format!("date: {}", g("date")),
         format!("fidelity: {}", g("fidelity")),
     ];
@@ -732,10 +732,21 @@ pub fn front_matter(front: &Value) -> String {
     }
     let t = g("title");
     if !t.is_empty() {
-        lines.push(format!("title: {t}"));
+        lines.push(format!("title: {}", fm_value(&t)));
     }
     lines.push("---".into());
     lines.join("\n") + "\n"
+}
+
+/// WSC-9: a front-matter value that starts or ends with a quote character is written in single quotes (a `'` inside doubled),
+/// so the reader, which removes one matching pair of quotes, gives back exactly the value; any other value is written as is.
+#[must_use]
+pub fn fm_value(v: &str) -> String {
+    if v.starts_with(['\'', '"']) || v.ends_with(['\'', '"']) {
+        format!("'{}'", v.replace('\'', "''"))
+    } else {
+        v.to_string()
+    }
 }
 
 // ------------------------------------------------------------------------------------------------ files

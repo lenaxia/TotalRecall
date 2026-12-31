@@ -191,3 +191,13 @@ A few rules shape the public interfaces and are worth knowing before changing th
   after such a crash and the replay sees the same events before and after the append that moves the fragment; a bad line before
   the last newline still fails a strict read. Class test `class_append_after_a_torn_tail_keeps_every_committed_line` (tks-registry, tks-pull,
   tks-anchors, tks-cli); TLA+ `Registry` `m_torntail` (`RepairTornTail`, `CommittedLinesKept`); e2e `e2e_registry_torn_tail`.
+- **Front matter is read the same whatever its line ends and quoting.** After 146111ec (BOM, CRLF, an unknown key reported) the
+  reader still missed an empty block (`---` on the line after the opening one: it then took body lines up to the next rule as
+  keys), a closing `---` at the very end of the text, and a block written with lone CR line ends; it removed every quote at either
+  end of a value and kept the quotes of list items. Now (`read_front_matter`): a text opened by `---` and any line end is read with
+  every CRLF and lone CR as LF; the block ends at the first line that is exactly `---`, the very next one (an empty block) or the
+  last line without a line end included; a value in one matching pair of quotes loses that pair, YAML style (`''` in single quotes,
+  `\"` and `\\` in double quotes; `unquote`), any other value is kept as written; each flags item is unquoted the same way, inline
+  or as a YAML block list after an empty `flags:`. make-doc writes an `external_key` or `title` that starts or ends with a quote in
+  single quotes (`fm_value`), so every value round-trips. The duplicate `""` of `TEXT_SUFFIXES` goes (D20, WSC-2/4/5/8/9/10). Class
+  test `class_front_matter_reads_every_line_ending_and_quote_form`; e2e `e2e_front_matter_paths_agree` (E-FM-1, E-FM-3).
