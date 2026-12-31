@@ -3,8 +3,10 @@
 //! `documents.put` (SDK in process), the legacy `poc.ingest_doc`, the MCP tool `tks_add_document` (`tks mcp`) and HTTP
 //! `documents.put` (`tks serve` + the SDK client). Variants (documents of four kinds, invented names and values, 2029-2031): a
 //! labelled passcode, a bridge URL `pwd=`, a webex `tk=`, a one-tap dial string, a PIN with digit groups, a `Password:` line in a
-//! document with a dial-in block, a `Pass code =`. Near-misses that must stay: "pass code review", "PIN the ticket", a password line
-//! in a document without a bridge, a `pwd=` on a host that is not a meeting bridge in a document without one, and the meeting id before a dial-string passcode.
+//! document with a dial-in block, a `Pass code =`, and (SEC-2, a known secret shape) a `Password:` line in a document without a
+//! bridge. Near-misses that must stay: "pass code review", "PIN the ticket", a line that names passwords without giving one
+//! ("Password rotation: ..."), a `pwd=` on a host that is not a meeting bridge in a document without one, and the meeting id
+//! before a dial-string passcode.
 //! Every byte of every file under the workspace (documents, revision files, manifest, database and its `-wal`, caches) is searched.
 #![allow(
     clippy::unwrap_used,
@@ -83,9 +85,11 @@ fn variants() -> Vec<Variant> {
             "ops-handbook.md",
             "DESIGN_DOC",
             "2029-11-05",
-            "Ops handbook\n\nThe staging console login is documented elsewhere.\nPassword: Kestrel-990-keep\nStatus page: https://intranet.example.net/status?pwd=keepme0101\n".into(),
-            vec![],
-            vec!["Kestrel-990-keep", "keepme0101"],
+            "Ops handbook\n\nThe staging console login is documented elsewhere.\nPassword: Kestrel-990-gone\nPassword rotation: quarterly, by the duty lead\nStatus page: https://intranet.example.net/status?pwd=keepme0101\n".into(),
+            // SEC-2 (sprint/next merge): a `Password:` line is a known secret shape wherever it stands, so it is no longer a
+            // near-miss here; a line that only names passwords stays
+            vec!["Kestrel-990-gone"],
+            vec!["Password rotation: quarterly", "keepme0101"],
         ),
     ]
 }

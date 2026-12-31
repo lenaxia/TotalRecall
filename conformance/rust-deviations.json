@@ -895,7 +895,7 @@
     },
     {
      "pointer": "/result/commands/20/stdout",
-     "value": "usage: tks mcp --workspace DIR [--read-only|--readonly] [--tools daily|owner|full|spec|legacy|all]\n                [--passes-config JSON] [--no-require-keys] [--clock-file FILE]\n",
+     "value": "usage: tks mcp --workspace DIR [--read-only|--readonly] [--tools daily|owner|full|spec|legacy|all]\n                [--passes-config JSON] [--no-require-keys] [--host-lock FILE (or env TKS_HOST_LOCK)] [--clock-file FILE]\n",
      "decision": "CH-1"
     }
    ],
