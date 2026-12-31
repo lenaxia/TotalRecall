@@ -225,13 +225,6 @@
           "type": "string",
           "description": "the first date a row of the document carries; empty when none does"
         },
-        "flags": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "copied when the group has flags (page.rs compose never sets them today)"
-        },
         "rows": {
           "type": "array",
           "items": {

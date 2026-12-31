@@ -711,6 +711,15 @@ fn l1_session(i: &Value) -> Result<Value, Fault> {
     Ok(json!({"calls": run_calls(&s, calls)?}))
 }
 
+/// A workspace with the read sources of `tks_recall` beside the dispatcher's operations, as `tks mcp` serves it (`tks-cli` `Lazy`).
+struct WithReadSources(Arc<tks_sdk::Tks>);
+
+impl tks_sdk::Api for WithReadSources {
+    fn call(&self, operation: &str, request: &Value) -> Result<Value, tks_sdk::TksError> {
+        tks_sdk::Api::call(&tks_recall::Backed(&self.0), operation, request)
+    }
+}
+
 fn mcp_session(i: &Value) -> Result<Value, Fault> {
     let s = open(i, false)?;
     let setup = run_calls(
@@ -731,8 +740,14 @@ fn mcp_session(i: &Value) -> Result<Value, Fault> {
         "daily" => "full",
         w => w,
     };
-    // D3F-2: a plain `Tks`, not `tks_recall::Backed`, so `tks_recall` here answers without its read sources (each step degrades)
-    let server = tks_mcp::McpServer::new(s.tks.clone(), which)
+    // D3F-2: a plain `Tks`, not `tks_recall::Backed`, so `tks_recall` here answers without its read sources (each step degrades);
+    // `read_sources: true` (D27) serves them as `tks mcp` does, for a case of a tool that reads one (the `tks_search` fallback)
+    let api: Arc<dyn tks_sdk::Api> = if i.get("read_sources") == Some(&Value::Bool(true)) {
+        Arc::new(WithReadSources(s.tks.clone()))
+    } else {
+        s.tks.clone()
+    };
+    let server = tks_mcp::McpServer::new(api, which)
         .ok_or_else(|| other("unknown catalogue"))?
         .with_renderers(renderers());
     let sess = tks_mcp::Session::default();

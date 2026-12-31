@@ -373,7 +373,7 @@ fn index_groups(groups: &[Value]) -> Vec<Value> {
         .iter()
         .map(|g| {
             let mut m = Map::new();
-            for k in ["doc_id", "date", "flags"] {
+            for k in ["doc_id", "date"] {
                 if let Some(v) = g.get(k) {
                     m.insert(k.into(), v.clone());
                 }

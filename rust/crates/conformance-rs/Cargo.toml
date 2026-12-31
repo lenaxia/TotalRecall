@@ -35,6 +35,7 @@ tks-history = { workspace = true }
 tks-asks = { workspace = true }
 tks-commitment-fix = { workspace = true }
 tks-mcp = { workspace = true }
+tks-recall = { workspace = true }
 tks-http = { workspace = true }
 tks-sdk = { workspace = true }
 tks-triage = { workspace = true }

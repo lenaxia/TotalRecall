@@ -221,3 +221,11 @@ A few rules shape the public interfaces and are worth knowing before changing th
   `bad_front_matter`, `other`); the five old counters stay, a new one appears only when it counts something, and the text output
   prints one line per skip. Class tests `class_add_and_ingest_store_the_same_document`,
   `class_ingest_walk_terminates_and_reports_every_skip`; e2e `e2e_front_matter_paths_agree` (E-FM-2), `e2e_ingest_symlink_loop`.
+- **A lean search's pages show every search row once.** For a search text that names an identifier no row holds, the MCP
+  `tks_search` puts lines of document text that hold it (`passage` rows, `text_fallback` of them) ahead of the search's own rows,
+  on the page at offset 0 only. `next_offset` counted them, though they are not in the search's offset space, so the next page
+  skipped that many search rows. `next_offset` is now `offset` + the page's rows - `text_fallback` (`tks-recall` `lean_search`);
+  every search row is on exactly one page, in the search's ranked order (ties broken by kind, then id), and the documented paging
+  rule is: pass `next_offset` as `offset` until a page has none (docs/mcp-tools.md, the `tks_search.output` schema). The lean row
+  no longer copies `closure` and the recall index no longer copies a group's `flags`: neither source ever has them (D27). Class
+  test `class_lean_search_pages_cover_every_row_once`; conformance `mcp.session` case paging a search with two fallback rows.

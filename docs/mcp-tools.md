@@ -141,10 +141,14 @@ quotes are in the text block. With `full: true` (`tks_recall.full.output`) the p
 phrase, `-word` excludes. Arguments: **`text`**, `kind` (fact, staged, commitment, document), `since`, `until`, `doc`, `owner`,
 `stated_by`, `status`, `predicate`, `limit`, `offset`, `compact`, `full`. Output (`tks_search.output`, lean): `query`, `total`,
 `offset`, `truncated`, `next_offset` (when truncated), `relaxed` (when not every word matched), `text_fallback` (rows taken from
-document text), `rows` (`kind`, `id`, `doc_id`, `date`, `text`, `flags`, and `event_date`, `record_kind`, `status`, `due`, `subject`,
-`predicate`, `object`, `stated_by`, `owner`, `quote`, `also`, ... when set) and `docs` (doc id to title). With `full: true`
+document text, first page only), `rows` (`kind`, `id`, `doc_id`, `date`, `text`, `flags`, and `event_date`, `record_kind`, `status`,
+`due`, `subject`, `predicate`, `object`, `stated_by`, `owner`, `quote`, `also`, ... when set) and `docs` (doc id to title). With `full: true`
 (`tks_search.full.output`): the `facts.search` result (`query`, `parsed`, `match`, `relaxed`, `total`, `total_complete`,
 `limit_applied`, `offset`, `truncated`, `rows`, `index`).
+Paging: pass `next_offset` as `offset` until a page has none. `next_offset` is `offset` + the page's rows - `text_fallback`: the
+`text_fallback` rows (lines of document text for an identifier no row holds) come ahead of the search rows on the page at offset 0
+only and are not in the search's offset space. Every search row is then on exactly one page, in the search's ranked order (ties
+broken by kind, then id); the first page's `total` counts the `text_fallback` rows too.
 
 **`tks_entity`** (daily, owner, full). The page of one entity, or for a phrase that is no entity its topic page. Arguments: exactly one
 of **`entity_id`** or **`surface`**; `as_of`, `include_unconfirmed`, `compact`, `doc`, `revision`, `limits` (per-section caps:

@@ -3354,6 +3354,8 @@ mod class_tf;
 #[cfg(test)]
 mod class_wd;
 #[cfg(test)]
+mod class_wp10;
+#[cfg(test)]
 mod class_wp3;
 #[cfg(test)]
 mod class_xc;

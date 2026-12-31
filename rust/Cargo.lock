@@ -95,6 +95,7 @@ dependencies = [
  "tks-passes",
  "tks-passes-cli",
  "tks-pull",
+ "tks-recall",
  "tks-registry",
  "tks-review",
  "tks-sdk",

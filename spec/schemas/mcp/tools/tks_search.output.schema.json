@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/mcp/tools/tks_search.output.schema.json",
   "title": "tks_search structuredContent (default: lean rows)",
   "description": "The structuredContent of a tks_search call without `full: true` in the daily, owner and full profiles: the facts.search result (after the identifier text fallback) cut to what an answering agent reads per row, with each document title once in `docs`. Absent for a client older than 2025-06-18 and on an error result.",
-  "x-source": "rust/crates/tks-recall/src/lean.rs:22",
+  "x-source": "rust/crates/tks-recall/src/lean.rs:23",
   "x-profiles": [
     "daily",
     "owner",
@@ -17,11 +17,13 @@
     },
     "total": {
       "type": "integer",
-      "minimum": 0
+      "minimum": 0,
+      "description": "facts.search's total; on the first page plus `text_fallback`"
     },
     "offset": {
       "type": "integer",
-      "minimum": 0
+      "minimum": 0,
+      "description": "the search offset of this page's first search row (the request's `offset`)"
     },
     "truncated": {
       "type": "boolean"
@@ -33,12 +35,12 @@
     "text_fallback": {
       "type": "integer",
       "minimum": 1,
-      "description": "the first N rows are lines of document text that hold the identifier asked for"
+      "description": "the first N rows are lines of document text that hold the identifier asked for; only on the page at offset 0, and not in the search's offset space"
     },
     "next_offset": {
       "type": "integer",
       "minimum": 0,
-      "description": "offset + rows on this page; only when truncated"
+      "description": "only when truncated: offset + rows on this page - text_fallback, the offset of the next search row. Paging rule: pass it as `offset` until a page has none; every search row is on exactly one page, in the search's ranked order (ties broken by kind, then id), and the text_fallback rows only on the first"
     },
     "rows": {
       "type": "array",
@@ -177,9 +179,6 @@
             "$ref": "#/$defs/also"
           }
         },
-        "closure": {
-          "description": "copied when the row has a non-null `closure` (facts.search rows have none today)"
-        },
         "flags": {
           "type": "array",
           "items": {
@@ -197,7 +196,7 @@
         "flags"
       ],
       "additionalProperties": false,
-      "x-source": "rust/crates/tks-recall/src/lean.rs:48"
+      "x-source": "rust/crates/tks-recall/src/lean.rs:54"
     },
     "also": {
       "type": "object",
@@ -237,7 +236,7 @@
       ],
       "additionalProperties": false,
       "description": "a folded copy of the row (same text) in another place",
-      "x-source": "rust/crates/tks-recall/src/lean.rs:89"
+      "x-source": "rust/crates/tks-recall/src/lean.rs:97"
     }
   }
 }

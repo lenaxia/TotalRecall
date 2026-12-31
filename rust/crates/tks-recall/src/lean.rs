@@ -16,8 +16,9 @@ fn s<'a>(r: &'a Value, k: &str) -> &'a str {
     r.get(k).and_then(Value::as_str).unwrap_or("")
 }
 
-/// The lean result: `query`, `total`, `offset`, `truncated`, `relaxed` (when set), `next_offset` (when truncated), the rows, and `docs`
-/// (doc id -> title, once each).
+/// The lean result: `query`, `total`, `offset`, `truncated`, `relaxed` (when set), `text_fallback` (when set), `next_offset` (when
+/// truncated: `offset` + the page's rows - `text_fallback`, the offset of the next search row), the rows, and `docs` (doc id -> title,
+/// once each).
 #[must_use]
 pub fn lean_search(r: &Value) -> Value {
     let mut out = Map::new();
@@ -40,9 +41,15 @@ pub fn lean_search(r: &Value) -> Value {
         .get("rows")
         .and_then(Value::as_array)
         .map_or(&[][..], Vec::as_slice);
+    // D27: the next page starts after this page's SEARCH rows; the text-fallback rows ahead of them (first page only) are not in the
+    // search's offset space, so they do not count
     if r.get("truncated").and_then(Value::as_bool) == Some(true) {
         let off = r.get("offset").and_then(Value::as_u64).unwrap_or(0);
-        out.insert("next_offset".into(), json!(off + rows.len() as u64));
+        let fallback = r.get("text_fallback").and_then(Value::as_u64).unwrap_or(0);
+        out.insert(
+            "next_offset".into(),
+            json!(off + (rows.len() as u64).saturating_sub(fallback)),
+        );
     }
     let mut docs = Map::new();
     let mut lean = Vec::with_capacity(rows.len());
@@ -98,9 +105,6 @@ pub fn lean_search(r: &Value) -> Value {
                 })
                 .collect();
             m.insert("also".into(), Value::Array(also));
-        }
-        if let Some(c) = x.get("closure").filter(|v| !v.is_null()) {
-            m.insert("closure".into(), c.clone());
         }
         let flags = x.get("flags").cloned().unwrap_or_else(|| json!([]));
         m.insert("flags".into(), flags);
