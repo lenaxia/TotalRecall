@@ -9,8 +9,10 @@
 //!   drop --source S --key K --reason R | make --source S --meta M [--body-html F|--body-text F] | source --source S --status ok|skipped|error
 //!   add | pending | finish [--no-recall-check] | digest | abort --reason R
 //! ```
-//! One run at a time (`<workspace>/out/.daily.lock`, created exclusively; a lock untouched for `--lock-max-age-hours` is presumed dead
-//! and taken over, and its run resumed with the same answerer ids, so `next --as` gets the dead session's leases back); writes wait for
+//! One run at a time (`<workspace>/out/.daily.lock`, created exclusively under the guard `out/.daily.lock.guard`; the steps, `tks agent
+//! next` / `answer` under the run's answerer ids and `tks agent drain --daily-run` keep it fresh; a lock untouched for
+//! `--lock-max-age-hours` is presumed dead and taken over by one `begin`, and its run resumed with the same answerer ids, so `next --as`
+//! gets the dead session's leases back); writes wait for
 //! the pull SOP's `out/.pull.lock`; marks move only at `finish`, only for sources handled completely; a run log per run (ids and counts).
 //!
 //! Boundaries: fetching, `make_doc`, `known_ids` and the agent steps are this binary (the agent steps run as `tks agent ...` child
@@ -314,9 +316,33 @@ fn pick_run(run_root: &Path, run_id: Option<&str>) -> R<Run> {
 }
 
 // ------------------------------------------------------------------ locks
+// The run lock `out/.daily.lock` names the run that holds it (`run_id`, pid, host, time); its modification time is its age. Every
+// daily step (`check_lock`), `tks agent next` / `answer` under one of the run's answerer ids and each round of a `drain --daily-run`
+// ([`touch_run_lock`]) refresh it; a lock untouched for `--lock-max-age-hours` is presumed dead and the next `begin` takes it over.
+//
+// D09: every read-decide-write of the lock file happens under the guard `out/.daily.lock.guard`, an exclusive kernel `flock` the
+// kernel drops when the holder exits ([`with_run_lock_guard`]): `begin` holds it across scanning the open runs, choosing resume or a
+// new run, judging the lock stale, removing it, creating its own and making the new run's directory ([`begin_lock`]), and
+// `release_lock` holds it across its check and removal. So two `begin`s that both find a stale lock cannot both hold it: the second
+// one to get the guard finds the first one's fresh lock and is `locked`. The guard is held only for those file operations; no other
+// lock is taken while it is held, so it composes with the workspace lock `out/.workspace.lock` (taken per step by the backup, the
+// post-passes and the fixes, and for its life by a writable `tks serve` / `tks mcp`, which `begin` refuses beside before it touches
+// the run lock: [`refuse_beside_a_server`]) and the pull lock `out/.pull.lock` (the writes of `take`, `add` and `finish`).
+//
+// #5, a documented limit: the run lock names a run, not a session. `check_lock` compares run ids, and a takeover resumes the same run,
+// so a session that was presumed dead but is still alive passes `check_lock` beside the session that took the run over; nothing can
+// fence it (the daily procedure is a sequence of separate commands with no channel for a fencing token). The protection is that a
+// live session never leaves the lock untouched for the takeover age (docs/sop/daily.md rule 5).
 fn lock_path(ws: &Path) -> PathBuf {
     ws.join("out").join(".daily.lock")
 }
+
+fn guard_path(ws: &Path) -> PathBuf {
+    ws.join("out").join(".daily.lock.guard")
+}
+
+/// How long a `begin` or a release waits for another one's guard (it is held for a few file operations).
+const GUARD_WAIT_S: f64 = 30.0;
 
 fn nodename() -> String {
     std::fs::read_to_string("/proc/sys/kernel/hostname")
@@ -324,8 +350,50 @@ fn nodename() -> String {
         .unwrap_or_default()
 }
 
-/// `take_lock`: create the run lock exclusively; -> the stale lock it replaced.
+/// D09: `f` under the exclusive guard of the run lock (`out/.daily.lock.guard`; released by the kernel on any exit). Not re-entrant:
+/// `f` calls only the `_held` functions.
+fn with_run_lock_guard<T>(ws: &Path, f: impl FnOnce() -> R<T>) -> R<T> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let p = guard_path(ws);
+    if let Some(d) = p.parent() {
+        let _ = std::fs::create_dir_all(d);
+    }
+    let fh = std::fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .read(true)
+        .mode(0o600)
+        .open(&p)
+        .map_err(|e| DailyError::Refused(format!("{}: {e}", p.display())))?;
+    let deadline = Instant::now() + Duration::from_secs_f64(GUARD_WAIT_S);
+    loop {
+        match fh.try_lock() {
+            Ok(()) => break,
+            Err(std::fs::TryLockError::WouldBlock) if Instant::now() < deadline => {
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            Err(std::fs::TryLockError::WouldBlock) => {
+                return Err(DailyError::Locked(format!(
+                    "{} is held by another begin for more than {GUARD_WAIT_S:.0} s",
+                    p.display()
+                )));
+            }
+            Err(std::fs::TryLockError::Error(e)) => return refused(format!("{}: {e}", p.display())),
+        }
+    }
+    let r = f();
+    let _ = fh.unlock();
+    r
+}
+
+/// `take_lock`: create the run lock exclusively, under the guard; -> the stale lock it replaced.
+#[cfg(test)]
 fn take_lock(ws: &Path, run_id: &str, max_age_h: f64) -> R<Option<Value>> {
+    with_run_lock_guard(ws, || take_lock_held(ws, run_id, max_age_h))
+}
+
+/// [`take_lock`] with the guard held by the caller.
+fn take_lock_held(ws: &Path, run_id: &str, max_age_h: f64) -> R<Option<Value>> {
     use std::io::Write as _;
     use std::os::unix::fs::OpenOptionsExt;
     let p = lock_path(ws);
@@ -382,13 +450,80 @@ fn take_lock(ws: &Path, run_id: &str, max_age_h: f64) -> R<Option<Value>> {
     Err(DailyError::Locked(format!("could not take {}", p.display())))
 }
 
-fn touch_lock(ws: &Path) {
-    if let Ok(f) = std::fs::OpenOptions::new().append(true).open(lock_path(ws)) {
-        let _ = f.set_modified(std::time::SystemTime::now());
-    }
+/// D09, D10: the guarded half of `begin`: scan the open runs, choose to resume the newest or to start a new run, take the lock (a
+/// stale one is taken over) and, for a new run, make its directory, all under the guard. -> (the run to resume, the run id, the
+/// stale lock replaced). A failure after the lock is taken releases it before the guard is let go.
+fn begin_lock(o: &Opts, lock_max_age: f64) -> R<(Option<Run>, String, Option<Value>)> {
+    use std::os::unix::fs::DirBuilderExt;
+    with_run_lock_guard(&o.workspace, || {
+        let open_runs: Vec<Run> = runs(&o.run_root)
+            .iter()
+            .map(|p| Run::open(p))
+            .filter(|r| r.state.get("status").and_then(Value::as_str) == Some("open"))
+            .collect();
+        let resume = open_runs.into_iter().last();
+        let run_id = resume
+            .as_ref()
+            .map_or_else(|| new_run_id(&o.run_root, &compact_stamp(now_secs())), Run::id);
+        let stale = take_lock_held(&o.workspace, &run_id, lock_max_age)?;
+        if resume.is_none() {
+            let dir = o.run_root.join(&run_id);
+            if let Err(e) = std::fs::DirBuilder::new().mode(0o700).create(&dir) {
+                release_lock_held(&o.workspace, &run_id);
+                return refused(if e.kind() == std::io::ErrorKind::AlreadyExists {
+                    format!("run {run_id} exists (two begins in one second); run begin again")
+                } else {
+                    format!("{}: {e}", dir.display())
+                });
+            }
+        }
+        Ok((resume, run_id, stale))
+    })
 }
 
+/// D11: refresh the run lock when it names `run_id` (a lock of another run, or none, is left alone; nothing creates one). Called by
+/// `tks agent next` / `answer` under one of the run's answerer ids and by each round of `tks agent drain --daily-run <run>`. Not under
+/// the guard: when a `begin` took the lock over between the check and the touch, the touch only refreshes that live lock. -> touched.
+#[must_use]
+pub fn touch_run_lock(ws: &Path, run_id: &str) -> bool {
+    let p = lock_path(ws);
+    let names = std::fs::read_to_string(&p)
+        .ok()
+        .and_then(|t| tks_core::json::parse_str(&t).ok())
+        .is_some_and(|v: Value| v.get("run_id").and_then(Value::as_str) == Some(run_id));
+    names && touch_lock(ws)
+}
+
+/// D11: the daily run an answerer id works for: `daily-<run_id>-x` (the extractor) or `daily-<run_id>-r` (the reviewer), the ids
+/// `begin` writes into the run's `answerers`, or one of them with a helper number (`daily-<run_id>-x-2`: a sub-agent the run's
+/// session starts to answer for it); any other id names no run.
+#[must_use]
+pub fn run_of_answerer(id: &str) -> Option<&str> {
+    let rest = id.strip_prefix("daily-")?;
+    let base = rest
+        .rsplit_once('-')
+        .filter(|(b, n)| {
+            !n.is_empty() && n.bytes().all(|c| c.is_ascii_digit()) && (b.ends_with("-x") || b.ends_with("-r"))
+        })
+        .map_or(rest, |(b, _)| b);
+    let run = base.strip_suffix("-x").or_else(|| base.strip_suffix("-r"))?;
+    (!run.is_empty()).then_some(run)
+}
+
+fn touch_lock(ws: &Path) -> bool {
+    std::fs::OpenOptions::new()
+        .append(true)
+        .open(lock_path(ws))
+        .is_ok_and(|f| f.set_modified(std::time::SystemTime::now()).is_ok())
+}
+
+/// Remove the run lock when it names `run_id`, under the guard (so it never removes a lock a `begin` just took over). -> removed.
 fn release_lock(ws: &Path, run_id: &str) -> bool {
+    with_run_lock_guard(ws, || Ok(release_lock_held(ws, run_id))).unwrap_or(false)
+}
+
+/// [`release_lock`] with the guard held by the caller.
+fn release_lock_held(ws: &Path, run_id: &str) -> bool {
     let p = lock_path(ws);
     let Some(old) = std::fs::read_to_string(&p)
         .ok()
@@ -605,31 +740,23 @@ fn cmd_begin(o: &Opts, max_items: i64, lock_max_age: f64) -> R<Value> {
         .recursive(true)
         .mode(0o700)
         .create(&o.run_root);
-    let open_runs: Vec<Run> = runs(&o.run_root)
-        .iter()
-        .map(|p| Run::open(p))
-        .filter(|r| r.state.get("status").and_then(Value::as_str) == Some("open"))
-        .collect();
-    let resume = open_runs.into_iter().last();
-    let run_id = resume
-        .as_ref()
-        .map_or_else(|| new_run_id(&o.run_root, &compact_stamp(now_secs())), Run::id);
-    let stale = take_lock(&o.workspace, &run_id, lock_max_age)?;
+    // D09, D10: resume or new, the stale lock and the new run's directory are decided under the guard; from here on, every failure
+    // releases the lock this begin took
+    let (resume, run_id, stale) = begin_lock(o, lock_max_age)?;
     if let Some(mut run) = resume {
         let n = run.state.get("resumed").and_then(Value::as_i64).unwrap_or(0) + 1;
         run.state["resumed"] = json!(n);
         run.log("resumed", &[("stale_lock", stale.clone().unwrap_or(Value::Null))]);
-        run.save()?;
+        if let Err(e) = run.save() {
+            release_lock(&o.workspace, &run_id);
+            return Err(e);
+        }
         return Ok(
             json!({"run_id": run_id, "run_dir": run.dir.to_string_lossy(), "resumed": true, "windows": run.state["windows"], "answerers": run.state["answerers"],
                          "items": run.items_ref().len(), "docs": run.state.get("docs").cloned().unwrap_or_else(|| json!([]))}),
         );
     }
     let dir = o.run_root.join(&run_id);
-    std::fs::DirBuilder::new()
-        .mode(0o700)
-        .create(&dir)
-        .map_err(|e| DailyError::Refused(e.to_string()))?;
     let started = utc_now_iso();
     let prep = (|| -> R<Prep> {
         let (text, code) = tks_backup::check(&o.workspace)
@@ -710,7 +837,11 @@ fn cmd_begin(o: &Opts, max_items: i64, lock_max_age: f64) -> R<Value> {
                        "backup_before": backup, "windows": windows, "max_items": max_items, "items": {}, "docs": crate::redo::pending_docs(&o.workspace), "sources": {},
                        "answerers": {"extractor": format!("daily-{run_id}-x"), "reviewer": format!("daily-{run_id}-r")}, "resumed": 0,
                        "source_names": names, "source_meta": source_meta});
-    run.save()?;
+    if let Err(e) = run.save() {
+        release_lock(&o.workspace, &run_id);
+        let _ = std::fs::remove_dir_all(&dir);
+        return Err(e);
+    }
     run.log(
         "begin",
         &[
@@ -2197,7 +2328,15 @@ fn cmd_finish(o: &Opts, run: &mut Run, no_recall: bool) -> R<Value> {
     let mut post = Value::Null;
     if !complete.is_empty() {
         // the post-passes run here, around the agent's reconcile (rows-a4: `--no-postpass`, so `run` does not run them again)
-        let mut args = vec![s("--json"), s("run"), s("--no-postpass"), s("--docs")];
+        // D11: `--daily-run` keeps this run's lock fresh through the reconcile run's drain rounds
+        let mut args = vec![
+            s("--json"),
+            s("run"),
+            s("--no-postpass"),
+            s("--daily-run"),
+            run.id(),
+            s("--docs"),
+        ];
         args.extend(complete.iter().cloned());
         // RX-6: the post-pass sidecars before the reconcile `run --docs` does, the commitment fix rules after its apply
         let (cp, side, fx) = with_pull_lock(&o.workspace, o.pull_lock_wait, || {

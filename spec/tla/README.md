@@ -95,8 +95,8 @@ Model: 2 sessions, 2 run ids, 3 steps (a write step, the extraction, finish), 2 
 | failure mode | action | property |
 |---|---|---|
 | crash at every step (begin, prep, step, extraction, submit) | `Crash`, then `Restart` and `Begin` (resume) | `EveryRunFinishes`, `PhaseMonotone`, `SingleSession` |
-| two begins at once, one on a stale lock | `Begin`, `Try`, `Remove` interleaved | `SingleSession` (mutant `asis_takeover`: remove-then-create lets both take it) |
-| a begin that chose "new run" before another run opened | `Begin` before `PrepOk` of the other | `OneOpenRun` (mutant `asis_choose`: the choice must be checked again under the lock) |
+| two begins at once, one on a stale lock | `Begin`, `Try`, `Remove` interleaved | `SingleSession` (mutant `m_atomictakeover`, `asis_takeover` until WP12/D09: remove-then-create lets both take it; the build judges, removes and creates the lock under the guard `out/.daily.lock.guard`) |
+| a begin that chose "new run" before another run opened | `Begin` before `PrepOk` of the other | `OneOpenRun` (mutant `m_choose`, `asis_choose` until WP12/D09: the choice must be made under the lock; the build scans the open runs and chooses under the guard) |
 | backup / check fails (disk full), run id taken in the same second | `PrepFail` | `NoOrphanLock` (mutant `m_release`) |
 | the run that was to be resumed finished meanwhile | `Try` with a finished run, `Refused` | `EveryRunFinishes` |
 | the lock is not created exclusively | `Try` with `ExclusiveCreate` off | `SingleSession` (mutant `m_exclusive`) |
@@ -107,7 +107,7 @@ Model: 2 sessions, 2 run ids, 3 steps (a write step, the extraction, finish), 2 
 | lease times out while the session works | `LeaseTimeout`, `Submit` refused, `Extract` again | `EveryRunFinishes` |
 | a person aborts the run | `Abort` (lock released, run stays open) | `OneOpenRun`, `EveryRunFinishes` |
 | a manual pull writes at the same time | `PullStart` / `PullEnd` | `PullExclusive` (mutant `m_pulllock`) |
-| a live holder runs no command for the takeover age | `AgeLive` | `SingleSession` (`assume_longphase`: the takeover age must exceed the longest silent phase) |
+| a live holder runs no command for the takeover age | `AgeLive` | `SingleSession` (`assume_longphase`: the takeover age must exceed the longest silent phase; since WP12/D11 the extraction commands touch the lock, so no phase of a live run is silent) |
 
 `m_checklock` (no lock check in the step commands) is expected to pass: a takeover resumes the same run id, so a check that
 compares run ids cannot fence a session whose lock was taken over; with the lock taken over only from a dead holder, the check is

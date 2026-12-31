@@ -229,3 +229,25 @@ A few rules shape the public interfaces and are worth knowing before changing th
   rule is: pass `next_offset` as `offset` until a page has none (docs/mcp-tools.md, the `tks_search.output` schema). The lean row
   no longer copies `closure` and the recall index no longer copies a group's `flags`: neither source ever has them (D27). Class
   test `class_lean_search_pages_cover_every_row_once`; conformance `mcp.session` case paging a search with two fallback rows.
+- **One session holds a daily run; a failing `begin` leaves no lock; the extraction keeps the lock fresh.** Two `begin`s that both
+  judged the run lock stale could both hold it (each removed the lock and created its own; the second removed the first one's new
+  lock), and `begin` chose "resume the open run or start a new one" before it held the lock, so it could start a second open run
+  beside one that opened meanwhile (D09). Now an exclusive kernel `flock` on `out/.daily.lock.guard` (released by the kernel on
+  exit) is held across scanning the open runs, choosing resume or new, judging the lock stale, removing it, creating the new lock
+  and making the new run's directory (`daily.rs` `begin_lock`), and across `release_lock`'s check and removal; a guard held
+  past 30 s answers `locked`. A guard rather than a fencing token: the daily procedure is separate commands with no channel to
+  carry a token. A `begin` whose new run directory cannot be made (the name is taken: two begins in one second, D42's case, or a
+  run root it cannot write), or whose resumed run's state it cannot save, or whose new run's first save fails, now releases the
+  lock it took and refuses (`run <id> exists (two begins in one second); run begin again`), where it kept the lock for the
+  takeover age (D10). `tks agent next` / `answer` under one of the run's answerer ids (`daily-<run>-x` / `-r`, or one of them
+  with a helper number, `daily-<run>-x-2`, as a session's extractor sub-agents use) and each worker
+  round of `tks agent run` / `drain --daily-run <run>` touch the run lock when it names that run (`daily::touch_run_lock`; nothing
+  creates a lock); `finish` passes `--daily-run` to its reconcile run (D11). A drain names its run by a flag because its worker ids
+  (`tks-agent-x<n>`) name none. The guard is innermost: no other lock is taken while it is held, and `begin` still refuses beside a
+  writable server holding `out/.workspace.lock` before it touches the run lock (lock-fix), so it composes with the workspace and
+  pull locks. Documented limit (#5, docs/sop/daily.md rule 5): the lock names a run, not a session, so a session presumed dead whose
+  run was taken over and resumed still passes `check_lock`. Class tests `class_stale_lock_is_taken_over_by_one_begin`,
+  `class_every_failing_begin_releases_the_lock`, `class_extraction_commands_keep_the_run_lock_fresh` (tks-agent); TLA+ `DailyRun`
+  `m_atomictakeover` (`AtomicTakeover`, `SingleSession`) and `m_choose` (`ChooseUnderLock`, `OneOpenRun`), `asis_*` until now
+  (`m_takeover` was taken); e2e `e2e_lock_stale_takeover_single_holder`, `e2e_begin_same_second_releases_lock`,
+  `e2e_resume_or_new_after_lock`, `e2e_long_extraction_keeps_lock`.

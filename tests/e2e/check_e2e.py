@@ -19,7 +19,9 @@ Assertions whose expectation is a rule rather than a phrase (marks, decided item
 review answer and its undo, front matter, a second finish, the undecided-mark variant) have a scripted check (CUSTOM). After the
 last run, `e2e_fix_undo_keeps_later_write` (MUST, D06), `e2e_concurrent_puts_manifest` (D05), `e2e_two_drains_one_answer` (D08) and
 `e2e_redo_one_accepted_answer` (D34) and `e2e_registry_torn_tail` (MUST, D04) run on copies of the workspace, and `e2e_policy_write_keeps_every_key`
-(MUST, D07/D31) and `e2e_ingest_symlink_loop` (MUST, D22) on a fresh one. Before the first run's first `candidates --since`, `e2e_daily_since_out_of_range_refused`
+(MUST, D07/D31) and `e2e_ingest_symlink_loop` (MUST, D22) on a fresh one, and the run-lock checks (MUST, D09-D11:
+`e2e_lock_stale_takeover_single_holder`, `e2e_begin_same_second_releases_lock`, `e2e_resume_or_new_after_lock`,
+`e2e_long_extraction_keeps_lock`) each on a fresh workspace of their own (`--only-run-lock` runs only those). Before the first run's first `candidates --since`, `e2e_daily_since_out_of_range_refused`
 (MUST, D44) sends that command out-of-range `--since` values: each exits 2 with the D17 refusal (never 101, a panic). Any
 other assertion whose phrases are prose or whose arguments name a placeholder is reported as `manual` (none today). Exit 1 when a MUST assertion fails; SHOULD failures are
 listed with their notes.
@@ -1047,6 +1049,279 @@ def c_registry_torn_tail(ws: Path, tks: str, env: dict, tmp: Path, now: str) -> 
         shutil.rmtree(w, ignore_errors=True)
 
 
+# ------------------------------------------------------------------ the daily run lock (WP12: D09, D10, D11)
+LOCK_BARRIER = ("import os, sys, time\nt = float(sys.argv[1])\nwhile time.time() < t:\n    pass\n"
+                "os.execv(sys.argv[2], sys.argv[2:])\n")
+
+
+def lock_ws(tks: str, env: dict, tmp: Path, name: str) -> tuple:
+    """A fresh workspace with the fixtures' configuration for a run-lock check: -> (workspace, env, the `tks daily` prefix). Every
+    file it writes stays under tmp/name."""
+    d = tmp / name
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    w = d / "ws"
+    e = {k: v for k, v in env.items() if k != "TKS_FIXED_NOW"}
+    e.update({"TKS_WORKSPACE": str(w), "E2E_WORKSPACE": str(w), "E2E_FIXTURES": str(FX), "E2E_STATE": str(w / "e2e-state")})
+    p = subprocess.run([tks, "agent", "init", str(w), "--seed", str(FX / "config" / "seed.json")], env=e, capture_output=True,
+                       text=True, stdin=subprocess.DEVNULL, timeout=300)
+    if p.returncode != 0:
+        raise RuntimeError(f"tks agent init: exit {p.returncode}: {p.stderr.strip()[-200:]}")
+    R.setup_config(w)
+    g = [tks, "daily", "--workspace", str(w), "--backup-dest", str(d / "bk"), "--review-dir", str(d / "review"), "--keep", "2"]
+    return w, e, g
+
+
+def daily_run(g: list, cmd: list, env: dict, timeout: int = 600) -> tuple:
+    """-> (exit code, the printed JSON object or {})"""
+    p = subprocess.run(g + cmd, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=timeout)
+    try:
+        return p.returncode, json.loads(p.stdout)
+    except ValueError:
+        return p.returncode, {"stdout": p.stdout[-300:], "stderr": p.stderr[-300:]}
+
+
+def lock_of(w: Path) -> dict:
+    try:
+        return json.loads((w / "out" / ".daily.lock").read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def age_lock(w: Path, hours: float) -> None:
+    t = datetime.now(timezone.utc).timestamp() - hours * 3600
+    os.utime(w / "out" / ".daily.lock", (t, t))
+
+
+def lock_age_h(w: Path) -> float:
+    try:
+        return (datetime.now(timezone.utc).timestamp() - (w / "out" / ".daily.lock").stat().st_mtime) / 3600
+    except OSError:
+        return -1.0
+
+
+def open_runs(w: Path, root: Path | None = None) -> dict:
+    """run id -> resumed, of every run whose state.json says open (under the run root, by default the workspace's)"""
+    out = {}
+    for st in sorted((root or w / "out" / "daily-runs").glob("*/state.json")):
+        try:
+            s = json.loads(st.read_text())
+        except (OSError, ValueError):
+            continue
+        if s.get("status") == "open":
+            out[s.get("run_id")] = s.get("resumed", 0)
+    return out
+
+
+def race(argvs: list, env: dict, delay: float = 1.0) -> list:
+    """Start every argv at one instant (a start barrier, then exec); -> their exit codes, in order"""
+    at = str(datetime.now(timezone.utc).timestamp() + delay)
+    ps = [subprocess.Popen([sys.executable, "-c", LOCK_BARRIER, at, *a], env=env, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL) for a in argvs]
+    return [p.wait(timeout=600) for p in ps]
+
+
+def c_lock_stale_takeover_single_holder(tks: str, env: dict, tmp: Path) -> tuple:
+    """e2e_lock_stale_takeover_single_holder (D09 #1, #5; TLA DailyRun AtomicTakeover / SingleSession): a begun run whose session
+    died (its lock 4 h old, older than `--lock-max-age-hours 3`); 2, 3 or 4 `tks daily begin`s start at one instant. MUST, in every
+    one of 45 trials: exactly one exits 0 and the others exit 3 (locked); the lock names the run and the run is resumed exactly once
+    per trial; it is the only open run. Every other trial the dead session's lock record is large (a slow read before the remove)."""
+    w, e, g = lock_ws(tks, env, tmp, "lock-takeover")
+    try:
+        c, out = daily_run(g, ["begin"], e)
+        if c != 0:
+            return "fail", f"the first begin: exit {c}: {json.dumps(out)[:200]}"
+        rid = out.get("run_id")
+        bad = []
+        trials = 45
+        for t in range(trials):
+            n = 2 + t % 3
+            before = open_runs(w).get(rid, 0)
+            rec = {"run_id": rid, "pid": 999999999, "host": "tamsin-01", "at": "2030-03-22T20:30:00Z"}
+            if t % 2:
+                rec["note"] = "x" * 4_000_000
+            (w / "out" / ".daily.lock").write_text(json.dumps(rec))
+            age_lock(w, 4)
+            codes = race([g + ["begin", "--lock-max-age-hours", "3"]] * n, e)
+            runs_now = open_runs(w)
+            if sorted(codes) != [0] + [3] * (n - 1):
+                bad.append(f"trial {t} (n={n}): exit codes {codes}")
+            elif lock_of(w).get("run_id") != rid or runs_now != {rid: before + 1}:
+                bad.append(f"trial {t} (n={n}): lock names {lock_of(w).get('run_id')}, open runs {runs_now} (resumed was {before})")
+        detail = f"{trials - len(bad)} of {trials} trials had a single holder"
+        return ("fail", f"{detail}; {bad[:4]}") if bad else ("pass", detail)
+    finally:
+        shutil.rmtree(tmp / "lock-takeover", ignore_errors=True)
+
+
+def c_begin_same_second_releases_lock(tks: str, env: dict, tmp: Path) -> tuple:
+    """e2e_begin_same_second_releases_lock (D10 #3, D42; TLA DailyRun ReleaseOnPrepFail / NoOrphanLock): under a pinned clock a run
+    is begun and finished; the run id the next begin of that second takes (`<stamp>-2`, D42) is then already a name in the run root
+    (a dangling link: another begin of the same second took the name between this begin's choice and its mkdir). MUST: that begin
+    fails (exit 2) and leaves no run lock; a third begin is not `locked`; once the name is free a begin starts `<stamp>-2`."""
+    w, e, g = lock_ws(tks, env, tmp, "lock-same-second")
+    try:
+        e = {**e, "TKS_FIXED_NOW": "2030-03-22T23:30:00Z"}
+        c, out = daily_run(g, ["begin"], e)
+        if c != 0:
+            return "fail", f"the first begin: exit {c}: {json.dumps(out)[:200]}"
+        rid = out.get("run_id")
+        for src in R.SOURCES:
+            daily_run(g, ["source", "--source", src, "--status", "skipped", "--reason", "e2e same second"], e)
+        c, out = daily_run(g, ["finish", "--no-recall-check"], e)
+        st = json.loads((w / "out" / "daily-runs" / rid / "state.json").read_text())
+        if st.get("status") != "finished":
+            return "fail", f"finish: exit {c}, run {rid} is {st.get('status')}: {json.dumps(out)[:200]}"
+        taken = w / "out" / "daily-runs" / f"{rid}-2"
+        os.symlink(w / "gone-2030", taken)
+        bad = []
+        c2, out2 = daily_run(g, ["begin"], e)
+        if c2 == 0:
+            bad.append(f"the begin onto a taken name succeeded: {json.dumps(out2)[:160]}")
+        if (w / "out" / ".daily.lock").exists():
+            bad.append(f"the failed begin (exit {c2}: {json.dumps(out2)[:160]}) left a lock naming {lock_of(w).get('run_id')}")
+        c3, out3 = daily_run(g, ["begin"], e)
+        if c3 == 3:
+            bad.append(f"a third begin is locked: {json.dumps(out3)[:160]}")
+        if c3 == 0:
+            bad.append(f"a third begin onto the taken name succeeded: {json.dumps(out3)[:160]}")
+        taken.unlink()
+        if not (w / "out" / ".daily.lock").exists():
+            c4, out4 = daily_run(g, ["begin"], e)
+            if c4 != 0 or out4.get("run_id") != f"{rid}-2":
+                bad.append(f"the begin once the name is free: exit {c4}: {json.dumps(out4)[:160]}")
+        detail = f"run {rid} finished; begin onto the taken name {rid}-2: exit {c2}; third begin: exit {c3}"
+        return ("fail", f"{detail}; {bad[:4]}") if bad else ("pass", detail)
+    finally:
+        shutil.rmtree(tmp / "lock-same-second", ignore_errors=True)
+
+
+def c_resume_or_new_after_lock(tks: str, env: dict, tmp: Path) -> tuple:
+    """e2e_resume_or_new_after_lock (D09 #2; TLA DailyRun ChooseUnderLock / OneOpenRun): session A begins a new run; while A's begin
+    prepares (its run directory exists, its state not yet), session B begins; as soon as A's run is open, A aborts it (`abort --run`:
+    the lock goes, the run stays open, as when a person stops a session). The run root (outside the workspace) holds 1,500 earlier
+    finished runs, so B's scan of the runs outlasts A's preparation. MUST, in each of 3 trials: one open run only (B is `locked`, or resumes A's run;
+    never a second new run)."""
+    w, e, g = lock_ws(tks, env, tmp, "lock-choose")
+    try:
+        # the run root outside the workspace (`--run-root`), so A's backup does not copy the earlier runs and only the scans grow
+        root = tmp / "lock-choose" / "runs"
+        g = [*g, "--run-root", str(root)]
+        root.mkdir(parents=True, exist_ok=True)
+        pad = {f"item-{i}": {"source": "mail", "key": f"mail:{i}", "outcome": "skipped", "note": "y" * 40} for i in range(120)}
+        for i in range(1500):
+            rid = f"20290101T{i // 3600:02d}{i // 60 % 60:02d}{i % 60:02d}Z"
+            (root / rid).mkdir()
+            (root / rid / "state.json").write_text(json.dumps({"run_id": rid, "status": "finished", "items": pad}))
+        bad = []
+        notes = []
+        for t in range(3):
+            for r in list(open_runs(w, root)):
+                st = root / r / "state.json"
+                s = json.loads(st.read_text())
+                s["status"] = "finished"
+                st.write_text(json.dumps(s))
+            (w / "out" / ".daily.lock").unlink(missing_ok=True)
+            known = {p.name for p in root.iterdir()}
+            a = subprocess.Popen(g + ["begin"], env=e, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+                                 stdin=subprocess.DEVNULL)
+            new = None
+            deadline = datetime.now(timezone.utc).timestamp() + 300
+            while new is None and a.poll() is None and datetime.now(timezone.utc).timestamp() < deadline:
+                fresh = [p for p in root.iterdir() if p.name not in known]
+                new = fresh[0] if fresh else None
+            if new is None or (new / "state.json").exists():
+                a.wait(timeout=600)
+                notes.append(f"trial {t}: A's run dir not seen while it prepared")
+                continue
+            b = subprocess.Popen(g + ["begin"], env=e, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+                                 stdin=subprocess.DEVNULL)
+            a_out, _ = a.communicate(timeout=600)
+            ca, oa = daily_run(g, ["--run", new.name, "abort", "--reason", "e2e stop"], e)
+            b_out, _ = b.communicate(timeout=600)
+            runs_now = open_runs(w, root)
+            notes.append(f"trial {t}: A {a.returncode} ({new.name}), abort {ca}, B {b.returncode}, open {sorted(runs_now)}")
+            if len(runs_now) != 1:
+                bad.append(f"trial {t}: {len(runs_now)} open runs {sorted(runs_now)} (A {a.returncode}, B {b.returncode})")
+        detail = "; ".join(notes)
+        if len(notes) and all("not seen" in n for n in notes):
+            return "fail", f"harness: no trial ran ({detail})"
+        return ("fail", f"{bad[:3]} | {detail}") if bad else ("pass", detail)
+    finally:
+        shutil.rmtree(tmp / "lock-choose", ignore_errors=True)
+
+
+def c_long_extraction_keeps_lock(tks: str, env: dict, tmp: Path) -> tuple:
+    """e2e_long_extraction_keeps_lock (D11 #4; TLA DailyRun StaleOnlyIfDead, `assume_longphase`): a begun run with a manual document
+    to extract; its lock last touched by a daily step 4 h ago. (a) `tks agent drain --daily-run <run>` with a model that takes 4 s a
+    call runs; after its first round a second session's `begin` must be `locked` (exit 3) and the lock still names the run. (b) The
+    lock aged again, `tks agent next --as <the run's extractor>`; then a second `begin` is `locked` too. MUST both."""
+    w, e, g = lock_ws(tks, env, tmp, "lock-extract")
+    try:
+        c, out = daily_run(g, ["begin"], e)
+        if c != 0:
+            return "fail", f"begin: exit {c}: {json.dumps(out)[:200]}"
+        rid, ext = out.get("run_id"), out.get("answerers", {}).get("extractor")
+        cfg = w / "tks-agent.toml"
+        slow = w.parent / "tks-agent-slow.toml"
+        text = cfg.read_text()
+        text = re.sub(r'(?m)^argv = .*$', 'argv = ["sh", "-c", "sleep 4; exit 1"]', text, count=1)
+        slow.write_text(text)
+        os.chmod(slow, 0o600)
+        p = subprocess.run([tks, "agent", "--config", str(cfg), "add", str(FX / "corpus" / "manual" / "offsite-notes.md"), "--date",
+                            "2030-03-18"], env=e, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=600)
+        if p.returncode != 0:
+            return "fail", f"tks agent add: exit {p.returncode}: {p.stderr.strip()[-200:]}"
+        bad = []
+        age_lock(w, 4)
+        d = subprocess.Popen([tks, "agent", "--config", str(slow), "drain", "--daily-run", rid, "--max-wall", "20"], env=e,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, stdin=subprocess.DEVNULL)
+        deadline = datetime.now(timezone.utc).timestamp() + 15
+        while d.poll() is None and lock_age_h(w) > 1 and datetime.now(timezone.utc).timestamp() < deadline:
+            pass
+        alive = d.poll() is None
+        c2, out2 = daily_run(g, ["begin"], e)
+        _, derr = d.communicate(timeout=600)
+        if c2 != 3 or lock_of(w).get("run_id") != rid:
+            bad.append(f"(a) drain {'alive' if alive else f'ended {d.returncode}'}: the second begin exits {c2} "
+                       f"({json.dumps(out2)[:120]}), lock names {lock_of(w).get('run_id')}; drain stderr {derr.strip()[-120:]!r}")
+        c, _ = daily_run(g, ["pending"], e)
+        age_lock(w, 4)
+        p = subprocess.run([tks, "agent", "--config", str(cfg), "next", "--as", ext, "--role", "extract"], env=e, capture_output=True,
+                           text=True, stdin=subprocess.DEVNULL, timeout=600)
+        c3, out3 = daily_run(g, ["begin"], e)
+        if c3 != 3 or lock_of(w).get("run_id") != rid:
+            bad.append(f"(b) next --as {ext}: exit {p.returncode}; the second begin exits {c3} ({json.dumps(out3)[:120]})")
+        detail = f"run {rid}: (a) drain then begin exit {c2}; (b) next then begin exit {c3}"
+        return ("fail", f"{detail}; {bad[:2]}") if bad else ("pass", detail)
+    finally:
+        shutil.rmtree(tmp / "lock-extract", ignore_errors=True)
+
+
+RUN_LOCK_CHECKS = (
+    ("e2e_lock_stale_takeover_single_holder", c_lock_stale_takeover_single_holder,
+     "a stale run lock is taken over by exactly one begin (D09)"),
+    ("e2e_begin_same_second_releases_lock", c_begin_same_second_releases_lock,
+     "a begin whose run directory name is taken releases the lock (D10)"),
+    ("e2e_resume_or_new_after_lock", c_resume_or_new_after_lock,
+     "resume or new is chosen under the lock: one open run (D09)"),
+    ("e2e_long_extraction_keeps_lock", c_long_extraction_keeps_lock,
+     "the extraction commands keep the run lock fresh (D11)"),
+)
+
+
+def run_lock_checks(tks: str, env: dict, tmp: Path, run: str) -> list:
+    out = []
+    for cid, fn, note in RUN_LOCK_CHECKS:
+        try:
+            v, det = fn(tks, env, tmp)
+        except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness
+            v, det = "fail", f"harness error {e!r}"
+        out.append({"run": run, "id": cid, "level": "MUST", "verdict": v, "detail": det, "note": note})
+    return out
+
+
 def check(a: dict, ctx: dict) -> tuple:
     """-> (verdict pass|fail|manual, detail)"""
     if a["id"] in CUSTOM:
@@ -1143,8 +1418,18 @@ def main() -> int:
     ap.add_argument("--workspace")
     ap.add_argument("--runs", default="R01-R15")
     ap.add_argument("--json")
+    ap.add_argument("--only-run-lock", action="store_true", help="run only the run-lock checks (WP12) on fresh workspaces")
     a = ap.parse_args()
     tmp = Path(tempfile.mkdtemp(prefix="tks-e2e-"))
+    if a.only_run_lock:
+        print(f"e2e temp dir {tmp}")
+        res = run_lock_checks(a.tks, dict(os.environ), tmp, "R00")
+        for r in res:
+            print(f"{r['level']} {r['verdict'].upper()} {r['id']}: {r['detail'][:600]}")
+        if a.json:
+            Path(a.json).write_text(json.dumps({"results": res}, indent=1))
+        shutil.rmtree(tmp, ignore_errors=True)
+        return 1 if any(r["verdict"] == "fail" for r in res) else 0
     ws = Path(a.workspace) if a.workspace else tmp / "ws"
     out = tmp / "out"
     runs = json.loads((FX / "runs.json").read_text())["runs"]
@@ -1277,6 +1562,7 @@ def main() -> int:
         v, det = "fail", f"harness error {e!r}"
     results.append({"run": runs[-1]["run"] if runs else "R00", "id": "e2e_policy_write_keeps_every_key", "level": "MUST",
                     "verdict": v, "detail": det, "note": "a policy write keeps every key; a wrong type is refused (D07, D31)"})
+    results += run_lock_checks(a.tks, env or dict(os.environ), tmp, runs[-1]["run"] if runs else "R00")
     known = json.loads((HERE / "known_failures.json").read_text())["known"]
     for r in results:
         if r["id"] in known:

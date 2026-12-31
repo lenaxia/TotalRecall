@@ -8,8 +8,8 @@ CacheCoherence	CacheCoherence.cfg	ok
 WalOpen	WalOpen.cfg	ok
 IncrementalIngest	IncrementalIngest.cfg	ok
 UndoComposition	UndoComposition.cfg	ok
-DailyRun	cfg/DailyRun_asis_takeover.cfg	violate:SingleSession
-DailyRun	cfg/DailyRun_asis_choose.cfg	violate:OneOpenRun
+DailyRun	cfg/DailyRun_m_atomictakeover.cfg	violate:SingleSession
+DailyRun	cfg/DailyRun_m_choose.cfg	violate:OneOpenRun
 DailyRun	cfg/DailyRun_assume_longphase.cfg	violate:SingleSession
 DailyRun	cfg/DailyRun_m_exclusive.cfg	violate:SingleSession
 DailyRun	cfg/DailyRun_m_checklock.cfg	ok

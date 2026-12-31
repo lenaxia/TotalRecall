@@ -64,6 +64,8 @@ pub struct Args {
     pub title: Option<String>,
     pub external_key: Option<String>,
     pub answerer: Option<String>,
+    /// D11: `run` / `drain --daily-run ID`: each drain round refreshes that daily run's lock.
+    pub daily_run: Option<String>,
     pub dir: Option<String>,
     pub max_items: i64,
     pub print_prompts: bool,
@@ -195,6 +197,7 @@ pub fn parse(argv: &[String]) -> Result<Args, String> {
             "--allow-hr" if budgets || matches!(cmd.as_str(), "next" | "answer") => {}
             "--debug-dir" if budgets => a.debug_dir = Some(need(&mut it, x)?),
             "--wait-for-leases" if budgets => a.wait_for_leases = true,
+            "--daily-run" if budgets => a.daily_run = Some(need(&mut it, x)?),
             "--kind" if matches!(cmd.as_str(), "add" | "review-pack") => a.kind = Some(need(&mut it, x)?),
             "--title" if cmd == "add" => a.title = Some(need(&mut it, x)?),
             "--external-key" if cmd == "add" => a.external_key = Some(need(&mut it, x)?),
@@ -578,6 +581,12 @@ fn with_client(
     if let Some(d) = a.docs.clone().filter(|d| !d.is_empty()) {
         opts.doc_ids = Some(d);
     }
+    if let Some(r) = &a.daily_run {
+        let ws = cfg.workspace.clone().ok_or_else(|| {
+            ConfigError("--daily-run needs the workspace (`workspace` in the config, or --workspace)".into())
+        })?;
+        opts.daily_run = Some((ws, r.clone()));
+    }
     opts.lock_path = Some(state_dir.join(format!("drain-{}.lock", opts.worker_prefix)));
     let echo: Box<dyn Fn(&str) + Send + Sync> = Box::new(|s: &str| eprintln!("{s}"));
     let log = ProgressLog::new(
@@ -642,6 +651,10 @@ fn with_client(
         "next" | "answer" => {
             let answerer = a.answerer.clone().unwrap_or_default();
             let id = PULL::check_id(&answerer)?;
+            // D11: the run's extractor or reviewer keeps that daily run's lock fresh while it answers
+            if let (Some(ws), Some(run)) = (&cfg.workspace, crate::daily::run_of_answerer(&id)) {
+                let _ = crate::daily::touch_run_lock(ws, run);
+            }
             let dir = PULL::queue_dir(state_dir, &id, a.dir.as_deref())
                 .map_err(|e| ConfigError(format!("{}: {e}", state_dir.display())))?;
             let kinds = match a.role.as_str() {

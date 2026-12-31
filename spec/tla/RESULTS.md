@@ -8,21 +8,25 @@ that stops at a violation: up to the counterexample). `verdict`: PASS when TLC's
 
 ## DailyRun
 
+WP12 (D09-D11) re-run, 2026-12-31, JDK 21, TLC_MAX_LOAD=16: every DailyRun model meets its expectation (`asis_takeover` renamed
+`m_atomictakeover`, `asis_choose` renamed `m_choose`: the build judges, removes and creates the run lock and chooses resume or new
+under the guard `out/.daily.lock.guard`; the base config, guards on, describes the build).
+
 | config | changes | expect | verdict | states | time | TLC says |
 |---|---|---|---|---|---|---|
-| `DailyRun.cfg` | (base: every guard on) | ok | PASS | 592631 | 01min 01s | no error |
-| `DailyRun_asis_takeover.cfg` | AtomicTakeover=FALSE | violate:SingleSession | PASS | 14067 | 00s | Invariant SingleSession is violated. |
-| `DailyRun_asis_choose.cfg` | ChooseUnderLock=FALSE | violate:OneOpenRun | PASS | 1248 | 00s | Invariant OneOpenRun is violated. |
-| `DailyRun_assume_longphase.cfg` | StaleOnlyIfDead=FALSE | violate:SingleSession | PASS | 1615 | 00s | Invariant SingleSession is violated. |
-| `DailyRun_m_exclusive.cfg` | ExclusiveCreate=FALSE | violate:SingleSession | PASS | 90 | 00s | Invariant SingleSession is violated. |
-| `DailyRun_m_checklock.cfg` | CheckLock=FALSE | ok | PASS | 592631 | 54s | no error |
-| `DailyRun_m_takeover.cfg` | Takeover=FALSE | violate:EveryRunFinishes | PASS | 21375 | 03s | Temporal properties were violated. |
-| `DailyRun_m_resume.cfg` | ResumeOpenRun=FALSE | violate:OneOpenRun | PASS | 914 | 00s | Invariant OneOpenRun is violated. |
-| `DailyRun_m_keepphase.cfg` | ResumeKeepsPhase=FALSE | violate:PhaseMonotone | PASS | 1488 | 00s | Action property PhaseMonotone is violated. |
+| `DailyRun.cfg` | (base: every guard on) | ok | PASS | 592631 | 50s | no error |
+| `DailyRun_m_atomictakeover.cfg` | AtomicTakeover=FALSE | violate:SingleSession | PASS | 14368 | 00s | Invariant SingleSession is violated. |
+| `DailyRun_m_choose.cfg` | ChooseUnderLock=FALSE | violate:OneOpenRun | PASS | 1253 | 00s | Invariant OneOpenRun is violated. |
+| `DailyRun_assume_longphase.cfg` | StaleOnlyIfDead=FALSE | violate:SingleSession | PASS | 1591 | 00s | Invariant SingleSession is violated. |
+| `DailyRun_m_exclusive.cfg` | ExclusiveCreate=FALSE | violate:SingleSession | PASS | 98 | 00s | Invariant SingleSession is violated. |
+| `DailyRun_m_checklock.cfg` | CheckLock=FALSE | ok | PASS | 592631 | 49s | no error |
+| `DailyRun_m_takeover.cfg` | Takeover=FALSE | violate:EveryRunFinishes | PASS | 39025 | 03s | Temporal properties were violated. |
+| `DailyRun_m_resume.cfg` | ResumeOpenRun=FALSE | violate:OneOpenRun | PASS | 975 | 00s | Invariant OneOpenRun is violated. |
+| `DailyRun_m_keepphase.cfg` | ResumeKeepsPhase=FALSE | violate:PhaseMonotone | PASS | 1411 | 00s | Action property PhaseMonotone is violated. |
 | `DailyRun_m_release.cfg` | ReleaseOnPrepFail=FALSE | violate:NoOrphanLock | PASS | 38 | 00s | Invariant NoOrphanLock is violated. |
-| `DailyRun_m_reclaimown.cfg` | ReclaimOwn=FALSE | violate:NoWaitOnOwnLease | PASS | 22283 | 00s | Invariant NoWaitOnOwnLease is violated. |
-| `DailyRun_m_pulllock.cfg` | PullLock=FALSE | violate:PullExclusive | PASS | 152 | 00s | Invariant PullExclusive is violated. |
-| `DailyRun_v_deep.cfg` | MaxDisrupt=3 | ok | PASS | 2959203 | 28s | no error |
+| `DailyRun_m_reclaimown.cfg` | ReclaimOwn=FALSE | violate:NoWaitOnOwnLease | PASS | 22267 | 01s | Invariant NoWaitOnOwnLease is violated. |
+| `DailyRun_m_pulllock.cfg` | PullLock=FALSE | violate:PullExclusive | PASS | 163 | 00s | Invariant PullExclusive is violated. |
+| `DailyRun_v_deep.cfg` | MaxDisrupt=3 | ok | PASS | 2959203 | 24s | no error |
 
 ## Registry
 

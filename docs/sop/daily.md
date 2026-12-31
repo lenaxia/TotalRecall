@@ -34,12 +34,17 @@ object.
 
 1. **Gate quietly.** If the guard exits non-zero, stop: no digest, no files.
 2. **One run at a time.** `$D begin` exits 3 (`locked`) when another run holds the lock: stop. Never delete `out/.daily.lock` by hand;
-   a lock nobody touched for 3 hours is taken over by the next `begin`, which RESUMES that run.
+   a lock nobody touched for 3 hours is taken over by the next `begin` (exactly one, when several start at once), which RESUMES that
+   run. A `begin` that fails (exit 2) leaves no lock behind: fix the cause it names and run `begin` again.
 3. **Fetch through the tool.** Items are fetched with `$D take` (the source's adapter or the drop folder writes the files); never
    retype or summarise a document body, and never call anything that sends, replies, moves, flags or edits in a source.
 4. **Two identities when the review step is on** (`[passes] review = 1` in `tks-agent.toml`, off by default): review prompts are
    answered by a second answerer, never by the extractor.
-5. **Touch the lock while you work.** Run `$D pending` regularly during the answering phase (it also tells you what is left).
+5. **Touch the lock while you work.** Every `$D` step touches it, and so do `$A next` / `$A answer` under the run's `answerers`
+   ids (or one of them with a helper number: `<extractor id>-2`) and every round of `$A run` / `$A drain` given `--daily-run <run_id>`; between them, run `$D pending` (it also tells you what
+   is left). Limit: the lock names a run, not a session. A session presumed dead (3 hours without a touch) whose run was taken over
+   and resumed passes the lock check beside the new session, and nothing can stop it; so never leave a live session 3 hours without
+   a touch, and stop a session whose run was taken over.
 6. **The digest is the only output.**
 
 ## Procedure
@@ -77,7 +82,7 @@ $D add
 `added` lists every document with `change` created / revised / unchanged; `next.to_answer` are the documents with model steps.
 
 ### 3. Answer the prompts
-With a configured transport: `$A --config $WS/tks-agent.toml run --docs <docs>`. As an agent: loop
+With a configured transport: `$A --config $WS/tks-agent.toml run --daily-run <run_id> --docs <docs>`. As an agent: loop
 `$A --config $WS/tks-agent.toml next --as <extractor id> --role extract --docs <docs>`, write each answer file, then
 `$A --config $WS/tks-agent.toml answer --as <extractor id> <files>`, until nothing is left. Stop at a clock time you set when you
 start; `finish` reports the rest as incomplete and the next run continues them.

@@ -54,6 +54,8 @@ pub struct DrainOptions {
     pub debug_dir: Option<PathBuf>,
     pub lock_path: Option<PathBuf>,
     pub run_id: String,
+    /// D11: (workspace, daily run id) of `--daily-run`: each worker round refreshes that run's lock (`daily::touch_run_lock`).
+    pub daily_run: Option<(PathBuf, String)>,
 }
 
 /// `uuid.uuid4().hex[:10]`.
@@ -96,6 +98,7 @@ impl Default for DrainOptions {
             debug_dir: None,
             lock_path: None,
             run_id: new_run_id(),
+            daily_run: None,
         }
     }
 }
@@ -747,6 +750,10 @@ impl<'a> Drain<'a> {
         };
         let mut idle = 0i32;
         while !self.stopping() {
+            // D11: one touch of the daily run's lock per round, so a long extraction never looks like a dead run
+            if let Some((ws, run)) = &o.daily_run {
+                let _ = crate::daily::touch_run_lock(ws, run);
+            }
             if self.budget_exhausted() {
                 break;
             }

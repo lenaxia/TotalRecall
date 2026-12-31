@@ -1,6 +1,6 @@
 # module	name	overrides	kind	property	expect
-DailyRun	asis_takeover	AtomicTakeover=FALSE	INVARIANT	SingleSession	violate
-DailyRun	asis_choose	ChooseUnderLock=FALSE	INVARIANT	OneOpenRun	violate
+DailyRun	m_atomictakeover	AtomicTakeover=FALSE	INVARIANT	SingleSession	violate
+DailyRun	m_choose	ChooseUnderLock=FALSE	INVARIANT	OneOpenRun	violate
 DailyRun	assume_longphase	StaleOnlyIfDead=FALSE	INVARIANT	SingleSession	violate
 DailyRun	m_exclusive	ExclusiveCreate=FALSE	INVARIANT	SingleSession	violate
 DailyRun	m_checklock	CheckLock=FALSE	-	-	ok
