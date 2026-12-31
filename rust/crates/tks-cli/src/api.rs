@@ -377,22 +377,20 @@ fn log_query(ws: &Workspace, root: Option<&Path>, text: &str, cmd: &str) {
     if !on || text.trim().is_empty() {
         return;
     }
-    use std::io::Write as _;
-    use std::os::unix::fs::OpenOptionsExt as _;
     let path = ws.corpus_out().join("query_log.jsonl");
-    let _ = std::fs::create_dir_all(path.parent().unwrap_or(Path::new(".")));
-    if let Ok(mut fh) = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .mode(0o600)
-        .open(&path)
-    {
-        let t: String = text.trim().chars().take(200).collect();
-        let line = tks_core::pyjson::dumps(
-            &json!({"at": tks_workspace::iso(tks_workspace::Clock::now_epoch(&tks_workspace::SystemClock)), "cmd": cmd, "text": t}),
-        );
-        let _ = writeln!(fh, "{line}");
-    }
+    let t: String = text.trim().chars().take(200).collect();
+    let line = tks_core::pyjson::dumps(
+        &json!({"at": tks_workspace::iso(tks_workspace::Clock::now_epoch(&tks_workspace::SystemClock)), "cmd": cmd, "text": t}),
+    );
+    // D04: the shared JSON-lines append (a torn last line is moved aside first)
+    let _ = tks_core::jsonl::append(
+        &path,
+        format!("{line}\n").as_bytes(),
+        tks_core::jsonl::Opts {
+            private: true,
+            sync: false,
+        },
+    );
 }
 
 /// `tks.readcache.server_call`: the result of `op` from the server that serves this workspace (its `out/.tks-server.json`), or `None`

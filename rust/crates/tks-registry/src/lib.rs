@@ -38,6 +38,8 @@ mod class_facts;
 #[cfg(test)]
 mod class_merge;
 #[cfg(test)]
+mod class_torn_tail;
+#[cfg(test)]
 mod tests;
 
 pub use events::{by_id, dependents, find, keys, live, resolve_lines};

@@ -13,5 +13,8 @@ sha2 = { workspace = true }
 regex = { workspace = true }
 unicode-general-category = { workspace = true }
 
+[dev-dependencies]
+tempfile = { workspace = true }
+
 [lints]
 workspace = true

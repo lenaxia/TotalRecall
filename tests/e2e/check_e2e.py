@@ -18,7 +18,7 @@ answer or its JSON; each `never` phrase must not. Tools:
 Assertions whose expectation is a rule rather than a phrase (marks, decided items, the digest's shape, the fake model's calls, the
 review answer and its undo, front matter, a second finish, the undecided-mark variant) have a scripted check (CUSTOM). After the
 last run, `e2e_fix_undo_keeps_later_write` (MUST, D06), `e2e_concurrent_puts_manifest` (D05), `e2e_two_drains_one_answer` (D08) and
-`e2e_redo_one_accepted_answer` (D34) run on copies of the workspace, and `e2e_policy_write_keeps_every_key`
+`e2e_redo_one_accepted_answer` (D34) and `e2e_registry_torn_tail` (MUST, D04) run on copies of the workspace, and `e2e_policy_write_keeps_every_key`
 (MUST, D07/D31) on a fresh one. Before the first run's first `candidates --since`, `e2e_daily_since_out_of_range_refused`
 (MUST, D44) sends that command out-of-range `--since` values: each exits 2 with the D17 refusal (never 101, a panic). Any
 other assertion whose phrases are prose or whose arguments name a placeholder is reported as `manual` (none today). Exit 1 when a MUST assertion fails; SHOULD failures are
@@ -899,6 +899,87 @@ def c_redo_one_accepted_answer(ws: Path, tks: str, env: dict, tmp: Path, now: st
     return ("fail", f"{detail}; {bad[:4]}") if bad else ("pass", detail)
 
 
+def c_registry_torn_tail(ws: Path, tks: str, env: dict, tmp: Path, now: str) -> tuple:
+    """e2e_registry_torn_tail (D04, TLA Registry RepairTornTail / CommittedLinesKept): on a copy of the workspace after the last run,
+    the registry log is cut in the middle of its last line (a crash during an append leaves a line without its newline), then a
+    writing command (`facts.dismiss` through `tks l1 serve`) appends. MUST: every line before the cut survives byte for byte, every
+    line of the log parses as a JSON object, the log ends in a newline, the dismissal is its own line, one side file
+    `registry_log.jsonl.torn-<UTC>` holds exactly the cut fragment, and the command's stderr names that side file."""
+    w = tmp / "torn-ws"
+    if w.exists():
+        shutil.rmtree(w)
+    shutil.copytree(ws, w, symlinks=True)
+    try:
+        log = w / "corpus" / "registry_log.jsonl"
+        if not log.exists():
+            return "fail", "the workspace has no corpus/registry_log.jsonl after the last run"
+        raw = log.read_bytes()
+        lines = raw.splitlines(keepends=True)
+        if len(lines) < 2:
+            return "fail", f"the registry log has {len(lines)} lines, need 2 or more"
+        committed = b"".join(lines[:-1])
+        frag = lines[-1].rstrip(b"\n")[: max(1, len(lines[-1]) // 2)]
+        log.write_bytes(committed + frag)
+        db = ws_db(w)
+        row = db.execute("SELECT claim_key FROM facts WHERE claim_key IS NOT NULL AND claim_key<>'' ORDER BY claim_key LIMIT 1").fetchone()
+        db.close()
+        if not row:
+            return "fail", "no fact with a claim key in the workspace"
+        claim = row[0]
+        err_path = tmp / "torn-l1.stderr"
+        with open(err_path, "w") as ef:
+            p = subprocess.Popen([tks, "l1", "serve", "--root", str(w), "--now", later(now, 7200), "--no-keys"],
+                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=ef, text=True,
+                                 env={**env, "E2E_WORKSPACE": str(w), "TKS_WORKSPACE": str(w)})
+            try:
+                p.stdin.write(json.dumps({"op": "facts.dismiss", "args": {"claim_key": claim, "reason": "e2e torn tail"}}) + "\n")
+                p.stdin.flush()
+                out = p.stdout.readline()
+                p.stdin.close()
+                p.wait(timeout=120)
+            except (OSError, subprocess.TimeoutExpired):
+                p.kill()
+                out = ""
+        err = err_path.read_text(errors="replace")
+        bad = []
+        r = json.loads(out) if out.strip() else {"error": {"code": "EOF"}}
+        if "error" in r:
+            bad.append(f"facts.dismiss: {json.dumps(r)[:200]}")
+        now_raw = log.read_bytes()
+        if not now_raw.startswith(committed):
+            bad.append("a committed line before the cut changed or was lost")
+        if not now_raw.endswith(b"\n"):
+            bad.append("the log does not end in a newline")
+        unread = []
+        evs = []
+        for i, ln in enumerate(now_raw.splitlines(), 1):
+            try:
+                v = json.loads(ln)
+                if not isinstance(v, dict):
+                    raise ValueError("not an object")
+                evs.append(v)
+            except ValueError:
+                unread.append(i)
+        if unread:
+            bad.append(f"{len(unread)} line(s) of the log do not parse: {unread[:5]} (the fragment is still in the log, alone or joined to the next line)")
+        if len(now_raw.splitlines()) <= len(lines) - 1:
+            bad.append("no new line after the committed ones")
+        if not any(e.get("status") == "junk" and e.get("claim_key") == claim for e in evs):
+            bad.append(f"the dismissal of {claim} is not a readable line of the log")
+        sides = sorted(log.parent.glob("registry_log.jsonl.torn-*"))
+        if len(sides) != 1:
+            bad.append(f"{len(sides)} side files registry_log.jsonl.torn-*, expected 1")
+        elif sides[0].read_bytes() != frag:
+            bad.append(f"the side file {sides[0].name} holds {sides[0].read_bytes()[:60]!r}, not the fragment {frag[:60]!r}")
+        elif sides[0].name not in err:
+            bad.append(f"stderr does not name the side file {sides[0].name}: {err[-300:]!r}")
+        detail = (f"{len(lines) - 1} committed lines kept, fragment {len(frag)} B moved to "
+                  f"{sides[0].name if sides else '-'}; {len(evs)} readable lines")
+        return ("fail", f"{detail}; {bad[:4]}") if bad else ("pass", detail)
+    finally:
+        shutil.rmtree(w, ignore_errors=True)
+
+
 def check(a: dict, ctx: dict) -> tuple:
     """-> (verdict pass|fail|manual, detail)"""
     if a["id"] in CUSTOM:
@@ -1109,7 +1190,9 @@ def main() -> int:
         for cid, fn, note in (("e2e_two_drains_one_answer", c_two_drains_one_answer,
                                "two workers draining one step at once leave one accepted answer (D08)"),
                               ("e2e_redo_one_accepted_answer", c_redo_one_accepted_answer,
-                               "a redo answered again leaves one accepted answer and nothing of the old one applied (D34)")):
+                               "a redo answered again leaves one accepted answer and nothing of the old one applied (D34)"),
+                              ("e2e_registry_torn_tail", c_registry_torn_tail,
+                               "an append after a torn registry log tail keeps every committed line (D04)")):
             try:
                 v, det = fn(ws, a.tks, env or dict(os.environ), tmp, last_now)
             except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness

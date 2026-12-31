@@ -153,9 +153,26 @@ pub fn stamp(
 }
 
 /// [`Event`]s of the non-blank lines. `strict`: a line that is not a JSON object is `INVALID_REQUEST` (the replay fails loud);
-/// otherwise it is skipped (it still counts as a line).
+/// otherwise it is skipped (it still counts as a line), and the skip is reported once on stderr (D04: never silently).
 pub fn parse<'a, I: IntoIterator<Item = &'a str>>(lines: I, strict: bool) -> Result<Vec<Event>> {
+    let (out, skipped) = parse_counted(lines, strict)?;
+    if !skipped.is_empty() {
+        warn_once(&format!(
+            "warning: registry log lines: skipped {} unreadable line(s) ({})",
+            skipped.len(),
+            line_list(&skipped)
+        ));
+    }
+    Ok(out)
+}
+
+/// [`parse`] without the warning: the events and the numbers of the lines a non-strict parse skipped.
+fn parse_counted<'a, I: IntoIterator<Item = &'a str>>(
+    lines: I,
+    strict: bool,
+) -> Result<(Vec<Event>, Vec<usize>)> {
     let mut out = Vec::new();
+    let mut skipped = Vec::new();
     let mut n = 0usize;
     for ln in lines {
         if py_strip(ln).is_empty() {
@@ -172,6 +189,7 @@ pub fn parse<'a, I: IntoIterator<Item = &'a str>>(lines: I, strict: bool) -> Res
                         json!({"line": n}),
                     ));
                 }
+                skipped.push(n);
                 continue;
             }
             Err(_) => {
@@ -182,6 +200,7 @@ pub fn parse<'a, I: IntoIterator<Item = &'a str>>(lines: I, strict: bool) -> Res
                         json!({"line": n}),
                     ));
                 }
+                skipped.push(n);
                 continue;
             }
         };
@@ -196,25 +215,137 @@ pub fn parse<'a, I: IntoIterator<Item = &'a str>>(lines: I, strict: bool) -> Res
             event_id,
         });
     }
-    Ok(out)
+    Ok((out, skipped))
 }
 
-/// The events of the log file at `path` (empty when it does not exist).
+/// `1, 4, 9` (the first 5, then `and N more`).
+fn line_list(nums: &[usize]) -> String {
+    let mut s = nums
+        .iter()
+        .take(5)
+        .map(usize::to_string)
+        .collect::<Vec<_>>()
+        .join(", ");
+    if nums.len() > 5 {
+        let _ = std::fmt::Write::write_fmt(&mut s, format_args!(" and {} more", nums.len() - 5));
+    }
+    if nums.len() == 1 {
+        format!("line {s}")
+    } else {
+        format!("lines {s}")
+    }
+}
+
+/// Print `msg` on stderr unless this process printed it already (one command reads the log several times).
+fn warn_once(msg: &str) {
+    static SEEN: std::sync::Mutex<BTreeSet<String>> = std::sync::Mutex::new(BTreeSet::new());
+    let first = match SEEN.lock() {
+        Ok(mut g) => g.insert(msg.to_string()),
+        Err(_) => true,
+    };
+    if first {
+        eprintln!("{msg}");
+    }
+}
+
+/// The events of the log file at `path` (empty when it does not exist). A torn last line (no newline: a write cut short, so a line
+/// no unit committed) is not an event, for a strict read too: the next append moves it aside (D04), so a replay sees the same
+/// events before and after that append. A read that skips a line or ignores a torn tail warns once on stderr with the count, the
+/// line numbers, the torn-tail note, and the side files earlier torn tails were moved to.
 pub fn read(path: &Path, strict: bool) -> Result<Vec<Event>> {
     if !path.exists() {
         return Ok(Vec::new());
     }
-    let text = std::fs::read_to_string(path).map_err(|e| io_err("read registry log", &e))?;
-    parse(text.lines(), strict)
+    let text = read_text(path)?;
+    let body = complete_lines(&text);
+    let (out, mut skipped) = parse_counted(body.lines(), strict)?;
+    let torn = !py_strip(&text[body.len()..]).is_empty();
+    if torn {
+        skipped.push(body.lines().filter(|l| !py_strip(l).is_empty()).count() + 1);
+    }
+    if !skipped.is_empty() {
+        warn_skipped(path, &skipped, torn);
+    }
+    Ok(out)
 }
 
-/// The number of non-blank lines of the log at `path` plus one: the sequence number the next event gets.
+/// The warning of a read of the log at `path` that skipped the lines `skipped` (1-based among the non-blank lines); `torn`: the
+/// last of them is a torn tail. Printed once per process.
+pub fn warn_skipped(path: &Path, skipped: &[usize], torn: bool) {
+    let sides = tks_core::jsonl::torn_side_files(path);
+    let name = path
+        .file_name()
+        .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+    warn_once(&format!(
+        "warning: registry log {}: skipped {} unreadable line(s) ({}){}; torn tails moved aside: {}",
+        path.display(),
+        skipped.len(),
+        line_list(skipped),
+        if torn {
+            format!(
+                "; the last one has no newline (a write cut short, never committed): ignored, and the next append moves it to {name}.torn-<UTC>"
+            )
+        } else {
+            String::new()
+        },
+        if sides.is_empty() {
+            "none".to_string()
+        } else {
+            sides
+                .iter()
+                .map(|p| p.display().to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        }
+    ));
+}
+
+/// The number of non-blank lines of the log at `path` plus one: the sequence number the next event gets. A torn last line (no
+/// newline) is not counted: the next append moves it aside first (D04).
 pub fn next_seq(path: &Path) -> Result<usize> {
     if !path.exists() {
         return Ok(1);
     }
-    let text = std::fs::read_to_string(path).map_err(|e| io_err("read registry log", &e))?;
-    Ok(text.lines().filter(|l| !py_strip(l).is_empty()).count() + 1)
+    let text = read_text(path)?;
+    Ok(complete_lines(&text)
+        .lines()
+        .filter(|l| !py_strip(l).is_empty())
+        .count()
+        + 1)
+}
+
+/// The text of the log at `path`. A torn last line cut inside a multi-byte character is read with U+FFFD in its place (it is no
+/// JSON either way); invalid UTF-8 before the last newline is an error, as before.
+pub fn read_text(path: &Path) -> Result<String> {
+    let bytes = std::fs::read(path).map_err(|e| io_err("read registry log", &e))?;
+    match String::from_utf8(bytes) {
+        Ok(t) => Ok(t),
+        Err(e) => {
+            let b = e.into_bytes();
+            let cut = b.iter().rposition(|&c| c == b'\n').map_or(0, |i| i + 1);
+            if cut < b.len() && std::str::from_utf8(&b[..cut]).is_ok() {
+                Ok(String::from_utf8_lossy(&b).into_owned())
+            } else {
+                Err(io_err(
+                    "read registry log",
+                    &std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        "stream did not contain valid UTF-8",
+                    ),
+                ))
+            }
+        }
+    }
+}
+
+/// `text` up to and including its last `\n` (all of it when it ends in one).
+#[must_use]
+pub fn complete_lines(text: &str) -> &str {
+    if tks_core::jsonl::has_torn_tail(text) {
+        &text[..text.rfind('\n').map_or(0, |i| i + 1)]
+    } else {
+        text
+    }
 }
 
 fn reverts_of(e: &Event) -> impl Iterator<Item = &str> {

@@ -1,5 +1,5 @@
 //! The file helpers every writer of derived files shares (debt DB-2): the atomic replace of a file and the size-and-mtime signature
-//! the read caches key on. The only module of this crate that touches the file system.
+//! the read caches key on. With [`crate::jsonl`], the only modules of this crate that touch the file system.
 
 use std::io::Write as _;
 use std::path::Path;

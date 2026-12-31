@@ -5,8 +5,8 @@ use crate::events::{blocked_error, by_id, dependents, resolve_lines};
 use crate::log::{next_seq, read, reverted_ids, stamp};
 use crate::{Result, err, io_err};
 use serde_json::{Map, Value, json};
-use std::io::Write;
 use std::path::Path;
+use tks_core::jsonl;
 use tks_core::pyval::{py_json_dumps, py_repr_str};
 use tks_core::{Error, ErrorCode};
 use tks_store::Store;
@@ -18,6 +18,11 @@ pub struct DryRun(pub Value);
 /// Append `events` to the log at `path`, one `json.dumps` line each, with the envelope added (`event_id`, `actor`, `decided_at`).
 /// `ws_actor`: the workspace actor; `now`: the workspace clock. Given the `store` of a unit of work in progress, the file is
 /// remembered first so a rollback restores it. Returns the lines written.
+///
+/// D04: through the shared [`tks_core::jsonl`] append, so a torn last line (a crash in the middle of an earlier append) is moved
+/// to `<log>.torn-<UTC>` before the first new line is written, and the write is synced. The torn tail is moved before the store
+/// remembers the file, so a rollback restores the log without it. Writers call this inside a unit of work (the database write
+/// lock); the file lock of the shared append also serializes the repair and the write.
 pub fn append(
     path: &Path,
     events: &[Value],
@@ -28,25 +33,29 @@ pub fn append(
     if events.is_empty() {
         return Ok(Vec::new());
     }
+    // next_seq does not count a torn last line: the same number before and after the repair
     let stamped = stamp(events, next_seq(path)?, ws_actor, now)?;
     let lines: Vec<String> = stamped
         .into_iter()
         .map(|m| py_json_dumps(&Value::Object(m)))
         .collect();
+    let mut log = jsonl::Appender::open(
+        path,
+        jsonl::Opts {
+            private: false,
+            sync: true,
+        },
+    )
+    .map_err(|e| io_err("open registry log", &e))?;
     if let Some(st) = store {
         st.note_log_change(path);
     }
-    let mut f = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(path)
-        .map_err(|e| io_err("open registry log", &e))?;
     let mut buf = String::new();
     for ln in &lines {
         buf.push_str(ln);
         buf.push('\n');
     }
-    f.write_all(buf.as_bytes())
+    log.append(buf.as_bytes())
         .map_err(|e| io_err("write registry log", &e))?;
     Ok(lines)
 }

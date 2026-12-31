@@ -770,20 +770,18 @@ pub fn write_private(path: &Path, data: &str) -> std::io::Result<()> {
     .map_err(|e| e.error)
 }
 
-/// Append one line to a private (0600) file.
+/// Append one line to a private (0600) file: the exclusion log and the run logs, through the shared JSON-lines append (D04: a torn
+/// last line is moved aside first).
 pub fn append_private(path: &Path, line: &str) -> std::io::Result<()> {
-    use std::io::Write as _;
-    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
-    if let Some(p) = path.parent() {
-        std::fs::create_dir_all(p)?;
-    }
-    let mut f = std::fs::OpenOptions::new()
-        .append(true)
-        .create(true)
-        .mode(0o600)
-        .open(path)?;
-    f.write_all(line.as_bytes())?;
-    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))
+    tks_core::jsonl::append(
+        path,
+        line.as_bytes(),
+        tks_core::jsonl::Opts {
+            private: true,
+            sync: false,
+        },
+    )
+    .map(|_| ())
 }
 
 /// GE-1 (gate-eyes): the instant `TKS_FIXED_NOW=YYYY-MM-DDTHH:MM:SSZ` pins (the clock of the gate's `tks daily` replay); `None`

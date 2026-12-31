@@ -174,3 +174,20 @@ A few rules shape the public interfaces and are worth knowing before changing th
   before; a staged entity's type guess is still the first one (INSERT OR IGNORE) (D34). Class tests
   `class_two_workers_submit_one_step_one_answer`, `class_redo_supersedes_the_earlier_answer`; TLA+ `WorkQueue` `m_nolock`,
   `m_supersede` (`Supersede`, `SingleAccepted`, `KeepsOneAccepted`); e2e `e2e_two_drains_one_answer`, `e2e_redo_one_accepted_answer`.
+- **An append after a torn log tail keeps every committed line.** A crash in the middle of an append can leave a JSON-lines log's
+  last line without its newline; a plain append then glued its first line onto the fragment, so a strict read (the replay, undo)
+  failed on it and a non-strict read skipped it. Every JSON-lines log now appends through one function, `tks_core::jsonl`
+  (`Appender::open` / `append`): it takes an exclusive file lock on the log, and when the file does not end in `\n` it copies the
+  bytes after the last `\n` to a new side file `<log>.torn-<UTC>` (same permissions as the log; kept for a person, never
+  deleted), truncates the log to that `\n`, warns once on stderr with the byte count and the side file, then writes. The fragment
+  is moved, not kept, because it belongs to a write that never finished: for the registry log the unit of work that wrote it never
+  committed, so keeping it would make the replay differ from the database. Served logs: the registry log (`tks_registry::append`,
+  synced, moved before the unit remembers the file, so a rollback restores the log without the fragment), `anchors/log.jsonl`
+  (synced), the exclusion log and the daily and drain run logs (`make_doc::append_private`) and the query log. The registry log's
+  `next_seq` does not count a torn last line, so a sequence number is the same before and after the repair. A non-strict read of the
+  registry log (`log::read`, `log::parse`) that skips a line warns once per process on stderr: how many, their numbers, whether the
+  last one is a torn tail, and the side files of earlier tails (D04). A torn last line is not an event for any read, the strict
+  replay on open included (`log::read`, `tks-workspace` `read_registry`): it is ignored with that warning, so a workspace opens
+  after such a crash and the replay sees the same events before and after the append that moves the fragment; a bad line before
+  the last newline still fails a strict read. Class test `class_append_after_a_torn_tail_keeps_every_committed_line` (tks-registry, tks-pull,
+  tks-anchors, tks-cli); TLA+ `Registry` `m_torntail` (`RepairTornTail`, `CommittedLinesKept`); e2e `e2e_registry_torn_tail`.

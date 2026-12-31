@@ -26,6 +26,9 @@ that stops at a violation: up to the counterexample). `verdict`: PASS when TLC's
 
 ## Registry
 
+WP08 (D04) re-run, 2026-12-31, JDK 17: every Registry model meets its expectation (`asis_torntail` renamed `m_torntail`: the build
+now moves a torn tail aside before appending; the base config, guard on, describes the build).
+
 | config | changes | expect | verdict | states | time | TLC says |
 |---|---|---|---|---|---|---|
 | `Registry.cfg` | (base: every guard on) | ok | PASS | 151263 | 04s | no error |
@@ -34,7 +37,7 @@ that stops at a violation: up to the counterexample). `verdict`: PASS when TLC's
 | `Registry_m_undorevert.cfg` | NoUndoOfRevert=FALSE | violate:ReplayEqualsLive | PASS | 37672 | 01s | Invariant ReplayEqualsLive is violated. |
 | `Registry_m_rollback.cfg` | RollbackLog=FALSE | violate:ReplayEqualsLive | PASS | 30 | 00s | Invariant ReplayEqualsLive is violated. |
 | `Registry_m_seed.cfg` | SeedOnOpen=FALSE | violate:ReplayEqualsLive | PASS | 68 | 00s | Invariant ReplayEqualsLive is violated. |
-| `Registry_asis_torntail.cfg` | RepairTornTail=FALSE | violate:CommittedLinesKept | PASS | 436 | 00s | Invariant CommittedLinesKept is violated. |
+| `Registry_m_torntail.cfg` | RepairTornTail=FALSE | violate:CommittedLinesKept | PASS | 433 | 00s | Invariant CommittedLinesKept is violated. |
 | `Registry_v_deep.cfg` | MaxEvents=5 | ok | PASS | 1527387 | 15s | no error |
 
 ## WorkQueue

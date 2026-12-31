@@ -22,6 +22,8 @@ pub mod automation;
 pub mod chatkey;
 #[cfg(test)]
 mod class_tests;
+#[cfg(test)]
+mod class_torn_tail;
 #[allow(clippy::unreadable_literal)]
 pub mod entities;
 pub mod fetch;

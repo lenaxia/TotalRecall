@@ -129,13 +129,14 @@ Model: 2 keys, 2 values, up to 4 log lines, 2 disruptions.
 |---|---|---|
 | crash after the database writes, before the log line | `Crash` with the unit at stage "db", `Open` | `ReplayEqualsLive` |
 | crash after the log line, before commit | `Crash` at stage "logged", `Open` replays | `ReplayEqualsLive` (mutant `m_seed`: no replay on open) |
-| crash in the middle of writing the line (torn last line) | `CrashTorn` | `CommittedLinesKept` (mutant `asis_torntail`: the next append joins the fragment and its line is lost to replay) |
+| crash in the middle of writing the line (torn last line) | `CrashTorn` | `CommittedLinesKept` (mutant `m_torntail`, `asis_torntail` until WP08/D04: the next append joins the fragment and its line is lost to replay; the build moves the fragment to a side file and truncates it off before appending) |
 | disk full / IO error during the append | `IOError` | `ReplayEqualsLive` (mutant `m_rollback`: the log is not restored) |
 | undo of an event a later one depends on | `Undo` | `ReplayEqualsLive` (mutants `m_orderguard`, `m_readsets`: the check must include what later events read) |
 | a person undoes a revert (redo) | `Undo` of a revert line | `ReplayEqualsLive` (mutant `m_undorevert`) |
 | decisions out of order with undo in between | any interleaving of `DecideSet`, `DecideCopy`, `Undo` | both |
 
-One writer at a time is assumed (registry writers hold the workspace lock).
+One writer at a time is assumed (registry writers append inside a unit of work, which holds the database write lock; the shared
+JSON-lines append also holds a file lock on the log for its repair and write).
 
 ## 3. IncrementalIngest: document revisions and the incremental apply
 

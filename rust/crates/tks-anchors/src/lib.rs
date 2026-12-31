@@ -21,6 +21,8 @@ pub mod scan;
 
 #[cfg(test)]
 mod class_tests;
+#[cfg(test)]
+mod class_torn_tail;
 
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
@@ -523,16 +525,21 @@ fn write_atomic(p: &Path, text: &str) -> R<()> {
     std::fs::rename(&tmp, p).map_err(|e| io(&e, p))
 }
 
+/// Append one line to `anchors/log.jsonl` through the shared append (D04: a torn last line is moved aside first; synced).
 fn log(d: &Path, line: &Value) -> R<()> {
-    use std::io::Write;
     std::fs::create_dir_all(d).map_err(|e| io(&e, d))?;
     let p = d.join("log.jsonl");
-    let mut f = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(&p)
-        .map_err(|e| io(&e, &p))?;
-    writeln!(f, "{}", tks_core::pyjson::dumps_compact(line, false)).map_err(|e| io(&e, &p))
+    let text = format!("{}\n", tks_core::pyjson::dumps_compact(line, false));
+    tks_core::jsonl::append(
+        &p,
+        text.as_bytes(),
+        tks_core::jsonl::Opts {
+            private: false,
+            sync: true,
+        },
+    )
+    .map(|_| ())
+    .map_err(|e| io(&e, &p))
 }
 
 /// Rewrite `docs.json`: the documents of every live provisional entity, from the current corpus.
