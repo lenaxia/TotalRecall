@@ -1,0 +1,319 @@
+{
+ "entries": {
+  "sha256:2751e39f52487526698482e9ea083f21b0c1a7a50062eed12c59fdb8fa32dfc8": {
+   "anchor": "The review window has closed",
+   "doc": {
+    "key": "t2",
+    "rev": 1,
+    "source": "e2e"
+   },
+   "forbid": [],
+   "id": "t2",
+   "pass1": {
+    "category": "ticket access review",
+    "category_type": "ticket",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "An access review, handed over.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "access review"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": null,
+      "due_raw": "within 7 days",
+      "kind": "action",
+      "owner": "Nell Ashby",
+      "quote": "Please confirm the review within 7 days",
+      "status": "open",
+      "subject": null,
+      "text": "Nell Ashby confirms access review QT-40417."
+     },
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "event",
+      "owner": null,
+      "quote": "QT-40417 has been handed over to the skip-level manager.",
+      "status": "done",
+      "subject": null,
+      "text": "QT-40417 was handed over to the skip-level manager."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:6dd191368b69d18c1beac85a81b01c9145877dc389a1f1f09344d555a2c1db1f": {
+   "anchor": "still needs your acknowledgement",
+   "doc": {
+    "key": "d2",
+    "rev": 1,
+    "source": "e2e"
+   },
+   "forbid": [],
+   "id": "d2",
+   "pass1": {
+    "category": "bot direct message",
+    "category_type": "chat",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "A review reminder.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "access review"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "action",
+      "owner": "Nell Ashby",
+      "quote": "Reminder: QT-40417 still needs your acknowledgement.",
+      "status": "open",
+      "subject": null,
+      "text": "Nell Ashby acknowledges QT-40417."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:7625a25b83f6b0b27bef928279261ae7cb0d9e047da411a7745578d5e53f3872": {
+   "anchor": "Overdue review",
+   "doc": {
+    "key": "e1",
+    "rev": 1,
+    "source": "e2e"
+   },
+   "forbid": [],
+   "id": "e1",
+   "pass1": {
+    "category": "escalation mail",
+    "category_type": "chat",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "An escalation notice.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "access review"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "event",
+      "owner": null,
+      "quote": "Overdue review: QT-40417, assigned to Nell Ashby, has been escalated to the skip-level manager.",
+      "status": "done",
+      "subject": null,
+      "text": "QT-40417 was escalated to the skip-level manager."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:a47a83452e341178a8b954682251ae6d46f4e90d17c6e55a6d417e60bc83368d": {
+   "anchor": "names you as its approving owner",
+   "doc": {
+    "key": "t1",
+    "rev": 1,
+    "source": "e2e"
+   },
+   "forbid": [
+    "The review window has closed without a r"
+   ],
+   "id": "t1",
+   "pass1": {
+    "category": "ticket access review",
+    "category_type": "ticket",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "An access review.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "access review"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": "future",
+      "due": null,
+      "due_raw": "within 7 days",
+      "kind": "action",
+      "owner": "Nell Ashby",
+      "quote": "Please confirm the review within 7 days",
+      "status": "open",
+      "subject": null,
+      "text": "Nell Ashby confirms access review QT-40417."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:c72d1906464cf8dbbe712b7650d3da5238f31fac28942eaf2f34069207f34fa2": {
+   "anchor": "Owner action needed on access review",
+   "doc": {
+    "key": "d1",
+    "rev": 1,
+    "source": "e2e"
+   },
+   "forbid": [],
+   "id": "d1",
+   "pass1": {
+    "category": "bot direct message",
+    "category_type": "chat",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "A review reminder.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "access review"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "action",
+      "owner": "Nell Ashby",
+      "quote": "please confirm it from the review page.",
+      "status": "open",
+      "subject": null,
+      "text": "Nell Ashby confirms QT-40417."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  },
+  "sha256:ce59d08aea94f2d45e276b4eeb88179e26d615b10eae6938b680c1e01cb64aa4": {
+   "anchor": "was reassigned to me this morning",
+   "doc": {
+    "key": "m1",
+    "rev": 1,
+    "source": "e2e"
+   },
+   "forbid": [],
+   "id": "m1",
+   "pass1": {
+    "category": "direct message",
+    "category_type": "chat",
+    "expected_item_kinds": [
+     {
+      "kind": "actions",
+      "max": 5,
+      "min": 0
+     }
+    ],
+    "key_terms": [],
+    "purpose": "The manager asks to confirm.",
+    "reading_notes": "",
+    "suggested_chunking": [],
+    "topics": [
+     {
+      "chunks": "@@ALL_CHUNKS@@",
+      "name": "access review"
+     }
+    ]
+   },
+   "pass2": {
+    "entities": [],
+    "facts": [],
+    "new_terms": [],
+    "records": [
+     {
+      "date_direction": null,
+      "due": null,
+      "due_raw": null,
+      "kind": "action",
+      "owner": "Nell Ashby",
+      "quote": "Can you confirm it today?",
+      "status": "open",
+      "subject": null,
+      "text": "Nell Ashby confirms QT-40417 today."
+     }
+    ],
+    "unresolved_mentions": []
+   }
+  }
+ },
+ "lookup": "see ../fixtures/model/fake_model.py",
+ "version": 1
+}

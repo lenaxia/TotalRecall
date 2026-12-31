@@ -80,6 +80,7 @@ workspace with the policies of FILE, read and checked the same way (a refused va
 | `poc.entities.anchors` | string | `provisional` | `off` turns provisional anchor entities off (a policy the reader refuses: off) | `tks-anchors/src/lib.rs:71` |
 | `poc.entities.anchor_kinds` | list of strings | every kind | identifier kinds to create (login, work_item, ticket, queue, channel, service_name, acronym, first_name, plus the site's) | `tks-anchors/src/lib.rs:74` |
 | `poc.precheck.*` | §3.2 | all off | the review precheck | `tks-review/src/precheck.rs:86` |
+| `poc.asks.escalation_lead_days` | integer of at least 0 (refused otherwise) | 3 | D47: an open ask whose escalation day (`escalates.at`) is at most this many days away leads the daily digest's "Act on" (other `poc.asks` keys are kept, not read) | `tks-agent/src/daily.rs` `escalation_lead` |
 | `recall.relational_block` | boolean | false | tks_recall adds the person/topic block; written only when true | `tks-recall/src/relational.rs:1777` |
 | `recall.newer_state` | boolean | true | tks_recall shows newer states of a blocked row; written only when false | `tks-recall/src/newer.rs:115` |
 | `threads.status_lines` | boolean | false | `passes threadrows` adds status_line rows; also read for an environment workspace | `tks-passes-cli/src/passes.rs:1252`, `tks-workspace/src/workspace.rs:27` |
@@ -135,7 +136,9 @@ backup readers read their own keys:
 * `tks-pull/src/state.rs:189` `poc.corpus_dir` (any value, read as text; `Workspace::open` refuses a non-string since WP05, this
   reader is not changed yet);
 * `tks-workspace/src/workspace.rs:27` `policies.threads` for an environment workspace;
-* `tks-asks/src/view.rs:98` the owner policy, through `WorkspacePolicies::from_value` (a refused file falls back to TKS_OWNER).
+* `tks-asks/src/view.rs:98` the owner policy, through `WorkspacePolicies::from_value` (a refused file falls back to TKS_OWNER);
+* `tks-agent/src/daily.rs` `escalation_lead` `policies.poc.asks`, through `WorkspacePolicies::from_value` (a refused policy: the
+  default lead).
 
 ## 5. `<corpus>/config/alias_guard.json`
 

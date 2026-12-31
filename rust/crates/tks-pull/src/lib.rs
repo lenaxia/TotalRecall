@@ -8,6 +8,7 @@
 //! * [`fetch`]: the errors, `pull_sources.json`, the exclusion and drop rules, the metadata file of a fetched item
 //! * [`sources`]: the sources of a daily run, named in `pull_sources.json`, and what each one is
 //! * [`adapter`]: the source-adapter protocol client (an external command speaking `tks-source/1` JSON lines)
+//! * [`automation`]: the one rule for automated items addressed to the owner, and deadline-with-a-consequence clauses (D47)
 //! * [`inbox`]: the design-document drop folder, the built-in `drop_folder` adapter (BR-1)
 //! * [`chatkey`]: chat document keys and message times
 //! * [`pyrx`], [`pystr`], [`pyjson`], [`tz`], [`toml`]: the Python semantics the reference relies on (`re`, `str`, `json.dumps`,
@@ -17,6 +18,7 @@
 #![allow(clippy::many_single_char_names, clippy::similar_names)]
 
 pub mod adapter;
+pub mod automation;
 pub mod chatkey;
 #[cfg(test)]
 mod class_tests;

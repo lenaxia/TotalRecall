@@ -1,0 +1,42 @@
+{
+ "person": "ent_priya",
+ "as_of": "2030-04-05",
+ "total": 1,
+ "truncated": false,
+ "collapsed": 0,
+ "counts": {
+  "overdue": 0,
+  "due_soon": 1,
+  "upcoming": 0,
+  "undated": 0,
+  "stale": 0,
+  "done": 0
+ },
+ "asks": [
+  {
+   "rec_id": "1122334455667788",
+   "band": "due_soon",
+   "days": 3,
+   "status": "open",
+   "text": "Reply on access review QT-40417.",
+   "quote": "Reply by 2030-04-08, after which this request is reassigned to Dana Pike.",
+   "due": "2030-04-08",
+   "due_end": null,
+   "due_display": "2030-04-08",
+   "due_confidence": "high",
+   "role": "addressee",
+   "asked_by": "Access Review System",
+   "source": {
+    "doc_id": "tk-20300401-0a1b2c3d",
+    "title": "Access review: action required",
+    "date": "2030-04-01"
+   },
+   "copies": [],
+   "escalates": {
+    "to": "Dana Pike",
+    "at": "2030-04-08",
+    "doc_id": "tk-20300401-0a1b2c3d"
+   }
+  }
+ ]
+}

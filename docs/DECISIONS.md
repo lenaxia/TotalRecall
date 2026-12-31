@@ -90,3 +90,46 @@ A few rules shape the public interfaces and are worth knowing before changing th
   `e2e_concurrent_puts_manifest`, `e2e_reader_during_writes`. (c) Unique backup names (D41) have one implementation,
   `tks-backup`'s. (d) `tests/e2e/known_failures.json` follows sprint/next: H-BACKUP, E-FM-1 and E-FM-3 pass and are removed, and
   E-MA-5, E-MA-11 and E-MA-13 stay known with the corrected diagnosis.
+- **An automated item addressed to the owner is never dropped for being automated.** One rule (`tks-pull/src/automation.rs`)
+  decides every item whose every message, comment or entry an automated system wrote, for every source: an adapter's document
+  (`meta.automated`), a drop-folder file (`Automated: yes`), and the agent's own `drop` with an automation reason (the item is
+  fetched and judged instead). It is taken when it is addressed to the owner (named by `owner_names`, `owner_login`,
+  `owner_addresses` or `owner_user_id` of `pull_sources.json`, assigned to the owner, the owner its only direct recipient, or
+  `addressed_to_owner`) and carries an instruction (acknowledge, action required, "you have been identified as", a response or
+  approval required, a deadline with a consequence, a report that it was escalated); otherwise it is dropped as a notification,
+  with the rule version (`rule`). Adapters report facts, not decisions: an adapter whose hello declares `automation: "judge"`
+  receives `--automation judge` on `list` and `fetch` and sends automated items as documents (`tks-source/1`, an optional
+  capability; an adapter without it keeps dropping them itself). A drop made under an older rule version is not decided before:
+  the next listing offers it again, the window opening back to it (at most 30 days), and the current rule judges it (D47). Class
+  tests `class_automated_item_addressed_to_owner_is_kept`, `class_dropped_automation_is_reoffered_after_rule_change`; e2e
+  `tests/e2e/check_escalation.py`; TLA `PullWatermarks` `OwnerWarned` (`asis_reoffer`, `asis_reofferwindow`). A drop-folder file saved
+  with a BOM and CRLF line ends gives the same header facts, and its document keeps the `Created:` line and front matter that D20's
+  reader reads without a warning (variant of `class_automated_item_addressed_to_owner_is_kept`).
+- **A deadline with a consequence is the ask's due day and its escalation.** "Confirm within 7 days (5 business days, two
+  weeks; by DATE; no later than DATE) or it will be escalated / referred / reassigned to X" makes the ask due on the deadline, a
+  relative one counted from the item's creation (its `Created:` line, from `meta.created_at`; else the message that states it;
+  else the document date), never from the day it was read, in the owner's zone; the ask carries `escalates {to (as written), at,
+  doc_id}`. A later message of the same item, or a later document that names the item's id, that reports the escalation ("has
+  been referred", "was escalated") adds `escalated {at, doc_id, docs}`; the ask stays open. The rule is read at query time from
+  the stored documents (`tks-asks` `escalation`, the clause reader in `tks-pull/src/automation.rs`); the extraction prompts say
+  the same, so a model gives the action and its deadline. The digest's "Act on" leads with an escalated ask, then an ask whose
+  escalation day is at most `poc.asks.escalation_lead_days` (3) away, as `[escalates DATE to X] text (doc, from sender)` (D47).
+  `tks init --policies FILE --owner ID` keeps `poc.asks` as written and refuses a wrong type with or without `--owner` (class test
+  `class_init_owner_keeps_the_asks_escalation_lead`). Class tests `class_escalation_deadline_becomes_a_due_ask`,
+  `class_digest_warns_before_escalation`; schema
+  `CommitmentsAsksResult.json` (`escalates`, `escalated`).
+- **Who asked is the sender when the extraction names nobody.** An ask with no `stated_by` names the author of the chat message
+  that holds it, a ticket's requester or else its `From:` (an automated system or queue, as written), a mail's sender; the reader's
+  own message and a meeting summary name nobody (D46). Class test `class_asked_by_defaults_to_sender`.
+- **A record a revision re-extracts is not hidden under the record that revision withdrew.** The duplicate rules of the commitment
+  fix skip rows withdrawn by a later revision of their document: before, a ticket that got a comment re-extracted its ask, the old
+  row was withdrawn and the new one hidden as its duplicate, so the ask left every view (D47-b; found by the e2e escalation world,
+  day 8).
+- **The consequence of a deadline is also read in the present tense or as a move after a condition.** Besides "... will be
+  escalated / referred / reassigned (passed, handed over, routed) to X", the clause reader takes "is / are reassigned (passed,
+  routed, ...) to X", "goes / moves to X" and "will move up to X" when a condition opens the same clause (`or`, `otherwise`,
+  `failing that`, `after which`, `after that`, `if not`, or an `un-...ed` item: "unanswered reviews are passed to the skip-level
+  manager", "after which this request is reassigned to Dana Pike", "or the item goes to your director"); without a condition
+  ("signed forms are passed to payroll") or a deadline it is no clause, and `or go to the portal` is none. A report "has been /
+  was handed over (passed, routed) to" marks it escalated. The D47 fixtures, examples and the e2e escalation world use invented
+  wording of several shapes (D47-w). Class test `class_escalation_deadline_becomes_a_due_ask` (2 new forms, 3 new near misses).

@@ -26,8 +26,21 @@ pub const EXTS: [&str; 5] = ["md", "markdown", "txt", "html", "htm"];
 pub const MAX_BYTES: u64 = 1024 * 1024;
 /// The header keys a file may start with.
 /// `Subject` is `Title` as the store writes it, so a document saved in the store's own header form round-trips.
-pub const HEADER_KEYS: [&str; 8] = [
-    "url", "id", "title", "subject", "updated", "date", "from", "source",
+/// D47: `Automated` (`yes` / `true`: the file holds only automated activity), `To` (direct recipients, `;`-separated), `Assignee`
+/// and `Created` (the item's creation time, ISO) are facts the automation rule and the deadline reader use.
+pub const HEADER_KEYS: [&str; 12] = [
+    "url",
+    "id",
+    "title",
+    "subject",
+    "updated",
+    "date",
+    "from",
+    "source",
+    "automated",
+    "to",
+    "assignee",
+    "created",
 ];
 /// How much of a file the listing reads for its header.
 const HEAD_BYTES: usize = 4096;
@@ -315,6 +328,27 @@ pub fn meta_for(src: &Value, spec: &Value, name: &str) -> R<Value> {
         if let Some(v) = spec.get(k).filter(|v| truthy(v)) {
             meta.insert(k.into(), v.clone());
         }
+    }
+    if let Some(a) = head.get("automated") {
+        let a = py_str(a).trim().to_lowercase();
+        meta.insert(
+            "automated".into(),
+            json!(matches!(a.as_str(), "yes" | "true" | "1")),
+        );
+    }
+    if let Some(t) = head.get("to") {
+        let to: Vec<String> = py_str(t)
+            .split(';')
+            .map(|x| x.trim().to_string())
+            .filter(|x| !x.is_empty())
+            .collect();
+        meta.insert("to".into(), json!(to));
+    }
+    if let Some(a) = head.get("assignee") {
+        meta.insert("assignee".into(), a.clone());
+    }
+    if let Some(c) = head.get("created") {
+        meta.insert("created_at".into(), c.clone());
     }
     meta.insert("updated".into(), json!(updated));
     match head.get("date") {

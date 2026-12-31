@@ -327,6 +327,7 @@ fn class_digest_still_open_counts_are_the_default_views() {
                 today: as_of.clone(),
                 upto: Some(as_of.clone()),
                 newest: std::collections::BTreeMap::default(),
+                escalation_lead: 3,
             };
             let s = crate::digest::sections(&inp, &[], 5, 5);
             let view = c.call("commitments.asks", &json!({"as_of": as_of})).unwrap();

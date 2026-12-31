@@ -221,6 +221,8 @@ pub(crate) struct Inputs {
     pub upto: Option<String>,
     /// SG-1: the newest document date of each doc-id prefix (`ms`, `em`, ...) in the store, up to `upto` ([`newest_by_prefix`])
     pub newest: BTreeMap<String, String>,
+    /// D47: an open ask that escalates within this many days leads "Act on" (`poc.asks.escalation_lead_days`)
+    pub escalation_lead: i64,
 }
 
 /// SG-1: a pulled source of the run (`pulled` in `pull_sources.json`; a drop folder is not): its name, its doc-id prefix
@@ -377,6 +379,8 @@ pub(crate) struct Sections {
 }
 
 struct Cand {
+    /// D47: 0 escalated, 1 escalates within the lead (or its day passed), 2 neither
+    urgent: u8,
     rank: u8,
     carried: bool,
     since: String,
@@ -454,6 +458,19 @@ pub(crate) fn sections(inp: &Inputs, slips: &[Value], act_room: usize, changed_r
         let w = gs(x, "asked_by").trim();
         !w.is_empty() && w != inp.person
     };
+    // D47: an open ask that a later message reports escalated, or whose escalation day is within the lead, leads "Act on"
+    let urgent = |x: &Value| -> u8 {
+        let Some(e) = x.get("escalates").filter(|e| e.is_object()) else {
+            return 2;
+        };
+        if x.get("escalated").is_some_and(Value::is_object) {
+            return 0;
+        }
+        match (epoch_day(gs(e, "at")), epoch_day(today)) {
+            (Some(a), Some(t)) if a - t <= inp.escalation_lead => 1,
+            _ => 2,
+        }
+    };
     // Act on: the run's new open rows, rows due today, asks from a person listed on an earlier day (DG-b)
     let mut seen: BTreeSet<String> = BTreeSet::new();
     let mut cands: Vec<Cand> = Vec::new();
@@ -467,7 +484,7 @@ pub(crate) fn sections(inp: &Inputs, slips: &[Value], act_room: usize, changed_r
             .as_ref()
             .is_some_and(|(s, carry)| *carry && s.as_str() < today)
             && asked(x);
-        if !(fresh || due_now(x) || carried_ask) || !seen.insert(key_of(x)) {
+        if !(fresh || due_now(x) || carried_ask || urgent(x) < 2) || !seen.insert(key_of(x)) {
             continue;
         }
         let rank = if due_now(x) {
@@ -483,6 +500,7 @@ pub(crate) fn sections(inp: &Inputs, slips: &[Value], act_room: usize, changed_r
         };
         let since = before.map_or_else(|| today.to_string(), |(s, _)| s);
         cands.push(Cand {
+            urgent: urgent(x),
             rank,
             carried: since.as_str() < today,
             since,
@@ -491,6 +509,7 @@ pub(crate) fn sections(inp: &Inputs, slips: &[Value], act_room: usize, changed_r
     }
     cands.sort_by_dyn(|a, b| {
         (
+            a.urgent,
             a.rank,
             a.carried,
             day10(gs(&a.row, "due")).is_empty(),
@@ -499,6 +518,7 @@ pub(crate) fn sections(inp: &Inputs, slips: &[Value], act_room: usize, changed_r
             gs(&a.row, "text"),
         )
             .cmp(&(
+                b.urgent,
                 b.rank,
                 b.carried,
                 day10(gs(&b.row, "due")).is_empty(),
@@ -520,6 +540,7 @@ pub(crate) fn sections(inp: &Inputs, slips: &[Value], act_room: usize, changed_r
             .filter(|e| !e.is_empty())
             .unwrap_or(due);
         let tag = match c.rank {
+            _ if c.urgent < 2 => tks_asks::my_asks::escalation_tag(x).unwrap_or_default(),
             0 if due <= today && today <= end => "due today".to_string(),
             0 | 3 => format!("due {due}"),
             1 => "asked".to_string(),
@@ -549,7 +570,11 @@ pub(crate) fn sections(inp: &Inputs, slips: &[Value], act_room: usize, changed_r
             short(gs(x, "text"), 90),
             doc_of(x)
         ));
-        act_entries.push(json!({"key": key_of(x), "rec_id": gs(x, "rec_id"), "asked": asked(x), "since": c.since, "rank": c.rank}));
+        let mut entry = json!({"key": key_of(x), "rec_id": gs(x, "rec_id"), "asked": asked(x), "since": c.since, "rank": c.rank});
+        if c.urgent < 2 {
+            entry["escalates"] = json!(x.get("escalates").map_or("", |e| gs(e, "at")));
+        }
+        act_entries.push(entry);
     }
     // What changed: closures of the user's rows by the run's documents, slips, decisions and blockers on the user's items, withdrawn
     let shown: BTreeSet<&str> = inp
@@ -822,6 +847,7 @@ mod tests {
             today: w.today.clone(),
             upto: None,
             newest: BTreeMap::new(),
+            escalation_lead: 3,
         }
     }
 
@@ -1200,5 +1226,107 @@ mod tests {
                 assert_eq!(p.listed(x), want, "{lines:?} {x}");
             }
         }
+    }
+
+    /// D47, class `class_digest_warns_before_escalation`: an open ask with `escalates` leads "Act on" from the day its escalation is
+    /// within the lead (`poc.asks.escalation_lead_days`, 3 by default: days 4..7 of a 7-day window, and after), with
+    /// `[escalates <day> to <whom>] <text> (<doc>, from <sender>)`; an ask a later message reports escalated is first of all; a
+    /// done ask is not shown; before the lead it is no escalation line. Names, years and the competing rows vary per variant.
+    #[test]
+    fn class_digest_warns_before_escalation() {
+        let mut bad = Vec::new();
+        let systems = [
+            "Access Review System",
+            "Halyard Compliance Bot",
+            "Grant Desk",
+            "Wexmoor Security Desk",
+            "Lockbox Notices",
+            "Saltreed Review Robot",
+        ];
+        let whom = [
+            "the skip-level manager",
+            "Oriel Vance",
+            "the program office",
+            "your director",
+            "the security council",
+            "the review board",
+        ];
+        for v in 0..6usize {
+            let year = 2029 + (v % 3);
+            let lead: i64 = if v == 5 { 5 } else { 3 };
+            let d = |n: u32| format!("{year}-04-{n:02}");
+            let tdoc = format!("tk-{year}0401-{v:02}");
+            for today_n in 1..=9u32 {
+                let today = d(today_n);
+                let src = |doc: &str, day: &str| json!({"doc_id": doc, "date": day});
+                let mut rows = vec![
+                    json!({"rec_id": format!("e{v}"), "text": format!("Acknowledge access review {v}"), "role": "addressee", "status": "open",
+                           "asked_by": systems[v], "band": "upcoming", "due": d(8), "source": src(&tdoc, &d(1)),
+                           "escalates": {"to": whom[v], "at": d(8), "doc_id": tdoc}}),
+                    // competing rows: due today, asked by a person
+                    json!({"rec_id": format!("t{v}"), "text": format!("Send the numbers {v}"), "role": "own", "status": "open", "band": "due_soon",
+                           "due": today, "source": src("em-old", &d(1))}),
+                    json!({"rec_id": format!("a{v}"), "text": format!("Review plan {v}"), "role": "addressee", "status": "open", "asked_by": "Pike, Dana",
+                           "band": "undated", "source": src(&format!("sl-{year}04{today_n:02}"), &today)}),
+                    // near miss: a done ask that escalates
+                    json!({"rec_id": format!("x{v}"), "text": format!("Old acknowledgement {v}"), "role": "addressee", "status": "done", "band": "done",
+                           "asked_by": systems[v], "due": d(8), "source": src(&tdoc, &d(1)),
+                           "escalates": {"to": whom[v], "at": d(8), "doc_id": tdoc}, "closure": {"state": "done", "doc_id": tdoc, "date": d(2)}}),
+                ];
+                let escalated = v == 3 && today_n >= 2;
+                if escalated {
+                    rows.push(json!({"rec_id": format!("z{v}"), "text": format!("Acknowledge key rotation {v}"), "role": "addressee", "status": "open",
+                        "asked_by": systems[v], "band": "upcoming", "due": d(9), "source": src("tk-other", &d(1)),
+                        "escalates": {"to": whom[v], "at": d(9), "doc_id": "tk-other"},
+                        "escalated": {"at": d(2), "doc_id": "sl-mgr", "docs": ["sl-mgr"]}}));
+                }
+                if v % 2 == 1 {
+                    rows.reverse();
+                }
+                let inp = Inputs {
+                    asks: rows,
+                    person: "reader".into(),
+                    docs: [format!("sl-{year}04{today_n:02}")].into_iter().collect(),
+                    today: today.clone(),
+                    escalation_lead: lead,
+                    ..Inputs::default()
+                };
+                let s = sections(&inp, &[], ACT_MAX, CHANGED_MAX);
+                let first = s.act_lines.first().cloned().unwrap_or_default();
+                let line_e = s
+                    .act_lines
+                    .iter()
+                    .find(|l| l.contains(&format!("Acknowledge access review {v}")));
+                let within = 8 - i64::from(today_n) <= lead;
+                if escalated {
+                    if !first.starts_with(&format!("1. [escalated {} to {}]", d(2), whom[v])) {
+                        bad.push(format!("v{v} {today}: escalated not first: {:?}", s.act_lines));
+                    }
+                } else if within
+                    && !first.starts_with(&format!(
+                        "1. [escalates {} to {}] Acknowledge access review {v}",
+                        d(8),
+                        whom[v]
+                    ))
+                {
+                    bad.push(format!("v{v} {today}: not first: {:?}", s.act_lines));
+                }
+                if within
+                    && !line_e
+                        .is_some_and(|l| l.ends_with(&format!("({tdoc}, from {})", person_name(systems[v]))))
+                {
+                    bad.push(format!("v{v} {today}: line {line_e:?}"));
+                }
+                if !within && line_e.is_some_and(|l| l.contains("[escalates")) {
+                    bad.push(format!(
+                        "v{v} {today}: escalation line before the lead: {line_e:?}"
+                    ));
+                }
+                if s.act_lines.iter().any(|l| l.contains("Old acknowledgement")) {
+                    bad.push(format!("v{v} {today}: done ask shown"));
+                }
+            }
+        }
+        assert!(bad.is_empty(), "{bad:#?}");
     }
 }

@@ -1,0 +1,18 @@
+{
+ "kind": "slack",
+ "external_key": "dm-bot-1",
+ "received_at": "2030-04-04T09:00:00Z",
+ "automated": true,
+ "addressed_to_owner": true,
+ "to": [
+  "Ashby, Nell <nell@example.com>"
+ ],
+ "messages": [
+  {
+   "sender": "review-bot",
+   "at": "2030-04-04T09:00:00Z",
+   "text": "Reminder: please acknowledge QT-40417.",
+   "label": "bot"
+  }
+ ]
+}

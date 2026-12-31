@@ -20,6 +20,7 @@ specs, chat, reports). Do not assume any particular layout.
 - "quote" MUST be copied verbatim from the document (a sentence or less).
 - owner/subject: use the name as written. If it matches a known entity (by name or alias) write that name/alias; if not, still write what the document says. Never invent an owner.
 - due: resolve RELATIVE phrases ("tomorrow", "in two weeks") against the document date into YYYY-MM-DD. A date written with a year goes into `due` as YYYY-MM-DD. If it cannot be resolved, due = null and keep due_raw.
+- A deadline with a consequence ("acknowledge this within 7 days or it will be referred to the skip-level manager", "approve by 2030-03-11 or it is reassigned") is an action of the person it names or addresses as the one who must act, also in a message an automated system wrote: quote = the sentence with the deadline; due = the deadline, a relative one counted from the item's creation (its `Created:` line, else the document date).
 - @@YEAR_RULES@@
 - If an owner is not stated, owner = null. Do not guess from who attended or was cc'd.
 - hedged = speculative ("might", "should probably"); planned = intended but not yet started; done = reported complete.

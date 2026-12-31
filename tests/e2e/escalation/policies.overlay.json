@@ -1,0 +1,13 @@
+{
+ "poc": {
+  "asks": {
+   "escalation_lead_days": 3
+  },
+  "owner": "person:nell-ashby",
+  "owner_roles": [],
+  "passes": {
+   "relations": 0,
+   "review": 0
+  }
+ }
+}

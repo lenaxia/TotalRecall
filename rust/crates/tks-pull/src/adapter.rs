@@ -70,6 +70,9 @@ pub struct Caps {
     pub per_channel: bool,
     /// the listing takes `--until`
     pub until: bool,
+    /// D47: `"automation": "judge"`: the adapter sends automated items as documents with `meta.automated` when `list` and `fetch`
+    /// carry `--automation judge` (the run judges them, [`crate::automation::judge`]); without it the adapter drops them itself
+    pub automation_judge: bool,
 }
 
 /// An adapter's hello.
@@ -107,6 +110,8 @@ pub struct Adapter {
     pub fetch_timeout: Duration,
     /// the most output one request may write (bytes; [`MAX_OUTPUT`])
     pub max_output: usize,
+    /// D47: add `--automation judge` to `list` and `fetch` (only for a source whose hello declared it)
+    pub judge_automation: bool,
 }
 
 fn protocol(m: impl Into<String>) -> FetchError {
@@ -146,6 +151,7 @@ impl Adapter {
                 all.unwrap_or_else(|| t("fetch_timeout_seconds", FETCH_TIMEOUT)),
             ),
             max_output: MAX_OUTPUT,
+            judge_automation: false,
         })
     }
 
@@ -304,6 +310,16 @@ impl Adapter {
                     "hello: {name}: marks must be window or per_channel"
                 )));
             }
+            let automation = match s.get("automation") {
+                None | Some(Value::Null) => false,
+                Some(Value::String(v)) if v == crate::automation::JUDGE_VALUE => true,
+                Some(_) => {
+                    return Err(protocol(format!(
+                        "hello: {name}: automation must be \"{}\"",
+                        crate::automation::JUDGE_VALUE
+                    )));
+                }
+            };
             sources.push(Caps {
                 name: name.to_string(),
                 kinds: s
@@ -313,6 +329,7 @@ impl Adapter {
                     .unwrap_or_default(),
                 per_channel: marks == "per_channel",
                 until: s.get("until").is_some_and(truthy),
+                automation_judge: automation,
             });
         }
         Ok(Hello {
@@ -357,6 +374,7 @@ impl Adapter {
         if let Some(m) = marks_file {
             args.extend(["--marks".into(), m.to_string_lossy().into_owned()]);
         }
+        self.judge_args(&mut args);
         let (msgs, _) = self.request(&args, self.list_timeout)?;
         let mut cands = Vec::new();
         let mut summary: Option<Map<String, Value>> = None;
@@ -399,9 +417,18 @@ impl Adapter {
         Ok(Value::Object(out))
     }
 
+    fn judge_args(&self, args: &mut Vec<String>) {
+        if self.judge_automation {
+            args.extend([
+                crate::automation::JUDGE_FLAG.to_string(),
+                crate::automation::JUDGE_VALUE.to_string(),
+            ]);
+        }
+    }
+
     /// `fetch`: one document's metadata and its HTML body, if any.
     pub fn fetch(&self, source: &str, key: &str, config_dir: &Path) -> R<(Value, Option<String>)> {
-        let args = vec![
+        let mut args = vec![
             "fetch".to_string(),
             "--source".into(),
             source.into(),
@@ -410,6 +437,7 @@ impl Adapter {
             "--config".into(),
             config_dir.to_string_lossy().into_owned(),
         ];
+        self.judge_args(&mut args);
         let (msgs, _) = self.request(&args, self.fetch_timeout)?;
         let [d] = msgs.as_slice() else {
             return Err(protocol("fetch must print exactly one message"));

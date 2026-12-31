@@ -287,6 +287,7 @@ VARIANT_EXPECT = {
     "fetch_no_document": ("fetch", "protocol:shape", "valid"),
     "fetch_email_body_text": ("fetch", "item:error", "invalid"),
     "fetch_body_html_mail": ("fetch", "ok", "valid"),
+    "automation_judge": ("hello", "ok", "valid"),
     "fetch_meta_not_object": ("fetch", "protocol:meta", "invalid"),
     "fetch_refused": ("fetch", "refused:error", "valid"),
     "fetch_failed": ("fetch", "refused:error", "valid"),

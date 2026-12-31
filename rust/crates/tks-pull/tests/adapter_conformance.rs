@@ -229,6 +229,11 @@ const TABLE: &[(&str, &str, V)] = &[
         V::Err("Refused(\"unexpected answer from the source\")"),
     ),
     ("fetch_excluded", "fetch", V::Err("Excluded(")),
+    (
+        "automation_judge",
+        "fetch",
+        V::Ok("6 candidates, truncated false; document kind \"email\""),
+    ),
 ];
 
 #[test]
@@ -383,4 +388,69 @@ fn adapter_conformance_external_key_differs() {
     assert_eq!(own["name_prefix"], "ow");
     let mut none = json!({"external_key": "k"});
     assert!(tks_pull::fetched::check_fetched(&mut none, "email", &spec).is_err());
+}
+
+/// D47: the `automation` capability. A hello that declares `automation: "judge"` makes the run send `--automation judge` on `list`
+/// and `fetch`; the adapter then lists an automated item and sends it as a document with `meta.automated`, and without the flag it
+/// keeps dropping it itself (`automated`, exit 7). An adapter that does not declare it gets no flag (the run never sends one it did
+/// not ask for). A hello with another `automation` value is refused.
+#[test]
+fn adapter_conformance_automation_judge() {
+    if !python() {
+        eprintln!("python3 not runnable: adapter conformance skipped");
+        return;
+    }
+    let fx = fixtures();
+    let world = fx.join("../escalation/corpus.json");
+    let mk = |variant: &str, judge: bool| {
+        let mut a = Adapter::from_config(&json!({
+            "type": "command",
+            "argv": ["/usr/bin/env", "TKS_FIXED_NOW=2030-04-04T23:30:00Z", "python3",
+                     fx.join("adapter/fake_adapter.py").to_string_lossy(), "--variant", variant,
+                     "--corpus", world.to_string_lossy()],
+            "hello_timeout_seconds": 5, "timeout_seconds": 10}))
+        .unwrap();
+        a.judge_automation = judge;
+        a
+    };
+    let t = tempfile::tempdir().unwrap();
+    let known = t.path().join("known.json");
+    std::fs::write(&known, "{}").unwrap();
+    // the capability is declared by the variant only
+    let judge = mk("automation_judge", false).hello(t.path()).unwrap();
+    assert!(judge.caps_for("tickets", "ticket").unwrap().automation_judge);
+    let good = mk("good", false).hello(t.path()).unwrap();
+    assert!(!good.caps_for("tickets", "ticket").unwrap().automation_judge);
+    // without the flag: the ticket is the adapter's own `automated` drop, the bot's message is left out of the listing
+    let e = mk("automation_judge", false)
+        .fetch("tickets", "QT-40417", t.path())
+        .unwrap_err();
+    assert!(matches!(e, tks_pull::fetch::FetchError::Automated(_)), "{e:?}");
+    let l = mk("automation_judge", false)
+        .list("chat", "2030-03-31T00:00:00Z", None, t.path(), &known, None, None)
+        .unwrap();
+    assert_eq!(l["candidates"].as_array().map(Vec::len), Some(0), "{l}");
+    assert_eq!(l["dropped"]["automated_sender"], 2, "{l}");
+    // with the flag: listed and sent as documents with their facts
+    let l = mk("automation_judge", true)
+        .list("chat", "2030-03-31T00:00:00Z", None, t.path(), &known, None, None)
+        .unwrap();
+    assert_eq!(l["candidates"].as_array().map(Vec::len), Some(2), "{l}");
+    let (meta, _) = mk("automation_judge", true)
+        .fetch("tickets", "QT-40417", t.path())
+        .unwrap();
+    assert_eq!(meta["automated"], true);
+    assert_eq!(meta["created_at"], "2030-04-01T17:00:00Z");
+    let f = tks_pull::automation::facts_of(&meta);
+    let owner = tks_pull::automation::Owner::from_config(&json!({"owner_names": ["Nell Ashby"]}));
+    assert!(matches!(
+        tks_pull::automation::judge(&f, &owner),
+        tks_pull::automation::Verdict::Keep(_)
+    ));
+    // a hello with another value refuses
+    let bad = Adapter::from_config(&json!({"type": "command", "argv": ["python3", "-c",
+        "import json; print(json.dumps({'type': 'hello', 'protocol': 'tks-source/1', 'sources': [{'name': 'mail', 'kinds': ['email'], 'automation': 'drop'}]}))"]}))
+    .unwrap();
+    let e = bad.hello(t.path()).unwrap_err().to_string();
+    assert!(e.contains("automation must be"), "{e}");
 }

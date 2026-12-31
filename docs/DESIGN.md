@@ -102,7 +102,10 @@ Commitment records come from the extraction with owner, subject, due, status and
 owner from a correspondence block's author, the addressee (who a mail or ticket asks) and due days. Generic repairs of stored rows
 (duplicates, stale rows, noise) live in a reversible sidecar (`tks-commitment-fix`). `asks` (`tks-asks`) is the daily list of what
 other people asked the owner to do, grouped so the copies and progress notes of one ask are one row, the newest record deciding its
-status, banded overdue / due soon / upcoming / undated.
+status, banded overdue / due soon / upcoming / undated. An ask whose item states a deadline with a consequence ("confirm within 7
+days, after which it is reassigned to ...") is due on that deadline (counted from the item's creation) and says to whom and when it
+escalates; a later message that reports the escalation marks it escalated (D47). Who asked is the writer of the sentence, else the
+sender of its message or item (D46).
 
 ## 9. The bounded review
 
@@ -123,8 +126,8 @@ with cited rows.
 `tks agent` (`tks-agent`) calls the core only through the contract: `add`, `next` / `answer` (an agent session acts as the model),
 `run` / `drain` (a configured model transport: command, HTTP, file queue), `review`. `tks daily` is the unattended ingest: a run lock
 with stale takeover and resume, a verified backup, candidates per configured source (the drop folder or a source adapter), the
-agent's take / drop, `add`, the model steps, a closing backup, pull marks only for sources handled completely, a digest of at most 15
-lines, and a recall check through the MCP server. Its procedure is [sop/daily.md](sop/daily.md).
+agent's take / drop (an automated item is judged by one rule: kept when it is addressed to the owner with an instruction, D47), `add`, the model steps, a closing backup, pull marks only for sources handled completely, a digest of at most 15
+lines (its "Act on" leads with asks that escalate soon or were escalated, D47), and a recall check through the MCP server. Its procedure is [sop/daily.md](sop/daily.md).
 
 ## 12. Extension points
 

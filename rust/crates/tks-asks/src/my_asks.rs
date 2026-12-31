@@ -413,6 +413,11 @@ pub trait Derive {
     fn waiting(&self, _head: &Map<String, Value>, _ids: &[String]) -> Option<Value> {
         None
     }
+    /// D47: the deadline-with-a-consequence of an open ask, `{due, escalates: {to, at, doc_id}, escalated?: {at, doc_id, docs}}`
+    /// ([`tks_pull::automation::escalation_clause`]); none by default.
+    fn escalation(&self, _head: &Map<String, Value>, _ids: &[String]) -> Option<Value> {
+        None
+    }
     /// XD-2: the reader's own promise stored done whose document shows no completion (a wait reported after it, nothing finished, no
     /// later document closing it): its `closure` provenance (state `open`); none by default.
     fn not_shown_done(&self, _head: &Map<String, Value>, _ids: &[String]) -> Option<Value> {
@@ -811,6 +816,20 @@ pub fn view_all(
                 .get("asked_by")
                 .and_then(Value::as_str)
                 .is_some_and(|a| !a.is_empty());
+        // D47: a deadline with a consequence (`confirm within 7 days, after which it is reassigned to ...`) is the ask's due day, and
+        // the ask says to whom and when it escalates (and, once a later message reports it, that it was escalated)
+        if head_open && let Some(e) = derive.escalation(&head, &ids) {
+            if let Some(d) = e.get("due").filter(|d| d.is_string()) {
+                dv.due = Some(
+                    json!({"due": d, "due_end": null, "due_display": d, "due_confidence": "high", "history": null}),
+                );
+            }
+            for k in ["escalates", "escalated"] {
+                if let Some(v) = e.get(k).filter(|v| v.is_object()) {
+                    head.insert(k.into(), v.clone());
+                }
+            }
+        }
         if head_open && let Some(d) = &dv.due {
             for k in ["due", "due_end", "due_display", "due_confidence"] {
                 head.insert(k.into(), d.get(k).cloned().unwrap_or(Value::Null));
@@ -1259,6 +1278,11 @@ pub fn render(result: &Value) -> String {
             .as_str()
             .filter(|a| !a.is_empty())
             .map_or(String::new(), |a| format!(" asked by {a}"));
+        // D47: when it escalates, and to whom
+        let who = format!(
+            "{}{who}",
+            escalation_tag(x).map_or(String::new(), |t| format!(" [{t}]"))
+        );
         let src = &x["source"];
         let date = src
             .get("date")
@@ -1355,6 +1379,29 @@ pub fn render(result: &Value) -> String {
         ));
     }
     lines.join("\n")
+}
+
+/// D47: `escalated 2030-04-08 to the skip-level manager` (a later message reported it) or `escalates 2030-04-08 to ...` of an
+/// ask row; `None` without an `escalates`.
+#[must_use]
+pub fn escalation_tag(x: &Value) -> Option<String> {
+    let e = x.get("escalates").filter(|e| e.is_object())?;
+    let to = e.get("to").and_then(Value::as_str).unwrap_or("");
+    let to = if to.is_empty() {
+        String::new()
+    } else {
+        format!(" to {to}")
+    };
+    Some(match x.get("escalated").filter(|v| v.is_object()) {
+        Some(d) => format!(
+            "escalated {}{to}",
+            d.get("at").and_then(Value::as_str).unwrap_or("")
+        ),
+        None => format!(
+            "escalates {}{to}",
+            e.get("at").and_then(Value::as_str).unwrap_or("")
+        ),
+    })
 }
 
 #[cfg(test)]

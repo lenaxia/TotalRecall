@@ -162,6 +162,25 @@
     "url": {
       "type": "string",
       "description": "slack: `Url:` line."
+    },
+    "automated": {
+      "type": "boolean",
+      "description": "D47: every message, comment or entry of the item was written by an automated system (a bot, a notification address, a ticket system). The run judges such an item (`spec/source-adapter.md`, Automated items); `false` or absent: a person wrote some of it."
+    },
+    "addressed_to_owner": {
+      "type": "boolean",
+      "description": "D47: the adapter knows the item is addressed to the owner (a direct message to them, assigned to them). Optional; the run also reads `to`, `assignee` and the text."
+    },
+    "to": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "D47: the item's direct recipients as written (`Last, First <address>`); the owner as the only one makes an automated item addressed to the owner."
+    },
+    "created_at": {
+      "type": "string",
+      "description": "D47: the item's creation time (ISO date-time with zone); written as the `Created:` line, the day a relative deadline (`within 7 days`) counts from. Absent: the time of the message that states the deadline, else the document date."
     }
   },
   "additionalProperties": true,

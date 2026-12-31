@@ -1,0 +1,13 @@
+{
+ "kind": "email",
+ "external_key": "m-11",
+ "received_at": "2030-04-01T17:00:00Z",
+ "addressed_to_owner": 1,
+ "messages": [
+  {
+   "sender": "a@example.com",
+   "at": "2030-04-01T17:00:00Z",
+   "text": "x"
+  }
+ ]
+}

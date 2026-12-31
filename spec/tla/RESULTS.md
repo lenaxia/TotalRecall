@@ -4,7 +4,7 @@ TLC 2.19 (tla2tools.jar of release v1.7.4), 2 workers, JDK 17, `run_tlc.sh --all
 that stops at a violation: up to the counterexample). `verdict`: PASS when TLC's outcome matches the expectation in
 `models.tsv` (no error for `ok`; the named property violated for `violate:`).
 
-**79 of 79 models meet their expectation.**
+**82 of 82 models meet their expectation.** (D47: the 15 PullWatermarks models re-run with JDK 21 after the OwnerWarned change; the other modules are unchanged.)
 
 ## DailyRun
 
@@ -64,18 +64,21 @@ that stops at a violation: up to the counterexample). `verdict`: PASS when TLC's
 
 | config | changes | expect | verdict | states | time | TLC says |
 |---|---|---|---|---|---|---|
-| `PullWatermarks.cfg` | (base: every guard on) | ok | PASS | 23207 | 02s | no error |
-| `PullWatermarks_m_lv3.cfg` | AdapterSkipsDecided=FALSE,LV3=FALSE | violate:AllHandled | PASS | 9469 | 01s | Temporal properties were violated. |
-| `PullWatermarks_asis_adapterskip.cfg` | AdapterSkipsDecided=FALSE | violate:AllHandled | PASS | 8326 | 01s | Temporal properties were violated. |
-| `PullWatermarks_asis_adaptertrunc.cfg` | KeepAdapterTruncated=FALSE | violate:NoItemBehindMark | PASS | 104 | 00s | Invariant NoItemBehindMark is violated. |
-| `PullWatermarks_asis_alllisted.cfg` | AllListedDecided=FALSE | violate:NoItemBehindMark | PASS | 2521 | 00s | Invariant NoItemBehindMark is violated. |
-| `PullWatermarks_m_pastdecided.cfg` | MarkPastDecided=FALSE | ok | PASS | 23207 | 02s | no error |
-| `PullWatermarks_m_neverback.cfg` | MarkNeverBack=FALSE,ItemLast<-BackLast,ItemVisible<-BackVisible | violate:MarkMonotone | PASS | 1319 | 00s | Action property MarkMonotone is violated. |
-| `PullWatermarks_m_errorkeeps.cfg` | ErrorKeepsMark=FALSE | violate:NoItemBehindMark | PASS | 59 | 00s | Invariant NoItemBehindMark is violated. |
-| `PullWatermarks_assume_lag.cfg` | ItemVisible<-LagVisible | violate:NoItemBehindMark | PASS | 889 | 00s | Invariant NoItemBehindMark is violated. |
-| `PullWatermarks_m_lv3_only.cfg` | LV3=FALSE | ok | PASS | 23207 | 02s | no error |
-| `PullWatermarks_v_limit1.cfg` | Limit=1,AdapterCap=2 | ok | PASS | 23207 | 02s | no error |
-| `PullWatermarks_v_back.cfg` | ItemLast<-BackLast,ItemVisible<-BackVisible | ok | PASS | 10271 | 01s | no error |
+| `PullWatermarks.cfg` | (base: every guard on) | ok | PASS | 52221 | 04s | no error |
+| `PullWatermarks_m_lv3.cfg` | AdapterSkipsDecided=FALSE,LV3=FALSE | violate:AllHandled | PASS | 60941 | 02s | Temporal properties were violated. |
+| `PullWatermarks_asis_adapterskip.cfg` | AdapterSkipsDecided=FALSE | violate:AllHandled | PASS | 18873 | 01s | Temporal properties were violated. |
+| `PullWatermarks_asis_adaptertrunc.cfg` | KeepAdapterTruncated=FALSE | violate:NoItemBehindMark | PASS | 170 | 00s | Invariant NoItemBehindMark is violated. |
+| `PullWatermarks_asis_alllisted.cfg` | AllListedDecided=FALSE | violate:NoItemBehindMark | PASS | 3101 | 00s | Invariant NoItemBehindMark is violated. |
+| `PullWatermarks_m_pastdecided.cfg` | MarkPastDecided=FALSE | ok | PASS | 52221 | 04s | no error |
+| `PullWatermarks_m_neverback.cfg` | MarkNeverBack=FALSE,ItemLast<-BackLast,ItemVisible<-BackVisible | violate:MarkMonotone | PASS | 1434 | 00s | Action property MarkMonotone is violated. |
+| `PullWatermarks_m_errorkeeps.cfg` | ErrorKeepsMark=FALSE | violate:NoItemBehindMark | PASS | 66 | 00s | Invariant NoItemBehindMark is violated. |
+| `PullWatermarks_assume_lag.cfg` | ItemVisible<-LagVisible | violate:NoItemBehindMark | PASS | 1311 | 00s | Invariant NoItemBehindMark is violated. |
+| `PullWatermarks_m_lv3_only.cfg` | LV3=FALSE | ok | PASS | 52221 | 03s | no error |
+| `PullWatermarks_v_limit1.cfg` | Limit=1,AdapterCap=2 | ok | PASS | 52221 | 04s | no error |
+| `PullWatermarks_v_back.cfg` | ItemLast<-BackLast,ItemVisible<-BackVisible | ok | PASS | 20981 | 02s | no error |
+| `PullWatermarks_asis_reoffer.cfg` | Reoffer=FALSE | violate:OwnerWarned | PASS | 38237 | 02s | Temporal properties were violated. |
+| `PullWatermarks_asis_reofferwindow.cfg` | ReofferWindow=FALSE | violate:OwnerWarned | PASS | 51667 | 03s | Temporal properties were violated. |
+| `PullWatermarks_v_noowner.cfg` | OwnerItems={} | ok | PASS | 58714 | 04s | no error |
 
 ## CacheCoherence
 

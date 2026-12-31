@@ -1,0 +1,163 @@
+{
+ "items": [
+  {
+   "day": "2030-04-01",
+   "id": "QT-40417@r1",
+   "key": "QT-40417",
+   "last": "2030-04-01T17:00:00Z",
+   "meta": {
+    "assignee": "access-review-queue",
+    "automated": true,
+    "created_at": "2030-04-01T17:00:00Z",
+    "description": "Nell Ashby: access review QT-40417 names you as its approving owner. Please confirm the review within 7 days; reviews left unanswered after that are passed to the skip-level manager.",
+    "entries": [],
+    "external_key": "QT-40417",
+    "from": "Access Review System",
+    "kind": "ticket",
+    "received_at": "2030-04-01T17:00:00Z",
+    "subject": "QT-40417 access review: action required"
+   },
+   "rev": 1,
+   "src": "tickets"
+  },
+  {
+   "channel": "dm-review-bot",
+   "day": "2030-04-01",
+   "id": "bot/dm-1@r1",
+   "key": "bot/dm-1",
+   "last": "2030-04-01T17:05:00Z",
+   "list_drop_automated": true,
+   "meta": {
+    "addressed_to_owner": true,
+    "automated": true,
+    "channel": "dm-review-bot",
+    "external_key": "bot/dm-1",
+    "from": "review-bot",
+    "kind": "slack",
+    "messages": [
+     {
+      "at": "2030-04-01T17:05:00Z",
+      "label": "bot",
+      "sender": "review-bot",
+      "text": "Owner action needed on access review QT-40417: please confirm it from the review page."
+     }
+    ],
+    "received_at": "2030-04-01T17:05:00Z",
+    "subject": "review-bot direct message",
+    "to": [
+     "Ashby, Nell <nell.ashby@example.com>"
+    ]
+   },
+   "rev": 1,
+   "src": "chat"
+  },
+  {
+   "channel": "dm-review-bot",
+   "day": "2030-04-04",
+   "id": "bot/dm-2@r1",
+   "key": "bot/dm-2",
+   "last": "2030-04-04T09:28:00Z",
+   "list_drop_automated": true,
+   "meta": {
+    "addressed_to_owner": true,
+    "automated": true,
+    "channel": "dm-review-bot",
+    "external_key": "bot/dm-2",
+    "from": "review-bot",
+    "kind": "slack",
+    "messages": [
+     {
+      "at": "2030-04-04T09:28:00Z",
+      "label": "bot",
+      "sender": "review-bot",
+      "text": "Reminder: QT-40417 still needs your acknowledgement."
+     }
+    ],
+    "received_at": "2030-04-04T09:28:00Z",
+    "subject": "review-bot direct message",
+    "to": [
+     "Ashby, Nell <nell.ashby@example.com>"
+    ]
+   },
+   "rev": 1,
+   "src": "chat"
+  },
+  {
+   "day": "2030-04-08",
+   "id": "QT-40417@r2",
+   "key": "QT-40417",
+   "last": "2030-04-08T09:25:00Z",
+   "meta": {
+    "assignee": "access-review-queue",
+    "automated": true,
+    "created_at": "2030-04-01T17:00:00Z",
+    "description": "Nell Ashby: access review QT-40417 names you as its approving owner. Please confirm the review within 7 days; reviews left unanswered after that are passed to the skip-level manager.",
+    "entries": [
+     {
+      "at": "2030-04-08T09:25:00Z",
+      "author": "Access Review System",
+      "text": "The review window has closed without a reply. QT-40417 has been handed over to the skip-level manager.",
+      "type": "correspondence"
+     }
+    ],
+    "external_key": "QT-40417",
+    "from": "Access Review System",
+    "kind": "ticket",
+    "received_at": "2030-04-08T09:25:00Z",
+    "subject": "QT-40417 access review: action required"
+   },
+   "rev": 2,
+   "src": "tickets"
+  },
+  {
+   "day": "2030-04-08",
+   "id": "m-401@r1",
+   "key": "m-401",
+   "last": "2030-04-08T10:00:00Z",
+   "meta": {
+    "automated": true,
+    "external_key": "m-401",
+    "from": "Escalations <escalations@example.org>",
+    "kind": "email",
+    "messages": [
+     {
+      "at": "2030-04-08T10:00:00Z",
+      "sender": "Escalations <escalations@example.org>",
+      "text": "Overdue review: QT-40417, assigned to Nell Ashby, has been escalated to the skip-level manager."
+     }
+    ],
+    "received_at": "2030-04-08T10:00:00Z",
+    "subject": "Overdue review QT-40417",
+    "to": [
+     "Ashby, Nell <nell.ashby@example.com>"
+    ]
+   },
+   "rev": 1,
+   "src": "mail"
+  },
+  {
+   "channel": "dm-pike",
+   "day": "2030-04-08",
+   "id": "mgr/dm@r1",
+   "key": "mgr/dm",
+   "last": "2030-04-08T14:30:00Z",
+   "meta": {
+    "channel": "dm-pike",
+    "external_key": "mgr/dm",
+    "from": "Pike, Dana <dana.pike@example.com>",
+    "kind": "slack",
+    "messages": [
+     {
+      "at": "2030-04-08T14:30:00Z",
+      "sender": "Pike, Dana <dana.pike@example.com>",
+      "text": "Nell, QT-40417 was reassigned to me this morning. Can you confirm it today?"
+     }
+    ],
+    "received_at": "2030-04-08T14:30:00Z",
+    "subject": "direct message"
+   },
+   "rev": 1,
+   "src": "chat"
+  }
+ ]
+}

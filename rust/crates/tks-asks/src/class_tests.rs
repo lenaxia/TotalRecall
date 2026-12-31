@@ -2842,3 +2842,6 @@ mod sr_cases;
 
 #[path = "class_snapshot.rs"]
 mod snapshot;
+
+#[path = "class_d47.rs"]
+mod d47_cases;

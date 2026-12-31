@@ -311,6 +311,14 @@ const TESTS: &[(&str, ClassTest)] = &[
         super::d3f_cases::class_social_involves_names_its_document,
     ),
     (
+        "d47_cases::class_escalation_deadline_becomes_a_due_ask",
+        super::d47_cases::class_escalation_deadline_becomes_a_due_ask,
+    ),
+    (
+        "d47_cases::class_asked_by_defaults_to_sender",
+        super::d47_cases::class_asked_by_defaults_to_sender,
+    ),
+    (
         "ak_cases::class_a_first_message_quote_is_read_in_its_message",
         super::ak_cases::class_a_first_message_quote_is_read_in_its_message,
     ),

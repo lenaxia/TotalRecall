@@ -795,6 +795,16 @@
         },
         "corpus_dir": {
           "description": "NOT read here (the layout keys live in the manifest's top-level `poc`); kept verbatim"
+        },
+        "asks": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/asks"
+            },
+            {
+              "$ref": "#/$defs/absent"
+            }
+          ]
         }
       }
     },
@@ -827,6 +837,20 @@
           "description": "passes threadrows adds status_line rows (WX-5); also read for environment workspaces",
           "default": false,
           "x-source": "rust/crates/tks-passes-cli/src/passes.rs:1252"
+        }
+      }
+    },
+    "asks": {
+      "type": "object",
+      "additionalProperties": true,
+      "x-extensible": true,
+      "x-source": "rust/crates/tks-workspace/src/policies.rs ASKS_KEYS; read by rust/crates/tks-agent/src/daily.rs escalation_lead",
+      "description": "D47: the asks the daily digest leads with; kept verbatim (D07). `escalation_lead_days`: an open ask whose escalation day (`escalates.at`) is at most this many days away leads \"Act on\" (default 3).",
+      "properties": {
+        "escalation_lead_days": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 3
         }
       }
     }

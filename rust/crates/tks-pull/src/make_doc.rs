@@ -471,6 +471,21 @@ pub fn build_document(meta: &Value, rules: Option<&Excludes>, known: Option<&Val
         }
         Some(_) => return refused("default_from must be one non-empty line"),
     };
+    // D47: the automation facts have their types (spec/schemas/adapter/document_meta.schema.json)
+    for k in ["automated", "addressed_to_owner"] {
+        if meta.get(k).is_some_and(|v| !v.is_boolean()) {
+            return refused(format!("{k} must be true or false"));
+        }
+    }
+    if meta
+        .get("to")
+        .is_some_and(|v| !v.as_array().is_some_and(|a| a.iter().all(Value::is_string)))
+    {
+        return refused("to must be a list of text");
+    }
+    if meta.get("created_at").is_some_and(|v| !v.is_string()) {
+        return refused("created_at must be an ISO time");
+    }
     let key = match meta.get("external_key") {
         Some(Value::String(k)) if !pystr::strip(k).is_empty() && !k.contains('\n') => {
             pystr::strip(k).to_string()
@@ -586,6 +601,11 @@ pub fn build_document(meta: &Value, rules: Option<&Excludes>, known: Option<&Val
     } else {
         Vec::new()
     };
+    // D47: the item's creation time, the anchor of a relative deadline (`within 7 days`) the asks view reads
+    let mut extra = extra;
+    if let Some(c) = meta.get("created_at").filter(|v| v.is_string() && truthy(v)) {
+        extra.push(("Created", py_str(c)));
+    }
     let source = meta
         .get("source")
         .filter(|v| truthy(v))

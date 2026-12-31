@@ -155,6 +155,61 @@
               "maxLength": 64
             },
             "maxItems": 50
+          },
+          "escalates": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "D47: the ask carries a deadline with a consequence: on `at` (the stated deadline) it is escalated, referred or reassigned to `to` (as written: `the skip-level manager`, a name); `doc_id` is the document that states it. Absent otherwise.",
+            "properties": {
+              "to": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "at": {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              "doc_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "to",
+              "at",
+              "doc_id"
+            ]
+          },
+          "escalated": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "D47: a later message reports the escalation happened (the ask stays open): the day of the first report, its document and every reporting document. Only with `escalates`.",
+            "properties": {
+              "at": {
+                "$ref": "Common.json#/$defs/IsoDate"
+              },
+              "doc_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "docs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "minItems": 1,
+                "maxItems": 50
+              }
+            },
+            "required": [
+              "at",
+              "doc_id",
+              "docs"
+            ]
           }
         },
         "required": [

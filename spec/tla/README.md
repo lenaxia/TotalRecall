@@ -171,9 +171,12 @@ the mark moves when every candidate was decided: to the newest kept `last` when 
 listed `last` when only the adapter cut it, else to the run's start; never backwards. Items get new activity.
 
 Properties: `NoItemBehindMark` (an item the source shows and nobody handled is still inside the next window), `MarkMonotone`,
-`AllHandled` (liveness: every item eventually handled for good; WF of the run's steps, SF of time passing).
+`AllHandled` (liveness: every item eventually handled for good; WF of the run's steps, SF of time passing), `OwnerWarned` (D47,
+liveness: every automated item addressed to the owner with an instruction is eventually written, also one an older automation rule
+dropped; the rule changes once, `RuleChange` under SF).
 
-Model: 3 items (last 1, 1, 2), times 1..4, overlap 1, limit 2, adapter cap 1, 2 disruptions; `v_limit1` runs limit 1 with cap 2.
+Model: 3 items (last 1, 1, 2), times 1..4, overlap 1, limit 2, adapter cap 1, 2 disruptions, item 1 an owner item;
+`v_limit1` runs limit 1 with cap 2.
 
 | failure mode | action | property |
 |---|---|---|
@@ -186,6 +189,7 @@ Model: 3 items (last 1, 1, 2), times 1..4, overlap 1, limit 2, adapter cap 1, 2 
 | new activity on an item | `Activity` | `AllHandled`, `NoItemBehindMark` |
 | a source shows items late | `ItemVisible <- LagVisible` | `NoItemBehindMark` (`assume_lag`: the overlap must cover the source's lag) |
 | out-of-order visibility under the limit | `v_back`, `m_neverback` | `MarkMonotone` (mutant `m_neverback`) |
+| an older rule dropped an owner item as automation, then the rule changed (D47) | `Decide` (`auto1`), `RuleChange`, `List` | `OwnerWarned` (`asis_reoffer`: the old drop stays decided; `asis_reofferwindow`: it is no longer decided but the mark passed it, so the window must open back to it; `v_noowner`: no owner item) |
 
 `m_lv3_only` (LV-3 off while the adapter skips decided items) and `m_pastdecided` pass: once the adapter leaves decided items
 out before its cap, the run-level filter and the "newest listed" mark are redundant in this model.

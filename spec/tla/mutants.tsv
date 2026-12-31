@@ -37,6 +37,9 @@ PullWatermarks	assume_lag	ItemVisible<-LagVisible	INVARIANT	NoItemBehindMark	vio
 PullWatermarks	m_lv3_only	LV3=FALSE	-	-	ok
 PullWatermarks	v_limit1	Limit=1,AdapterCap=2	-	-	ok
 PullWatermarks	v_back	ItemLast<-BackLast,ItemVisible<-BackVisible	-	-	ok
+PullWatermarks	asis_reoffer	Reoffer=FALSE	PROPERTY	OwnerWarned	violate
+PullWatermarks	asis_reofferwindow	ReofferWindow=FALSE	PROPERTY	OwnerWarned	violate
+PullWatermarks	v_noowner	OwnerItems={}	PROPERTY	OwnerWarned,AllHandled	ok
 CacheCoherence	asis_st1	KeyHasContent=FALSE,KeyHasCounters=FALSE	INVARIANT	FreshAnswers	violate
 CacheCoherence	m_content_only	KeyHasContent=FALSE	-	-	ok
 CacheCoherence	asis_mw1	KeyHasWorkspace=FALSE	INVARIANT	FreshAnswers	violate

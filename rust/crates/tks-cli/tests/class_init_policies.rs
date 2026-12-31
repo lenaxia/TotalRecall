@@ -137,3 +137,131 @@ fn class_init_policies_keeps_every_key_and_refuses_a_wrong_type() {
         assert!(!ws.join("workspace.json").exists(), "{what}: nothing written");
     }
 }
+
+fn init_with(ws: &Path, args: &[&str]) -> (i32, String) {
+    let out = tks()
+        .args(["init", ws.to_str().unwrap()])
+        .args(args)
+        .output()
+        .unwrap();
+    (
+        out.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&out.stderr).to_string(),
+    )
+}
+
+/// D47 x WP05 x the owner's `init --owner`: `poc.asks.escalation_lead_days` in a `--policies` file survives `--owner` (which sets
+/// the owner of the file's policies), is read back by the digest's reader, and a wrong type is refused with or without `--owner`
+/// before anything is written. Variants: lead 0, 5 and 9, an unknown `poc.asks` key, the same owner in the file, no `poc` at all
+/// (the default 3); near misses: a text, a negative and a fractional lead, a file naming another owner.
+#[test]
+fn class_init_owner_keeps_the_asks_escalation_lead() {
+    let seed = json!({"people": {
+        "person:ysolde-varn": {"type": "Person", "name": "Ysolde Varn", "aliases": []},
+        "person:corwin-heale": {"type": "Person", "name": "Corwin Heale", "aliases": []}
+    }});
+    let good: [(&str, Value, i64); 6] = [
+        ("lead 0", json!({"poc": {"asks": {"escalation_lead_days": 0}}}), 0),
+        (
+            "lead 5",
+            json!({"poc": {"asks": {"escalation_lead_days": 5}, "precheck": {"items": 12}}}),
+            5,
+        ),
+        (
+            "lead 9 and an unknown key",
+            json!({"poc": {"asks": {"escalation_lead_days": 9, "quiet_2030": "dusk"}}}),
+            9,
+        ),
+        (
+            "same owner in the file",
+            json!({"poc": {"owner": "person:ysolde-varn", "asks": {"escalation_lead_days": 4}}}),
+            4,
+        ),
+        (
+            "no asks section",
+            json!({"poc": {"owner_roles": ["harbour lead"]}}),
+            3,
+        ),
+        ("no poc", json!({"retention": {"idempotency_days": 2}}), 3),
+    ];
+    for (what, pol, lead) in good {
+        let dir = tempfile::tempdir().unwrap();
+        let f = dir.path().join("policies.json");
+        let s = dir.path().join("seed.json");
+        std::fs::write(&f, pol.to_string()).unwrap();
+        std::fs::write(&s, seed.to_string()).unwrap();
+        let ws = dir.path().join("ws");
+        let (code, err) = init_with(
+            &ws,
+            &[
+                "--seed",
+                s.to_str().unwrap(),
+                "--policies",
+                f.to_str().unwrap(),
+                "--owner",
+                "person:ysolde-varn",
+            ],
+        );
+        assert_eq!(code, 0, "{what}: {err}");
+        let disk: Value =
+            serde_json::from_str(&std::fs::read_to_string(ws.join("workspace.json")).unwrap()).unwrap();
+        assert_eq!(
+            disk.pointer("/policies/poc/owner"),
+            Some(&json!("person:ysolde-varn")),
+            "{what}: {disk}"
+        );
+        let (mut want, mut got) = (Vec::new(), Vec::new());
+        paths(&pol, "", &mut want);
+        paths(&disk["policies"], "", &mut got);
+        for (k, v) in &want {
+            let g = got.iter().find(|(p, _)| p == k);
+            assert!(g.is_some(), "{what}: {k} written: {}", disk["policies"]);
+            if !v.is_object() && !v.is_null() {
+                assert_eq!(&g.unwrap().1, v, "{what}: {k} written as given");
+            }
+        }
+        let read = tks_workspace::WorkspacePolicies::from_value(Some(&disk["policies"])).unwrap();
+        assert_eq!(read.escalation_lead_days(), lead, "{what}: the digest's lead");
+    }
+    let bad: [(&str, Value); 4] = [
+        (
+            "lead as text",
+            json!({"poc": {"asks": {"escalation_lead_days": "5"}}}),
+        ),
+        (
+            "negative lead",
+            json!({"poc": {"asks": {"escalation_lead_days": -1}}}),
+        ),
+        (
+            "fractional lead",
+            json!({"poc": {"asks": {"escalation_lead_days": 2.5}}}),
+        ),
+        (
+            "another owner",
+            json!({"poc": {"owner": "person:corwin-heale", "asks": {"escalation_lead_days": 2}}}),
+        ),
+    ];
+    for (what, pol) in bad {
+        for with_owner in [true, false] {
+            if what == "another owner" && !with_owner {
+                continue;
+            }
+            let dir = tempfile::tempdir().unwrap();
+            let f = dir.path().join("policies.json");
+            let s = dir.path().join("seed.json");
+            std::fs::write(&f, pol.to_string()).unwrap();
+            std::fs::write(&s, seed.to_string()).unwrap();
+            let ws = dir.path().join("ws");
+            let mut args = vec!["--seed", s.to_str().unwrap(), "--policies", f.to_str().unwrap()];
+            if with_owner {
+                args.extend(["--owner", "person:ysolde-varn"]);
+            }
+            let (code, err) = init_with(&ws, &args);
+            assert_eq!(code, 2, "{what} (owner {with_owner}): exit {code}: {err}");
+            assert!(
+                !ws.join("workspace.json").exists(),
+                "{what} (owner {with_owner}): nothing written"
+            );
+        }
+    }
+}

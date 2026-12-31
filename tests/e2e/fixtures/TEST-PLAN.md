@@ -13,7 +13,7 @@ Layout (paths relative to this directory; suggested repo path `tests/e2e/fixture
 | `corpus/dropfolder/<day>/*.md` | design documents for the built-in drop folder, staged by day (`quarry-cutover.md` has two revisions) |
 | `corpus/manual/*.md` | hand-added documents (`tks agent add`): CRLF + BOM front matter, an unknown front-matter key |
 | `corpus/index.json` | every item version: source, key, rev, day, expected take outcome, feature tags, the deliberate wrong answers |
-| `adapter/fake_adapter.py` | the fake source adapter (`tks-source/1`), with `--variant NAME` for 50 misbehaviours |
+| `adapter/fake_adapter.py` | the fake source adapter (`tks-source/1`), with `--variant NAME` for 50 misbehaviours and one capability (`automation_judge`, D47) |
 | `adapter/recorded/good.json` | the good adapter's exact output for every scripted run (hello, list, fetch) |
 | `adapter/recorded/run-files/` | decided / marks / known files as a daily run hands them to the adapter |
 | `model/fake_model.py`, `model/answers.json` | the deterministic fake model (a `command` transport) and its canned answers |
@@ -159,6 +159,7 @@ next run with the good adapter lists the same window (MUST).
 | `fetch_refused` | fetch | item error; mark held | same | error |
 | `fetch_failed` | fetch | item error; mark held | same | error |
 | `fetch_excluded` | fetch | outcome excluded, reason `exclusion rule (fetch)` | same | error |
+| `automation_judge` | hello | hello declares `automation: judge`; with `--automation judge` an automated item is sent as a document with `meta.automated` (D47, `adapter_conformance_automation_judge`) | same | ok |
 | good adapter, `m-011` | fetch | outcome not_addressed | same | `outcome:not_addressed` |
 | good adapter, `lt-108` | fetch | outcome dropped, `automation only (fetch)` | same | `outcome:automated` |
 | good adapter, hello only before list | - | `fetch` works in a process that got no hello (ADP-15) | same | ADP-15 |

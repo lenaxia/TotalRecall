@@ -63,8 +63,8 @@ The daily run appends a subcommand and flags to `argv` and runs the program with
 | request | when | flags (in this order) | answer |
 |---|---|---|---|
 | `hello` | at the start of every `tks daily candidates --source S` | `--config DIR` | exactly one `hello` |
-| `list` | right after a good `hello` | `--source S --since T [--until U] --config DIR --known FILE --decided FILE [--marks FILE]` | zero or more `candidate`, then exactly one `summary` |
-| `fetch` | once per key at `tks daily take --source S --key K...` | `--source S --key K --config DIR` | exactly one `document` |
+| `list` | right after a good `hello` | `--source S --since T [--until U] --config DIR --known FILE --decided FILE [--marks FILE] [--automation judge]` | zero or more `candidate`, then exactly one `summary` |
+| `fetch` | once per key at `tks daily take --source S --key K...` | `--source S --key K --config DIR [--automation judge]` | exactly one `document` |
 
 Each flag is one argument and its value the next (`--since 2030-03-03`). `hello` is not repeated before `fetch`: an adapter must
 answer `fetch` without a preceding `hello` in the same process. `take` only fetches keys this run's `list` offered for that source.
@@ -82,6 +82,7 @@ answer `fetch` without a preceding `hello` in the same process. `take` only fetc
 * `--known FILE`: [`known`](#the-known-file): the items already stored as documents.
 * `--decided FILE`: [`decided`](#the-decided-file): the items earlier runs decided and the `last` they were decided with.
 * `--marks FILE`: only for a `per_channel` source: [`marks`](#the-marks-file).
+* `--automation judge`: only to a source whose hello says `automation: "judge"` ([Automated items](#automated-items)).
 
 The files are written into the run directory before the request and are private to the owner (mode 0600).
 
@@ -116,6 +117,7 @@ Messages are validated per line by `spec/schemas/adapter/message.schema.json` (a
 | `sources[].kinds` | no | the source kinds it serves the source as; the run refuses the source when its configured `kind` is not in the list (an empty or missing list serves nothing) |
 | `sources[].marks` | no | `window` (default) or `per_channel`; any other string refuses the hello |
 | `sources[].until` | no | true when `list` takes `--until`; default false |
+| `sources[].automation` | no | `"judge"`: the adapter can send automated items as documents for the run to judge ([Automated items](#automated-items)); the run then adds `--automation judge` to `list` and `fetch` of the source. Absent: no flag is sent. Any other value refuses the hello |
 
 The run uses the entry whose `name` is the source being listed; a source not in `sources` is refused. Unknown fields are ignored.
 
@@ -195,6 +197,10 @@ The last message of a listing; exactly one, and nothing but `log` lines may foll
 | `name_prefix` | all | the file and doc-id prefix: 1-4 of `a-z 0-9` |
 | `default_from` | all | the sender shown when `from` is empty: one non-empty line |
 | `tz` | all | IANA zone of `received_at` |
+| `automated` | all | `true` when every message, comment or entry of the item was written by an automated system (a bot, a notification address, a ticket system); see [Automated items](#automated-items) |
+| `addressed_to_owner` | all | `true` when the adapter knows the item is addressed to the owner (a direct message to them, assigned to them) |
+| `to` | all | the direct recipients as written (`Last, First <address>`) |
+| `created_at` | all | the item's creation time (ISO with zone), written as the `Created:` line: the day a relative deadline (`within 7 days`) counts from |
 
 `body_html` of the message is the body of a `design_doc` or `meeting_summary`. For `email`, `ticket` and `slack` it is ignored:
 their text comes from `messages`, `description` and `entries`. A `meta` that make-doc refuses (no text, no date, a bad field)
@@ -219,7 +225,33 @@ request whatever else was printed and whatever the exit code.
 | `automated` | 7 | the item holds only automated activity | fetch: outcome `dropped`, reason `automation only (fetch)` |
 
 `excluded`, `not_addressed` and `automated` are item outcomes and are meant for `fetch`; on `hello` or `list` they also end the
-request and the source is refused.
+request and the source is refused. An `automated` answer is recorded with the run's automation rule version (`rule`); an adapter
+that receives `--automation judge` should send the document with `meta.automated` instead, so the run can keep an automated item
+addressed to the owner.
+
+### Automated items
+
+An item whose every message, comment or entry an automated system wrote is not dropped for that alone. The run decides with one rule
+(`rust/crates/tks-pull/src/automation.rs`, used for every source: adapters, the drop folder, and the agent's own
+`tks daily drop --reason <an automation reason>`): such an item is **taken** when it is addressed to the owner AND carries an
+instruction to act; otherwise it is dropped (outcome `dropped`, reason `automated, not addressed to the owner` or
+`automated notice without an instruction to the owner`, `rule` the rule version).
+
+* **Addressed to the owner**: `meta.addressed_to_owner` is true; or the owner is `meta.assignee`, or the only entry of `meta.to`;
+  or the text names the owner. The owner is named by `pull_sources.json`: `owner_names` (display names; `First Last` also matches
+  `Last, First`), `owner_login`, `owner_addresses`, `owner_user_id`.
+* **An instruction**: acknowledge, action required, a response or approval required, "you have been identified as ...", please
+  respond / approve / confirm / complete, must or needs to act, a deadline with a consequence ("... or it will be escalated /
+  referred / reassigned to ...", "unanswered reviews are passed to ..."), or a report that the owner's item has been escalated.
+
+An adapter reports facts, never the decision: an automated item it would have dropped itself (a notification sender, a bot's
+message) it lists and sends as a document with `meta.automated: true` when the request carries `--automation judge`. Without the
+flag (a run that does not judge, or an adapter that did not declare `automation`) it keeps dropping them itself (`automated`
+error at fetch, or leaving them out of the listing, counted in `dropped`).
+
+A drop the rule made under an older rule version, and an agent's drop for an automation reason before the rule existed, is not
+"decided before": the next listing offers the item again (the window opens back to it, at most 30 days), and it is judged by the
+current rule.
 
 ### log
 
@@ -273,7 +305,8 @@ item whose last activity is a day before `modified` (count it as `dropped.known_
 ### The decided file
 
 `--decided` names `decided-<source>.json` (`decided.schema.json`): key -> the `last` (UTC, `YYYY-MM-DDTHH:MM:SSZ`) of candidates one
-of the 60 newest earlier runs listed and decided (written and added, dropped, excluded, not addressed or skipped). An adapter that
+of the 60 newest earlier runs listed and decided (written and added, dropped, excluded, not addressed or skipped; not a drop the
+automation rule made under an older rule version, see [Automated items](#automated-items)). An adapter that
 caps its listing should leave these out before applying its cap and count them as `dropped.decided_before`; the run removes them
 anyway, so ignoring the file is safe but can fill the adapter's cap with items nobody needs to see.
 
@@ -334,6 +367,8 @@ declared support for it in its hello (as `--until` is). Anything else (a new req
 * [ ] The decided file's items are left out before any cap.
 * [ ] `fetch` prints one document whose `meta.kind` is the source's kind and whose `meta` make-doc accepts (validate it against
       `document_meta.schema.json`); a mail thread uses `messages`, not `body_html`.
+* [ ] With `--automation judge` (only after declaring `automation: "judge"`), automated items are listed and sent as documents with
+      `meta.automated: true` (and `to` / `assignee` / `addressed_to_owner` when known), never dropped by the adapter.
 * [ ] Errors are `error` lines with one of the six codes, or the exit codes 2/3/4/6/7 with a reason on the last line of standard
       error; exit 0 only on success.
 * [ ] Every request finishes within its timeout and leaves no process holding standard output.

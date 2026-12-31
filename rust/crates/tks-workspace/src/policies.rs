@@ -82,6 +82,8 @@ pub struct WorkspacePolicies {
     pub precheck: Map<String, Value>,
     /// D07: `poc.entities` (provisional anchor entities, tks-anchors `policy`), checked by [`ENTITIES_KEYS`], kept verbatim
     pub entities: Map<String, Value>,
+    /// D47: `poc.asks` (the asks the digest leads with), checked by [`ASKS_KEYS`], kept verbatim; [`Self::escalation_lead_days`]
+    pub asks: Map<String, Value>,
     /// D07: the `policies` object as read (empty for built policies); [`WorkspacePolicies::to_value`] writes back the keys of it
     /// the type does not model
     pub read: Map<String, Value>,
@@ -116,6 +118,12 @@ pub const PRECHECK_KEYS: [(&str, KeyType); 10] = [
 /// `poc.entities` keys and their types (D31; tks-anchors `policy` reads them). Other keys are kept, not read.
 pub const ENTITIES_KEYS: [(&str, KeyType); 2] =
     [("anchors", KeyType::Text), ("anchor_kinds", KeyType::TextList)];
+
+/// D47: `poc.asks` keys and their types (the daily digest reads them). Other keys are kept, not read.
+pub const ASKS_KEYS: [(&str, KeyType); 1] = [("escalation_lead_days", KeyType::IntMin(0))];
+
+/// D47: the default of `poc.asks.escalation_lead_days`: an open ask that escalates within this many days leads "Act on".
+pub const ESCALATION_LEAD_DAYS: i64 = 3;
 
 /// A checked sub-object: `null` / absent is empty, anything but an object is refused, each listed key must have its type.
 fn checked_section(
@@ -208,6 +216,7 @@ impl Default for WorkspacePolicies {
             status_lines: false,
             precheck: Map::new(),
             entities: Map::new(),
+            asks: Map::new(),
             read: Map::new(),
         }
     }
@@ -348,6 +357,15 @@ impl WorkspacePolicies {
         Ok(self)
     }
 
+    /// D47: `poc.asks.escalation_lead_days` ([`ESCALATION_LEAD_DAYS`] when absent; the type is checked when the policies are read).
+    #[must_use]
+    pub fn escalation_lead_days(&self) -> i64 {
+        self.asks
+            .get("escalation_lead_days")
+            .and_then(Value::as_i64)
+            .unwrap_or(ESCALATION_LEAD_DAYS)
+    }
+
     /// The manifest form (`to_dict`), plus every key of the object read that it does not write itself (D07).
     #[must_use]
     pub fn to_value(&self) -> Value {
@@ -374,6 +392,7 @@ impl WorkspacePolicies {
         poc["promote_gate"] = json!(self.promote_gate);
         poc["precheck"] = Value::Object(self.precheck.clone());
         poc["entities"] = Value::Object(self.entities.clone());
+        poc["asks"] = Value::Object(self.asks.clone());
         v
     }
 
@@ -440,6 +459,9 @@ impl WorkspacePolicies {
         }
         if !self.entities.is_empty() {
             poc.insert("entities".into(), Value::Object(self.entities.clone()));
+        }
+        if !self.asks.is_empty() {
+            poc.insert("asks".into(), Value::Object(self.asks.clone()));
         }
         Value::Object(poc)
     }
@@ -614,6 +636,7 @@ impl WorkspacePolicies {
             )?,
             precheck: checked_section(poc.get("precheck"), "precheck", &PRECHECK_KEYS)?,
             entities: checked_section(poc.get("entities"), "entities", &ENTITIES_KEYS)?,
+            asks: checked_section(poc.get("asks"), "asks", &ASKS_KEYS)?,
             read: top.clone(),
         }
         .validated()

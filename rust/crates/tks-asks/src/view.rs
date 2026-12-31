@@ -1095,6 +1095,19 @@ impl Addressees {
             .map(|m| m.ts.clone())
     }
 
+    /// D46: the author of the message of a thread document that holds the quote (`None` outside a thread or for a quote not found).
+    pub(crate) fn message_author(&self, key: &str, quote: &str) -> Option<String> {
+        let d = self.doc(key);
+        d.path.as_ref()?;
+        let body = d.body();
+        let msgs = d.messages.get_or_init(|| thread_messages(body, d.blocks()));
+        let b = locate::locate(body, quote, locate::Policy::AfterHeader)?.byte;
+        msgs.iter()
+            .find(|m| m.start <= b && b < m.end)
+            .map(|m| m.author.trim().to_string())
+            .filter(|a| !a.is_empty())
+    }
+
     /// AC-8: the messages of a thread document as `(timestamp, author, own text)`, in text order (`[]` without message headers).
     pub(crate) fn messages(&self, key: &str) -> Vec<(String, String, String)> {
         let d = self.doc(key);
@@ -1488,7 +1501,7 @@ fn open_asks_memo(
             v
         };
         let asked_memo: RefCell<HashMap<String, Option<String>>> = RefCell::new(HashMap::new());
-        let asker_of_doc = |key: &String| -> Option<String> {
+        let asker_of_doc = |key: &String, quote: &str| -> Option<String> {
             let key = key.clone();
             let st = rt
                 .catalog
@@ -1499,7 +1512,14 @@ fn open_asks_memo(
             if addressee::is_mail(st.as_deref()) {
                 adr.sender(&key) // a message's sender; a meeting summary's `From:` is the tool that wrote it
             } else if addressee::is_ticket(st.as_deref()) {
-                adr.ticket_fields(&key).and_then(|t| t.requester) // a ticket's requester asked for it (SJ-10)
+                // a ticket's requester asked for it (SJ-10); D46: a ticket a system opened without one, its `From:` (the system or
+                // queue as written)
+                adr.ticket_fields(&key)
+                    .and_then(|t| t.requester)
+                    .or_else(|| adr.sender(&key))
+            } else if crate::chat::is_chat(st.as_deref()) {
+                // D46: a chat ask was put by the author of the message that holds it, else the conversation's `From:`
+                adr.message_author(&key, quote).or_else(|| adr.sender(&key))
             } else {
                 None
             }
@@ -1507,11 +1527,13 @@ fn open_asks_memo(
         let asker = |r: &Value| -> Option<String> {
             let m = r.as_object()?;
             let key = row_doc(m);
-            if let Some(v) = asked_memo.borrow().get(&key) {
+            let quote = m.get("quote").and_then(Value::as_str).unwrap_or("");
+            let mk = format!("{key}\u{1f}{}", cslice(quote, 0, 60));
+            if let Some(v) = asked_memo.borrow().get(&mk) {
                 return v.clone();
             }
-            let v = asker_of_doc(&key);
-            asked_memo.borrow_mut().insert(key, v.clone());
+            let v = asker_of_doc(&key, quote);
+            asked_memo.borrow_mut().insert(mk, v.clone());
             v
         };
         // QB-1: the rows the commitment corrections hid as duplicates, under the record they duplicate (the end of the `canonical` chain)

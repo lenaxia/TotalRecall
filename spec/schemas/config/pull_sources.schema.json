@@ -224,6 +224,23 @@
         ]
       },
       "description": "As skip_mail_rules."
+    },
+    "owner_names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "D47: the owner's display names (`First Last`; `Last, First` also matches), for the automation rule"
+    },
+    "owner_user_id": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "D47: the owner's user id(s) in the sources, for the automation rule"
     }
   },
   "additionalProperties": true,

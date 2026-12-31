@@ -744,13 +744,13 @@
     },
     {
      "pointer": "/result/calls/35/result/bytes",
-     "value": 4159,
-     "decision": "ORD-1"
+     "value": 4176,
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/35/result/sha256",
-     "value": "bcacbeb34246fc4eeeca1bf114be16914ea9335094ce3fcbd656ff62d2b2cd10",
-     "decision": "ORD-1"
+     "value": "7baf0971dd5fdfa6ad6db3f866b511f305a67e9b915e7d133789984fe47ebd85",
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/42/result/sha256",
@@ -759,13 +759,13 @@
     },
     {
      "pointer": "/result/calls/8/result/bytes",
-     "value": 11193,
-     "decision": "ORD-1"
+     "value": 11198,
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/8/result/sha256",
-     "value": "fa772450317fae16313074634c21cb756e7bddf94d3ac81539aa3d3778678ab9",
-     "decision": "ORD-1"
+     "value": "a7109d437f2f9a0f8f598a65dcafd9b1fca7e0aa1f6dbdc6093f10a3583f2983",
+     "decision": "D46"
     }
    ],
    "notes": {
@@ -774,7 +774,8 @@
     "RAS-3": "the reader's own action items are in the default my_asks view (include_own defaults to true)",
     "AC-1..AC-4": "commitments.asks bands answered / involves, counts of every band, listed (the bands total counts), the header's breakdown of the listed bands; tks_my_asks include_involved",
     "AC-6..AC-8": "commitments.asks band lapsed (short-horizon chat and meeting promises past their window), counts.lapsed, listed, the header's not listed with include_lapsed; tks_my_asks include_lapsed",
-    "ORD-1": "stale-asks ORD-1: the default my_asks order puts overdue rows due more than 30 days ago after the undated rows (the text block under an 'older than 30 days (overdue):' line, the header 'N overdue (M older than 30 days)'), and the answer carries overdue_older when M > 0; the rows, their fields and every count are unchanged"
+    "ORD-1": "stale-asks ORD-1: the default my_asks order puts overdue rows due more than 30 days ago after the undated rows (the text block under an 'older than 30 days (overdue):' line, the header 'N overdue (M older than 30 days)'), and the answer carries overdue_older when M > 0; the rows, their fields and every count are unchanged",
+    "D46": "one ask of a ticket without a requester names the ticket's From: as who asked (asked_by), so the asks pages that list it and their render grow"
    }
   },
   {
@@ -3218,8 +3219,8 @@
     },
     {
      "pointer": "/result/calls/0/result/bytes",
-     "value": 11193,
-     "decision": "ORD-1"
+     "value": 11198,
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/0/result/counts",
@@ -3238,8 +3239,8 @@
     },
     {
      "pointer": "/result/calls/0/result/sha256",
-     "value": "fa772450317fae16313074634c21cb756e7bddf94d3ac81539aa3d3778678ab9",
-     "decision": "ORD-1"
+     "value": "a7109d437f2f9a0f8f598a65dcafd9b1fca7e0aa1f6dbdc6093f10a3583f2983",
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/1/result/bytes",
@@ -3268,8 +3269,8 @@
     },
     {
      "pointer": "/result/calls/2/result/bytes",
-     "value": 11193,
-     "decision": "ORD-1"
+     "value": 11198,
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/2/result/counts",
@@ -3288,8 +3289,8 @@
     },
     {
      "pointer": "/result/calls/2/result/sha256",
-     "value": "fa772450317fae16313074634c21cb756e7bddf94d3ac81539aa3d3778678ab9",
-     "decision": "ORD-1"
+     "value": "a7109d437f2f9a0f8f598a65dcafd9b1fca7e0aa1f6dbdc6093f10a3583f2983",
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/3/result/bytes",
@@ -3318,8 +3319,8 @@
     },
     {
      "pointer": "/result/calls/4/result/bytes",
-     "value": 11773,
-     "decision": "ORD-1"
+     "value": 11778,
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/4/result/counts",
@@ -3338,8 +3339,8 @@
     },
     {
      "pointer": "/result/calls/4/result/sha256",
-     "value": "fa49dae5f35985b97c1496052c5846892ec3a370986ab6b02cbcf5c298a07e8e",
-     "decision": "ORD-1"
+     "value": "beefc11030b4143be0891291e725434b134d8a1af8e550cff74fb93d0ea440f1",
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/5/result/bytes",
@@ -3368,8 +3369,8 @@
     },
     {
      "pointer": "/result/calls/6/result/bytes",
-     "value": 11201,
-     "decision": "ORD-1"
+     "value": 11206,
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/6/result/counts",
@@ -3388,13 +3389,13 @@
     },
     {
      "pointer": "/result/calls/6/result/sha256",
-     "value": "659834ea41f6f94b459cc040959cc4f307b1e64e74d210c1a288d0dd7fd00e20",
-     "decision": "ORD-1"
+     "value": "306fead490378a6c4b450981c3b9dbbf2ab00063ea60bad8146d3fd9c3a1abf3",
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/7/result/bytes",
-     "value": 11193,
-     "decision": "ORD-1"
+     "value": 11198,
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/7/result/counts",
@@ -3413,8 +3414,8 @@
     },
     {
      "pointer": "/result/calls/7/result/sha256",
-     "value": "fa772450317fae16313074634c21cb756e7bddf94d3ac81539aa3d3778678ab9",
-     "decision": "ORD-1"
+     "value": "a7109d437f2f9a0f8f598a65dcafd9b1fca7e0aa1f6dbdc6093f10a3583f2983",
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/8/result/bytes",
@@ -3443,8 +3444,8 @@
     },
     {
      "pointer": "/result/calls/9/result/bytes",
-     "value": 6411,
-     "decision": "AC-6..AC-8"
+     "value": 6416,
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/9/result/counts",
@@ -3463,13 +3464,13 @@
     },
     {
      "pointer": "/result/calls/9/result/sha256",
-     "value": "1f6795cfe5eba4f8c9c509793cd173301c5ef159b8e72cfc284cbb4a4448f7a4",
-     "decision": "AC-6..AC-8"
+     "value": "0658b85ddd039cd7a47d17cc85eb67343d112055605fee6024294ba0cbffe34c",
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/10/result/bytes",
-     "value": 1975,
-     "decision": "ORD-1"
+     "value": 1980,
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/10/result/counts",
@@ -3488,13 +3489,13 @@
     },
     {
      "pointer": "/result/calls/10/result/sha256",
-     "value": "498398318f992f8e50d016227c199ba264113498323c7b184f6b63e059ce1d6f",
-     "decision": "ORD-1"
+     "value": "d47d84223fd1718340f83fb9140b0d5044be60923acbfa556b34edf143346823",
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/11/result/bytes",
-     "value": 8951,
-     "decision": "ORD-1"
+     "value": 8957,
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/11/result/counts",
@@ -3513,13 +3514,13 @@
     },
     {
      "pointer": "/result/calls/11/result/sha256",
-     "value": "dc0a3423f35fe2e52faeba4f2316aa0be9d629fa1875168af98f1b4284fda2e2",
-     "decision": "ORD-1"
+     "value": "07374c337520b5f04be2aa98569ab2a3974abbc20559bf1430cbace276209ce4",
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/12/result/bytes",
-     "value": 11009,
-     "decision": "ORD-1"
+     "value": 11014,
+     "decision": "D46"
     },
     {
      "pointer": "/result/calls/12/result/counts",
@@ -3538,15 +3539,16 @@
     },
     {
      "pointer": "/result/calls/12/result/sha256",
-     "value": "5c29e92f6b4d00548bb6c4f5ee8bf947a3580a7272a2a610d422c5fd27790233",
-     "decision": "ORD-1"
+     "value": "2ee006238e1ee1f477c9c0c1647adf6225abe278005bd46d6ef2333191ba9e8b",
+     "decision": "D46"
     }
    ],
    "notes": {
     "RAS-3": "the reader's own action items are in the default my_asks view (include_own defaults to true)",
     "AC-1..AC-4": "commitments.asks bands answered / involves, counts of every band, listed (the bands total counts), the header's breakdown of the listed bands; tks_my_asks include_involved",
     "AC-6..AC-8": "commitments.asks band lapsed (short-horizon chat and meeting promises past their window), counts.lapsed, listed, the header's not listed with include_lapsed; tks_my_asks include_lapsed",
-    "ORD-1": "stale-asks ORD-1: the default my_asks order puts overdue rows due more than 30 days ago after the undated rows (the text block under an 'older than 30 days (overdue):' line, the header 'N overdue (M older than 30 days)'), and the answer carries overdue_older when M > 0; the rows, their fields and every count are unchanged"
+    "ORD-1": "stale-asks ORD-1: the default my_asks order puts overdue rows due more than 30 days ago after the undated rows (the text block under an 'older than 30 days (overdue):' line, the header 'N overdue (M older than 30 days)'), and the answer carries overdue_older when M > 0; the rows, their fields and every count are unchanged",
+    "D46": "one ask of a ticket without a requester names the ticket's From: as who asked (asked_by), so the asks pages that list it and their render grow"
    }
   },
   {

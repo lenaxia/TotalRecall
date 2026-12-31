@@ -58,7 +58,10 @@ $D candidates --source S [--max-items M]
 ```
 Each candidate has `key`, `last`, `handled`, and what its adapter shows (`title`, `senders`, `status`, `channel`, `preview`, ...).
 Excluded, automated and unchanged known items are already gone (`dropped` counts them). Take items a person wrote to the owner or the
-owner took part in; drop automated notices, newsletters and calendar traffic. Take every drop-folder candidate: the owner put it there.
+owner took part in; drop newsletters and calendar traffic. Take an automated item when it may be addressed to the owner (it names
+them, is assigned to them, is a direct message to them) or asks for an action or an acknowledgement; TKS judges every automated item
+when it is fetched and drops the notifications itself, and a `drop` with an automation reason is judged the same way (the item may
+be written). Take every drop-folder candidate: the owner put it there.
 ```
 $D take --source S --key K1 --key K2 ...        # written / skipped / excluded / not_addressed / error per item
 $D drop --source S --key K1 ... --reason "<why>"

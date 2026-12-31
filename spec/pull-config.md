@@ -19,9 +19,10 @@ A JSON object. A file that is not valid JSON or not an object refuses every step
 |---|---|---|---|
 | `sources` | yes | one drop folder `design` | the run's sources, in the order the digest reports them; `null` counts as absent; `[]` means no source at all |
 | `design_inbox` | yes | `~/tks-inbox/design` | the drop folder's directory when a source names no `folder` |
-| `owner_login` | yes | `unknown` | the `From:` of a drop-folder file without a `From:` header |
-| `skip_sender_patterns` | defaulted only | 11 generic patterns (`no-?reply`, `notif`, `\bbot\b`, ...) | filled in by `load_sources` for adapters written against the base crate; the base itself never reads it |
-| `owner_addresses` | defaulted only | `[]` | as above |
+| `owner_login` | yes | `unknown` | the `From:` of a drop-folder file without a `From:` header; also names the owner for the automation rule ([source-adapter.md](source-adapter.md#automated-items)) |
+| `owner_names`, `owner_user_id` | yes | none | the owner's display names and user ids, for the automation rule (an automated item that names the owner) |
+| `skip_sender_patterns` | defaulted only | 11 generic patterns (`no-?reply`, `notif`, `\bbot\b`, ...) | filled in by `load_sources` for adapters written against the base crate; the base itself never reads it. A sender that matches makes an item automated, not dropped: an adapter that judges automation sends it with `meta.automated` |
+| `owner_addresses` | yes | `[]` | the owner's mail addresses, for the automation rule |
 | `skip_mail_rules` | helper only | none | `[{"subject": RX, "sender"?: RX}]`; parsed by the helper `fetch::drop_rules`, which the base never calls |
 | `skip_ticket_rules` | helper only | none | `[{"title": RX, "sender"?: RX}]`; as above |
 | anything else | no | | free for adapters: keep an adapter's own settings under one top-level key named after it (`"lantern_mail": {...}`) |
@@ -59,7 +60,7 @@ the schema checks them up front.
 
 A `drop_folder` source lists the regular files of its folder whose name is `[A-Za-z0-9][A-Za-z0-9._-]{0,119}` with extension `md`,
 `markdown`, `txt`, `html` or `htm`, at most 1 MiB, changed (later of mtime and ctime) after the window start. A file may begin with
-`Key: value` header lines (`Url`, `Id`, `Title` / `Subject`, `Updated`, `Date`, `From`, `Source`): `Url` is the external key
+`Key: value` header lines (`Url`, `Id`, `Title` / `Subject`, `Updated`, `Date`, `From`, `Source`, and the automation facts `Automated` (`yes`), `To` (`;`-separated), `Assignee`, `Created`, D47): `Url` is the external key
 (default `inbox:design/<file name>`), `Id` an earlier source id. Unlike an adapter's listing, the drop folder's listing is screened
 by `excludes.toml` (counted as `dropped.excluded`), and its fetch screens the key and the document again before make-doc.
 

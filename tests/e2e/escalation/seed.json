@@ -1,0 +1,21 @@
+{
+ "people": {
+  "person:dana-pike": {
+   "aliases": [
+    "Dana",
+    "Pike, Dana"
+   ],
+   "name": "Dana Pike",
+   "type": "Person"
+  },
+  "person:nell-ashby": {
+   "aliases": [
+    "Nell",
+    "Ashby, Nell",
+    "nashby"
+   ],
+   "name": "Nell Ashby",
+   "type": "Person"
+  }
+ }
+}

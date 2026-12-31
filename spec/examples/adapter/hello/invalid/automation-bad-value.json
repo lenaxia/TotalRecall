@@ -1,0 +1,13 @@
+{
+ "type": "hello",
+ "protocol": "tks-source/1",
+ "sources": [
+  {
+   "name": "tickets",
+   "kinds": [
+    "ticket"
+   ],
+   "automation": "drop"
+  }
+ ]
+}

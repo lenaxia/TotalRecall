@@ -1,0 +1,12 @@
+{
+ "kind": "ticket",
+ "external_key": "QT-40417",
+ "subject": "Access review: action required",
+ "received_at": "2030-04-01T17:00:00Z",
+ "created_at": "2030-04-01T17:00:00Z",
+ "from": "Access Review System",
+ "assignee": "review-queue",
+ "automated": true,
+ "description": "Nell Ashby: you are named as the approver of this access review. Reply within 5 business days, after which this request is reassigned to Dana Pike.",
+ "entries": []
+}

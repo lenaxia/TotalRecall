@@ -287,6 +287,26 @@ fn plan_round(
     let pick = |ids: &[String], cur: &BTreeMap<String, Row>| -> Vec<Row> {
         ids.iter().filter_map(|x| cur.get(x).cloned()).collect()
     };
+    // D47-b: a row a later revision of its document withdrew is no canonical copy: the duplicate rules never hide the revision's
+    // re-extracted record under it (the ask vanished from every view when its ticket got a comment)
+    let withdrawn: BTreeSet<String> = if store.has_table("row_revisions")? {
+        store
+            .query(
+                "SELECT row_id FROM row_revisions WHERE row_kind='commitment' AND withdrawn_in_revision IS NOT NULL",
+                &[],
+            )?
+            .iter()
+            .filter_map(|r| s(r, "row_id").map(str::to_string))
+            .collect()
+    } else {
+        BTreeSet::new()
+    };
+    let pick_live = |ids: &[String], cur: &BTreeMap<String, Row>| -> Vec<Row> {
+        ids.iter()
+            .filter(|x| !withdrawn.contains(x.as_str()))
+            .filter_map(|x| cur.get(x).cloned())
+            .collect()
+    };
     for d in by_doc.keys() {
         if docs.is_some_and(|o| !o.contains(d)) {
             continue;
@@ -348,7 +368,7 @@ fn plan_round(
         }
         if on("duplicate") {
             let so: Option<rules::SameOwner<'_>> = if me.is_some() { Some(&same_owner) } else { None };
-            let got = rules::rule_duplicate_doc(&pick(ids, &cur), so);
+            let got = rules::rule_duplicate_doc(&pick_live(ids, &cur), so);
             dup_canon.extend(got.iter().filter_map(|(_, c)| c.canonical.clone()));
             take("duplicate", got, &mut cur);
         }
@@ -358,7 +378,7 @@ fn plan_round(
         let scope: Vec<Row> = doc_order
             .iter()
             .filter(|d| cross_all || touches(d))
-            .flat_map(|d| pick(&by_doc[d], &cur))
+            .flat_map(|d| pick_live(&by_doc[d], &cur))
             .collect();
         let prov = tks_engine::read::Provenance::default();
         let rt = tks_engine::read::Retriever::new(store, Some(&ws.corpus_dir), &prov)?;

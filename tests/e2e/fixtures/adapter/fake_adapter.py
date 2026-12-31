@@ -87,6 +87,7 @@ VARIANTS = {
     "fetch_refused": ("fetch", "error `refused`, exit 2"),
     "fetch_failed": ("fetch", "error `failed`, exit 1"),
     "fetch_excluded": ("fetch", "error `excluded`, exit 4"),
+    "automation_judge": ("hello", "declares `automation: judge`: with `--automation judge` an automated item is listed and sent as a document with `meta.automated` (D47)"),
 }
 
 
@@ -209,6 +210,8 @@ def listing(items: list, flags: dict, now: float, cap_without_decided: int | Non
     known = read_json(flags.get("--known"), {})
     marks = read_json(flags.get("--marks"), {})
     per_channel = SOURCES.get(source, {}).get("marks") == "per_channel"
+    # D47: without `--automation judge` the adapter drops automated items itself (a bot's chat message at listing, the rest at fetch)
+    judge = flags.get("--automation") == "judge"
     lo = secs(since) if since else 0.0
     hi = min(now, secs(until)) if until else now
     dropped: dict = {}
@@ -222,6 +225,9 @@ def listing(items: list, flags: dict, now: float, cap_without_decided: int | Non
             except ValueError:
                 pass
         elif t < lo:
+            continue
+        if it["meta"].get("automated") and it.get("list_drop_automated") and not judge:
+            dropped["automated_sender"] = dropped.get("automated_sender", 0) + 1
             continue
         if cap_without_decided is None and decided.get(k) == z(t):
             dropped["decided_before"] = dropped.get("decided_before", 0) + 1
@@ -260,6 +266,8 @@ def do_hello(variant: str, flags: dict) -> int:
             e["marks"] = "daily"
         if variant == "hello_missing_source" and n == "mail":
             continue
+        if variant == "automation_judge":
+            e["automation"] = "judge"
         srcs.append(e)
     h = {"type": "hello", "protocol": proto, "adapter": "fake_adapter", "version": "1.0.0", "sources": srcs}
     if variant == "no_protocol":
@@ -374,6 +382,8 @@ def do_fetch(variant: str, flags: dict, items: list, now: float, source: str) ->
     if it.get("fetch_error"):
         fe = it["fetch_error"]
         die(fe["code"], fe["message"], fe["exit"])
+    if it["meta"].get("automated") and flags.get("--automation") != "judge":
+        die("automated", "the item holds only automated activity", 7)
     meta = json.loads(json.dumps(it["meta"]))
     body = None
     if variant == "wrong_kind":

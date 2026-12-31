@@ -46,6 +46,9 @@ PullWatermarks	cfg/PullWatermarks_assume_lag.cfg	violate:NoItemBehindMark
 PullWatermarks	cfg/PullWatermarks_m_lv3_only.cfg	ok
 PullWatermarks	cfg/PullWatermarks_v_limit1.cfg	ok
 PullWatermarks	cfg/PullWatermarks_v_back.cfg	ok
+PullWatermarks	cfg/PullWatermarks_asis_reoffer.cfg	violate:OwnerWarned
+PullWatermarks	cfg/PullWatermarks_asis_reofferwindow.cfg	violate:OwnerWarned
+PullWatermarks	cfg/PullWatermarks_v_noowner.cfg	ok
 CacheCoherence	cfg/CacheCoherence_asis_st1.cfg	violate:FreshAnswers
 CacheCoherence	cfg/CacheCoherence_m_content_only.cfg	ok
 CacheCoherence	cfg/CacheCoherence_asis_mw1.cfg	violate:FreshAnswers

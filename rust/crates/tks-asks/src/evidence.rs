@@ -1489,6 +1489,99 @@ impl<'a, 'r> StoreDerive<'a, 'r> {
     }
 }
 
+impl StoreDerive<'_, '_> {
+    /// D47: the clause of the ask's own message (else its document), anchored at the item's creation (`Created:`), else the time of
+    /// the message that states it, else the document date; then the first later report that it was escalated: a later message of
+    /// the same document, or a later document (dated up to `as_of`) that names one of the ask document's identifiers.
+    fn escalation_of(&self, ids: &[String]) -> Option<Value> {
+        use tks_pull::automation as au;
+        let ask = ids
+            .iter()
+            .find_map(|i| self.by_id.get(i))
+            .map(|i| &self.rows[*i])?;
+        let doc = ask.doc.as_str();
+        let msgs = self.adr.messages(doc);
+        let qb = cslice(&ask.quote, 0, 40);
+        let own = msgs
+            .iter()
+            .position(|(_, _, t)| !qb.is_empty() && t.contains(qb.as_str()));
+        let body = self.adr.with_body(doc, str::to_string)?;
+        let created = body
+            .lines()
+            .take(20)
+            .find_map(|l| l.strip_prefix("Created:"))
+            .map(str::trim)
+            .and_then(|c| tks_pull::make_doc::local_date(c, "America/Los_Angeles").ok());
+        let local = |ts: &str| tks_pull::make_doc::local_date(ts, "America/Los_Angeles").ok();
+        let mut found: Option<(au::Clause, Option<usize>)> = None;
+        if let Some(i) = own {
+            let anchor = created
+                .clone()
+                .or_else(|| local(&msgs[i].0))
+                .unwrap_or_else(|| ask.day.clone());
+            found = au::escalation_clause(&msgs[i].2, &anchor).map(|c| (c, Some(i)));
+        }
+        if found.is_none() {
+            let anchor = created.clone().unwrap_or_else(|| ask.day.clone());
+            found = au::escalation_clause(&body, &anchor).map(|c| (c, None));
+            // a clause inside a message is anchored at that message's time when the item gives no creation time
+            if let (Some((c, _)), None) = (&found, &created)
+                && let Some(i) = msgs.iter().position(|(_, _, t)| {
+                    t.contains(c.to.as_str()) && au::escalation_clause(t, &ask.day).is_some()
+                })
+                && let Some(a) = local(&msgs[i].0)
+            {
+                found = au::escalation_clause(&msgs[i].2, &a).map(|c| (c, Some(i)));
+            }
+        }
+        let (clause, at_msg) = found?;
+        let mut out =
+            json!({"due": clause.due, "escalates": {"to": clause.to, "at": clause.at, "doc_id": doc}});
+        // a later message of the same thread that reports the escalation
+        let mut docs: Vec<(String, String)> = Vec::new();
+        let from = at_msg.or(own).map_or(0, |i| i + 1);
+        for (ts, _, t) in msgs.iter().skip(from) {
+            if au::escalated_notice(t) {
+                docs.push((local(ts).unwrap_or_else(|| ask.day.clone()), doc.to_string()));
+                break;
+            }
+        }
+        // a later document that names the item and reports it
+        let head: String = body.chars().take(1500).collect();
+        let keys = closure::ids_in(&format!("{head} {} {}", ask.quote, ask.text));
+        if !keys.is_empty() {
+            let mut later: Vec<(&String, &String)> = self
+                .by_doc
+                .iter()
+                .filter_map(|(d, rows)| Some((d, &self.rows[*rows.first()?].day)))
+                .filter(|(d, day)| {
+                    d.as_str() != doc
+                        && day.as_str() >= ask.day.as_str()
+                        && day.as_str() <= self.as_of.as_str()
+                })
+                .collect();
+            later.sort_by(|a, b| (a.1, a.0).cmp(&(b.1, b.0)));
+            for (d, day) in later {
+                let hit = self
+                    .adr
+                    .with_body(d, |b| {
+                        keys.iter().any(|k| b.contains(k.as_str())) && au::escalated_notice(b)
+                    })
+                    .unwrap_or(false);
+                if hit {
+                    docs.push((day.clone(), d.clone()));
+                }
+            }
+        }
+        if !docs.is_empty() {
+            docs.sort();
+            out["escalated"] = json!({"at": docs[0].0, "doc_id": docs[0].1,
+                                      "docs": docs.iter().map(|(_, d)| d.clone()).collect::<Vec<_>>()});
+        }
+        Some(out)
+    }
+}
+
 /// Is the reader the subject of the ask: named before its first `to`, `will`, `should`, `must`, `needs to` or `is asked to`?
 fn reader_is_subject(owner: &Owner, text: &str) -> bool {
     static SUBJECT_END: crate::py::Rx = crate::py::Rx::new(
@@ -1597,6 +1690,10 @@ impl Derive for StoreDerive<'_, '_> {
             return None;
         }
         self.xd_not_shown(&ask)
+    }
+
+    fn escalation(&self, _head: &Map<String, Value>, ids: &[String]) -> Option<Value> {
+        self.escalation_of(ids)
     }
 
     fn waiting(&self, head: &Map<String, Value>, ids: &[String]) -> Option<Value> {

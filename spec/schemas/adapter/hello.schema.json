@@ -49,6 +49,13 @@
             "type": "boolean",
             "default": false,
             "description": "The listing takes `--until`. Read for truthiness."
+          },
+          "automation": {
+            "enum": [
+              "judge"
+            ],
+            "description": "D47: `judge`: the adapter can send an automated item (every message, comment or entry by an automated system) as a document with `meta.automated: true` instead of dropping it; the run then adds `--automation judge` to `list` and `fetch` of this source and decides with its own rule (an item addressed to the owner that carries an instruction is taken). Absent: the run sends no flag and the adapter keeps dropping automated items itself (`automated` error, exit 7). Any other value refuses the hello.",
+            "x-source": "rust/crates/tks-pull/src/adapter.rs"
           }
         },
         "additionalProperties": true,

@@ -1,0 +1,17 @@
+{
+ "type": "hello",
+ "protocol": "tks-source/1",
+ "adapter": "quill-tickets",
+ "version": "2.0",
+ "sources": [
+  {
+   "name": "tickets",
+   "kinds": [
+    "ticket"
+   ],
+   "marks": "window",
+   "until": false,
+   "automation": "judge"
+  }
+ ]
+}

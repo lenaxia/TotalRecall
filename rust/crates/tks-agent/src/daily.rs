@@ -756,6 +756,7 @@ fn decided_before(o: &Opts, run: &Run, src: &str) -> BTreeMap<String, String> {
             if v.get("source").and_then(Value::as_str) == Some(src)
                 && DECIDED.contains(&str_or_empty(v.get("outcome")).as_str())
                 && !v.get("add_error").is_some_and(truthy)
+                && !rejudged(v)
                 && let Some(l) = lasts.get(k)
             {
                 out.insert(k.clone(), l.clone());
@@ -763,6 +764,60 @@ fn decided_before(o: &Opts, run: &Run, src: &str) -> BTreeMap<String, String> {
         }
     }
     out
+}
+
+/// D47: a `dropped` decision the automation rule makes (an automation reason, [`tks_pull::automation::is_automation_reason`]) under
+/// another rule version than the current [`tks_pull::automation::RULE`] (or none: every drop before D47) is made again: the item is
+/// offered again, and `take` / `drop` judge it by the current rule. `written`, `excluded`, `not_addressed`, `skipped` and every other
+/// drop stay decided.
+fn rejudged(v: &Value) -> bool {
+    v.get("outcome").and_then(Value::as_str) == Some("dropped")
+        && tks_pull::automation::is_automation_reason(&str_or_empty(v.get("reason")))
+        && v.get("rule").and_then(Value::as_str) != Some(tks_pull::automation::RULE)
+}
+
+/// D47: how far back [`reoffer_since`] opens a window.
+const REOFFER_DAYS: i64 = 30;
+
+/// D47: the oldest `last` of the candidates of `src` the earlier runs dropped under an older automation rule ([`rejudged`]), when it
+/// is before the window start `since` (and at most [`REOFFER_DAYS`] before it); the run lists from there, once: the judged items are
+/// then decided under the current rule.
+fn reoffer_since(o: &Opts, run: &Run, src: &str, since: &str) -> Option<String> {
+    let start = tks_pull::chatkey::secs_of_iso(since)
+        .or_else(|| tks_pull::chatkey::secs_of_iso(&format!("{since}T00:00:00Z")))?;
+    let floor = start - REOFFER_DAYS * 86_400;
+    let mut oldest: Option<i64> = None;
+    let all = runs(&o.run_root);
+    for dir in all.iter().rev().take(DECIDED_RUNS).filter(|d| **d != run.dir) {
+        let st = Run::open(dir).state;
+        let lasts: BTreeMap<String, String> = st["sources"][src]["candidates"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|c| {
+                Some((
+                    str_or_empty(c.get("key")),
+                    to_utc_iso(&str_or_empty(c.get("last")))?,
+                ))
+            })
+            .collect_btree();
+        for (k, v) in st.get("items").and_then(Value::as_object).into_iter().flatten() {
+            if v.get("source").and_then(Value::as_str) == Some(src)
+                && rejudged(v)
+                && let Some(t) = lasts.get(k).and_then(|l| tks_pull::chatkey::secs_of_iso(l))
+                && t < start
+            {
+                oldest = Some(oldest.map_or(t.max(floor), |x: i64| x.min(t.max(floor))));
+            }
+        }
+    }
+    let t = oldest?;
+    let iso = iso_of(t);
+    Some(if since.len() == 10 {
+        iso[..10].to_string()
+    } else {
+        iso
+    })
 }
 
 /// LV-3: take out of a listing the candidates an earlier run already decided and that are unchanged since (same `last`: a new
@@ -883,7 +938,12 @@ fn cmd_candidates(
     let lim = usize::try_from(limit).unwrap_or(0);
     // listed without the limit: the candidates an earlier run decided are taken out before the limit applies (LV-3)
     let explicit_since = since.is_some();
-    let since = since.map_or(win, str::to_string);
+    let mut since = since.map_or(win, str::to_string);
+    // D47: an item an earlier run dropped as automation under an older rule is offered again: the window opens back to the oldest
+    // such item (at most REOFFER_DAYS before the window), so an item whose `last` never changed is listed again
+    if !explicit_since && let Some(r) = reoffer_since(o, run, src_name, &since) {
+        since = r;
+    }
     let since = if spec.day_window {
         tks_pull::pystr::head(&since, 10)
     } else {
@@ -915,6 +975,9 @@ fn cmd_candidates(
                     .map_err(|e| DailyError::Refused(e.to_string()))?;
                 marks_file = Some(mf);
             }
+            // D47: an adapter that declared `automation: judge` sends automated items as documents; the run judges them
+            let mut a = a.clone();
+            a.judge_automation = caps.as_ref().is_some_and(|c| c.automation_judge);
             a.list(
                 src_name,
                 &since,
@@ -1007,6 +1070,9 @@ fn cmd_candidates(
             out.get("dropped").cloned().unwrap_or_else(|| json!({})),
         );
         srcm.insert("redacted".into(), json!(redacted));
+        if caps.as_ref().is_some_and(|c| c.automation_judge) {
+            srcm.insert("automation".into(), json!(tks_pull::automation::JUDGE_VALUE));
+        }
     }
     run.save()?;
     run.log(
@@ -1180,12 +1246,28 @@ fn cmd_take(o: &Opts, run: &mut Run, src: &str, keys: &[String]) -> R<Value> {
             out.push(json!({"key": key, "outcome": prev["outcome"], "again": false}));
             continue;
         }
+        let it = take_one(o, run, src, &pull_src, spec, key)?;
+        out.push(summary_of(&it, key));
+    }
+    Ok(json!({"source": src, "items": out}))
+}
+
+/// One key of `take` (and of an automation `drop`, D47): fetch, judge an automated item, make the document.
+fn take_one(
+    o: &Opts,
+    run: &mut Run,
+    src: &str,
+    pull_src: &Value,
+    spec: &tks_pull::sources::Source,
+    key: &str,
+) -> R<Value> {
+    {
         let items_dir = run.tmp().join("items");
         let stem = claim_stem(&items_dir, src, run.items_ref().len() + 1);
         let cfgdir = o.workspace.join("config");
         let fetched = match &spec.adapter {
             tks_pull::sources::AdapterKind::DropFolder => tks_pull::fetch::fetch_drop_folder(
-                &pull_src,
+                pull_src,
                 &spec.spec,
                 key,
                 &items_dir,
@@ -1193,6 +1275,11 @@ fn cmd_take(o: &Opts, run: &mut Run, src: &str, keys: &[String]) -> R<Value> {
                 Some(&stem),
             ),
             tks_pull::sources::AdapterKind::Command(a) => {
+                let mut a = a.clone();
+                a.judge_automation = run.state["sources"][src]
+                    .get("automation")
+                    .and_then(Value::as_str)
+                    == Some(tks_pull::automation::JUDGE_VALUE);
                 a.fetch(src, key, &cfgdir).and_then(|(mut meta, body)| {
                     // D17 (ADP-5, ADP-4): the document is of the source's kind, and gets the source's header_source / name_prefix
                     tks_pull::fetched::check_fetched(&mut meta, &spec.kind, &spec.spec)
@@ -1218,6 +1305,7 @@ fn cmd_take(o: &Opts, run: &mut Run, src: &str, keys: &[String]) -> R<Value> {
                 &[
                     ("outcome", json!("dropped")),
                     ("reason", json!("automation only (fetch)")),
+                    ("rule", json!(tks_pull::automation::RULE)),
                 ],
             )?,
             Err(tks_pull::fetch::FetchError::NotAddressed(_)) => record(
@@ -1244,12 +1332,34 @@ fn cmd_take(o: &Opts, run: &mut Run, src: &str, keys: &[String]) -> R<Value> {
             Ok(res) => {
                 let meta = PathBuf::from(py_str(&res["meta"]));
                 let html = res.get("body_html").filter(|v| truthy(v)).map(py_str);
-                make_item(o, run, src, key, &meta, html.as_deref(), None)?
+                match automation_drop(pull_src, &meta) {
+                    Some(reason) => record(
+                        run,
+                        src,
+                        key,
+                        &[
+                            ("outcome", json!("dropped")),
+                            ("reason", json!(reason)),
+                            ("rule", json!(tks_pull::automation::RULE)),
+                        ],
+                    )?,
+                    None => make_item(o, run, src, key, &meta, html.as_deref(), None)?,
+                }
             }
         };
-        out.push(summary_of(&it, key));
+        Ok(it)
     }
-    Ok(json!({"source": src, "items": out}))
+}
+
+/// D47: the drop reason of a fetched item the automation rule drops ([`tks_pull::automation::judge`] with the owner of
+/// `pull_sources.json`); `None` when it is taken (not automated, or addressed to the owner with an instruction).
+fn automation_drop(pull_src: &Value, meta_path: &Path) -> Option<&'static str> {
+    let meta: Value = tks_core::json::parse_str(&std::fs::read_to_string(meta_path).ok()?).ok()?;
+    let owner = tks_pull::automation::Owner::from_config(pull_src);
+    match tks_pull::automation::judge(&tks_pull::automation::facts_of(&meta), &owner) {
+        tks_pull::automation::Verdict::Drop(r) => Some(r),
+        tks_pull::automation::Verdict::Keep(_) => None,
+    }
 }
 
 /// SG-7: the keys of `keys` that `candidates --source <src>` did not list in this run (the source not listed yet: every key).
@@ -1955,7 +2065,19 @@ fn digest_inputs(
         today,
         upto: as_of.map(str::to_string),
         newest,
+        escalation_lead: escalation_lead(&o.workspace),
     }
+}
+
+/// D47: `poc.asks.escalation_lead_days` of the workspace's policies (the default when the manifest cannot be read or refuses).
+fn escalation_lead(ws: &Path) -> i64 {
+    std::fs::read_to_string(ws.join("workspace.json"))
+        .ok()
+        .and_then(|t| tks_core::json::parse_str(&t).ok())
+        .and_then(|m: Value| tks_workspace::WorkspacePolicies::from_value(m.get("policies")).ok())
+        .map_or(tks_workspace::policies::ESCALATION_LEAD_DAYS, |p| {
+            p.escalation_lead_days()
+        })
 }
 
 #[allow(clippy::too_many_lines)]
@@ -2636,7 +2758,35 @@ fn dispatch(a: &DArgs, o: &Opts, get: &dyn Fn(&str) -> Option<String>) -> R<Valu
             }
             let source = req("source")?;
             let mut out = Vec::new();
+            // D47: an automation drop is the automation rule's decision: the item is fetched and judged as `take` judges it (an
+            // automated item addressed to the owner that carries an instruction is taken; a notification is dropped under the rule)
+            let judge = tks_pull::automation::is_automation_reason(&reason)
+                && unlisted_keys(&run, &source, &a.keys).is_empty();
+            let specs = if judge {
+                load_specs(&o.workspace).ok()
+            } else {
+                None
+            };
             for key in &a.keys {
+                if let Some((pull_src, specs)) = &specs
+                    && let Ok(spec) = tks_pull::sources::find(specs, &source)
+                    && !run
+                        .items_ref()
+                        .get(key)
+                        .is_some_and(|p| FINAL.contains(&str_or_empty(p.get("outcome")).as_str()))
+                {
+                    let it = take_one(o, &mut run, &source, pull_src, spec, key)?;
+                    if it.get("outcome").and_then(Value::as_str) != Some("error") {
+                        let it = record(
+                            &mut run,
+                            &source,
+                            key,
+                            &[("asked_drop", json!(tks_pull::pystr::head(&reason, 120)))],
+                        )?;
+                        out.push(json!({"key": key, "outcome": it["outcome"], "reason": it.get("reason").cloned().unwrap_or(Value::Null)}));
+                        continue;
+                    }
+                }
                 let it = record(
                     &mut run,
                     &source,
