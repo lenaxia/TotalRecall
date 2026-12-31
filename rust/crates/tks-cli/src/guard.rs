@@ -27,7 +27,7 @@ merge - own - apply,undo,list
 clarify - clarify - -
 statedump - statedump - -
 retrieve - retrieve - -
-mcp - mcp workspace,passes-config,clock-file,tools,read-only,readonly,no-require-keys -
+mcp - mcp workspace,passes-config,clock-file,host-lock,tools,read-only,readonly,no-require-keys -
 init - init - -
 init w init - -
 l1 - l1 - -

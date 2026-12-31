@@ -71,7 +71,7 @@ impl Api for Lazy {
 
 pub(crate) const USAGE: &str =
     "usage: tks mcp --workspace DIR [--read-only|--readonly] [--tools daily|owner|full|spec|legacy|all]
-                [--passes-config JSON] [--no-require-keys] [--clock-file FILE]";
+                [--passes-config JSON] [--no-require-keys] [--host-lock FILE (or env TKS_HOST_LOCK)] [--clock-file FILE]";
 
 pub fn run(args: &[String]) -> ExitCode {
     let r = (|| -> Result<(), String> {
@@ -96,8 +96,8 @@ pub fn run(args: &[String]) -> ExitCode {
         // writer exits at once with WORKSPACE_LOCKED. `--read-only` takes none.
         let read_only = f.switch("read-only") || f.switch("readonly");
         let _writer = match f.value("workspace") {
-            Some(root) => crate::serve::writer_lock(root, read_only, "tks mcp")?,
-            None => None,
+            Some(root) => crate::serve::writer_locks(&f, root, read_only, "tks mcp")?,
+            None => (None, None),
         };
         let lazy = Lazy {
             f,

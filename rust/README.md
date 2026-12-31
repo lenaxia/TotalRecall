@@ -193,6 +193,15 @@ default 7, ...), `poc` (corpus and out directories). Environment read by the com
     that server. **`tks daily begin`** refuses the same way (`{"locked": true, ...}`, exit 3) instead of its backup and fixes timing out later; the run's own lock is
     `out/.daily.lock` (one run at a time) and its steps take `.workspace.lock` one at a time, so a daily run never waits for itself. The http client and `tks daily`'s
     recall check (`tks mcp --read-only`) are not refused.
+* **One writer per host (opt-in).** The workspace lock is per workspace: two containers with different volumes, or a container and a native
+  process on another path, both run. `--host-lock FILE` (or `TKS_HOST_LOCK=FILE`; empty = none) makes a writable `tks serve` / `tks mcp` also take an exclusive
+  non-blocking `flock` on FILE for its life, after the workspace lock. A second writable server on ANY workspace naming the same file (same inode: the same path, a
+  hard link, or one host file bind-mounted into several containers) exits 2 at once with ``error: HOST_LOCKED: FILE is held by another writable TotalRecall on this
+  host (`tks serve`, workspace W, pid N in its own pid namespace, hostname H); ...``. `--read-only` sessions take none. FILE must already exist as a regular file and is
+  never created, so a missing bind mount (docker then makes a directory) fails loudly instead of locking a container-private file. Put it on a LOCAL filesystem (e.g.
+  `/run/lock/totalrecall.lock` via `tmpfiles.d`): over NFS `flock` is emulated with byte-range locks or, with `nolock` / `local_lock`, silently client-local. Like the
+  workspace lock it is released by the kernel on SIGKILL and gone after a reboot. Container wiring: `-e TKS_HOST_LOCK=/run/tks/host.lock -v
+  /run/lock/totalrecall.lock:/run/tks/host.lock` (see `sprint/evidence/singleton-proposal.md`). In-process `tks agent` / `tks daily` do not check it yet.
 * **Resource limits** above; a slow client is cut off after the read timeout; at most `--max-connections` connections.
 
 ### Development guide
