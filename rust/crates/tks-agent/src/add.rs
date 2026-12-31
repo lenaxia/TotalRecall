@@ -25,6 +25,37 @@ pub const KINDS: [(&str, &str, &str); 7] = [
     ("note", "nt", "STT_SUMMARY"),
     ("slack", "sl", "RAW_TRANSCRIPT"),
 ];
+/// The source-kind names of `pull_sources.json` and the adapter spec (`spec/source-adapter.md`), accepted by `--kind` as aliases
+/// of the add kind they map to (docs/document-format.md section 3).
+pub const KIND_ALIASES: [(&str, &str); 3] = [
+    ("email", "mail"),
+    ("meeting_summary", "meeting"),
+    ("design_doc", "design"),
+];
+
+/// The add kind `--kind K` names: an add kind itself, or a source-kind alias of one; `None` for anything else.
+#[must_use]
+pub fn add_kind(k: &str) -> Option<&'static str> {
+    KINDS
+        .iter()
+        .map(|x| x.0)
+        .find(|x| *x == k)
+        .or_else(|| KIND_ALIASES.iter().find(|x| x.0 == k).map(|x| x.1))
+}
+
+/// The `--kind` refusal: every add kind and every source-kind alias.
+#[must_use]
+pub fn kind_error() -> String {
+    format!(
+        "--kind must be one of {} (or a source kind: {})",
+        KINDS.iter().map(|k| k.0).collect::<Vec<_>>().join(", "),
+        KIND_ALIASES
+            .iter()
+            .map(|(a, k)| format!("{a} = {k}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    )
+}
 static ISO: LazyLock<Regex> = LazyLock::new(|| Regex::constant(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)", 0));
 static COMPACT_DATE: LazyLock<Regex> =
     LazyLock::new(|| Regex::constant(r"(?<!\d)(\d{4})(\d{2})(\d{2})(?!\d)", 0));
@@ -362,15 +393,10 @@ pub fn add(client: &L1, a: &AddArgs) -> PResult<Value> {
     if pystr::strip(&text).is_empty() {
         return Err(ConfigError("the document is empty".into()).into());
     }
-    if let Some(k) = &a.kind
-        && !KINDS.iter().any(|x| x.0 == k)
-    {
-        return Err(ConfigError(format!(
-            "--kind must be one of {}",
-            KINDS.iter().map(|k| k.0).collect::<Vec<_>>().join(", ")
-        ))
-        .into());
-    }
+    let arg_kind = match a.kind.as_deref() {
+        Some(k) => Some(add_kind(k).ok_or_else(|| ConfigError(kind_error()))?.to_string()),
+        None => None,
+    };
     let mut fl: BTreeSet<String> = a.flags.iter().cloned().collect();
     fl.extend(
         front
@@ -397,7 +423,7 @@ pub fn add(client: &L1, a: &AddArgs) -> PResult<Value> {
         .or_else(|| front.get("title").filter(|v| truthy(v)).map(py_str))
         .or_else(|| guess_title(&text));
     let (mut kind, mut ksrc): (Option<String>, Option<&str>) =
-        (a.kind.clone(), a.kind.as_ref().map(|_| "argument"));
+        (arg_kind.clone(), arg_kind.as_ref().map(|_| "argument"));
     if kind.is_none() {
         let (k, s) = declared_kind(&text, &front);
         kind = k.map(str::to_string);
@@ -595,7 +621,7 @@ pub fn format_result(res: &Value, config_hint: &str) -> String {
     }
     let did = str_or_empty(res.get("doc_id"));
     lines.push(format!(
-        "next: tks agent {config_hint} next --as <answerer id> --docs {did}    (prints the prompts; `answer` takes the answers; then `run --docs {did}`: docs/OPERATING.md section 3a)"
+        "next: tks agent {config_hint} next --as <answerer id> --docs {did}    (prints the prompts; `answer` takes the answers; then `run --docs {did}`: docs/sop/drain.md procedure C)"
     ));
     lines.join("\n")
 }

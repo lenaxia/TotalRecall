@@ -102,6 +102,9 @@ Three vocabularies meet:
 | (none) | | transcript | tr | RAW_TRANSCRIPT |
 | (none) | | note | nt | STT_SUMMARY |
 
+`tks agent add --kind` takes an add kind or the pull kind of the same row as its alias (`email` = mail, `meeting_summary` = meeting,
+`design_doc` = design; `tks-agent/src/add.rs` `KIND_ALIASES`); any other spelling is refused with both lists.
+
 An adapter may override the `Source:` header (`header_source`, a short word) and the file prefix (`name_prefix`); the daily then
 passes the source's `add_kind` as `--kind`, because an arbitrary header word may map to no kind.
 

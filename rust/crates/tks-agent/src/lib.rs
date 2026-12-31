@@ -46,6 +46,8 @@ mod class_dp5;
 #[cfg(test)]
 mod class_drain_hint;
 #[cfg(test)]
+mod class_kind_alias;
+#[cfg(test)]
 mod class_lease_docs;
 #[cfg(test)]
 mod class_redo;

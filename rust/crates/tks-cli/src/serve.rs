@@ -286,13 +286,32 @@ fn remove_discovery(path: Option<&Path>) {
     }
 }
 
-/// `tks init DIR [--name N] [--seed FILE]`: create a workspace (`workspace.json`, `corpus/`, `out/`).
+/// The usage line of `init` (both forms).
+pub const INIT_USAGE: &str = "usage: tks --workspace DIR init [--name NAME] [--seed seed.json] [--owner ENTITY_ID]   (or: tks init DIR ...)";
+
+/// `tks --workspace DIR init [...]`: [`init`] with the directory `--workspace` names; a second directory is a usage error.
+pub fn init_in(dir: &str, rest: &[String]) -> ExitCode {
+    if rest.first().is_some_and(|a| !a.starts_with("--")) {
+        eprintln!(
+            "error: the workspace is named twice (--workspace {dir} and {}); {INIT_USAGE}",
+            rest[0]
+        );
+        return ExitCode::from(2);
+    }
+    let mut args = vec![dir.to_string()];
+    args.extend_from_slice(rest);
+    init(&args)
+}
+
+/// `tks init DIR [--name N] [--seed FILE] [--owner ID]`: create a workspace (`workspace.json`, `corpus/`, `out/`). `--owner` writes
+/// `policies.poc.owner` (the reader `tks asks` answers for when no `--person` is given; an entity id, e.g. one of the seed).
 pub fn init(args: &[String]) -> ExitCode {
     let r = (|| -> Result<(), String> {
         let Some((dir, rest)) = args.split_first().filter(|(d, _)| !d.starts_with("--")) else {
-            return Err("usage: tks init DIR [--name NAME] [--seed seed.json]".into());
+            return Err(INIT_USAGE.into());
         };
-        let f = Flags::parse(rest, &["name", "seed"], &[])?;
+        let f =
+            Flags::parse(rest, &["name", "seed", "owner"], &[]).map_err(|e| format!("{e}; {INIT_USAGE}"))?;
         let seed = match f.value("seed") {
             Some(p) => {
                 let t = std::fs::read_to_string(p).map_err(|e| format!("{p}: {}", e.kind()))?;
@@ -300,15 +319,44 @@ pub fn init(args: &[String]) -> ExitCode {
             }
             None => None,
         };
+        let policies = match f.value("owner").map(str::trim) {
+            Some("") => return Err(format!("--owner needs an entity id; {INIT_USAGE}")),
+            Some(o) => {
+                // the owner is read only when it is an entity of the registry (`tks_asks::view::owner_of_workspace`)
+                let known = seed
+                    .as_ref()
+                    .and_then(Value::as_object)
+                    .is_some_and(|g| g.values().any(|e| e.get(o).is_some()));
+                if !known {
+                    return Err(format!(
+                        "--owner {o}: not an entity of the seed; name yourself in seed.json and pass it with --seed, e.g. \
+                         {{\"people\": {{\"{o}\": {{\"type\": \"Person\", \"name\": \"Your Name\", \"aliases\": []}}}}}}"
+                    ));
+                }
+                Some(tks_workspace::WorkspacePolicies {
+                    owner: Some(o.to_string()),
+                    ..tks_workspace::WorkspacePolicies::default()
+                })
+            }
+            None => None,
+        };
         let create = CreateOptions {
             name: f.value("name").map(str::to_string),
             seed,
-            policies: None,
+            policies,
         };
         let tks = Tks::create(Path::new(dir), &create, &OpenOptions::default())
             .map_err(|e: TksError| e.to_string())?;
         drop(tks);
         println!("created workspace {dir} (workspace.json, corpus/, out/tks.db)");
+        if let Some(o) = f.value("owner") {
+            println!("owner: {o} (policies.poc.owner; `tks --workspace {dir} asks` answers for {o})");
+        } else {
+            println!(
+                "no owner: `tks --workspace {dir} asks` needs --person until policies.poc.owner of workspace.json names your entity id \
+                 (or create the workspace with --seed seed.json --owner ID)"
+            );
+        }
         Ok(())
     })();
     match r {
