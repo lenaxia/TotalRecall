@@ -24,9 +24,7 @@
     }
   },
   "required": [
-    "kind",
-    "id",
-    "on_behalf_of"
+    "id"
   ],
-  "description": "who performs a call (audit only; not authentication)"
+  "description": "who performs a call (audit only; not authentication); kind and on_behalf_of are optional, and a request may send the id alone as a string (D25)"
 }

@@ -80,6 +80,7 @@ def falsy_variants():
 
 def common(codes):
     L1 = "rust/crates/tks-l1/src/ops.rs"
+    RULES = "rust/crates/tks-l1/src/rules.rs"
     d = OrderedDict()
     d["any"] = {"description": "Any JSON value: the code reads the key leniently (or not at all) and never refuses it.",
                 "x-note": "the key is still subject to the unknown-key check of the dispatcher"}
@@ -118,9 +119,12 @@ def common(codes):
     d["limit_clamped"] = {"description": "An integer >= 1 or null (= the operation's default); values above 200 are lowered to 200.",
                           "anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}],
                           "x-source": "rust/crates/tks-search/src/args.rs:34"}
-    d["limit_1_200"] = {"description": "An integer 1..200, or 0 / null for the default.",
-                        "anyOf": [{"type": "integer", "minimum": 1, "maximum": 200}, {"const": 0}, {"type": "null"}],
-                        "x-source": f"{L1}:{line_of('tks-l1/src/ops.rs', 'fn limit_arg')}"}
+    for mx in (50, 200, 500):
+        d[f"limit_1_{mx}"] = {"description": f"An integer from 1 to {mx}, or null (= the operation's default). 0, a negative or "
+                                            f"larger number, a fraction, a boolean or a string is INVALID_REQUEST with details.path "
+                                            f"`limit` (D26: one limit rule; nothing is lowered).",
+                              "anyOf": [{"type": "integer", "minimum": 1, "maximum": mx}, {"type": "null"}],
+                              "x-source": f"{RULES}:{line_of('tks-l1/src/rules.rs', 'pub fn limit_max')}"}
     d["offset"] = {"description": "An integer >= 0 or null (= 0).", "anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}],
                    "x-source": "rust/crates/tks-search/src/args.rs:48"}
     d["offset_loose"] = {"description": "`int(offset or 0)`: an integer >= 0, a boolean, a float (truncated) or a numeric string; null "
@@ -163,7 +167,7 @@ def common(codes):
                                     "a list of blanks) is all.",
                      "anyOf": [{"type": "null"}, {"type": "string"}, {"type": "array", "items": {"type": "string"}}],
                      "x-source": "rust/crates/tks-engine/src/read.rs:887"}
-    d["include_doc"] = {"description": "facts.query `include`: \"doc\" (the default when the key is absent), \"\" or null for bare rows; "
+    d["include_doc"] = {"description": "facts.query `include`: \"doc\" (the default when the key is absent or null), \"\" for bare rows; "
                                        "a list or comma string of the same.",
                         "anyOf": [{"type": "null"}, {"type": "string", "pattern": "^(\\s*[Dd][Oo][Cc]\\s*)?(,(\\s*[Dd][Oo][Cc]\\s*)?)*$"},
                                   {"type": "array", "items": {"type": "string", "pattern": "^\\s*[Dd][Oo][Cc]\\s*$"}}],
@@ -181,16 +185,17 @@ def common(codes):
                               "required": ["id"], "additionalProperties": True, "x-extensible": True,
                               "x-reason": "worker_ref keeps id, kind and model and drops the rest"}],
                    "x-source": "rust/crates/tks-tasks/src/tasks.rs:110"}
-    d["actor_any"] = {"description": "Accepted on every mutating operation (the dispatcher adds it to the allowed keys); only "
-                                     "tasks.submit reads it. Any value.",
-                      "x-source": L1 + ":" + str(line_of('tks-l1/src/ops.rs', '&["idempotency_key", "actor"]'))}
-    d["actor_submit"] = {"description": "tasks.submit `actor`: null, or an object whose `id` (1..128 characters) names who wrote the "
-                                        "answer when it is not the lease holder (the independent-review check). Other keys are ignored.",
-                         "anyOf": [{"type": "null"},
-                                   {"type": "object", "properties": {"id": {"type": "string", "minLength": 1, "maxLength": 128}},
-                                    "required": ["id"], "additionalProperties": True, "x-extensible": True,
-                                    "x-reason": "only actor.id is read"}],
-                         "x-source": f"{L1}:{line_of('tks-l1/src/ops.rs', 'actor must be an object with an id')}"}
+    d["actor"] = {"description": "Who performs the call (D25; audit only, not authentication): an object with `id` (1..128 "
+                                 "characters) and the optional `kind` (human | agent | script | system) and `on_behalf_of` (1..128 "
+                                 "characters), or the id alone as a string. Recorded in the receipt and as the actor of the registry "
+                                 "events the call writes; tasks.submit reads `id` as who wrote the answer. Not part of the request an "
+                                 "idempotency key is checked against.",
+                  "type": ["string", "object"], "minLength": 1, "maxLength": 128,
+                  "properties": {"id": {"type": "string", "minLength": 1, "maxLength": 128},
+                                 "kind": {"type": "string", "enum": ["human", "agent", "script", "system"]},
+                                 "on_behalf_of": {"type": ["string", "null"], "minLength": 1, "maxLength": 128}},
+                  "required": ["id"], "additionalProperties": False,
+                  "x-source": f"{RULES}:{line_of('tks-l1/src/rules.rs', 'pub fn actor_ref')}"}
     d["idempotency_key"] = {"description": "8..128 characters of [A-Za-z0-9._:-]. Required on every mutating operation; the same key "
                                            "with the same request replays the stored result, with a different request is "
                                            "IDEMPOTENCY_MISMATCH.",
@@ -226,7 +231,13 @@ def common(codes):
                         "idempotency_key": {"$ref": "#/$defs/idempotency_key"},
                         "replayed": {"type": "boolean"},
                         "audit_id": {"$ref": "#/$defs/audit_id"},
-                        "at": {"$ref": "#/$defs/timestamp"}},
+                        "at": {"$ref": "#/$defs/timestamp"},
+                        "actor": {"type": "object", "description": "D25: who the effect was recorded for (the actor of the first "
+                                                                   "call, also on a replay); present when that call named one",
+                                  "properties": {"id": {"type": "string", "minLength": 1, "maxLength": 128},
+                                                 "kind": {"type": "string", "enum": ["human", "agent", "script", "system"]},
+                                                 "on_behalf_of": {"type": "string", "minLength": 1, "maxLength": 128}},
+                                  "required": ["id"], "additionalProperties": False}},
                     "required": ["idempotency_key", "replayed", "audit_id", "at"], "additionalProperties": False,
                     "x-source": "rust/crates/tks-tasks/src/facade.rs:23"}
     d["audit_id"] = {"description": "`aud_` + the first 16 hex of sha256(canonical JSON [\"audit\", operation, key, request_sha256]).",
@@ -305,11 +316,11 @@ def error_schema():
         "required": ["code", "message", "retryable", "retry_after_seconds", "issues", "docs", "details"],
         "additionalProperties": False,
         "$defs": {"details": {
-            "description": "Free-form context. Keys the code sets: `path` (the offending request key, dispatcher and package c), "
-                           "`field` (the same, from the read views), `unknown` (sorted unknown keys), `operation`, `pending`, "
+            "description": "Free-form context. Keys the code sets: `path` (the offending request key of every refusal, D26: "
+                           "`actor.id` for a nested one), `unknown` (sorted unknown keys), `operation`, `pending`, "
                            "`idempotency_key`, `doc_id`, `event_id`, `decision_id`, `audit_id`, `fix` (a hint text).",
             "type": "object", "properties": {
-                "path": {"type": "string"}, "field": {"type": "string"},
+                "path": {"type": "string"},
                 "unknown": {"type": "array", "items": {"type": "string"}}, "operation": {"type": "string"},
                 "pending": {"type": "string"}, "idempotency_key": {"type": "string"}, "fix": {"type": "string"}},
             "additionalProperties": True, "x-extensible": True,

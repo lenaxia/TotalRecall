@@ -15,8 +15,14 @@ pub struct OpError {
 }
 
 impl OpError {
+    /// D26: an envelope code is a 4xx/5xx code; an issue-only code (`OWNER_UNVERIFIED`, `DUPLICATE_ITEM`, `UNKNOWN_KEYS`: HTTP 200 in
+    /// the registry) never travels as an envelope ([`ErrorCode::envelope_status`] gives it 422 if one ever does).
     #[must_use]
     pub fn new(code: ErrorCode, message: impl Into<String>) -> Self {
+        debug_assert!(
+            code.http_status() >= 400,
+            "{code} is an issue code, not an envelope code"
+        );
         Self {
             code,
             message: message.into(),
@@ -44,7 +50,7 @@ impl OpError {
 
     #[must_use]
     pub fn http_status(&self) -> u16 {
-        self.code.http_status()
+        self.code.envelope_status()
     }
 
     #[must_use]
@@ -82,6 +88,11 @@ impl std::error::Error for OpError {}
 
 impl From<Error> for OpError {
     fn from(e: Error) -> Self {
+        debug_assert!(
+            e.code.http_status() >= 400,
+            "{} is an issue code, not an envelope code",
+            e.code
+        );
         let details = match e.details {
             Some(Value::Object(m)) => m,
             _ => Map::new(),
@@ -111,15 +122,11 @@ impl From<FacadeError> for OpError {
             "unsupported" => ErrorCode::Unsupported,
             other => ErrorCode::parse(other).unwrap_or(ErrorCode::Internal),
         };
+        // D26: the message is the facade's own text (the reference's Python exception class prefixes are gone)
         let message = if code == ErrorCode::Internal {
             format!("unexpected {}", e.kind)
         } else {
-            // the reference's `error_of` prefixes the class of a Python exception (`ValidationError: ...`, `ValueError: ...`)
-            match e.kind.as_str() {
-                "validation_error" => format!("ValidationError: {}", e.message),
-                "invalid_value" => format!("ValueError: {}", e.message),
-                _ => e.message,
-            }
+            e.message
         };
         let mut err = Self::new(code, message);
         if code == ErrorCode::IdempotencyMismatch {

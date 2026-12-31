@@ -14,14 +14,14 @@
     },
     "derive": {
       "$ref": "../common.schema.json#/$defs/bool_or_null",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:2082"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:2065"
     },
     "auto_promote": {
       "not": {
         "$ref": "../common.schema.json#/$defs/falsy_not_null"
       },
       "description": "a falsy value other than null answers UNSUPPORTED (the workspace policy always runs)",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:2074"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:2056"
     },
     "dry_run": {
       "$ref": "../common.schema.json#/$defs/flag"
@@ -30,7 +30,7 @@
       "$ref": "../common.schema.json#/$defs/idempotency_key"
     },
     "actor": {
-      "$ref": "../common.schema.json#/$defs/actor_any"
+      "$ref": "../common.schema.json#/$defs/actor"
     }
   },
   "required": [

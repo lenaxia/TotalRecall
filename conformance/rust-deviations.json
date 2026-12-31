@@ -2813,7 +2813,8 @@
         ],
         "elsewhere": {
          "extra": []
-        }
+        },
+        "path": "extra"
        }
       }
      },
@@ -6160,7 +6161,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6205,7 +6207,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6257,7 +6260,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6304,7 +6308,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6346,7 +6351,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6392,7 +6398,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6435,7 +6442,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6480,7 +6488,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6526,7 +6535,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6579,7 +6589,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6629,7 +6640,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6673,7 +6685,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6712,7 +6725,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6754,7 +6768,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6821,7 +6836,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6856,7 +6872,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6906,7 +6923,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6955,7 +6973,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -6991,7 +7010,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -7032,7 +7052,8 @@
         ],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },
@@ -7063,7 +7084,8 @@
         "accepted": [],
         "elsewhere": {
          "bogus_argument": []
-        }
+        },
+        "path": "bogus_argument"
        }
       }
      },

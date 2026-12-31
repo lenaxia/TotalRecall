@@ -13,7 +13,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/pack_index",
-          "x-source": "rust/crates/tks-l1/src/ops.rs:1385"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1387"
         },
         {
           "not": {
@@ -27,7 +27,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/pack_answers",
-          "x-source": "rust/crates/tks-l1/src/ops.rs:1416"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1421"
         },
         {
           "not": {
@@ -44,7 +44,7 @@
       "$ref": "../common.schema.json#/$defs/idempotency_key"
     },
     "actor": {
-      "$ref": "../common.schema.json#/$defs/actor_any"
+      "$ref": "../common.schema.json#/$defs/actor"
     }
   },
   "required": [

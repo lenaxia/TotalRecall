@@ -2447,7 +2447,7 @@ fn cmd_finish(o: &Opts, run: &mut Run, no_recall: bool) -> R<Value> {
     let slips = rows_of_run(
         o,
         "facts.history",
-        &json!({"view": "slips", "limit": 1000}),
+        &json!({"view": "slips", "limit": 500}),
         "changes",
         &docs,
         &hidden,
@@ -4116,7 +4116,7 @@ mod tests {
             let slips = rows_of_run(
                 &o,
                 "facts.history",
-                &json!({"view": "slips", "limit": 1000}),
+                &json!({"view": "slips", "limit": 500}),
                 "changes",
                 &docs,
                 &[],

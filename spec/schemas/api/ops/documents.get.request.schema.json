@@ -13,7 +13,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/string",
-          "x-source": "rust/crates/tks-l1/src/ops.rs:1838"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1809"
         },
         {
           "not": {
@@ -28,13 +28,20 @@
     },
     "include_chunks": {
       "$ref": "../common.schema.json#/$defs/flag",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1872"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1857"
     },
     "revision": {
-      "type": "integer",
-      "minimum": 1,
-      "description": "1 .. the current revision; null is refused (the key must be absent for the current one)",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1856"
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "1 .. the current revision; absent or null = the current one (D26: null is absent)",
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1845"
     }
   },
   "required": [

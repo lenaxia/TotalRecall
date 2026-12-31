@@ -13,7 +13,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/string",
-          "x-source": "rust/crates/tks-l1/src/ops.rs:1141"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1099"
         },
         {
           "not": {
@@ -41,7 +41,7 @@
       "$ref": "../common.schema.json#/$defs/idempotency_key"
     },
     "actor": {
-      "$ref": "../common.schema.json#/$defs/actor_any"
+      "$ref": "../common.schema.json#/$defs/actor"
     }
   },
   "required": [

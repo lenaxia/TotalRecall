@@ -11,7 +11,7 @@
   "properties": {
     "decision_id": {
       "$ref": "../common.schema.json#/$defs/string_or_null",
-      "x-source": "rust/crates/tks-review/src/ops.rs:344"
+      "x-source": "rust/crates/tks-review/src/ops.rs:346"
     },
     "last": {
       "anyOf": [
@@ -24,13 +24,13 @@
           "type": "null"
         }
       ],
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1550"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1578"
     },
     "idempotency_key": {
       "$ref": "../common.schema.json#/$defs/idempotency_key"
     },
     "actor": {
-      "$ref": "../common.schema.json#/$defs/actor_any"
+      "$ref": "../common.schema.json#/$defs/actor"
     }
   },
   "required": [

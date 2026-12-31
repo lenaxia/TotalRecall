@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/api/ops/documents.get.response.schema.json",
   "title": "documents.get result",
   "description": "One document's metadata; its text and chunks only when asked; `revision` picks an older revision. Top-level keys as the code writes them (one json! literal). 5 recorded result(s) validate against it.",
-  "x-source": "rust/crates/tks-l1/src/ops.rs:1837",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1887",
   "x-operation": "documents.get",
   "x-inferred": false,
   "type": "object",

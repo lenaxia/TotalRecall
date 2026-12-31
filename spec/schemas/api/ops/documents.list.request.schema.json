@@ -50,7 +50,7 @@
       "x-source": "rust/crates/tks-engine/src/read.rs:951"
     },
     "limit": {
-      "$ref": "../common.schema.json#/$defs/limit_clamped"
+      "$ref": "../common.schema.json#/$defs/limit_1_200"
     },
     "cursor": {
       "$ref": "../common.schema.json#/$defs/cursor"

@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/api/ops/documents.flag.response.schema.json",
   "title": "documents.flag result",
   "description": "Add or remove document flags (sensitive, draft, generated; possible_hr is accepted and dropped). Top-level keys as the code writes them (one json! literal). A mutating call with an idempotency_key also carries `receipt`. 2 recorded result(s) validate against it.",
-  "x-source": "rust/crates/tks-l1/src/ops.rs:1973",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:2023",
   "x-operation": "documents.flag",
   "x-inferred": false,
   "type": "object",

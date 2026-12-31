@@ -40,6 +40,38 @@ pub struct Reply {
     pub fields: Map<String, Value>,
 }
 
+/// Who performs a call (spec `ActorRef`; audit only, not authentication). `"ops-bot".into()` is `{id: "ops-bot"}`; the server also
+/// reads a plain string as `{id}`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ActorRef {
+    /// 1..128 characters
+    pub id: String,
+    /// `human`, `agent`, `script` or `system`
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    /// 1..128 characters: the person the actor works for
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub on_behalf_of: Option<String>,
+}
+
+impl From<&str> for ActorRef {
+    fn from(id: &str) -> Self {
+        Self {
+            id: id.into(),
+            ..Self::default()
+        }
+    }
+}
+
+impl From<String> for ActorRef {
+    fn from(id: String) -> Self {
+        Self {
+            id,
+            ..Self::default()
+        }
+    }
+}
+
 macro_rules! requests {
     (read: $($name:ident => $op:literal, $res:ty, [$($rf:ident : $rt:ty),*], [$($of:ident : $ot:ty),*];)*) => {$(
         #[doc = concat!("Request of `", $op, "` (read-only).")]
@@ -65,9 +97,10 @@ macro_rules! requests {
             /// 8..128 characters of `[A-Za-z0-9._:-]`; a retry with the same key and request replays the stored result
             #[serde(default, skip_serializing_if = "Option::is_none")]
             pub idempotency_key: Option<String>,
-            /// who is recorded for the decision, when the operation records one
+            /// who performs the call (D25): recorded in the receipt and as the actor of the registry events it writes; not part of
+            /// the request an idempotency key is checked against
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            pub actor: Option<String>,
+            pub actor: Option<ActorRef>,
         }
         impl Request for $name {
             const OPERATION: &'static str = $op;
@@ -102,8 +135,10 @@ result! {
         implementation: Option<String>, operations: Vec<String>, poc_shaped: Vec<String>, extensions: Vec<String>, work_item_kinds: Value, limits: Value }
     /// `workspace.stats`: counts (the facade shape).
     Stats { facts: i64, staged: i64, entities: i64, pending: i64, contested: i64 }
-    /// The receipt of a keyed call: `replayed` is true when the stored result of an earlier call with the same key came back.
-    Receipt { idempotency_key: String, replayed: bool, audit_id: Option<String>, at: Option<String> }
+    /// The receipt of a keyed call: `replayed` is true when the stored result of an earlier call with the same key came back; `actor`
+    /// is who the effect was recorded for (the first call's actor, also on a replay), when the call named one.
+    Receipt { idempotency_key: String, replayed: bool, audit_id: Option<String>, at: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")] actor: Option<ActorRef> }
     /// A document as `documents.*` describe it.
     Document { doc_id: String, external_key: Option<String>, fidelity: Option<String>, date: Option<String>, title: Option<String>,
         flags: Vec<String>, possible_hr: bool, revision: i64, state: String }

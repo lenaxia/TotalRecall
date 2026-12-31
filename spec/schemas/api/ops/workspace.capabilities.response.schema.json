@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/api/ops/workspace.capabilities.response.schema.json",
   "title": "workspace.capabilities result",
   "description": "What this server implements: spec version, operation lists, work-item kinds, limits. Top-level keys as the code writes them (one json! literal). 1 recorded result(s) validate against it.",
-  "x-source": "rust/crates/tks-l1/src/ops.rs:1218",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1255",
   "x-operation": "workspace.capabilities",
   "x-inferred": false,
   "type": "object",

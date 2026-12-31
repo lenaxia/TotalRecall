@@ -58,6 +58,15 @@ macro_rules! error_codes {
                 match self { $(ErrorCode::$variant => $status,)+ }
             }
 
+            /// D26: the HTTP status an error envelope with this code is sent with: [`Self::http_status`], except an issue-only code
+            /// (status 200 in the registry, `OWNER_UNVERIFIED` / `DUPLICATE_ITEM` / `UNKNOWN_KEYS`), which is never an envelope
+            /// code and would otherwise be sent as a success: 422, as every other validation issue.
+            #[must_use]
+            pub const fn envelope_status(self) -> u16 {
+                let s = self.http_status();
+                if s < 400 { 422 } else { s }
+            }
+
             /// Whether a client may retry the same request (idempotency key reused).
             #[must_use]
             pub const fn retryable(self) -> bool {
@@ -265,7 +274,7 @@ impl Error {
 
     #[must_use]
     pub const fn http_status(&self) -> u16 {
-        self.code.http_status()
+        self.code.envelope_status()
     }
 }
 

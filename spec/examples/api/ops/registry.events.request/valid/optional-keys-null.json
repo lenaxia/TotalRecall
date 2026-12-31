@@ -1,5 +1,7 @@
 {
   "status": null,
   "entity_id": null,
-  "include_reverted": null
+  "include_reverted": null,
+  "limit": null,
+  "offset": null
 }

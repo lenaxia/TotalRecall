@@ -177,10 +177,7 @@ impl World {
 
     /// How many of the world's sentences recall holds as records.
     fn in_recall(&self) -> usize {
-        let rows = self
-            .l1
-            .call("commitments.query", &json!({"limit": 1000}))
-            .unwrap()["commitments"]
+        let rows = self.l1.call("commitments.query", &json!({"limit": 200})).unwrap()["commitments"]
             .as_array()
             .cloned()
             .unwrap();

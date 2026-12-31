@@ -59,8 +59,8 @@
       "$ref": "../common.schema.json#/$defs/flag"
     },
     "limit": {
-      "$ref": "../common.schema.json#/$defs/limit_clamped",
-      "x-source": "rust/crates/tks-history/src/views.rs:287"
+      "$ref": "../common.schema.json#/$defs/limit_1_500",
+      "x-source": "rust/crates/tks-l1/src/rules.rs:106"
     },
     "offset": {
       "$ref": "../common.schema.json#/$defs/offset_loose",

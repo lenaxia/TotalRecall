@@ -3,6 +3,6 @@
   "types": [
     "Project"
   ],
-  "limit": 0,
+  "limit": 51,
   "include_weak": false
 }

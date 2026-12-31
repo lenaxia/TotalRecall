@@ -251,3 +251,22 @@ A few rules shape the public interfaces and are worth knowing before changing th
   `m_atomictakeover` (`AtomicTakeover`, `SingleSession`) and `m_choose` (`ChooseUnderLock`, `OneOpenRun`), `asis_*` until now
   (`m_takeover` was taken); e2e `e2e_lock_stale_takeover_single_holder`, `e2e_begin_same_second_releases_lock`,
   `e2e_resume_or_new_after_lock`, `e2e_long_extraction_keeps_lock`.
+- **One request rule for every operation, every refusal names its key, and the SDK's actor is recorded (D25, D26).** The
+  dispatcher applies the shared rules before any handler (`tks-l1/src/rules.rs`): a null value is the same as leaving the key out,
+  for every key (it used to be refused for `documents.get` `revision` and `registry.events` `limit` / `offset`); `limit` is an
+  integer from 1 to the operation's maximum (50 `entities.search`, 500 `facts.history`, 200 the others) and anything else, a value
+  above the maximum included, is `INVALID_REQUEST` naming `limit`. There were four rules: most read views lowered a larger value to
+  200 without saying so, `entities.search` to 50, the clarification views took 0 as the default and refused 201, and
+  `registry.events` refused 201 and took a boolean as 0/1. Refusing beats lowering: the MCP tool schemas already advertised these
+  maxima, and a lowered limit gives a page that holds fewer rows than asked with nothing in most answers to say so (only three
+  operations report `limit_applied`). The daily procedure's two `facts.history` reads asked for 1,000 (lowered to 500) and now ask
+  for 500. Every refusal carries `details.path`: a `field` detail becomes `path`, and a refusal whose message starts with one of the
+  operation's keys gets that key (the read views set none); the MCP tools name the argument of a schema refusal the same way and
+  drop null arguments first; `registry.events` names `offset` for a bad offset. Facade messages no longer start with the
+  reference's Python class names, and an issue-only code (HTTP 200 in the registry) can never be sent as a successful envelope
+  (`ErrorCode::envelope_status`, 422). `actor` is an `ActorRef` (`{id, kind?, on_behalf_of?}`; a string is `{id}`) on every write,
+  in the SDK too (it was a string the only reader refused). It is recorded, not hashed: it is stored with the idempotency key and
+  named in the receipt of the call and of every replay (a retry with another actor replays and names the first), the registry events
+  the call writes carry its id, `clarifications.apply_pack` / `poc.answer_group` record it as the decision's actor, and
+  `tasks.submit` reads it as before. Class tests `class_every_refusal_names_its_key_the_same_way` (through `tks l1 serve`, MCP,
+  HTTP and the SDK) and `class_sdk_actor_reaches_the_submission`.

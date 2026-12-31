@@ -28,7 +28,7 @@
     },
     "doc_id": {
       "$ref": "../common.schema.json#/$defs/loose_text",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:854"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:890"
     },
     "doc_ids": {
       "$ref": "../common.schema.json#/$defs/doc_id_list",
@@ -40,11 +40,11 @@
     },
     "max_items": {
       "$ref": "../common.schema.json#/$defs/int_or_null",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:865"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:901"
     },
     "lease_seconds": {
       "$ref": "../common.schema.json#/$defs/int_or_null",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:895"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:931"
     },
     "guide_version": {
       "$ref": "../common.schema.json#/$defs/ignored",
@@ -52,13 +52,13 @@
     },
     "reclaim_own": {
       "$ref": "../common.schema.json#/$defs/flag",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:887"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:923"
     },
     "idempotency_key": {
       "$ref": "../common.schema.json#/$defs/idempotency_key"
     },
     "actor": {
-      "$ref": "../common.schema.json#/$defs/actor_any"
+      "$ref": "../common.schema.json#/$defs/actor"
     }
   },
   "required": [

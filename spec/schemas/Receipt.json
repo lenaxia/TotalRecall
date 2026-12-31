@@ -17,6 +17,10 @@
     },
     "at": {
       "$ref": "Common.json#/$defs/Timestamp"
+    },
+    "actor": {
+      "$ref": "ActorRef.json",
+      "description": "who the effect was recorded for (the first call's actor, also on a replay); present when that call named one (D25)"
     }
   },
   "required": [

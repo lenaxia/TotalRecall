@@ -68,13 +68,37 @@ Rules of the dispatcher (`call_on`, ops.rs), in order:
    Otherwise `INVALID_REQUEST`, `details.path` = the first unknown key (sorted), `details.unknown` = all of them. So `idempotency_key`
    sent to a read-only operation is refused.
 4. A required key that is absent OR null is `INVALID_REQUEST` (`missing required key "k"`, `details.path`).
+   Then the request rules every operation shares (`tks-l1/src/rules.rs`, D25/D26): every null value is dropped (null is the same
+   as leaving the key out, for every key of every operation), `limit` is checked (below), and `actor` becomes an `ActorRef`.
 5. A mutating operation without `idempotency_key` is `INVALID_REQUEST` (when `Dispatcher.require_keys` is on: the default of
    `tks_sdk::OpenOptions`; the conformance harness turns it off and adds keys itself). A key that is not 8..128 characters of `[A-Za-z0-9._:-]` is `INVALID_REQUEST`.
 6. A mutating operation on a read-only workspace is `READ_ONLY` (403).
 7. The handler checks the types and values of its keys (the request schemas carry them, with `x-source`).
 
-Optional keys: absent and `null` mean the same (the default) for almost every key; exceptions are `documents.get` `revision` and
-`registry.events` `limit` / `offset` (null is refused). How the handlers read values, by the common definitions the schemas use:
+Every refusal names the offending key in `details.path` (`limit`, `date_from`, `actor.id` for a nested key), whichever layer
+refused it: the dispatcher, a handler, the HTTP duplicate-key check or an MCP tool's input schema. The same request is refused with
+the same code and `details.path` through the dispatcher, HTTP, MCP and the SDK (class test `class_every_refusal_names_its_key_the_same_way`).
+
+**null.** An optional key sent as `null` is the same as leaving it out, everywhere (`documents.get` `revision: null` is the current
+revision, `registry.events` `limit: null` the default, `facts.query` `include: null` the default `doc`: bare rows are `include: ""`).
+The MCP tools drop null arguments the same way before their input schema.
+
+**limit (one rule).** On every operation that takes `limit`, it is an integer from 1 to the operation's maximum: 50 for
+`entities.search`, 500 for `facts.history`, 200 for `documents.list`, `facts.query`, `facts.search`, `commitments.query`,
+`commitments.asks`, `clarifications.queue`, `clarifications.pack` and `registry.events`. Absent (or null) is the operation's default.
+0, a negative number, a number above the maximum, a fraction, a boolean and a string are all `INVALID_REQUEST` with `details.path`
+`limit` and a `fix` hint; a value is never lowered silently, so a page never holds fewer rows than asked without saying why. (The
+MCP tool schemas already carried these maxima; the dispatcher used to lower a larger value to the maximum on most operations and
+refuse it on two.)
+
+**actor.** Every mutating operation takes `actor`, an `ActorRef`: `{"id": ..., "kind"?: "human" | "agent" | "script" | "system",
+"on_behalf_of"?: ...}` (id and on_behalf_of 1..128 characters), or the id alone as a string (read as `{"id": ...}`). Any other value
+is `INVALID_REQUEST` naming `actor`, `actor.id`, `actor.kind`, `actor.on_behalf_of` or the unknown key `actor.<k>`. The actor is
+recorded, never hashed: the receipt names it (section 3), the registry events the call writes carry its id as their `actor` (else
+the workspace actor `TKS_ACTOR`, else `local`), `clarifications.apply_pack` and `poc.answer_group` record it as the decision's
+actor (else as before), and `tasks.submit` reads its id as who wrote the answer when that is not the lease holder.
+
+How the handlers read values, by the common definitions the schemas use:
 
 | definition | what the code accepts |
 |---|---|
@@ -83,8 +107,8 @@ Optional keys: absent and `null` mean the same (the default) for almost every ke
 | `string` / `string_or_null` | a string (or null); another type is refused |
 | `loose_text` | read as text; another type is converted or treated as absent, never refused |
 | `any` / `ignored` | never refused; `ignored` keys are accepted and not read (see notes/api-mismatches.md) |
-| `limit_clamped` | integer >= 1 or null; above 200 is lowered to 200; 0, a float or a string is refused |
-| `limit_1_200` | clarifications.*: integer 1..200, or 0 / null for the default |
+| `limit_1_50` / `limit_1_200` / `limit_1_500` | `limit`: an integer from 1 to 50 / 200 / 500, or null; anything else is refused |
+| `limit_clamped` | `facts.timeline` `docs` / `per_doc` (not `limit`): integer >= 1 or null, lowered to the view's bound |
 | `offset` | integer >= 0 or null |
 | `cursor` | `o<offset>` as returned in `next_cursor`, `""` or null; it wins over `offset` |
 | `date_opt` | `YYYY-MM-DD` that is a real date, `""` or null |
@@ -149,8 +173,7 @@ the recorded outputs because the engine crate builds them on several paths):
 | `poc.promote` | yes | poc | - | - | `promoted`, `rejected`, `still_open`, `held`?, `receipt`? | IDEMPOTENCY_MISMATCH, READ_ONLY |
 <!-- ops:end -->
 
-Mutating operations also take `idempotency_key` (required) and `actor`. `actor` is read only by `tasks.submit` (an object whose `id`,
-1..128 characters, names who wrote the answer when it is not the lease holder); everywhere else it is accepted and ignored.
+Mutating operations also take `idempotency_key` (required) and `actor` (an `ActorRef` or its id as a string; section 2).
 
 Request rules that span keys: `tasks.next` and `tasks.status` take `doc_id` or `doc_ids`, not both; `entities.get` takes exactly one
 of `entity_id` / `surface` (non-empty); `clarifications.undo` takes exactly one of `decision_id` / `last` (1..20); `facts.history`
@@ -167,8 +190,12 @@ falsy value other than null is `UNSUPPORTED` (the workspace policy always runs).
 A result is a JSON object. A mutating operation called with an `idempotency_key` adds `receipt`:
 
 ```json
-{"idempotency_key": "ex-2030-0001", "replayed": false, "audit_id": "aud_9f2c4e1a7b3d5068", "at": "2030-03-04T09:00:00Z"}
+{"idempotency_key": "ex-2030-0001", "replayed": false, "audit_id": "aud_9f2c4e1a7b3d5068", "at": "2030-03-04T09:00:00Z",
+ "actor": {"id": "night-batch", "kind": "script"}}
 ```
+
+`actor` is present when the call that made the effect named one: it is stored with the key, so a replay names the first call's
+actor even when the retry names another (D25).
 
 `audit_id` is `aud_` + the first 16 hex of sha256 of the canonical JSON `["audit", operation, key, request_sha256]`, so it is the
 same on a replay. A result carries a receipt only when that call was keyed, and then its own (a dry run of `entities.split` /
@@ -192,8 +219,8 @@ document text except `documents.get` / `documents.revisions` with `include_text`
 * A failed call stores nothing: retry with the same key.
 * Retention: a key older than `policies.retention.idempotency_days` (default 7) counts as unused and is overwritten;
   `poc.prune_idempotency {days?}` deletes the old ones.
-* The hash covers the request as sent WITHOUT `idempotency_key` and `actor` (canonical JSON), for every operation: a retry that
-  only adds or changes `actor` replays; one that changes any other field (a `reason`, `dry_run`, the text) is
+* The hash covers the request as sent WITHOUT `idempotency_key` and `actor` (canonical JSON, null values dropped), for every
+  operation: a retry that only adds or changes `actor`, or adds a null key, replays (its receipt names the first call's actor); one that changes any other field (a `reason`, `dry_run`, the text) is
   `IDEMPOTENCY_MISMATCH`. `documents.put` and `poc.ingest_doc` store the text with meeting-bridge credentials redacted, and the
   hash is still of the text as sent.
 * The effect and the stored key are one transaction (`Tks::keyed_atomic`: an error restores the store and the registry log) for
@@ -209,16 +236,15 @@ Every failure is the envelope of `error.schema.json`, all seven properties alway
  "issues": [], "docs": null, "details": {"path": "colour", "unknown": ["colour"]}}
 ```
 
-* `message`: never empty (the code when there is no text), at most 500 characters. Messages of facade errors start with the Python
-  class name of the reference (`ValidationError: ...`, `ValueError: ...`). An unexpected failure is `INTERNAL` with `unexpected
-  <kind>` only.
+* `message`: never empty (the code when there is no text), at most 500 characters, the code's own text (the reference's Python
+  exception class prefixes are gone). An unexpected failure is `INTERNAL` with `unexpected <kind>` only.
 * `retryable`: the registry flag of the code.
 * `retry_after_seconds`: integer or null (the HTTP `Retry-After`).
 * `issues`: `ValidationIssue` objects (path, issue code, severity, message, fix hint) for a rejected answer; `[]` otherwise.
 * `docs`: always null today.
-* `details`: an object or null. Keys in use: `path` (the dispatcher, the HTTP duplicate-key check, tasks and package c), `field` (the
-  history / entity views), none at all for the spec read views (`documents.list`, `facts.search`, `commitments.query`), `unknown`,
-  `operation`, `pending`, `idempotency_key`, `doc_id`, `event_id`, `decision_id`, `audit_id`, `fix`.
+* `details`: an object or null. Keys in use: `path` (the offending request key of every refusal, section 2), `unknown`, `operation`,
+  `pending`, `idempotency_key`, `doc_id`, `event_id`, `decision_id`, `audit_id`, `fix`; an MCP schema refusal also has `tool` (and
+  `accepted` / `elsewhere` for an unknown argument).
 
 The registry (`tks_core::ErrorCode`, identical to `spec/errors.json`, checked by a unit test in tks-core):
 
@@ -295,7 +321,8 @@ The registry (`tks_core::ErrorCode`, identical to `spec/errors.json`, checked by
 <!-- codes:end -->
 
 Issue codes (the last column) appear inside `issues`; three of them (`OWNER_UNVERIFIED`, `DUPLICATE_ITEM`, `UNKNOWN_KEYS`) have HTTP
-status 200 because they are warnings, never an envelope code.
+status 200 because they are warnings, never an envelope code: `OpError::new` asserts it in debug builds, and if one ever reached an
+envelope it would be sent as 422 (`ErrorCode::envelope_status`), never as a 200 (D26).
 
 ## 6. Checking real outputs
 

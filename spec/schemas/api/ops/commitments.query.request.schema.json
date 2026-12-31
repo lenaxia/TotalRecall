@@ -154,7 +154,7 @@
       "x-source": "rust/crates/tks-engine/src/read.rs:5303"
     },
     "limit": {
-      "$ref": "../common.schema.json#/$defs/limit_clamped"
+      "$ref": "../common.schema.json#/$defs/limit_1_200"
     },
     "offset": {
       "$ref": "../common.schema.json#/$defs/offset"

@@ -11,45 +11,45 @@
   "properties": {
     "person": {
       "$ref": "../common.schema.json#/$defs/loose_text",
-      "x-source": "rust/crates/tks-asks/src/view.rs:1243"
+      "x-source": "rust/crates/tks-asks/src/view.rs:1275"
     },
     "as_of": {
       "$ref": "../common.schema.json#/$defs/date_opt"
     },
     "include_done": {
       "$ref": "../common.schema.json#/$defs/flag",
-      "x-source": "rust/crates/tks-asks/src/view.rs:1291"
+      "x-source": "rust/crates/tks-asks/src/view.rs:1325"
     },
     "include_stale": {
       "$ref": "../common.schema.json#/$defs/flag",
-      "x-source": "rust/crates/tks-asks/src/view.rs:1292"
+      "x-source": "rust/crates/tks-asks/src/view.rs:1326"
     },
     "include_own": {
       "$ref": "../common.schema.json#/$defs/flag",
-      "x-source": "rust/crates/tks-asks/src/view.rs:1296"
+      "x-source": "rust/crates/tks-asks/src/view.rs:1330"
     },
     "include_involved": {
       "$ref": "../common.schema.json#/$defs/flag",
-      "x-source": "rust/crates/tks-asks/src/view.rs:1299"
+      "x-source": "rust/crates/tks-asks/src/view.rs:1333"
     },
     "include_lapsed": {
       "$ref": "../common.schema.json#/$defs/flag",
-      "x-source": "rust/crates/tks-asks/src/view.rs:1300"
+      "x-source": "rust/crates/tks-asks/src/view.rs:1334"
     },
     "include_waiting": {
       "$ref": "../common.schema.json#/$defs/flag",
-      "x-source": "rust/crates/tks-asks/src/view.rs:1301"
+      "x-source": "rust/crates/tks-asks/src/view.rs:1335"
     },
     "text": {
       "$ref": "../common.schema.json#/$defs/string_or_null",
       "x-source": "rust/crates/tks-engine/src/read.rs:5338"
     },
     "limit": {
-      "$ref": "../common.schema.json#/$defs/limit_clamped"
+      "$ref": "../common.schema.json#/$defs/limit_1_200"
     },
     "cursor": {
       "$ref": "../common.schema.json#/$defs/cursor_asks",
-      "x-source": "rust/crates/tks-asks/src/view.rs:1278"
+      "x-source": "rust/crates/tks-asks/src/view.rs:1259"
     },
     "max_bytes": {
       "anyOf": [
@@ -61,7 +61,7 @@
           "type": "null"
         }
       ],
-      "x-source": "rust/crates/tks-asks/src/view.rs:1267"
+      "x-source": "rust/crates/tks-asks/src/view.rs:1259"
     }
   },
   "required": [],

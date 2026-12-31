@@ -15,7 +15,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 512,
-          "x-source": "rust/crates/tks-l1/src/ops.rs:1679"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1681"
         },
         {
           "not": {
@@ -29,7 +29,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/document_text",
-          "x-source": "rust/crates/tks-l1/src/ops.rs:1688"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1733"
         },
         {
           "not": {
@@ -43,7 +43,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/nd_date",
-          "x-source": "rust/crates/tks-l1/src/ops.rs:1698"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1683"
         },
         {
           "not": {
@@ -55,19 +55,19 @@
     },
     "fidelity": {
       "$ref": "../common.schema.json#/$defs/fidelity_opt",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1713"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1682"
     },
     "title": {
       "$ref": "../common.schema.json#/$defs/loose_text",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1739"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1684"
     },
     "flags": {
       "$ref": "../common.schema.json#/$defs/doc_flags",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1633"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1576"
     },
     "doc_id": {
       "$ref": "../common.schema.json#/$defs/loose_text",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1738"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1680"
     },
     "revision": {
       "anyOf": [
@@ -79,13 +79,13 @@
           "type": "null"
         }
       ],
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1731"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1687"
     },
     "idempotency_key": {
       "$ref": "../common.schema.json#/$defs/idempotency_key"
     },
     "actor": {
-      "$ref": "../common.schema.json#/$defs/actor_any"
+      "$ref": "../common.schema.json#/$defs/actor"
     }
   },
   "required": [

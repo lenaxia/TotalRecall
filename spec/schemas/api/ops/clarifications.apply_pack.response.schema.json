@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/api/ops/clarifications.apply_pack.response.schema.json",
   "title": "clarifications.apply_pack result",
   "description": "Apply the answers of a pack as decisions (audited, undoable). Top-level keys as the code writes them (one json! literal). A mutating call with an idempotency_key also carries `receipt`. 4 recorded result(s) validate against it.",
-  "x-source": "rust/crates/tks-l1/src/ops.rs:1382",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1419",
   "x-operation": "clarifications.apply_pack",
   "x-inferred": false,
   "type": "object",

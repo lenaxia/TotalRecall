@@ -209,6 +209,10 @@ fn class_unknown_argument_near_misses_carry_no_hint() {
             "{name}: {}",
             e["message"]
         );
-        assert_eq!(e["data"]["details"], json!({"tool": name}), "{name}");
+        // D26: the refusal names the argument in details.path, and nothing else is added
+        let d = e["data"]["details"].as_object().unwrap();
+        assert_eq!(d.keys().collect::<Vec<_>>(), ["tool", "path"], "{name}");
+        assert_eq!(d["tool"], json!(name), "{name}");
+        assert!(d["path"].as_str().is_some_and(|p| !p.is_empty()), "{name}: {d:?}");
     }
 }

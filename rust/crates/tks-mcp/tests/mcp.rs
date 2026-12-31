@@ -65,6 +65,29 @@ fn reference_listing(which: &str) -> Value {
     want
 }
 
+/// D25: put the reference's strict `ActorRef` back into every tool of `got` whose `actor` is the dispatcher's (the id alone, or
+/// `{id, kind?, on_behalf_of?}`); how many tools had one.
+fn actor_refs_back(got: &mut Value, want: &Value) -> usize {
+    let mut n = 0;
+    for (g, w) in got["result"]["tools"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .zip(want["result"]["tools"].as_array().unwrap())
+    {
+        if let (Some(g), Some(w)) = (
+            g.pointer_mut("/inputSchema/$defs/ActorRef"),
+            w.pointer("/inputSchema/$defs/ActorRef"),
+        ) {
+            assert_eq!(g["type"], json!(["string", "object"]));
+            assert_eq!(g["required"], json!(["id"]));
+            *g = w.clone();
+            n += 1;
+        }
+    }
+    n
+}
+
 #[test]
 #[allow(clippy::items_after_statements)]
 fn tools_list_is_the_reference_for_every_catalogue_but_mcp1() {
@@ -157,6 +180,9 @@ fn tools_list_is_the_reference_for_every_catalogue_but_mcp1() {
                 _ => {}
             }
         }
+        // D25: a spec tool's `actor` is the dispatcher's; the reference listed the strict ActorRef object
+        let actors = actor_refs_back(&mut got, &want);
+        assert!(!matches!(reference, "spec" | "all") || actors > 0, "{which}");
         let mut n = 0;
         drop_involved(&mut got, &mut n);
         assert!(
@@ -340,6 +366,23 @@ fn refused_calls_carry_the_reference_envelope() {
             }
             let d = got["error"]["data"]["details"].as_object_mut().unwrap();
             assert!(d.shift_remove("accepted").is_some() && d.shift_remove("elsewhere").is_some());
+        }
+        // D26: a schema refusal names the argument in details.path (the reference had none); another refusal (an unknown tool) does not
+        let schema_refusal = got
+            .pointer("/error/data/issues")
+            .and_then(Value::as_array)
+            .is_some_and(|i| !i.is_empty());
+        if let Some(d) = got
+            .pointer_mut("/error/data/details")
+            .and_then(Value::as_object_mut)
+        {
+            let p = d.shift_remove("path");
+            assert_eq!(
+                p.as_ref().and_then(Value::as_str).is_some(),
+                schema_refusal,
+                "{}: {p:?}",
+                case["name"]
+            );
         }
         assert_eq!(&got, want, "{}", case["name"]);
     }

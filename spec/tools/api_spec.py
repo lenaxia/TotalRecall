@@ -87,8 +87,8 @@ HISTORY_VIEWS = ["slot", "slips", "owners", "decisions"]
 # default type of a key name (used by every op unless KEYS_BY_OP overrides it)
 KEY_DEFAULT = {
     "idempotency_key": C("idempotency_key"),
-    "actor": C("actor_any"),
-    "limit": C("limit_clamped"),
+    "actor": C("actor"),
+    "limit": C("limit_1_200"),
     "offset": C("offset"),
     "cursor": C("cursor"),
     "as_of": C("date_opt"),
@@ -125,8 +125,8 @@ KEYS_BY_OP: dict = {
     "documents.get": {
         "doc_id": (C("string"), "tks-l1/src/ops.rs:1821"),
         "include_chunks": (C("flag"), "tks-l1/src/ops.rs:1857"),
-        "revision": ({"type": "integer", "minimum": 1,
-                      "description": "1 .. the current revision; null is refused (the key must be absent for the current one)"},
+        "revision": ({"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}],
+                      "description": "1 .. the current revision; absent or null = the current one (D26: null is absent)"},
                      "tks-l1/src/ops.rs:1845"),
     },
     "documents.revisions": {"doc_id": (C("string"), "tks-l1/src/ops.rs:1894")},
@@ -184,7 +184,6 @@ KEYS_BY_OP: dict = {
         "response": (C("any"), "tks-l1/src/ops.rs:944"),
         "step_token": (C("step_token"), "tks-l1/src/ops.rs:911"),
         "guide_version": (C("ignored"), "tks-l1/src/ops.rs:910"),
-        "actor": (C("actor_submit"), "tks-l1/src/ops.rs:926"),
     },
     "tasks.release": {
         "work_item_id": (C("string"), "tks-l1/src/ops.rs:976"),
@@ -214,7 +213,7 @@ KEYS_BY_OP: dict = {
     "facts.query": {
         "text": (C("string"), "tks-l1/src/ops.rs:1041"),
         "predicate": (C("loose_text"), "tks-l1/src/ops.rs:1018"),
-        "limit": (C("int_ge1_or_null"), "tks-engine/src/retrieve.rs:778"),
+        "limit": (C("limit_1_200"), "tks-l1/src/rules.rs:94"),
         "include": (C("include_doc"), "tks-engine/src/retrieve.rs:64"),
     },
     "facts.search": {
@@ -274,7 +273,7 @@ KEYS_BY_OP: dict = {
     "entities.search": {
         "text": (C("loose_text"), "tks-history/src/entity.rs:1848"),
         "types": (C("any"), "tks-history/src/entity.rs:1851"),
-        "limit": (C("limit_clamped"), "tks-history/src/entity.rs:1849"),
+        "limit": (C("limit_1_50"), "tks-l1/src/rules.rs:94"),
     },
     "facts.timeline": {
         "text": (C("loose_text"), "tks-history/src/timeline.rs:405"),
@@ -289,7 +288,7 @@ KEYS_BY_OP: dict = {
         "doc": (C("any"), "tks-history/src/views.rs:1349"),
         "revision": (C("any"), "tks-history/src/views.rs:1350"),
         "only_changed": (C("flag"), "tks-history/src/views.rs:1373"),
-        "limit": (C("limit_clamped"), "tks-history/src/views.rs:287"),
+        "limit": (C("limit_1_500"), "tks-l1/src/rules.rs:94"),
         "offset": (C("offset_loose"), "tks-history/src/util.rs:86"),
     },
     "graph.neighbourhood": {
@@ -313,13 +312,13 @@ KEYS_BY_OP: dict = {
     "clarifications.queue": {
         "kind": (C("loose_text"), "tks-l1/src/ops.rs:1268"),
         "min_docs": (C("int_ge0_or_null"), "tks-l1/src/ops.rs:1249"),
-        "limit": (C("limit_1_200"), "tks-l1/src/ops.rs:1241"),
+        "limit": (C("limit_1_200"), "tks-l1/src/rules.rs:94"),
         "offset": (C("int_ge0_or_null"), "tks-l1/src/ops.rs:1249"),
     },
     "clarifications.pack": {
         "kind": (C("loose_text"), "tks-l1/src/ops.rs:1338"),
         "min_docs": (C("int_ge0_or_null"), "tks-l1/src/ops.rs:1249"),
-        "limit": (C("limit_1_200"), "tks-l1/src/ops.rs:1241"),
+        "limit": (C("limit_1_200"), "tks-l1/src/rules.rs:94"),
         "offset": (C("int_ge0_or_null"), "tks-l1/src/ops.rs:1249"),
     },
     "clarifications.apply_pack": {
@@ -370,10 +369,8 @@ KEYS_BY_OP: dict = {
         "status": (C("any"), "tks-review/src/ops.rs:135"),
         "entity_id": (C("any"), "tks-review/src/ops.rs:135"),
         "include_reverted": (C("flag"), "tks-review/src/ops.rs:142"),
-        "limit": ({"anyOf": [{"type": "integer", "minimum": 1, "maximum": 200}, {"const": True}],
-                   "description": "1..200 (a boolean counts as 0/1, so true is 1); null is refused"}, "tks-review/src/ops.rs:121"),
-        "offset": ({"anyOf": [{"type": "integer", "minimum": 0}, {"type": "boolean"}],
-                    "description": ">= 0 (a boolean counts as 0/1); null is refused"}, "tks-review/src/ops.rs:125"),
+        "limit": (C("limit_1_200"), "tks-review/src/ops.rs:96"),
+        "offset": (C("offset"), "tks-review/src/ops.rs:101"),
     },
     "poc.ingest_doc": {
         "text": (C("string"), "tks-l1/src/ops.rs:1074"),

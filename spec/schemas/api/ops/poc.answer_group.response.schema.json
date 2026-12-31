@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/api/ops/poc.answer_group.response.schema.json",
   "title": "poc.answer_group result",
   "description": "Legacy facade: one answer for a group of surfaces. Top-level keys as the code writes them (one json! literal). A mutating call with an idempotency_key also carries `receipt`. 7 recorded result(s) validate against it.",
-  "x-source": "rust/crates/tks-l1/src/ops.rs:1484",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1523",
   "x-operation": "poc.answer_group",
   "x-inferred": false,
   "type": "object",

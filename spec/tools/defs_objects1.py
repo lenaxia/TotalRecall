@@ -14,10 +14,13 @@ common("ErrorCode", S(3, 48, r"^[A-Z][A-Z0-9_]{2,47}$", None, "member of spec/er
        [("lower_case", "invalid_request")])
 
 # ---- ActorRef / Receipt ---------------------------------------------------------------------------------
-schema("ActorRef", O({"kind": C("ClientKind"), "id": S(1, 128), "on_behalf_of": nul(S(1, 128))},
-                     "who performs a call (audit only; not authentication)"),
+schema("ActorRef", O({"kind?": C("ClientKind"), "id": S(1, 128), "on_behalf_of?": nul(S(1, 128))},
+                     "who performs a call (audit only; not authentication); kind and on_behalf_of are optional, and a request may "
+                     "send the id alone as a string (D25)"),
        ACTOR, [("bad_kind", {**ACTOR, "kind": "robot"})])
-schema("Receipt", O({"idempotency_key": C("IdempotencyKey"), "replayed": B, "audit_id": C("AuditId"), "at": C("Timestamp")},
+schema("Receipt", O({"idempotency_key": C("IdempotencyKey"), "replayed": B, "audit_id": C("AuditId"), "at": C("Timestamp"),
+                     "actor?": {"$ref": "ActorRef.json", "description": "who the effect was recorded for (the first call's actor, also "
+                                                                       "on a replay); present when that call named one (D25)"}},
                     "returned by every mutating operation"),
        {"idempotency_key": IDEM, "replayed": False, "audit_id": AUD, "at": T0})
 

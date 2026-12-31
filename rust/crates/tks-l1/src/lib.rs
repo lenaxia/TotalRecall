@@ -19,6 +19,7 @@ mod error;
 mod hooks;
 mod ops;
 mod refresh;
+pub mod rules;
 mod settled;
 pub mod wire;
 

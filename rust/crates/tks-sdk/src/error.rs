@@ -62,10 +62,10 @@ impl TksError {
         ErrorCode::parse(&self.code)
     }
 
-    /// The HTTP status of the code (`spec/errors.json`); 500 for a code that is not in the registry.
+    /// The HTTP status of the code (`spec/errors.json`; an issue-only code is 422, D26); 500 for a code that is not in the registry.
     #[must_use]
     pub fn status(&self) -> u16 {
-        self.error_code().map_or(500, ErrorCode::http_status)
+        self.error_code().map_or(500, ErrorCode::envelope_status)
     }
 
     /// An `Error` object read off the wire. Missing properties default (the spec says a response always has them).

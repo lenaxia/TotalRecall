@@ -222,7 +222,7 @@ fn run(threads: &[Thread], postpass: bool, growth: usize) -> (tempfile::TempDir,
     }
     let rep = pipe.run(&mut opts, &transport, None, None, true, None).unwrap();
     assert_eq!(rep["docs"]["incomplete"], json!(0), "{rep}");
-    let rows = l1.call("commitments.query", &json!({"limit": 1000})).unwrap()["commitments"]
+    let rows = l1.call("commitments.query", &json!({"limit": 200})).unwrap()["commitments"]
         .as_array()
         .cloned()
         .unwrap();
@@ -266,7 +266,7 @@ fn class_every_reconcile_path_dates_a_record_by_its_message() {
                 let w = l1
                     .call(
                         "commitments.query",
-                        &json!({"since": day, "until": day, "limit": 1000}),
+                        &json!({"since": day, "until": day, "limit": 200}),
                     )
                     .unwrap();
                 assert!(

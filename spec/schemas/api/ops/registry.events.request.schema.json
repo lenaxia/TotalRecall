@@ -11,42 +11,23 @@
   "properties": {
     "status": {
       "$ref": "../common.schema.json#/$defs/any",
-      "x-source": "rust/crates/tks-review/src/ops.rs:114"
+      "x-source": "rust/crates/tks-review/src/ops.rs:103"
     },
     "entity_id": {
       "$ref": "../common.schema.json#/$defs/any",
-      "x-source": "rust/crates/tks-review/src/ops.rs:115"
+      "x-source": "rust/crates/tks-review/src/ops.rs:104"
     },
     "include_reverted": {
       "$ref": "../common.schema.json#/$defs/flag",
-      "x-source": "rust/crates/tks-review/src/ops.rs:116"
+      "x-source": "rust/crates/tks-review/src/ops.rs:105"
     },
     "limit": {
-      "anyOf": [
-        {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 200
-        },
-        {
-          "const": true
-        }
-      ],
-      "description": "1..200 (a boolean counts as 0/1, so true is 1); null is refused",
-      "x-source": "rust/crates/tks-review/src/ops.rs:107"
+      "$ref": "../common.schema.json#/$defs/limit_1_200",
+      "x-source": "rust/crates/tks-review/src/ops.rs:91"
     },
     "offset": {
-      "anyOf": [
-        {
-          "type": "integer",
-          "minimum": 0
-        },
-        {
-          "type": "boolean"
-        }
-      ],
-      "description": ">= 0 (a boolean counts as 0/1); null is refused",
-      "x-source": "rust/crates/tks-review/src/ops.rs:99"
+      "$ref": "../common.schema.json#/$defs/offset",
+      "x-source": "rust/crates/tks-review/src/ops.rs:96"
     }
   },
   "required": [],

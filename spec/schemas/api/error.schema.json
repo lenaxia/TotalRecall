@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/api/error.schema.json",
   "title": "error envelope",
   "description": "What every surface (the dispatcher, HTTP, the SDK) returns for a failed call: all seven properties, always present. `message` is never empty (the code when the message is) and cut at 500 characters; `retryable` is the registry flag of the code; `docs` is always null today; `details` is an object or null; `issues` lists ValidationIssue objects (empty for request errors). HTTP sends it with the code's status and, when retry_after_seconds > 0, a Retry-After header.",
-  "x-source": "rust/crates/tks-l1/src/error.rs:57",
+  "x-source": "rust/crates/tks-l1/src/error.rs:63",
   "type": "object",
   "properties": {
     "code": {
@@ -67,13 +67,10 @@
   "additionalProperties": false,
   "$defs": {
     "details": {
-      "description": "Free-form context. Keys the code sets: `path` (the offending request key, dispatcher and package c), `field` (the same, from the read views), `unknown` (sorted unknown keys), `operation`, `pending`, `idempotency_key`, `doc_id`, `event_id`, `decision_id`, `audit_id`, `fix` (a hint text).",
+      "description": "Free-form context. Keys the code sets: `path` (the offending request key of every refusal, D26: `actor.id` for a nested one), `unknown` (sorted unknown keys), `operation`, `pending`, `idempotency_key`, `doc_id`, `event_id`, `decision_id`, `audit_id`, `fix` (a hint text).",
       "type": "object",
       "properties": {
         "path": {
-          "type": "string"
-        },
-        "field": {
           "type": "string"
         },
         "unknown": {

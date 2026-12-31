@@ -1,0 +1,10 @@
+{
+  "doc_id": "lantern-notes-1",
+  "response": {
+    "facts": []
+  },
+  "idempotency_key": "ex-2030-0001",
+  "actor": {
+    "kind": "agent"
+  }
+}

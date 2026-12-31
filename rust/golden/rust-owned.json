@@ -1421,8 +1421,8 @@
    "mcp.catalogue-b2ae615b": {
     "result": {
      "count": 67,
-     "bytes": 112340,
-     "sha256": "36a7c963ffe784590c6aa2c2c2a162158fcbc5345eaf246b50c6474a8908b348",
+     "bytes": 113157,
+     "sha256": "10680327a34914471cc02c27122de6040d043663ed7093bb4ff344b0e2c4eb99",
      "tools": [
       {
        "name": "tks_workspace_capabilities",
@@ -1531,16 +1531,27 @@
         "description": "request of documents.put",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -1552,11 +1563,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -1974,16 +1983,27 @@
         "description": "request of documents.flag",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -1995,11 +2015,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -2086,16 +2104,27 @@
         "description": "request of tasks.plan",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -2107,11 +2136,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -2264,16 +2291,27 @@
         "description": "request of tasks.next",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -2285,11 +2323,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -2409,16 +2445,27 @@
         "description": "request of tasks.heartbeat",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -2430,11 +2477,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -2514,16 +2559,27 @@
         "description": "request of tasks.submit",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -2535,11 +2591,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "CategorizeDocumentResponse": {
           "type": "object",
@@ -4428,16 +4482,27 @@
         "description": "request of tasks.release",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -4449,11 +4514,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -4519,16 +4582,27 @@
         "description": "request of tasks.requeue",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -4540,11 +4614,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -4656,16 +4728,27 @@
         "description": "request of tasks.reconcile",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -4677,11 +4760,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -5198,16 +5279,27 @@
         "description": "request of facts.dismiss",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -5219,11 +5311,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClaimKey": {
           "type": "string",
@@ -5286,16 +5376,27 @@
         "description": "request of facts.restore",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -5307,11 +5408,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClaimKey": {
           "type": "string",
@@ -6035,16 +6134,27 @@
         "description": "request of entities.retype",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -6056,11 +6166,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -6187,16 +6295,27 @@
         "description": "request of entities.split",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -6208,11 +6327,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -6312,16 +6429,27 @@
         "description": "request of entities.alias_remove",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -6333,11 +6461,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -6455,16 +6581,27 @@
         "description": "one decision, or the last N",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -6476,11 +6613,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -6648,16 +6783,27 @@
         "description": "request of clarifications.apply_pack",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -6669,11 +6815,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -6817,16 +6961,27 @@
         "description": "request of auto.run",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -6838,11 +6993,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -6911,16 +7064,27 @@
         "description": "request of auto.revert",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -6932,11 +7096,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -7169,16 +7331,27 @@
         "description": "request of registry.undo",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -7190,11 +7363,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -8124,8 +8295,8 @@
    "mcp.catalogue-bef0a70c": {
     "result": {
      "count": 50,
-     "bytes": 98324,
-     "sha256": "dd09cf32e2a7064a08abeaed47861ff81e3cffeb55733fd6dcd09e6f56fa2c1c",
+     "bytes": 99141,
+     "sha256": "7b218859641b3d462f890e2d1b8280d0b258f00e4818ed390920498d7dc24a33",
      "tools": [
       {
        "name": "tks_workspace_capabilities",
@@ -8234,16 +8405,27 @@
         "description": "request of documents.put",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -8255,11 +8437,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -8677,16 +8857,27 @@
         "description": "request of documents.flag",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -8698,11 +8889,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -8789,16 +8978,27 @@
         "description": "request of tasks.plan",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -8810,11 +9010,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -8967,16 +9165,27 @@
         "description": "request of tasks.next",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -8988,11 +9197,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -9112,16 +9319,27 @@
         "description": "request of tasks.heartbeat",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -9133,11 +9351,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -9217,16 +9433,27 @@
         "description": "request of tasks.submit",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -9238,11 +9465,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "CategorizeDocumentResponse": {
           "type": "object",
@@ -11131,16 +11356,27 @@
         "description": "request of tasks.release",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -11152,11 +11388,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -11222,16 +11456,27 @@
         "description": "request of tasks.requeue",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -11243,11 +11488,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -11359,16 +11602,27 @@
         "description": "request of tasks.reconcile",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -11380,11 +11634,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -11901,16 +12153,27 @@
         "description": "request of facts.dismiss",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -11922,11 +12185,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClaimKey": {
           "type": "string",
@@ -11989,16 +12250,27 @@
         "description": "request of facts.restore",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -12010,11 +12282,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClaimKey": {
           "type": "string",
@@ -12738,16 +13008,27 @@
         "description": "request of entities.retype",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -12759,11 +13040,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -12890,16 +13169,27 @@
         "description": "request of entities.split",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -12911,11 +13201,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -13015,16 +13303,27 @@
         "description": "request of entities.alias_remove",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -13036,11 +13335,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -13158,16 +13455,27 @@
         "description": "one decision, or the last N",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -13179,11 +13487,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -13351,16 +13657,27 @@
         "description": "request of clarifications.apply_pack",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -13372,11 +13689,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -13520,16 +13835,27 @@
         "description": "request of auto.run",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -13541,11 +13867,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -13614,16 +13938,27 @@
         "description": "request of auto.revert",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -13635,11 +13970,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",
@@ -13872,16 +14205,27 @@
         "description": "request of registry.undo",
         "$defs": {
          "ActorRef": {
-          "type": "object",
-          "additionalProperties": false,
+          "type": [
+           "string",
+           "object"
+          ],
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "who performs a call (audit only; not authentication)",
           "properties": {
-           "kind": {
-            "$ref": "#/$defs/Common_ClientKind"
-           },
            "id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "human",
+             "agent",
+             "script",
+             "system"
+            ]
            },
            "on_behalf_of": {
             "type": [
@@ -13893,11 +14237,9 @@
            }
           },
           "required": [
-           "kind",
-           "id",
-           "on_behalf_of"
+           "id"
           ],
-          "description": "who performs a call (audit only; not authentication)"
+          "additionalProperties": false
          },
          "Common_ClientKind": {
           "type": "string",

@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/api/ops/documents.put.response.schema.json",
   "title": "documents.put result",
   "description": "Add a document or its next revision (same external_key); never returns the text. Top-level keys as the code writes them (one json! literal). A mutating call with an idempotency_key also carries `receipt`. 271 recorded result(s) validate against it.",
-  "x-source": "rust/crates/tks-l1/src/ops.rs:1826",
+  "x-source": "rust/crates/tks-l1/src/ops.rs:1876",
   "x-operation": "documents.put",
   "x-inferred": false,
   "type": "object",

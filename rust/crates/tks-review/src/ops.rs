@@ -54,15 +54,6 @@ fn strings(a: &Map<String, Value>, k: &str) -> Result<Vec<String>> {
         .collect()
 }
 
-/// A Python `int` (a `bool` is one too) as `i64`.
-fn py_int(v: Option<&Value>) -> Option<i64> {
-    match v {
-        Some(Value::Bool(b)) => Some(i64::from(*b)),
-        Some(Value::Number(n)) => n.as_i64(),
-        _ => None,
-    }
-}
-
 /// How the facade keys one call: `(operation the key is recorded under, request, atomic)`; `None`: the call is not keyed (the
 /// facade's dry runs, and the read `registry.events`). D24: every operation is keyed under its OWN name, and the request is the
 /// one hash rule of every keyed operation: the request as sent without `idempotency_key` and `actor`.
@@ -92,20 +83,18 @@ pub fn keyed(op: &str, a: &Map<String, Value>) -> Option<(&'static str, Value, b
 
 /// `registry.events {status?, entity_id?, include_reverted?, limit = 50, offset = 0}`: the events, newest first.
 pub fn registry_events(_store: &dyn Store, ws: &Workspace, a: &Map<String, Value>) -> Result<Value> {
-    let lim = match a.get("limit") {
-        None => Some(50),
-        v => py_int(v),
+    // D26: null is absent, a boolean is no number, and each refusal names its own key
+    let int = |k: &str| a.get(k).filter(|v| !v.is_null()).map(Value::as_i64);
+    let lim = match int("limit") {
+        None => 50,
+        Some(Some(n)) if (1..=200).contains(&n) => n,
+        Some(_) => return Err(bad("limit must be an integer from 1 to 200", "limit")),
     };
-    let off = match a.get("offset") {
-        None => Some(0),
-        v => py_int(v),
+    let off = match int("offset") {
+        None => 0,
+        Some(Some(n)) if n >= 0 => n,
+        Some(_) => return Err(bad("offset must be an integer >= 0", "offset")),
     };
-    let (Some(lim), Some(off)) = (lim, off) else {
-        return Err(bad("limit must be 1..200 and offset >= 0", "limit"));
-    };
-    if !(1..=200).contains(&lim) || off < 0 {
-        return Err(bad("limit must be 1..200 and offset >= 0", "limit"));
-    }
     let text = |k: &str| a.get(k).filter(|v| truthy(v)).and_then(Value::as_str);
     let events = read(&ws.registry_log(), false)?;
     #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]

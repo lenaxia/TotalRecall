@@ -13,7 +13,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/string",
-          "x-source": "rust/crates/tks-l1/src/ops.rs:976"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:984"
         },
         {
           "not": {
@@ -27,7 +27,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/string",
-          "x-source": "rust/crates/tks-l1/src/ops.rs:977"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:985"
         },
         {
           "not": {
@@ -48,7 +48,7 @@
             "error",
             "cancelled_by_user"
           ],
-          "x-source": "rust/crates/tks-l1/src/ops.rs:959"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:995"
         },
         {
           "not": {
@@ -60,13 +60,13 @@
     },
     "note": {
       "$ref": "../common.schema.json#/$defs/loose_text",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:979"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1015"
     },
     "idempotency_key": {
       "$ref": "../common.schema.json#/$defs/idempotency_key"
     },
     "actor": {
-      "$ref": "../common.schema.json#/$defs/actor_any"
+      "$ref": "../common.schema.json#/$defs/actor"
     }
   },
   "required": [

@@ -49,11 +49,11 @@ pub fn truthy(v: &Value) -> bool {
     }
 }
 
-/// `TksError("INVALID_REQUEST", msg, {"field": field})`.
+/// `INVALID_REQUEST` naming the offending key in `details.path` (D26: one key for every refusal; the reference wrote `field`).
 #[must_use]
 pub fn bad(msg: impl Into<String>, field: &str) -> Error {
     let mut e = Error::new(ErrorCode::InvalidRequest, msg);
-    e.details = Some(json!({"field": field}));
+    e.details = Some(json!({"path": field}));
     e
 }
 
@@ -72,7 +72,7 @@ pub fn check_limit(limit: &Value, default: i64) -> Result<i64, Error> {
     let fail = || {
         let mut e = Error::new(ErrorCode::InvalidRequest, "limit must be an integer >= 1");
         e.details = Some(
-            json!({"field": "limit", "fix": "send an integer from 1 to 200 (larger values are lowered to 200), or leave limit out for the default"}),
+            json!({"path": "limit", "fix": "send an integer from 1 to 200 (larger values are lowered to 200), or leave limit out for the default"}),
         );
         e
     };

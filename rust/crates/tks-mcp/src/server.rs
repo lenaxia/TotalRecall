@@ -146,6 +146,22 @@ fn bad(message: String, tool: &Value) -> TksError {
     e
 }
 
+/// The request key a schema issue is about, written as the dispatcher writes `details.path`: the pointer `/actor/id` as `actor.id`, and
+/// for an unknown or missing property the property itself.
+fn issue_key(pointer: &str, message: &str) -> String {
+    let mut parts: Vec<String> = pointer
+        .split('/')
+        .filter(|p| !p.is_empty())
+        .map(str::to_string)
+        .collect();
+    for lead in ["unknown property ", "missing required property "] {
+        if let Some(q) = message.strip_prefix(lead) {
+            parts.push(q.trim_matches(|c| c == '\'' || c == '"').to_string());
+        }
+    }
+    parts.join(".")
+}
+
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().fold(String::with_capacity(64), |mut acc, b| {
         let _ = write!(acc, "{b:02x}");
@@ -198,6 +214,13 @@ impl McpServer {
         let Some(a) = args.as_object() else {
             return Err(bad("arguments must be a JSON object".into(), name));
         };
+        // D26: a null argument is the same as leaving it out, as the dispatcher reads it
+        let a: &Map<String, Value> = &a
+            .iter()
+            .filter(|(_, v)| !v.is_null())
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        let args = &Value::Object(a.clone());
         let errs = minischema::validate(args, &tool.schema);
         if !errs.is_empty() {
             let issues: Vec<Value> = errs
@@ -219,6 +242,30 @@ impl McpServer {
                 e.message.push_str(&hint.text);
                 e.details =
                     Some(json!({"tool": name, "accepted": hint.accepted, "elsewhere": hint.elsewhere}));
+            }
+            // D26: the refusal names the argument in `details.path`, as the dispatcher does (`actor.id`, `limit`)
+            if let Some(m) = e.details.as_mut().and_then(Value::as_object_mut) {
+                // the order the dispatcher refuses in: an unknown argument first, then a missing one, then the first other issue
+                let first = errs
+                    .iter()
+                    .find(|(p, m)| p.is_empty() && m.starts_with("unknown property "))
+                    .or_else(|| {
+                        errs.iter()
+                            .find(|(p, m)| p.is_empty() && m.starts_with("missing required property "))
+                    })
+                    .unwrap_or(&errs[0]);
+                // a rule over several arguments (a root `oneOf`: exactly one of two) names the first, as the dispatcher does
+                let key = Some(issue_key(&first.0, &first.1))
+                    .filter(|k| !k.is_empty())
+                    .or_else(|| {
+                        tool.schema
+                            .pointer("/oneOf/0/required/0")
+                            .and_then(Value::as_str)
+                            .map(str::to_string)
+                    });
+                if let Some(k) = key {
+                    m.insert("path".into(), json!(k));
+                }
             }
             e.issues = issues;
             return Err(e);

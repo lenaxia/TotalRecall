@@ -14,24 +14,24 @@
     },
     "doc_ids": {
       "$ref": "../common.schema.json#/$defs/any",
-      "x-source": "rust/crates/tks-review/src/ops.rs:368"
+      "x-source": "rust/crates/tks-review/src/ops.rs:357"
     },
     "min_confidence": {
       "type": [
         "number",
         "null"
       ],
-      "x-source": "rust/crates/tks-review/src/ops.rs:376"
+      "x-source": "rust/crates/tks-review/src/ops.rs:365"
     },
     "full": {
       "$ref": "../common.schema.json#/$defs/flag",
-      "x-source": "rust/crates/tks-review/src/ops.rs:384"
+      "x-source": "rust/crates/tks-review/src/ops.rs:373"
     },
     "idempotency_key": {
       "$ref": "../common.schema.json#/$defs/idempotency_key"
     },
     "actor": {
-      "$ref": "../common.schema.json#/$defs/actor_any"
+      "$ref": "../common.schema.json#/$defs/actor"
     }
   },
   "required": [

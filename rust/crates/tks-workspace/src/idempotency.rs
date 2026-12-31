@@ -10,10 +10,14 @@
 //! * a failed `f` records nothing, so the caller can retry with the same key.
 //!
 //! The request is hashed as canonical JSON (`workspace::canon`) WITHOUT the key. Single writer assumed (the workspace lock).
+//!
+//! D25: the actor of the call ([`with_call_actor`], set by the dispatcher for one call) is recorded with the key, not hashed: the
+//! receipt of the first call and of every replay names the actor the effect was recorded for (`actor`, only when there was one).
 
 use crate::clock::{iso, parse_iso};
 use crate::workspace::{Workspace, canon};
 use serde_json::{Value, json};
+use std::cell::RefCell;
 use tks_core::{Error, ErrorCode};
 use tks_store::{Store, sha256_hex};
 
@@ -29,6 +33,39 @@ pub struct Receipt {
     pub replayed: bool,
     pub audit_id: String,
     pub at: String,
+    /// D25: the actor (`ActorRef` object) the effect was recorded for; `None` = the call named none
+    pub actor: Option<Value>,
+}
+
+/// The key of the stored result object under which the call's actor is kept (removed again on every read).
+pub const STORED_ACTOR: &str = "__actor";
+
+thread_local! {
+    /// D25: the `ActorRef` of the Level-1 call this thread runs ([`with_call_actor`]).
+    static CALL_ACTOR: RefCell<Option<Value>> = const { RefCell::new(None) };
+}
+
+/// Run `f` with `actor` as the actor of every keyed call it makes (the dispatcher's one call); the previous actor is restored after.
+pub fn with_call_actor<T>(actor: Option<Value>, f: impl FnOnce() -> T) -> T {
+    let before = CALL_ACTOR.with(|c| c.replace(actor));
+    let out = f();
+    CALL_ACTOR.with(|c| *c.borrow_mut() = before);
+    out
+}
+
+/// The actor of the call in progress on this thread ([`with_call_actor`]).
+#[must_use]
+pub fn call_actor() -> Option<Value> {
+    CALL_ACTOR.with(|c| c.borrow().clone())
+}
+
+/// A stored result without its recorded actor, and that actor.
+fn split_actor(mut v: Value) -> (Value, Option<Value>) {
+    let actor = v
+        .as_object_mut()
+        .and_then(|m| m.shift_remove(STORED_ACTOR))
+        .filter(|a| !a.is_null());
+    (v, actor)
 }
 
 /// Spec `IdempotencyKey`: 8..128 characters of `[A-Za-z0-9._:-]`.
@@ -64,12 +101,13 @@ pub fn audit_id(operation: &str, key: &str, sha: &str) -> String {
     )
 }
 
-fn receipt(key: &str, replayed: bool, at: &str, operation: &str, sha: &str) -> Receipt {
+fn receipt(key: &str, replayed: bool, at: &str, operation: &str, sha: &str, actor: Option<Value>) -> Receipt {
     Receipt {
         idempotency_key: key.into(),
         replayed,
         audit_id: audit_id(operation, key, sha),
         at: at.into(),
+        actor,
     }
 }
 
@@ -115,16 +153,22 @@ pub fn run(
                     format!("stored idempotency result is not JSON: {e}"),
                 )
             })?;
-            return Ok((v, Some(receipt(key, true, &created_at, operation, &sha))));
+            let (v, actor) = split_actor(v);
+            return Ok((v, Some(receipt(key, true, &created_at, operation, &sha, actor))));
         }
         store.idempotency_delete(operation, key)?;
     }
-    let result = f()?;
+    let mut result = f()?;
+    let actor = call_actor();
+    if let (Some(a), Some(m)) = (&actor, result.as_object_mut()) {
+        m.insert(STORED_ACTOR.into(), a.clone());
+    }
     let blob = tks_core::pyval::py_json_dumps_sorted(&result);
     store.idempotency_put(operation, key, &sha, &blob, &now)?;
     let back: Value = tks_core::json::parse_str(&blob)
         .map_err(|e| Error::new(ErrorCode::Internal, format!("result is not JSON: {e}")))?;
-    Ok((back, Some(receipt(key, false, &now, operation, &sha))))
+    let (back, _) = split_actor(back);
+    Ok((back, Some(receipt(key, false, &now, operation, &sha, actor))))
 }
 
 /// Delete the keys older than the window (`days`, default `policies.retention.idempotency_days`); returns how many.

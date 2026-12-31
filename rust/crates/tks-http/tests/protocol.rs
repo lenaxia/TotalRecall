@@ -71,7 +71,9 @@ fn every_code_of_the_registry_maps_to_its_status() {
         }
         let r = post(s.addr, "/v1/err.code", &json!({"code": code}).to_string(), &[]);
         let env = r.json();
-        assert_eq!(u64::from(r.status), e["http_status"].as_u64().unwrap(), "{code}");
+        // D26: an issue-only code (registry status 200) is never sent as a successful envelope: 422
+        let want = e["http_status"].as_u64().unwrap();
+        assert_eq!(u64::from(r.status), if want < 400 { 422 } else { want }, "{code}");
         assert_eq!(env["code"], json!(code));
         assert_eq!(env["retryable"], e["retryable"], "{code}");
         let keys: Vec<&str> = env.as_object().unwrap().keys().map(String::as_str).collect();

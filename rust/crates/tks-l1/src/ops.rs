@@ -585,17 +585,34 @@ pub fn call_on(
         .with_detail("operation", json!(operation)));
     };
     let empty = Map::new();
-    let a: &Map<String, Value> = match args {
+    let raw: &Map<String, Value> = match args {
         Value::Null => &empty,
         Value::Object(m) => m,
         _ => return Err(OpError::bad("the request must be a JSON object", "")),
     };
+    // D25, D26: the request rules every operation shares (null = absent, one limit rule, `actor` as an ActorRef), and every refusal
+    // names its key in `details.path`
+    let r = call_checked(tks, cfg, require_keys, d, operation, raw);
+    r.map_err(|mut e| {
+        crate::rules::name_the_key(&mut e, d);
+        e
+    })
+}
+
+fn call_checked(
+    tks: &mut Tks,
+    cfg: &PassConfig,
+    require_keys: bool,
+    d: &'static OpDef,
+    operation: &str,
+    raw: &Map<String, Value>,
+) -> Res<Value> {
     let mutating_keys: &[&str] = if d.mutating {
         &["idempotency_key", "actor"]
     } else {
         &[]
     };
-    let mut unknown: Vec<&String> = a
+    let mut unknown: Vec<&String> = raw
         .keys()
         .filter(|k| {
             !d.required.contains(&k.as_str())
@@ -611,6 +628,8 @@ pub fn call_on(
                 .with_detail("unknown", json!(list)),
         );
     }
+    let checked = crate::rules::apply(d, raw)?;
+    let a = &checked;
     for k in d.required {
         if a.get(*k).is_none_or(Value::is_null) {
             return Err(OpError::bad(format!("missing required key {k:?}"), k));
@@ -649,8 +668,20 @@ pub fn call_on(
     // the caches as they were before it, and the first read after it is fresh (`Dispatcher.call`, IS-7)
     let reads = d.mutating && !crate::refresh::NO_READ_EFFECT.contains(&operation) && !tks.readonly;
     let _mark = reads.then(|| crate::refresh::start(&tks.ws));
+    // D25: the actor is recorded for the call: in the receipt of every keyed write (stored with the key, not hashed) and as the actor
+    // of the registry events it writes
+    let actor = a.get("actor").cloned();
+    let ws_actor = (tks_store::Store::actor(&tks.store), tks.ws.actor.clone());
+    if let Some(id) = actor.as_ref().and_then(|v| v.get("id")).and_then(Value::as_str) {
+        tks.store.set_actor(Some(id.to_string()));
+        tks.ws.actor = Some(id.to_string());
+    }
     let mut ctx = Ctx { tks, cfg, a };
-    let r = handle(d, &mut ctx);
+    let r = tks_workspace::idempotency::with_call_actor(actor.clone(), || handle(d, &mut ctx));
+    if actor.is_some() {
+        tks.store.set_actor(ws_actor.0);
+        tks.ws.actor = ws_actor.1;
+    }
     if reads
         && let Ok(v) = &r
         && !v
@@ -727,6 +758,11 @@ impl Ctx<'_> {
         }
         result
     }
+}
+
+/// D25: the `id` of the request's `actor` (already an `ActorRef`, [`crate::rules::apply`]).
+fn actor_id(a: &Map<String, Value>) -> Option<&str> {
+    a.get("actor").and_then(|v| v.get("id")).and_then(Value::as_str)
 }
 
 /// `bool(a.get(k))`
@@ -1017,7 +1053,7 @@ fn handle(d: &OpDef, c: &mut Ctx<'_>) -> Res<Value> {
                 include_unconfirmed: c.flag("include_unconfirmed", true),
                 include_weak: c.flag("include_weak", false),
                 doc: c.a.get("doc").cloned().unwrap_or(Value::Null),
-                // `include=""` (or null) asks for bare rows, as `args.get("include", "doc") or None` does in the MCP tool
+                // `include=""` asks for bare rows; null is absent, so the default `doc` (D26: null = absent everywhere)
                 include: match c.a.get("include") {
                     None => json!("doc"),
                     Some(Value::String(t)) if t.is_empty() => Value::Null,
@@ -1381,6 +1417,7 @@ fn pack(c: &Ctx<'_>) -> Res<Value> {
 
 /// `clarifications.apply_pack`: answers of a pack applied as decisions (audited, undoable).
 fn apply_pack(c: &mut Ctx<'_>) -> Res<Value> {
+    let pack_actor = actor_id(c.a).map(str::to_string);
     let (Some(Value::Array(index)), Some(Value::Array(answers))) = (c.a.get("index"), c.a.get("answers"))
     else {
         return Err(OpError::bad("index and answers must be lists", "index"));
@@ -1445,7 +1482,8 @@ fn apply_pack(c: &mut Ctx<'_>) -> Res<Value> {
         let opts = ApplyOpts {
             dry_run: dry,
             log_dir: Some(&me.ws.corpus_dir),
-            actor: None,
+            // D25: the request's actor decides, else the triage default as before
+            actor: pack_actor.as_deref(),
         };
         let r = tks_triage::bulk::apply_pack(&me.store, &idx, &answers_v, &opts, &mut sink)
             .map_err(|e| FacadeError::new("other", e.to_string()))?;
@@ -1488,8 +1526,8 @@ fn answer_group(c: &mut Ctx<'_>) -> Res<Value> {
         _ => return Err(OpError::bad("members must be a list of strings", "members")),
     };
     let answer = c.req_text("answer")?.to_string();
-    // the reference answers as `actor="api"` whatever the request says (`d.kb.answer_group(..., actor="api")`)
-    let actor = Some("api".to_string());
+    // D25: the request's actor, else `api` (the reference's `d.kb.answer_group(..., actor="api")`)
+    let actor = Some(actor_id(c.a).unwrap_or("api").to_string());
     let req = req_without_key(c.a);
     let key = c.key().map(str::to_string);
     let r = c

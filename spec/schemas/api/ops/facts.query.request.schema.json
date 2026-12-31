@@ -13,7 +13,7 @@
       "allOf": [
         {
           "$ref": "../common.schema.json#/$defs/string",
-          "x-source": "rust/crates/tks-l1/src/ops.rs:1046"
+          "x-source": "rust/crates/tks-l1/src/ops.rs:1071"
         },
         {
           "not": {
@@ -25,7 +25,7 @@
     },
     "predicate": {
       "$ref": "../common.schema.json#/$defs/loose_text",
-      "x-source": "rust/crates/tks-l1/src/ops.rs:1016"
+      "x-source": "rust/crates/tks-l1/src/ops.rs:1052"
     },
     "include_unconfirmed": {
       "$ref": "../common.schema.json#/$defs/flag"
@@ -37,8 +37,8 @@
       "$ref": "../common.schema.json#/$defs/doc_spec"
     },
     "limit": {
-      "$ref": "../common.schema.json#/$defs/int_ge1_or_null",
-      "x-source": "rust/crates/tks-engine/src/retrieve.rs:788"
+      "$ref": "../common.schema.json#/$defs/limit_1_200",
+      "x-source": "rust/crates/tks-l1/src/rules.rs:106"
     },
     "include": {
       "$ref": "../common.schema.json#/$defs/include_doc",

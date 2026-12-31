@@ -21,7 +21,12 @@ type Result<T> = std::result::Result<T, Error>;
 /// The JSON form of a receipt.
 #[must_use]
 pub fn receipt_json(r: &Receipt) -> Value {
-    json!({"idempotency_key": r.idempotency_key, "replayed": r.replayed, "audit_id": r.audit_id, "at": r.at})
+    let mut v = json!({"idempotency_key": r.idempotency_key, "replayed": r.replayed, "audit_id": r.audit_id, "at": r.at});
+    // D25: who the effect was recorded for, when the call named an actor
+    if let Some(a) = &r.actor {
+        v["actor"] = a.clone();
+    }
+    v
 }
 
 /// `scrub(v)`: a copy of `v` that can always be written as canonical JSON (used to HASH a request that may hold anything): a lone
@@ -249,9 +254,7 @@ impl<'a> TasksFacade<'a> {
         if let Some(tok) = step_token {
             req["step_token"] = scrub(&json!(tok), 0);
         }
-        if let Some(a) = answered_by {
-            req["answered_by"] = scrub(&json!(a), 0);
-        }
+        // D25: who wrote the answer (the request's actor) is recorded, not hashed: a retry with another actor replays
         task_op(self.store, self.ws, "tasks.submit", key, &req, || {
             t.submit_as(
                 work_item_id,

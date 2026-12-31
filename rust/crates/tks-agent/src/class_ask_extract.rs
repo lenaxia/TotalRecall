@@ -375,7 +375,7 @@ fn run(cs: &[Case], growth: usize) -> (tempfile::TempDir, L1, Vec<Value>) {
     pipe.postpass = Some((root.clone(), state_dir.join("runs").join(&opts.run_id)));
     let rep = pipe.run(&mut opts, &transport, None, None, true, None).unwrap();
     assert_eq!(rep["docs"]["incomplete"], json!(0), "{rep}");
-    let rows = l1.call("commitments.query", &json!({"limit": 1000})).unwrap()["commitments"]
+    let rows = l1.call("commitments.query", &json!({"limit": 200})).unwrap()["commitments"]
         .as_array()
         .cloned()
         .unwrap();

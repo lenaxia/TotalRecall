@@ -523,6 +523,18 @@ fn restrict(schema: &Value, o: &tks_l1::OpDef) -> Value {
     let mut s = schema.clone();
     let allowed = allowed(o);
     if let Some(defs) = s.get_mut("$defs").and_then(Value::as_object_mut) {
+        // D25: `actor` as the dispatcher reads it (tks_l1::rules::actor_ref): the id alone, or {id, kind?, on_behalf_of?}
+        if let Some(old) = defs.get("ActorRef") {
+            let desc = old.get("description").cloned().unwrap_or_else(|| json!(""));
+            defs.insert(
+                "ActorRef".into(),
+                json!({"type": ["string", "object"], "minLength": 1, "maxLength": 128, "description": desc,
+                       "properties": {"id": {"type": "string", "minLength": 1, "maxLength": 128},
+                                      "kind": {"type": "string", "enum": tks_l1::rules::ACTOR_KINDS},
+                                      "on_behalf_of": {"type": ["string", "null"], "minLength": 1, "maxLength": 128}},
+                       "required": ["id"], "additionalProperties": false}),
+            );
+        }
         for nm in WIDENED_IDS {
             let key = format!("Common_{nm}");
             if let Some(old) = defs.get(&key) {
