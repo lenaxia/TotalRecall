@@ -653,7 +653,7 @@ def c_concurrent_puts_manifest(ws: Path, tks: str, env: dict, tmp: Path, rounds:
             f.write_text(f"# Hollin batch {r}-{i}\n\n{who} will send the Hollin {kind} notes to {other} by 2030-05-{10 + r:02d}.\n"
                          f"Revision {r}: the Hollin {i} queue moves to stage {r + 2}.\n")
             # one date per add of a round: `add` numbers a new document id per kind and date (`<prefix>-<date>-NN`), and two adds
-            # of one kind and date at once can pick the same number (a separate race, reported as D43; not the manifest's)
+            # of one kind and date at once can pick the same number (a separate race, reported as D48; not the manifest's)
             argv = [tks, "agent", "--workspace", str(w), "add", str(f), "--kind", kind, "--date", f"2030-{4 + i:02d}-{10 + r:02d}",
                     "--external-key", key, "--json"]
             procs.append((key, subprocess.Popen(argv, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
