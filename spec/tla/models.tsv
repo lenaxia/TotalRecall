@@ -31,6 +31,7 @@ WorkQueue	cfg/WorkQueue_m_checklease.cfg	violate:AcceptedFromLiveLease
 WorkQueue	cfg/WorkQueue_m_checktoken.cfg	violate:NoStaleAnswer
 WorkQueue	cfg/WorkQueue_m_unique.cfg	ok
 WorkQueue	cfg/WorkQueue_m_expirereturns.cfg	violate:AllAnswered
+WorkQueue	cfg/WorkQueue_m_redorequeues.cfg	violate:AllAnswered
 RunStateFile	cfg/RunStateFile_m_merge.cfg	violate:NoLostItem
 RunStateFile	cfg/RunStateFile_m_lock.cfg	violate:NoLostItem
 RunStateFile	cfg/RunStateFile_m_atomic.cfg	violate:NeverTorn

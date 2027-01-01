@@ -2287,27 +2287,50 @@ fn cmd_finish(o: &Opts, run: &mut Run, no_recall: bool) -> R<Value> {
         ];
         args.extend(complete.iter().cloned());
         // RX-6: the post-pass sidecars before the reconcile `run --docs` does, the commitment fix rules after its apply
-        let (cp, side, fx) = with_pull_lock(&o.workspace, o.pull_lock_wait, || {
+        let (cp, side, fx, rule) = with_pull_lock(&o.workspace, o.pull_lock_wait, || {
             let side = crate::postpass::sidecars(&o.workspace, &complete, &run.dir);
             let cp = o.agent(&args, &[0, 2, 3], Some(7200.0))?;
-            // RP-2: the superseded rows of a redone document go before the fix rules compare rows
-            let pr = if cp.code == 0 {
-                crate::postpass::prune_pending(&o.workspace, &complete, &run.dir)
+            // D55: the post-pass runs for every document the reconcile completed; an exit 3 caused only by model steps the drain
+            // cannot do (no transport) leaves out just their documents, a real reconcile failure skips it
+            let rows = if cp.code == 3 {
+                let ids: Vec<Value> = complete.iter().map(|d| json!(d)).collect();
+                doc_status(o, &ids).ok().map(|per| {
+                    ids.iter()
+                        .map(|d| {
+                            per.get(&py_str(d))
+                                .cloned()
+                                .unwrap_or_else(|| json!({"doc_id": d}))
+                        })
+                        .collect::<Vec<Value>>()
+                })
             } else {
-                Value::Null
+                None
             };
-            let fx = if cp.code == 0 {
-                crate::postpass::fixes(&o.workspace, &complete, &run.dir)
-            } else {
+            let rule = postpass_rule(
+                cp.code,
+                last_json(&cp.stdout).as_ref(),
+                rows.as_deref(),
+                &complete,
+            );
+            let done = &rule.docs;
+            // RP-2: the superseded rows of a redone document go before the fix rules compare rows
+            let pr = if done.is_empty() {
                 Value::Null
+            } else {
+                crate::postpass::prune_pending(&o.workspace, done, &run.dir)
+            };
+            let fx = if done.is_empty() {
+                Value::Null
+            } else {
+                crate::postpass::fixes(&o.workspace, done, &run.dir)
             };
             // EA-5: provisional entities from the identity anchors of the new documents (one event; nothing new: none)
-            let an = if cp.code == 0 {
-                crate::postpass::anchors(&o.workspace)
-            } else {
+            let an = if done.is_empty() {
                 Value::Null
+            } else {
+                crate::postpass::anchors(&o.workspace)
             };
-            Ok((cp, side, json!({"fixes": fx, "anchors": an, "prune": pr})))
+            Ok((cp, side, json!({"fixes": fx, "anchors": an, "prune": pr}), rule))
         })?;
         let (fx, an, pr) = (fx["fixes"].clone(), fx["anchors"].clone(), fx["prune"].clone());
         for (step, v) in side.as_object().into_iter().flatten() {
@@ -2336,12 +2359,18 @@ fn cmd_finish(o: &Opts, run: &mut Run, no_recall: bool) -> R<Value> {
         if !an.is_null() {
             post["anchors"] = an;
         }
+        if !rule.left_out.is_empty() {
+            // D55: only when the rule left documents out, so a finish whose reconcile exited 0 answers as before
+            post["left_out"] = json!(rule.left_out);
+        }
         run.log(
             "postpass",
-            &[("docs", json!(complete.len())), ("result", post.clone())],
+            &[("docs", json!(rule.docs.len())), ("result", post.clone())],
         );
         ran = json!({"exit": cp.code});
-        if cp.code != 0 && cp.code != 3 {
+        if let Some(f) = rule.failure {
+            failures.push(f);
+        } else if cp.code != 0 && cp.code != 3 {
             let src = if cp.stderr.trim().is_empty() {
                 &cp.stdout
             } else {
@@ -2453,6 +2482,186 @@ fn cmd_finish(o: &Opts, run: &mut Run, no_recall: bool) -> R<Value> {
         ],
     );
     release_lock(&o.workspace, &run.id());
+    Ok(out)
+}
+
+/// The drain stops of `tks agent run` that make its outcome `partial` by themselves (`Pipeline::outcome`): a budget, a stop request,
+/// a crashed worker or a failing client. None of them is a step the drain cannot do.
+const PARTIAL_STOPS: [&str; 7] = [
+    "max_steps",
+    "max_chars",
+    "max_tokens",
+    "max_wall",
+    "stop_requested",
+    "worker_error",
+    "client_error",
+];
+
+/// D55: what `finish`'s post-pass runs for after the reconcile `run --docs`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PostpassRule {
+    /// the documents the post-pass (prune, commitment fix rules, anchors) runs for: every document the reconcile completed
+    pub docs: Vec<String>,
+    /// the documents of `complete` left out because the drain could not do their open model steps
+    pub left_out: Vec<String>,
+    /// the digest's failure line, if any
+    pub failure: Option<String>,
+}
+
+/// Did the reconcile `run` end `partial` ONLY because of model steps its drain cannot do (exit 3; no transport: every step it leased
+/// was released `cannot_do`, or was already waiting for a person)? Its reconcile must have completed, nothing withheld, no budget, stop
+/// request, worker crash or client error, and no release for another reason.
+pub(crate) fn only_unanswerable(report: &Value) -> bool {
+    let dr = &report["drain"];
+    let stopped = dr["stopped_because"].as_str().unwrap_or("");
+    let released_ok = dr["counts"]["released"]
+        .as_object()
+        .is_none_or(|m| m.iter().all(|(k, n)| k == "cannot_do" || n.as_i64() == Some(0)));
+    let clean = |k: &str| {
+        dr["counts"][k]
+            .as_object()
+            .is_none_or(|m| m.values().all(|n| n.as_i64() == Some(0)))
+    };
+    report["outcome"] == "partial"
+        && !PARTIAL_STOPS.contains(&stopped)
+        && report["reconcile"].is_object()
+        && report["reconcile"]["complete"] != false
+        && report["docs"]["withheld_hr"].as_i64().unwrap_or(0) == 0
+        && released_ok
+        && clean("client_errors")
+        && clean("worker_crashes")
+}
+
+/// D55: the post-pass rule of `finish`. `code` and `report` are the reconcile `run --docs`'s exit and `--json` report; `rows` the
+/// per-document status of `complete` read after it (`pending`, `leased`, `needs_attention`; only read on exit 3). Exit 0: every
+/// complete document. Exit 3 that [`only_unanswerable`] explains: every complete document except those that still have open or
+/// waiting model steps (the reconcile skipped them too), and a failure line naming them. Anything else is a real reconcile failure:
+/// no post-pass; exit 3 gets its failure line here, the other exits keep `finish`'s own (`None`).
+pub(crate) fn postpass_rule(
+    code: i32,
+    report: Option<&Value>,
+    rows: Option<&[Value]>,
+    complete: &[String],
+) -> PostpassRule {
+    let skip = |failure: Option<String>| PostpassRule {
+        docs: Vec::new(),
+        left_out: Vec::new(),
+        failure,
+    };
+    if code == 0 {
+        return PostpassRule {
+            docs: complete.to_vec(),
+            left_out: Vec::new(),
+            failure: None,
+        };
+    }
+    if code != 3 {
+        return skip(None);
+    }
+    let Some(rep) = report else {
+        return skip(Some(
+            "run --docs exit 3: no report; the post-pass did not run".into(),
+        ));
+    };
+    let stopped = rep["drain"]["stopped_because"]
+        .as_str()
+        .unwrap_or("?")
+        .to_string();
+    let real = || {
+        skip(Some(format!(
+            "run --docs exit 3: partial (stopped: {stopped}); the post-pass did not run"
+        )))
+    };
+    let Some(rows) = rows.filter(|_| only_unanswerable(rep)) else {
+        return real();
+    };
+    let (docs, left_out) = without_open_steps(complete, rows);
+    if left_out.is_empty() {
+        return real();
+    }
+    let failure = format!(
+        "run --docs exit 3: {} doc(s) with model steps the drain cannot do ({}); the post-pass ran for the other {}, the next run \
+         continues them",
+        left_out.len(),
+        left_out.iter().take(3).cloned().collect::<Vec<_>>().join(", "),
+        docs.len()
+    );
+    PostpassRule {
+        docs,
+        left_out,
+        failure: Some(failure),
+    }
+}
+
+/// `complete` split into the documents with no open or waiting model step in `rows` (`pending`, `leased`, `needs_attention`; a
+/// document without a row counts as open) and the others.
+pub(crate) fn without_open_steps(complete: &[String], rows: &[Value]) -> (Vec<String>, Vec<String>) {
+    let open = |d: &str| {
+        rows.iter()
+            .find(|r| r.get("doc_id").and_then(Value::as_str) == Some(d))
+            .is_none_or(|r| {
+                ["pending", "leased", "needs_attention"]
+                    .iter()
+                    .any(|k| r.get(*k).and_then(Value::as_i64).unwrap_or(0) > 0)
+            })
+    };
+    let (left_out, docs): (Vec<String>, Vec<String>) = complete.iter().cloned().partition(|d| open(d));
+    (docs, left_out)
+}
+
+/// D55 catch-up, `tks daily postpass [--run RUN]`: the commitment fix rules and the anchors of a FINISHED run whose `finish` skipped
+/// or narrowed its post-pass (a reconcile exit before D55), exactly as `finish` runs them ([`crate::postpass::fixes`] until it
+/// plans 0, [`crate::postpass::anchors`]), under the pull lock, only while no daily run holds the run lock and no writable server
+/// holds the workspace lock. The documents are the
+/// run's `complete` ones without an open or waiting model step now, and not pending a redo prune (those are pruned and fixed by the
+/// run that reconciles their new answers). Answers `{run_id, docs, left_out, fixes, anchors}` and records it in the run's state
+/// (`finish.postpass_catchup`) and log. A second call plans 0 corrections and writes no anchor event. Schema:
+/// `spec/schemas/cli/daily_postpass.schema.json`.
+fn cmd_postpass(o: &Opts, run: &mut Run) -> R<Value> {
+    if lock_path(&o.workspace).exists() {
+        return refused(format!(
+            "{} exists: a daily run is active; run postpass when none is",
+            lock_path(&o.workspace).display()
+        ));
+    }
+    // lock-fix: the fix rules and the anchors write the workspace in process, so a writable server refuses it at once (as `begin`)
+    refuse_beside_a_server(&o.workspace)?;
+    let complete: Vec<String> = run.state["finish"]["complete"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(py_str)
+        .collect();
+    let redo = crate::redo::pending_docs(&o.workspace);
+    let ids: Vec<Value> = complete.iter().map(|d| json!(d)).collect();
+    let per = doc_status(o, &ids)?;
+    let rows: Vec<Value> = ids
+        .iter()
+        .filter(|d| !redo.contains(&py_str(d)))
+        .map(|d| {
+            per.get(&py_str(d))
+                .cloned()
+                .unwrap_or_else(|| json!({"doc_id": d}))
+        })
+        .collect();
+    let (docs, left_out) = without_open_steps(&complete, &rows);
+    let (fx, an) = with_pull_lock(&o.workspace, o.pull_lock_wait, || {
+        if docs.is_empty() {
+            return Ok((Value::Null, Value::Null));
+        }
+        Ok((
+            crate::postpass::fixes(&o.workspace, &docs, &run.dir),
+            crate::postpass::anchors(&o.workspace),
+        ))
+    })?;
+    let out =
+        json!({"run_id": run.id(), "docs": docs.len(), "left_out": left_out, "fixes": fx, "anchors": an});
+    run.state["finish"]["postpass_catchup"] = out.clone();
+    run.save()?;
+    run.log(
+        "postpass_catchup",
+        &[("docs", json!(docs.len())), ("result", out.clone())],
+    );
     Ok(out)
 }
 
@@ -2646,7 +2855,7 @@ fn parse(argv: &[String]) -> Result<DArgs, String> {
 }
 
 /// The subcommands of `tks daily`.
-const CMDS: [&str; 11] = [
+const CMDS: [&str; 12] = [
     "begin",
     "candidates",
     "take",
@@ -2658,6 +2867,7 @@ const CMDS: [&str; 11] = [
     "finish",
     "digest",
     "abort",
+    "postpass",
 ];
 
 /// The flags every `tks daily` subcommand takes (before or after the subcommand).
@@ -2844,9 +3054,15 @@ fn dispatch(a: &DArgs, o: &Opts, get: &dyn Fn(&str) -> Option<String>) -> R<Valu
     let mut run = pick_run(&o.run_root, o.run.as_deref())?;
     if a.cmd != "digest" && a.cmd != "abort" {
         let finished = run.state.get("status").and_then(Value::as_str) == Some("finished");
-        if finished && a.cmd != "finish" {
+        if finished && a.cmd != "finish" && a.cmd != "postpass" {
             return refused(format!(
                 "run {} is finished; `begin` starts the next one",
+                run.id()
+            ));
+        }
+        if !finished && a.cmd == "postpass" {
+            return refused(format!(
+                "run {} is not finished; its `finish` runs the post-pass",
                 run.id()
             ));
         }
@@ -2960,6 +3176,7 @@ fn dispatch(a: &DArgs, o: &Opts, get: &dyn Fn(&str) -> Option<String>) -> R<Valu
         "add" => cmd_add(o, &mut run),
         "pending" => pending_summary(o, &run),
         "finish" => cmd_finish(o, &mut run, a.kv.contains_key("no-recall-check")),
+        "postpass" => cmd_postpass(o, &mut run),
         "digest" => {
             if run.state.get("status").and_then(Value::as_str) != Some("finished") {
                 return refused("the run is not finished; `finish` builds the digest");

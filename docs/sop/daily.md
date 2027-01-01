@@ -95,6 +95,9 @@ It runs the post-passes on the complete documents, reconciles and applies them, 
 own undo file; undo a run's corrections with `tks --workspace $WS commitments fix undo --run <run dir>`, all files newest first),
 writes the review pack, takes the closing backup, moves the pull marks of the sources handled completely, builds the digest, checks
 recall through the MCP server, deletes the fetched files and releases the lock. `digest.post` says whether to post.
+When the reconcile exits 3 only because of model steps the drain cannot do (no transport: steps released `cannot_do`, or waiting
+for a person), the post-pass still runs for every document the reconcile completed; the documents with those steps are left out
+(`postpass.left_out`) and named in a failure line. Any other exit 3 skips the post-pass and adds a failure line (D55).
 
 ### 5. Post the digest (only when `digest.post` is true)
 Send `digest.title` and `digest.text` unchanged to the digest target.
@@ -110,3 +113,5 @@ Send `digest.title` and `digest.text` unchanged to the digest target.
 | every `take` of a source is `error` | the source is down or credentials expired mid-run | mark the source `error`; the next run repeats its window |
 | `dropped.decided_before` in `candidates` | candidates an earlier run decided, unchanged since | normal: they are not offered again |
 | `finish`: `incomplete` documents | answering stopped early | normal; the next run continues |
+| `finish` failure line `run --docs exit 3: N doc(s) with model steps the drain cannot do` | those documents' steps wait for a person or a transport | normal; answer them (or `$A redo --docs ...` again to put them back in the queue); the next run continues them |
+| a finished run whose `finish` skipped its post-pass (`run --docs exit 3: partial ...`, or a build before D55) | the reconcile stopped early | once the cause is fixed and no run is going: `$D postpass [--run <run_id>]` runs the fix rules and the anchors for the run's documents that have no open step; a second call plans 0 |

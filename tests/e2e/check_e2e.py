@@ -19,7 +19,8 @@ Assertions whose expectation is a rule rather than a phrase (marks, decided item
 review answer and its undo, front matter, a second finish, the undecided-mark variant) have a scripted check (CUSTOM). After the
 last run, `e2e_fix_undo_keeps_later_write` (MUST, D06), `e2e_concurrent_puts_manifest` (D05, D12), `e2e_search_index_aba` (MUST, D13),
 `e2e_two_drains_one_answer` (D08) and
-`e2e_redo_one_accepted_answer` (D34) and `e2e_registry_torn_tail` (MUST, D04) run on copies of the workspace, and `e2e_policy_write_keeps_every_key`
+`e2e_redo_one_accepted_answer` (D34), `e2e_finish_postpass_with_unanswerable_steps` (MUST, D55/D56) and
+`e2e_registry_torn_tail` (MUST, D04) run on copies of the workspace, and `e2e_policy_write_keeps_every_key`
 (MUST, D07/D31) and `e2e_ingest_symlink_loop` (MUST, D22) on a fresh one, and the run-lock checks (MUST, D09-D11:
 `e2e_lock_stale_takeover_single_holder`, `e2e_begin_same_second_releases_lock`, `e2e_resume_or_new_after_lock`,
 `e2e_long_extraction_keeps_lock`) each on a fresh workspace of their own (`--only-run-lock` runs only those). Before the first run's first `candidates --since`, `e2e_daily_since_out_of_range_refused`
@@ -1107,6 +1108,159 @@ def c_redo_one_accepted_answer(ws: Path, tks: str, env: dict, tmp: Path, now: st
     return ("fail", f"{detail}; {bad[:4]}") if bad else ("pass", detail)
 
 
+def no_transport_config(w: Path) -> Path:
+    """A copy of the workspace's agent config without its [transport] table (mode 0600): the drain of `tks daily finish` in a
+    workspace whose model steps are answered elsewhere"""
+    out, skip = [], False
+    for ln in (w / "tks-agent.toml").read_text().splitlines():
+        if ln.strip().startswith("["):
+            skip = ln.strip() == "[transport]"
+        if not skip:
+            out.append(ln)
+    p = w / "tks-agent-no-transport.toml"
+    p.write_text("\n".join(out) + "\n")
+    os.chmod(p, 0o600)
+    return p
+
+
+def c_finish_postpass_with_unanswerable_steps(ws: Path, tks: str, env: dict, tmp: Path, now: str) -> tuple:
+    """e2e_finish_postpass_with_unanswerable_steps (D55, D56; TLA WorkQueue RedoRequeues): on a copy of the workspace after the last
+    run, the fix corrections an earlier run applied to document Y are undone; document X is redone (`tks agent redo`) and a drain
+    without a transport releases its reopened steps (needs attention); Y is redone and answered again by the daily's drain. A daily run (begin, drain, finish) whose finish has no transport:
+    its reconcile exits 3 only because of X. MUST: Y's work items are back in the queue after its redo (`requeued`); the finish runs
+    the post-pass for Y (the fix rules apply corrections again, the anchors), leaves X out (`postpass.left_out`) and names it in its failure line; then
+    `tks daily postpass` on the finished run answers with its schema, runs for Y, leaves X out, and its second call plans 0
+    corrections. The fix corrections the finish applied are undone before the first catch-up, so that call applies them again."""
+    w = tmp / "postpass-ws"
+    if w.exists():
+        shutil.rmtree(w)
+    shutil.copytree(ws, w, symlinks=True)
+    bad: list = []
+    try:
+        env = {**env, "E2E_WORKSPACE": str(w), "TKS_WORKSPACE": str(w), "E2E_STATE": str(w / "e2e-state")}
+        docs = sorted(pass2_answers(w))
+        # Y: a complete document of an earlier run whose finish applied fix corrections; those corrections are undone first, so
+        # the post-pass of the new run has corrections to apply
+        y, undos = None, []
+        for st in sorted((w / "out" / "daily-runs").glob("*/state.json")):
+            files = sorted(st.parent.glob("postpass/cfix-undo*.json"))
+            done = [dd for dd in ((json.loads(st.read_text()).get("finish") or {}).get("complete") or []) if dd in docs]
+            if files and done:
+                y, undos = done[0], files
+                break
+        if y is None or len(docs) < 2:
+            return "fail", f"{len(docs)} documents with pass-2 answers and no earlier run with fix corrections on one of them"
+        x = next(d for d in docs if d != y)
+        for f in sorted(undos, key=lambda f: f.stat().st_mtime, reverse=True):
+            q = subprocess.run([tks, "--workspace", str(w), "commitments", "fix", "undo", str(f)], env=env, cwd=w,
+                               capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=600)
+            if q.returncode:
+                return "fail", f"commitments fix undo {f.name} of {y}'s run: exit {q.returncode}: {(q.stdout + q.stderr)[-160:]}"
+        cfg, nocfg = w / "tks-agent.toml", no_transport_config(w)
+        d = tmp / "postpass-run"
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir(parents=True)
+        g = [tks, "daily", "--workspace", str(w), "--config", str(nocfg), "--backup-dest", str(d / "bk"),
+             "--review-dir", str(d / "review"), "--keep", "2"]
+
+        def agent(conf: Path, *args: str, at: int) -> subprocess.CompletedProcess:
+            return subprocess.run([tks, "agent", "--config", str(conf), *args], env={**env, "TKS_FIXED_NOW": later(now, at)},
+                                  cwd=w, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=1800)
+
+        def daily(cmd: list, at: int) -> tuple:
+            return daily_run(g, cmd, {**env, "TKS_FIXED_NOW": later(now, at)}, timeout=1800)
+
+        # X: redone, then a drain without a transport releases its reopened steps: they wait for a person
+        p = agent(cfg, "--json", "redo", "--docs", x, "--stage", "pass2", at=3600)
+        if p.returncode:
+            return "fail", f"redo {x}: exit {p.returncode}: {(p.stdout + p.stderr)[-200:]}"
+        p = agent(nocfg, "--json", "run", "--docs", x, at=3700)
+        if p.returncode not in (0, 3):
+            return "fail", f"run --docs {x} without a transport: exit {p.returncode}: {(p.stdout + p.stderr)[-200:]}"
+        # Y: redone; its reopened steps must be back in the queue (D56), so the daily's drain answers them
+        p = agent(cfg, "--json", "redo", "--docs", y, "--stage", "pass2", at=3800)
+        if p.returncode:
+            return "fail", f"redo {y}: exit {p.returncode}: {(p.stdout + p.stderr)[-200:]}"
+        ry = R_json(p.stdout)
+        if not (ry.get("requeued") or 0) > 0:
+            bad.append(f"redo {y}: requeued {ry.get('requeued')!r}, expected its reopened steps' items back in the queue (D56)")
+        c, out = daily(["begin"], 4000)
+        if c != 0:
+            return "fail", f"begin: exit {c}: {json.dumps(out)[:200]}"
+        rid = out.get("run_id")
+        p = agent(cfg, "drain", at=4100)
+        for s in R.SOURCES:
+            daily(["source", "--source", s, "--status", "skipped"], 4200)
+        cf, fin = daily(["finish", "--no-recall-check"], 4300)
+        post = fin.get("postpass") or {}
+        fx = post.get("fixes")
+        fails = " | ".join(str(f) for f in (fin.get("digest") or {}).get("failures") or [])
+        if cf != 0:
+            bad.append(f"finish: exit {cf}: {json.dumps(fin)[:200]}")
+        if not isinstance(fx, dict) or "error" in fx or not (fx.get("corrections") or 0) > 0:
+            bad.append(f"finish: the fix rules applied nothing to {y}: postpass.fixes {json.dumps(fx)[:160]} (reconcile "
+                       f"{json.dumps(fin.get('ran'))})")
+        if post.get("left_out") != [x]:
+            bad.append(f"finish: postpass.left_out {post.get('left_out')!r}, expected [{x!r}]")
+        if "the drain cannot do" not in json.dumps(fin) or x not in json.dumps(fin.get("digest") or fin):
+            bad.append(f"finish: no failure line naming {x}: {fails[:200] or json.dumps(fin.get('digest'))[:200]}")
+        fixed = fx.get("corrections", 0) if isinstance(fx, dict) else 0
+        # the corrections the finish applied are undone, so the first catch-up has work to do
+        undone = 0
+        for f in (fx.get("undo_files") or [])[::-1] if isinstance(fx, dict) else []:
+            q = subprocess.run([tks, "--workspace", str(w), "commitments", "fix", "undo", f], env=env, cwd=w, capture_output=True,
+                               text=True, stdin=subprocess.DEVNULL, timeout=600)
+            if q.returncode:
+                bad.append(f"commitments fix undo {Path(f).name}: exit {q.returncode}: {(q.stdout + q.stderr)[-160:]}")
+            undone += 1
+        answers = []
+        for i in (1, 2):
+            c, pp = daily(["postpass", "--run", str(rid)], 4400 + i * 100)
+            answers.append(pp)
+            if c != 0:
+                bad.append(f"postpass call {i}: exit {c}: {json.dumps(pp)[:200]}")
+                continue
+            sb = schema_issues("cli/daily_postpass.schema.json", pp)
+            if sb:
+                bad.append(f"postpass call {i}: not its schema: {sb[:2]}")
+            if pp.get("docs") != 1 or pp.get("left_out") != [x]:
+                bad.append(f"postpass call {i}: docs {pp.get('docs')!r}, left_out {pp.get('left_out')!r}; expected 1 and [{x!r}]")
+        got = [((a.get("fixes") or {}).get("corrections") if isinstance(a.get("fixes"), dict) else None) for a in answers]
+        if len(got) == 2 and (got[1] != 0 or (undone and got[0] != fixed)):
+            bad.append(f"postpass corrections {got}, expected [{fixed if undone else 0}, 0] (the finish applied {fixed}, "
+                       f"{undone} undo file(s) undone)")
+        detail = (f"X {x}, Y {y}: Y's redo requeued {ry.get('requeued')}; finish exit {cf}, fixes {fixed}, left out "
+                  f"{post.get('left_out')}; postpass corrections {got}")
+        return ("fail", f"{detail}; {bad[:4]}") if bad else ("pass", detail)
+    finally:
+        shutil.rmtree(w, ignore_errors=True)
+        shutil.rmtree(tmp / "postpass-run", ignore_errors=True)
+
+
+def R_json(text: str) -> dict:
+    """the JSON object a command printed (the whole output, else its last line that parses), or {}"""
+    try:
+        return json.loads(text)
+    except ValueError:
+        for ln in reversed(text.splitlines()):
+            try:
+                return json.loads(ln)
+            except ValueError:
+                continue
+    return {}
+
+
+def schema_issues(name: str, inst) -> list:
+    """the issues of `inst` against spec/schemas/<name> (the stdlib validator of spec/validate_files.py)"""
+    spec_dir = HERE.parent.parent / "spec"
+    sys.path.insert(0, str(spec_dir))
+    sys.path.insert(0, str(spec_dir / "tools"))
+    import validate_files as vf  # noqa: E402 - the spec's own loader
+    reg = vf.RelRegistry(vf.SCHEMAS)
+    return [f"{p}: {m}" for p, m in vf.validate(inst, reg.load(name), reg, name)]
+
+
 def c_registry_torn_tail(ws: Path, tks: str, env: dict, tmp: Path, now: str) -> tuple:
     """e2e_registry_torn_tail (D04, TLA Registry RepairTornTail / CommittedLinesKept): on a copy of the workspace after the last run,
     the registry log is cut in the middle of its last line (a crash during an append leaves a line without its newline), then a
@@ -1461,6 +1615,35 @@ def run_lock_checks(tks: str, env: dict, tmp: Path, run: str) -> list:
     return out
 
 
+D55_LINE = re.compile(r"run --docs exit 3: \d+ doc\(s\) with model steps the drain cannot do \(([^)]*)\); the post-pass ran for "
+                      r"the other \d+, the next run continues them")
+
+
+def expected_attention_removed(text: str) -> str:
+    """A finish output without the D55 failure line when every document it names is in the digest's `need attention (...)` line,
+    and with the digest's failure count taken back by one (so only another failure leaves a `Failures:` line)"""
+    try:
+        d = json.loads(text)
+    except ValueError:
+        return text
+    g = d.get("digest") or {}
+    needs = set()
+    for ln in g.get("lines") or []:
+        m = re.search(r"need attention \(([^)]*)\)", ln)
+        if m:
+            needs |= {x.strip() for x in m.group(1).split(",")}
+    kept = []
+    for f in g.get("failures") or []:
+        m = D55_LINE.fullmatch(f)
+        if m and {x.strip() for x in m.group(1).split(",")} <= needs:
+            continue
+        kept.append(f)
+    if len(kept) == len(g.get("failures") or []):
+        return text
+    # the remaining failures in the shape the digest prints them, one `Failures:` line when any is left
+    return ("Failures: " + "; ".join(kept)) if kept else ""
+
+
 def check(a: dict, ctx: dict) -> tuple:
     """-> (verdict pass|fail|manual, detail)"""
     if a["id"] in CUSTOM:
@@ -1659,9 +1842,11 @@ def main() -> int:
             for cand in c.get("candidates", []):
                 taken.add((src, cand.get("key"), cand.get("last")))
         ctx["mcp"].close()  # c_dg6 restarts the server
-        # harness check: finish reports no failure of its own
+        # harness check: finish reports no failure of its own. D55: a run whose reconcile stops only at documents that wait for a
+        # person (the fixtures' terminal refusals) names them in a failure line; that line is expected when every document it names
+        # is one the same digest lists as needing attention
         fin = [f.read_text() for f in sorted((out / rid).glob("*-finish.out"))]
-        bad = [ln.strip() for t in fin for ln in t.splitlines() if "Failures:" in ln]
+        bad = [ln.strip() for t in fin for ln in expected_attention_removed(t).splitlines() if "Failures:" in ln]
         results.append({"run": rid, "id": "H-BACKUP", "level": "MUST", "verdict": "fail" if bad else "pass",
                         "detail": "; ".join(bad)[:300], "note": "finish reports no failure"})
     if runs and runs[-1]["run"] != "R00":
@@ -1688,6 +1873,8 @@ def main() -> int:
                                "two workers draining one step at once leave one accepted answer (D08)"),
                               ("e2e_redo_one_accepted_answer", c_redo_one_accepted_answer,
                                "a redo answered again leaves one accepted answer and nothing of the old one applied (D34)"),
+                              ("e2e_finish_postpass_with_unanswerable_steps", c_finish_postpass_with_unanswerable_steps,
+                               "a finish with only unanswerable steps left still post-passes the rest; postpass catches up (D55, D56)"),
                               ("e2e_registry_torn_tail", c_registry_torn_tail,
                                "an append after a torn registry log tail keeps every committed line (D04)")):
             try:

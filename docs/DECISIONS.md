@@ -366,3 +366,40 @@ A few rules shape the public interfaces and are worth knowing before changing th
   `class_add_and_ingest_store_the_same_document` (tks-agent, D21) read the stored title through `documents.get`; it now expects
   the view's title (the file's first line for a file without a stored title) and checks the title `add` stored separately (still
   none for such a file).
+- **`tks daily finish` runs the post-pass for every document its reconcile completed; `tks daily postpass` catches a finished run up
+  (D55).** `cmd_finish` ran the redo prune, the commitment fix rules and the anchors only when the reconcile `run --docs` exited 0,
+  and an exit 3 added no failure line. Without a transport, the finish drain releases a reopened or new model step as `cannot_do`
+  (needs attention); the reconcile takes only complete documents with no step needing attention, so it reconciled the others
+  and exited 3, and none of them got the fix rules. `postpass_rule` now decides: exit 0 runs it for every complete document, as
+  before (the output is unchanged; `postpass.left_out` appears only when something was left out). An exit 3 that
+  `only_unanswerable` explains (outcome `partial`; the stop is not a budget, `stop_requested`, `worker_error` or `client_error`;
+  every release is `cannot_do`; no client error or worker crash; the reconcile is present and complete; nothing withheld) runs it
+  for every complete document that has no pending, leased or needs_attention work item in a status read after the run, and the
+  digest names the others (`run --docs exit 3: N doc(s) with model steps the drain cannot do (...); the post-pass ran for the other
+  M, the next run continues them`). Any other exit 3 (no report, no status, an exit 3 no open step explains) skips it with the line
+  `run --docs exit 3: partial (stopped: X); the post-pass did not run`; other exits keep finish's own line. For runs that finished
+  before, `tks daily postpass [--run RUN]` runs the fix rules (until a plan is empty) and the anchors of a FINISHED run exactly as
+  `finish` runs them, for its complete documents without an open step and not pending a redo prune; it is refused while
+  `out/.daily.lock` exists or a writable server holds the workspace lock (lock-fix, as `begin`), and a second call plans 0. The
+  CLI's `commitments fix plan` is not a substitute: it uses every rule (`stale` included) and no DP-5 cross-document scope.
+  `tks daily --help` lists `postpass`. Spec: `spec/schemas/cli/daily_postpass.schema.json` (new `cli` area), `docs/sop/daily.md`.
+  Class test `class_finish_applies_fixes_when_only_unanswerable_items_remain` (tks-agent, 6 worlds x 0 / 5 unrelated documents,
+  near misses: each budget / stop / crash / client stop, a release for another reason, a client error, a worker crash, an
+  incomplete or absent reconcile, a withheld document, no report, no status, an exit 3 no open step explains, exit 2, exit 0);
+  e2e `e2e_finish_postpass_with_unanswerable_steps` (MUST). The fixtures' R09 document that the fake model always refuses now gets
+  the failure line in its run's digest (its reconcile exits 3 as before, with no line); the harness check H-BACKUP ("finish reports
+  no failure") accepts that line when every document it names is one the same digest lists as needing attention.
+- **`tks agent redo` puts the work items of the steps it reopened back into the queue (D56).** A redo reopened the steps in the
+  passes files and removed the stamps, but the steps' work items stayed `submitted`. `tasks.status` counts items by state, so the
+  daily's `pending` showed the document `left 0` and never offered it to its extractors; only a `tasks.next` naming the document
+  reopened a submitted item lazily, and the first such caller was often the finish drain without a transport, which released it as
+  `cannot_do`. `Tasks::requeue_reopened(doc)` (one transaction) sets every item of the document's current revision (its
+  `state_digest`) in state `submitted` or `needs_attention` whose step the passes state asks for again to `pending` with 0 attempts;
+  answered steps, other revisions' items and pending or leased items are left alone. `redo` calls it for every redone document; its
+  answer gains `requeued` (ids per document, the total at the top) and its text line `N work item(s) back in the queue`. A second
+  redo of the same documents requeues the items a drain without a transport released to needs attention. A document redone by hand
+  with `tks passes redo DOC --step ...` still waits for a `tasks.next`. Spec: `spec/schemas/cli/agent_redo.schema.json`; TLA
+  WorkQueue: guard `RedoRequeues` (the base config has it on), mutant `m_redorequeues` violates `AllAnswered` (as-is before D56).
+  Class test `class_redone_document_is_offered_to_the_next_daily` (tks-agent, 6 worlds x 0 / 5 unrelated documents, 3 of them with
+  a transport-less drain and a second redo; near misses: nothing offered before the redo, a document not redone is never offered,
+  nothing offered after the extraction).

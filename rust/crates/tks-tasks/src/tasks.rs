@@ -1500,6 +1500,45 @@ impl<'a> Tasks<'a> {
         Ok(json!({"work_item_id": work_item_id, "state": "pending", "attempts": 0}))
     }
 
+    /// D56: the work items of the steps a same-revision redo (`tks agent redo`) left open go back into the pool. A redo reopens a
+    /// step in the passes files only; its work item stayed `submitted` (or became `needs_attention` when a drain without a transport
+    /// released it), so `tasks.status` counted nothing pending and the daily never offered the document to its extractors. Every item of
+    /// `doc_id`'s CURRENT revision (its `state_digest`) in state `submitted` or `needs_attention` whose step the passes state asks for
+    /// again becomes `pending` with 0 attempts; an answered step, another revision's item and a pending or leased item are left alone.
+    /// Returns the ids it put back, in id order.
+    pub fn requeue_reopened(&self, doc_id: &str) -> Result<Vec<String>> {
+        let sess = self.session(doc_id)?;
+        let rows = self.store.query(
+            "SELECT work_item_id, kind, state, inputs, state_digest FROM work_items WHERE doc_id=? \
+             AND state IN ('submitted','needs_attention') ORDER BY work_item_id",
+            &[json!(doc_id)],
+        )?;
+        let mut open: Vec<String> = Vec::new();
+        for r in &rows {
+            let kind = s(r, "kind");
+            let inputs: Value = tks_core::json::parse_str(&s(r, "inputs")).unwrap_or(Value::Null);
+            let stage = inputs["stage"].as_str().unwrap_or_default();
+            if kind_of_stage(stage) != Some(kind.as_str()) {
+                continue;
+            }
+            let step = inputs["step"].as_str().unwrap_or_default();
+            let digest = sha256_hex(canon(&json!([kind, doc_id, step, sess.sha])).as_bytes());
+            if digest != s(r, "state_digest") || Self::step_done(&sess, stage, inputs["chunk"].as_str()) {
+                continue;
+            }
+            open.push(s(r, "work_item_id"));
+        }
+        in_transaction(self.store, || {
+            for w in &open {
+                if ["submitted", "needs_attention"].contains(&s(&self.need(w)?, "state").as_str()) {
+                    self.set_state(w, "pending", Some(0))?;
+                }
+            }
+            Ok(())
+        })?;
+        Ok(open)
+    }
+
     // -- submit --------------------------------------------------------------------------------
     /// Submit the answer of a leased item. A rejected answer is IN-BAND (`accepted: false`, `issues`): the lease stays and
     /// attempts + 1; a stale or foreign lease is an error and changes nothing.

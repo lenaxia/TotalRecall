@@ -20,6 +20,12 @@
 (* item, and its earlier accepted row stays until a new answer is          *)
 (* accepted. Supersede: that acceptance marks every earlier accepted row   *)
 (* of the item superseded (D34), so one live accepted row per step.        *)
+(* RedoRequeues: the redo also puts the reopened step's item back into the *)
+(* pool (D56). A `NextItem` takes only an item in the pool: the daily      *)
+(* offers a document to its extractors only when `tasks.status` counts a   *)
+(* pending item, so a reopened item left `submitted` is never offered.     *)
+(* `Requeue` is a person's `tasks.requeue` or a second `tks agent redo` of *)
+(* the same document (D56: it requeues a needs_attention item too).        *)
 (***************************************************************************)
 EXTENDS Naturals, FiniteSets
 
@@ -32,7 +38,8 @@ CONSTANTS
     UniqueActiveLease,  \* at most one live lease per item
     SubmitUnderLock,    \* check, write and commit of a submission hold one writer lock
     ExpireReturnsItem,  \* a lapsed lease puts its item back into the pool
-    Supersede           \* accepting an answer supersedes the item's earlier accepted rows (D34)
+    Supersede,          \* accepting an answer supersedes the item's earlier accepted rows (D34)
+    RedoRequeues        \* a redo puts the reopened step's work item back to pending, 0 attempts (D56)
 
 ASSUME NoWorker \notin Workers
 
@@ -217,12 +224,13 @@ CrossLease(w) ==
     /\ UNCHANGED <<cursor, epoch, written, accepted, lease, nextLease, istate, attempts, lock>>
 
 \* a person reopens the last answered step (redo): it is asked again, under a new token; the item is the same one (no redo
-\* generation in its id) and its accepted row is left as it is
+\* generation in its id) and its accepted row is left as it is. With RedoRequeues the item goes back to the pool (D56); without
+\* it (the build before D56) it stays `submitted`, so no worker is offered the step
 Redo ==
     /\ cursor >= 1 /\ epoch < MaxRedo /\ lock = NoWorker
     /\ cursor' = cursor - 1 /\ epoch' = epoch + 1
-    /\ istate' = [istate EXCEPT ![cursor] = "pending"]
-    /\ attempts' = [attempts EXCEPT ![cursor] = 0]
+    /\ istate' = IF RedoRequeues THEN [istate EXCEPT ![cursor] = "pending"] ELSE istate
+    /\ attempts' = IF RedoRequeues THEN [attempts EXCEPT ![cursor] = 0] ELSE attempts
     /\ UNCHANGED <<written, accepted, lease, nextLease, wpc, wl, lock, disrupt>>
 
 \* a person puts an item that needs attention back into the pool

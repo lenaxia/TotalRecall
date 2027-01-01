@@ -22,6 +22,7 @@ WorkQueue	m_checklease	CheckLease=FALSE	INVARIANT	AcceptedFromLiveLease	violate
 WorkQueue	m_checktoken	CheckToken=FALSE	INVARIANT	NoStaleAnswer	violate
 WorkQueue	m_unique	UniqueActiveLease=FALSE	-	-	ok
 WorkQueue	m_expirereturns	ExpireReturnsItem=FALSE	PROPERTY	AllAnswered	violate
+WorkQueue	m_redorequeues	RedoRequeues=FALSE	PROPERTY	AllAnswered	violate
 RunStateFile	m_merge	MergeOnSave=FALSE	INVARIANT	NoLostItem	violate
 RunStateFile	m_lock	LockOnSave=FALSE	INVARIANT	NoLostItem	violate
 RunStateFile	m_atomic	AtomicReplace=FALSE	INVARIANT	NeverTorn	violate

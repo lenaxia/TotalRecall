@@ -4,7 +4,7 @@ TLC 2.19 (tla2tools.jar of release v1.7.4), 2 workers, JDK 17, `run_tlc.sh --all
 that stops at a violation: up to the counterexample). `verdict`: PASS when TLC's outcome matches the expectation in
 `models.tsv` (no error for `ok`; the named property violated for `violate:`).
 
-**82 of 82 models meet their expectation.** (D47: the 15 PullWatermarks models re-run with JDK 21 after the OwnerWarned change; the other modules are unchanged.)
+**84 of 84 models meet their expectation.** (D47: the 15 PullWatermarks models re-run with JDK 21 after the OwnerWarned change; wp-d55 (D56): the 9 WorkQueue models re-run with JDK 21 after the `RedoRequeues` guard; the other modules are unchanged.)
 
 ## DailyRun
 
@@ -46,16 +46,20 @@ now moves a torn tail aside before appending; the base config, guard on, describ
 
 ## WorkQueue
 
+wp-d55 (D56) re-run, 2027-01-01, JDK 21, TLC_MAX_LOAD=16: every WorkQueue model meets its expectation; new mutant `m_redorequeues`
+(a redo leaves its work item `submitted`, the build before D56).
+
 | config | changes | expect | verdict | states | time | TLC says |
 |---|---|---|---|---|---|---|
-| `WorkQueue.cfg` | (base: every guard on) | ok | PASS | 189305 | 11s | no error |
-| `WorkQueue_m_nolock.cfg` | SubmitUnderLock=FALSE | violate:AtMostOneAnswer | PASS | 926 | 00s | Invariant AtMostOneAnswer is violated. |
-| `WorkQueue_m_supersede.cfg` | Supersede=FALSE | violate:SingleAccepted | PASS | 2127 | 00s | Invariant SingleAccepted is violated. |
-| `WorkQueue_m_checklease.cfg` | CheckLease=FALSE | violate:AcceptedFromLiveLease | PASS | 186 | 00s | Invariant AcceptedFromLiveLease is violated. |
-| `WorkQueue_m_checktoken.cfg` | CheckToken=FALSE | violate:NoStaleAnswer | PASS | 946 | 00s | Invariant NoStaleAnswer is violated. |
-| `WorkQueue_m_unique.cfg` | UniqueActiveLease=FALSE | ok | PASS | 4000889 | 03min 31s | no error |
-| `WorkQueue_m_expirereturns.cfg` | ExpireReturnsItem=FALSE | violate:AllAnswered | PASS | 26217 | 03s | Temporal properties were violated. |
-| `WorkQueue_v_deep.cfg` | MaxDisrupt=3 | ok | PASS | 1320765 | 18s | no error |
+| `WorkQueue.cfg` | (base: every guard on) | ok | PASS | 189305 | 09s | no error |
+| `WorkQueue_m_nolock.cfg` | SubmitUnderLock=FALSE | violate:AtMostOneAnswer | PASS | 944 | 00s | Invariant AtMostOneAnswer is violated. |
+| `WorkQueue_m_supersede.cfg` | Supersede=FALSE | violate:SingleAccepted | PASS | 2263 | 00s | Invariant SingleAccepted is violated. |
+| `WorkQueue_m_checklease.cfg` | CheckLease=FALSE | violate:AcceptedFromLiveLease | PASS | 163 | 00s | Invariant AcceptedFromLiveLease is violated. |
+| `WorkQueue_m_checktoken.cfg` | CheckToken=FALSE | violate:NoStaleAnswer | PASS | 993 | 00s | Invariant NoStaleAnswer is violated. |
+| `WorkQueue_m_unique.cfg` | UniqueActiveLease=FALSE | ok | PASS | 4000889 | 03min 12s | no error |
+| `WorkQueue_m_expirereturns.cfg` | ExpireReturnsItem=FALSE | violate:AllAnswered | PASS | 26217 | 01s | Temporal properties were violated. |
+| `WorkQueue_m_redorequeues.cfg` | RedoRequeues=FALSE | violate:AllAnswered | PASS | 15467 | 01s | Temporal properties were violated. |
+| `WorkQueue_v_deep.cfg` | MaxDisrupt=3 | ok | PASS | 1320765 | 17s | no error |
 
 ## RunStateFile
 

@@ -28,6 +28,7 @@ signal-hook = { workspace = true }
 rusqlite = { workspace = true }
 tks-store = { workspace = true }
 tempfile = { workspace = true }
+tks-schema = { workspace = true }
 
 [lints]
 workspace = true

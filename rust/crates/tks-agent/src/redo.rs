@@ -4,7 +4,10 @@
 //! 1. every answered step of `--stage` (default `pass2`; `pass3` likewise per chunk, `pass1` once) of the document's CURRENT revision is
 //!    reopened, last chunk first, exactly as `tks passes redo DOC --step STAGE:CHUNK` (the old answer is kept under `redo/`);
 //! 2. the `input_digest` stamp of every `reconciled.json` of the document is removed, so its next reconcile runs whatever the pass
-//!    files hold (a transplanted or byte-identical pass file included);
+//!    files hold (a transplanted or byte-identical pass file included), and the work items of the steps it left open go back to
+//!    `pending` (D56, `Tasks::requeue_reopened`: they stayed `submitted`, so the daily's `pending` showed the document `left 0`
+//!    and never offered it to its extractors; an item a drain without a transport had released to `needs_attention` too, so a second
+//!    `redo` of the same documents puts such items back);
 //! 3. the document's entry in the drain state (`<state dir>/state.json`) is replaced by a redo mark, so `tks agent run` reconciles it
 //!    again once its steps are answered (it skipped a document it had marked reconciled), under a new idempotency key (the same
 //!    documents' key would replay the last reconcile's answer and reconcile nothing);
@@ -116,8 +119,9 @@ fn drop_stamps(dirs: &[PathBuf]) -> Result<usize, String> {
     Ok(n)
 }
 
-/// Redo `docs` (see the module text). Returns `{docs: {doc: {reopened, skipped, failed, stamps}}, reopened, skipped, failed, stamps,
-/// state_cleared, pending, not_pending}` (`not_pending`: the documents a failed step left as they were, RP-2a).
+/// Redo `docs` (see the module text). Returns `{docs: {doc: {reopened, skipped, failed, stamps, requeued}}, reopened, skipped, failed,
+/// stamps, requeued, state_cleared, pending, not_pending}` (`not_pending`: the documents a failed step left as they were, RP-2a;
+/// `requeued`: the work item ids put back per document, their count in total, D56). Schema: `spec/schemas/cli/agent_redo.schema.json`.
 ///
 /// # Errors
 /// The workspace cannot be opened or locked, a document is unknown or has no multi-pass state, or a file cannot be written.
@@ -151,7 +155,8 @@ pub fn redo(
         .lock(60.0, 0.05)
         .map_err(|e| format!("{}: {}", e.code, e.message))?;
     let mut per = Map::new();
-    let (mut reopened, mut skipped, mut failed, mut stamps) = (0usize, 0usize, 0usize, 0usize);
+    let (mut reopened, mut skipped, mut failed, mut stamps, mut requeued) =
+        (0usize, 0usize, 0usize, 0usize, 0usize);
     let mut not_pending: Vec<String> = Vec::new();
     for d in docs {
         let dirs = doc_dirs(&ws, d);
@@ -194,16 +199,30 @@ pub fn redo(
         // stay as they were, so the next reconcile does not mix the old answers of its failed steps with the new ones and the prune
         // does not compare its rows with that mix
         let n = if f.is_empty() { drop_stamps(&dirs)? } else { 0 };
+        // D56: the work items of the reopened steps go back into the pool, so `tasks.status` counts them pending and the daily's
+        // `pending` offers the document to its extractors (their items stayed `submitted`, or `needs_attention` after a drain without a
+        // transport released them, and the document showed `left 0`)
+        let back = if f.is_empty() {
+            let st = ws
+                .open_store_raw(false)
+                .map_err(|e| format!("{}: {}", e.code, e.message))?;
+            tks_tasks::tasks::Tasks::new(&st, &ws, tks_tasks::PassConfig::default())
+                .and_then(|t| t.requeue_reopened(d))
+                .map_err(|e| format!("{d}: {}: {}", e.code, e.message))?
+        } else {
+            Vec::new()
+        };
         if !f.is_empty() {
             not_pending.push(d.clone());
         }
+        requeued += back.len();
         reopened += r;
         skipped += s;
         failed += f.len();
         stamps += n;
         per.insert(
             d.clone(),
-            json!({"reopened": r, "skipped": s, "failed": f, "stamps": n}),
+            json!({"reopened": r, "skipped": s, "failed": f, "stamps": n, "requeued": back}),
         );
     }
     // the drain state: the documents are reconciled again once their steps are answered
@@ -249,7 +268,7 @@ pub fn redo(
             .map_err(|e| format!("{}: {e}", pending_path(&ws).display()))?;
     }
     Ok(
-        json!({"docs": per, "reopened": reopened, "skipped": skipped, "failed": failed, "stamps": stamps,
+        json!({"docs": per, "reopened": reopened, "skipped": skipped, "failed": failed, "stamps": stamps, "requeued": requeued,
               "state_cleared": cleared, "pending": pend["docs"].as_object().map_or(0, Map::len),
               "not_pending": not_pending}),
     )
@@ -259,13 +278,14 @@ pub fn redo(
 #[must_use]
 pub fn line(v: &Value) -> String {
     format!(
-        "redo: {} document(s): {} step(s) reopened, {} without a stored answer, {} failed; {} digest stamp(s) removed; {} drain \
-         mark(s) cleared; {} document(s) pending a prune{}\nnext: answer the reopened steps (the daily's model step: tks agent next / \
+        "redo: {} document(s): {} step(s) reopened, {} without a stored answer, {} failed; {} work item(s) back in the queue; {} \
+         digest stamp(s) removed; {} drain mark(s) cleared; {} document(s) pending a prune{}\nnext: answer the reopened steps (the daily's model step: tks agent next / \
          answer), then the daily or `tks agent run --docs ...` reconciles them and prunes their superseded rows before the fix rules",
         v["docs"].as_object().map_or(0, Map::len),
         v["reopened"],
         v["skipped"],
         v["failed"],
+        v["requeued"],
         v["stamps"],
         v["state_cleared"],
         v["pending"],

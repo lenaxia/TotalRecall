@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/cli/daily_postpass.schema.json",
+  "title": "`tks daily postpass [--run RUN]`: the post-pass catch-up of a finished daily run (D55)",
+  "description": "CLI surface: `tks daily --workspace DIR [--run-root DIR] postpass [--run RUN]` (the newest run when `--run` is absent). Runs the commitment fix rules (`postpass::fixes`, until a plan is empty) and the identity anchors (`postpass::anchors`) of a FINISHED run, exactly as `finish` runs them, for the run's `complete` documents that have no pending, leased or needs_attention work item now and are not pending a redo prune. Refused (exit 3, nothing written) while `out/.daily.lock` exists, while a writable server holds the workspace lock, or when the run is not finished. Prints this object (also stored as the run state's `finish.postpass_catchup` and logged as `postpass_catchup`). A second call plans 0 corrections and writes no anchor event.",
+  "x-source": "rust/crates/tks-agent/src/daily.rs (cmd_postpass)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "docs",
+    "left_out",
+    "fixes",
+    "anchors"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "the run whose post-pass ran"
+    },
+    "docs": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "how many of the run's complete documents the post-pass ran for"
+    },
+    "left_out": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "the run's complete documents left out: a work item still pending, leased or waiting for a person, or a redo prune pending"
+    },
+    "fixes": {
+      "description": "`null` when no document was left to fix; else the fix rules' report, or `{error}`",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/fixes"
+        },
+        {
+          "$ref": "#/$defs/error"
+        }
+      ]
+    },
+    "anchors": {
+      "description": "`null` when the anchors policy is off, no document was left or nothing is new; else the one anchors event, or `{error}`",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": true,
+          "x-reason": "the anchors event report of tks-anchors (event id, entities and aliases added); its own shape",
+          "required": [
+            "event_id"
+          ],
+          "properties": {
+            "event_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/error"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "fixes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "corrections",
+        "counts",
+        "passes"
+      ],
+      "properties": {
+        "corrections": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "corrections planned and applied over every pass; 0 on a second call"
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "corrections per fix rule"
+        },
+        "passes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "applied": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "undo_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "undo_files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

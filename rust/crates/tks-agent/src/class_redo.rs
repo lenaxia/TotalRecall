@@ -477,3 +477,285 @@ fn class_redo_failed_step_leaves_document_not_pending() {
         state_before
     );
 }
+
+/// The per-document status the daily's `pending` reads (`tks agent status` = `Pipeline::status`), by document id.
+fn status_of(w: &World) -> std::collections::BTreeMap<String, Value> {
+    let log = ProgressLog::default();
+    let pipe = Pipeline::new(&w.l1, w.state_dir.clone(), &Map::new(), &log);
+    pipe.status().unwrap()["documents"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| (d["doc_id"].as_str().unwrap().to_string(), d.clone()))
+        .collect()
+}
+
+/// The daily's `left` of a document (`pending_summary`: pending + leased work items).
+fn left_of(row: &Value) -> i64 {
+    row["pending"].as_i64().unwrap_or(0) + row["leased"].as_i64().unwrap_or(0)
+}
+
+/// A `tks agent run` without a `[transport]` (the daily finish's reconcile `run --docs`): its exit (`0` ok, `3` partial) and report.
+fn run_without_transport(w: &mut World, docs: Option<&[String]>) -> (i32, Value) {
+    w.runs += 1;
+    let log = ProgressLog::default();
+    let pipe = Pipeline::new(&w.l1, w.state_dir.clone(), &Map::new(), &log);
+    let mut opts = DrainOptions {
+        backoff_base: 0.0,
+        run_id: format!("run-{}", w.runs),
+        ..DrainOptions::default()
+    };
+    let rep = pipe
+        .run(&mut opts, &crate::transports::NoTransport, docs, None, true, None)
+        .unwrap();
+    (if rep["outcome"] == "ok" { 0 } else { 3 }, rep)
+}
+
+/// D56, class `class_redone_document_is_offered_to_the_next_daily`: a document reopened by `tks agent redo` (its `pass2` chunks
+/// reopened, its stamps removed) has pending work items, so the daily's `pending` lists it in `to_answer` with `left` > 0 and its
+/// extractors are offered the reopened chunks; once they answer, nothing is offered again. Before D56 the items stayed `submitted`:
+/// `stage reviewed, left 0`, never offered. When a finish drain without a transport has already released the reopened steps to
+/// `needs_attention`, a second `redo` of the same documents puts them back. Worlds: chat / ticket / mail / meeting documents,
+/// 1 or 2 of them redone, x 0 / 5 unrelated documents (corpus growth). Near misses: before the redo nothing is offered, a document not
+/// redone is never offered, a second daily after the extraction offers nothing.
+#[test]
+fn class_redone_document_is_offered_to_the_next_daily() {
+    for (variant, (forms, nredo, drained)) in [
+        (vec![0usize, 1], 1usize, false),
+        (vec![1, 2], 2, false),
+        (vec![2, 3], 1, true),
+        (vec![3, 0], 2, true),
+        (vec![1, 3], 2, false),
+        (vec![0, 2], 1, true),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        for growth in [0usize, 5] {
+            let ctx = format!("variant {variant} growth {growth}");
+            let mut docs: Vec<Doc> = forms
+                .iter()
+                .enumerate()
+                .map(|(i, f)| doc(i, *f, true, false))
+                .collect();
+            docs.extend((0..growth).map(|g| doc(10 + g, g % 4, false, false)));
+            let keys: Vec<String> = docs.iter().take(nredo).map(|d| d.key.clone()).collect();
+            let mut w = world(&docs, 0);
+            w.run();
+            for (d, row) in status_of(&w) {
+                assert_eq!(
+                    (left_of(&row), row["needs_attention"].as_i64()),
+                    (0, Some(0)),
+                    "{ctx}: {d} before the redo"
+                );
+            }
+            let mut ids = w.ids_of(&keys);
+            ids.sort();
+            let r = crate::redo::redo(&w.root, &w.state_dir, &ids, "pass2", false).unwrap();
+            assert_eq!(r["failed"], 0, "{ctx}: {r}");
+            let issues = tks_schema::validate_file("cli/agent_redo.schema.json", &r);
+            assert!(
+                issues.is_empty(),
+                "{ctx}: the redo answer matches its schema: {issues:?}"
+            );
+            if drained {
+                // a finish drain without a transport ran first: it released the reopened steps as `cannot_do`
+                let (code, rep) = run_without_transport(&mut w, None);
+                assert_eq!(code, 3, "{ctx}: {rep}");
+                let st = status_of(&w);
+                for d in &ids {
+                    assert!(
+                        st[d]["needs_attention"].as_i64().unwrap() >= 1,
+                        "{ctx}: {d} {}",
+                        st[d]
+                    );
+                }
+                let r2 = crate::redo::redo(&w.root, &w.state_dir, &ids, "pass2", false).unwrap();
+                assert_eq!(r2["failed"], 0, "{ctx}: {r2}");
+                let issues = tks_schema::validate_file("cli/agent_redo.schema.json", &r2);
+                assert!(
+                    issues.is_empty(),
+                    "{ctx}: the second redo answer matches its schema: {issues:?}"
+                );
+                assert!(
+                    r2["requeued"].as_u64().unwrap_or(0) >= ids.len() as u64,
+                    "{ctx}: {r2}"
+                );
+            }
+            let st = status_of(&w);
+            let mut to_answer: Vec<String> = st
+                .iter()
+                .filter(|(_, row)| left_of(row) != 0)
+                .map(|(d, _)| d.clone())
+                .collect();
+            to_answer.sort();
+            assert_eq!(to_answer, ids, "{ctx}: the daily's to_answer after the redo");
+            for d in &ids {
+                assert_eq!(st[d]["needs_attention"], 0, "{ctx}: {d} {}", st[d]);
+            }
+            assert!(
+                r["requeued"].as_u64().unwrap_or(0) >= ids.len() as u64,
+                "{ctx}: {r}"
+            );
+            // the extractors answer the reopened chunks; the next daily offers nothing
+            w.transport.version.store(1, Ordering::SeqCst);
+            w.run();
+            for (d, row) in status_of(&w) {
+                assert_eq!(
+                    (left_of(&row), row["needs_attention"].as_i64()),
+                    (0, Some(0)),
+                    "{ctx}: {d} after the extraction"
+                );
+            }
+        }
+    }
+}
+
+/// D55, class `class_finish_applies_fixes_when_only_unanswerable_items_remain`: `tks daily finish`'s reconcile `run --docs` exits 3
+/// when its drain, without a transport, is left with model steps it cannot do (released `cannot_do`, or already waiting for a person).
+/// Every other document of the run was reconciled, so the post-pass (prune, commitment fix rules, anchors) runs for them, the documents
+/// with the open steps are left out and named in the digest's failure line. Worlds: chat / ticket / mail / meeting documents, 1 or 2
+/// of them with a step the drain cannot do, x 0 / 5 unrelated documents (corpus growth: they are fixed too). Near misses (a real
+/// reconcile failure still skips the post-pass and reports it): a budget / stop / crash / client stop, a release for another reason, a
+/// client error, an incomplete reconcile, no reconcile, a withheld document, no report, an exit 3 that no open step explains, exit 2;
+/// and exit 0 runs it for every complete document with no failure line.
+#[test]
+fn class_finish_applies_fixes_when_only_unanswerable_items_remain() {
+    use crate::daily::postpass_rule;
+    for (variant, (forms, nstuck)) in [
+        (vec![0usize, 1], 1usize),
+        (vec![1, 2], 2),
+        (vec![2, 3], 1),
+        (vec![3, 0], 2),
+        (vec![1, 3], 1),
+        (vec![0, 2], 2),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        for growth in [0usize, 5] {
+            let ctx = format!("variant {variant} growth {growth}");
+            let mut docs: Vec<Doc> = forms
+                .iter()
+                .enumerate()
+                .map(|(i, f)| doc(i, *f, true, false))
+                .collect();
+            docs.extend((0..growth).map(|g| doc(10 + g, g % 4, false, false)));
+            let keys: Vec<String> = docs.iter().take(nstuck).map(|d| d.key.clone()).collect();
+            let mut w = world(&docs, 0);
+            w.run();
+            let mut stuck = w.ids_of(&keys);
+            stuck.sort();
+            crate::redo::redo(&w.root, &w.state_dir, &stuck, "pass2", false).unwrap();
+            // the steps wait for a person: a drain without a transport released them
+            run_without_transport(&mut w, None);
+            // the finish: its complete documents (`left` 0), its reconcile run, the status read after it
+            let st = status_of(&w);
+            let complete: Vec<String> = st
+                .iter()
+                .filter(|(_, r)| left_of(r) == 0)
+                .map(|(d, _)| d.clone())
+                .collect();
+            assert_eq!(complete.len(), docs.len(), "{ctx}");
+            let (code, rep) = run_without_transport(&mut w, Some(&complete));
+            assert_eq!(code, 3, "{ctx}: {rep}");
+            let st = status_of(&w);
+            let rows: Vec<Value> = complete.iter().map(|d| st[d].clone()).collect();
+            let rule = postpass_rule(code, Some(&rep), Some(&rows), &complete);
+            let want: Vec<String> = complete.iter().filter(|d| !stuck.contains(d)).cloned().collect();
+            assert_eq!(rule.docs, want, "{ctx}: {rep}");
+            assert_eq!(rule.left_out, stuck, "{ctx}");
+            let f = rule.failure.clone().unwrap();
+            assert!(
+                f.starts_with(&format!("run --docs exit 3: {} doc(s)", stuck.len())),
+                "{ctx}: {f}"
+            );
+            for d in &stuck {
+                assert!(f.contains(d.as_str()), "{ctx}: {f}");
+            }
+            assert!(f.contains(&format!("the other {}", want.len())), "{ctx}: {f}");
+            // the fix rules apply to the reconciled documents
+            let run_dir = w.state_dir.join("runs").join("finish");
+            let fx = crate::postpass::fixes(&w.root, &rule.docs, &run_dir);
+            assert!(
+                fx.get("error").is_none() && fx.get("corrections").is_some(),
+                "{ctx}: {fx}"
+            );
+            // near misses: a real reconcile failure skips the post-pass and says so
+            let mutate = |f: &dyn Fn(&mut Value)| {
+                let mut r = rep.clone();
+                f(&mut r);
+                postpass_rule(3, Some(&r), Some(&rows), &complete)
+            };
+            let mut near: Vec<(String, crate::daily::PostpassRule)> = Vec::new();
+            for stop in [
+                "max_steps",
+                "max_chars",
+                "max_tokens",
+                "max_wall",
+                "stop_requested",
+                "worker_error",
+                "client_error",
+            ] {
+                near.push((
+                    stop.into(),
+                    mutate(&|r| r["drain"]["stopped_because"] = json!(stop)),
+                ));
+            }
+            near.push((
+                "released error".into(),
+                mutate(&|r| r["drain"]["counts"]["released"]["error"] = json!(1)),
+            ));
+            near.push((
+                "released too_large".into(),
+                mutate(&|r| r["drain"]["counts"]["released"] = json!({"too_large": 1})),
+            ));
+            near.push((
+                "client error".into(),
+                mutate(&|r| r["drain"]["counts"]["client_errors"] = json!({"INTERNAL": 1})),
+            ));
+            near.push((
+                "worker crash".into(),
+                mutate(&|r| r["drain"]["counts"]["worker_crashes"] = json!({"panic": 1})),
+            ));
+            near.push((
+                "reconcile incomplete".into(),
+                mutate(&|r| r["reconcile"]["complete"] = json!(false)),
+            ));
+            near.push(("no reconcile".into(), mutate(&|r| r["reconcile"] = Value::Null)));
+            near.push((
+                "withheld".into(),
+                mutate(&|r| r["docs"]["withheld_hr"] = json!(1)),
+            ));
+            near.push(("no report".into(), postpass_rule(3, None, Some(&rows), &complete)));
+            let quiet: Vec<Value> = complete
+                .iter()
+                .map(|d| json!({"doc_id": d, "pending": 0, "leased": 0, "needs_attention": 0}))
+                .collect();
+            near.push((
+                "nothing open".into(),
+                postpass_rule(3, Some(&rep), Some(&quiet), &complete),
+            ));
+            near.push(("no status".into(), postpass_rule(3, Some(&rep), None, &complete)));
+            for (what, r) in &near {
+                assert!(r.docs.is_empty() && r.left_out.is_empty(), "{ctx}: {what}: {r:?}");
+                let f = r.failure.as_deref().unwrap_or("");
+                assert!(
+                    f.starts_with("run --docs exit 3") && f.contains("the post-pass did not run"),
+                    "{ctx}: {what}: {f}"
+                );
+            }
+            let two = postpass_rule(2, Some(&rep), Some(&rows), &complete);
+            assert!(
+                two.docs.is_empty() && two.failure.is_none(),
+                "{ctx}: exit 2 keeps finish's own line"
+            );
+            let zero = postpass_rule(0, Some(&rep), Some(&rows), &complete);
+            assert_eq!(
+                (zero.docs.clone(), zero.failure.clone()),
+                (complete.clone(), None),
+                "{ctx}: exit 0"
+            );
+        }
+    }
+}

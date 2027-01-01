@@ -1,0 +1,1 @@
+{"run_id": "20300412T061500Z", "docs": 3, "left_out": ["doc-quill-07"], "fixes": {"corrections": 4, "counts": {"owner": 1, "due": 3}, "applied": 4, "undo_file": "/ws/out/daily-runs/20300412T061500Z/postpass/cfix-undo.json", "undo_files": ["/ws/out/daily-runs/20300412T061500Z/postpass/cfix-undo.json"], "passes": 2}, "anchors": {"event_id": "ev-anchor-0042", "entities": 2}}

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tks.invalid/v1/cli/agent_redo.schema.json",
+  "title": "`tks agent redo --docs DOC ... [--stage pass2|pass3|pass1] [--vanished] --json`: the redo answer",
+  "description": "RP-2: every answered step of the stage of each document's current revision is reopened, its reconcile stamps are removed, its drain-state entry becomes a redo mark and it is listed as pending a prune. D56: the work items of the steps it left open go back to `pending` (`requeued`), so the next daily's `pending` offers the document to its extractors; a second redo of the same documents requeues the items a drain without a transport released to `needs_attention`. Exit 1 when a step failed to reopen (that document is left as it was, `not_pending`).",
+  "x-source": "rust/crates/tks-agent/src/redo.rs (redo); rust/crates/tks-tasks/src/tasks.rs (Tasks::requeue_reopened)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "docs",
+    "reopened",
+    "skipped",
+    "failed",
+    "stamps",
+    "requeued",
+    "state_cleared",
+    "pending",
+    "not_pending"
+  ],
+  "properties": {
+    "docs": {
+      "type": "object",
+      "description": "per document id",
+      "additionalProperties": {
+        "$ref": "#/$defs/doc"
+      }
+    },
+    "reopened": {
+      "$ref": "#/$defs/count"
+    },
+    "skipped": {
+      "$ref": "#/$defs/count",
+      "description": "steps without a stored answer"
+    },
+    "failed": {
+      "$ref": "#/$defs/count"
+    },
+    "stamps": {
+      "$ref": "#/$defs/count",
+      "description": "`input_digest` stamps removed"
+    },
+    "requeued": {
+      "$ref": "#/$defs/count",
+      "description": "D56: work items put back to `pending` (0 attempts), over every document"
+    },
+    "state_cleared": {
+      "$ref": "#/$defs/count",
+      "description": "drain-state reconcile marks replaced by a redo mark"
+    },
+    "pending": {
+      "$ref": "#/$defs/count",
+      "description": "documents now pending a prune (every redone one, earlier ones included)"
+    },
+    "not_pending": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "documents left as they were because a step failed to reopen (RP-2a)"
+    }
+  },
+  "$defs": {
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "doc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reopened",
+        "skipped",
+        "failed",
+        "stamps",
+        "requeued"
+      ],
+      "properties": {
+        "reopened": {
+          "$ref": "#/$defs/count"
+        },
+        "skipped": {
+          "$ref": "#/$defs/count"
+        },
+        "failed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step",
+              "exit",
+              "why"
+            ],
+            "properties": {
+              "step": {
+                "type": "string"
+              },
+              "exit": {
+                "type": "integer"
+              },
+              "why": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "stamps": {
+          "$ref": "#/$defs/count"
+        },
+        "requeued": {
+          "type": "array",
+          "description": "D56: the ids of the work items put back, in id order (empty when a step failed to reopen)",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -14,6 +14,7 @@ implements.
 | path | what |
 |---|---|
 | `schemas/*.json` | JSON Schema 2020-12, one per object and per operation payload (normative) |
+| `schemas/cli/*.schema.json` | the JSON answers of `tks daily postpass` and `tks agent redo` (D55, D56); tested like the other area schemas |
 | `openapi.yaml` | OpenAPI 3.1 HTTP binding (RPC style, `POST /v1/<group>.<verb>`) |
 | `mcp-tools.json` | MCP tool catalogue (name, schemas, hints, size limits) |
 | `errors.json` | error registry with machine-readable fix hints |

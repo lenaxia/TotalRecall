@@ -201,9 +201,9 @@ out before its cap, the run-level filter and the "newest listed" mark are redund
 answers, and submits: check (the lease is live and the caller's, the item is leased, the step is current, the step token is
 current), write the answer into the passes files, commit the accepted row. A lapsed lease returns its item to the pool
 (attempts + 1, needs attention at the cap; a person requeues). A restarted worker gets its own live lease back. A person may
-reopen a step (redo): its token changes, and the same work item is served again (the item id has no redo generation); its
-earlier accepted row stays accepted until a new answer is accepted, which supersedes it (`Supersede`, D34). A crash between write
-and commit is found again by the same lease's retry.
+reopen a step (redo): its token changes, and the same work item goes back into the pool (`RedoRequeues`, D56) and is served
+again (the item id has no redo generation); its earlier accepted row stays accepted until a new answer is accepted, which
+supersedes it (`Supersede`, D34). A crash between write and commit is found again by the same lease's retry.
 
 Properties: `AtMostOneAnswer` and `AtMostOneAccepted` (per step and token), `SingleAccepted` (at most one accepted row per step
 that is not superseded, across redos), `KeepsOneAccepted` (a step once accepted keeps one such row: a redo without a new accepted
@@ -225,6 +225,7 @@ Model: 2 workers, 2 steps, 5 lease ids, 3 attempts, 2 disruptions, 1 redo.
 | a malformed answer | `Check` (rejected in band, attempts + 1), needs attention, `Requeue` | `AllAnswered` |
 | disk full writing the answer | `Write` (error branch) | `AtMostOneAnswer`, `AllAnswered` |
 | a lapsed lease keeps its item | `Lapse` with `ExpireReturnsItem` off | `AllAnswered` (mutant `m_expirereturns`) |
+| a redo reopens a step but leaves its work item `submitted` (the daily counts nothing pending and never offers the document) | `Redo` with `RedoRequeues` off | `AllAnswered` (mutant `m_redorequeues`, as-is before wp-d55/D56: `tks agent redo` must put the reopened steps' items back to pending; a second redo requeues an item a drain without a transport released to needs attention, as `Requeue`) |
 
 `m_unique` (two live leases per item allowed) passes: under the writer lock the step check refuses the second submission; the
 unique-lease rule saves duplicate work, it is not what keeps the answers single.

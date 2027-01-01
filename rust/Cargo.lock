@@ -528,6 +528,7 @@ dependencies = [
  "tks-core",
  "tks-passes-cli",
  "tks-pull",
+ "tks-schema",
  "tks-sdk",
  "tks-site",
  "tks-store",
