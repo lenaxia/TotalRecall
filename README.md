@@ -53,6 +53,12 @@ the workspace owner: without `--owner` at init, pass `--person ID` or set `"poli
 `docs/examples/` (the `[transport]` keys: docs/workspace-config.md section 9); without a transport, answer the prompts yourself with
 `tks agent next` / `answer` (docs/sop/drain.md, procedure C). Undo files of the maintenance commands: docs/undo-files.md.
 
+## Container
+
+`docker build -t totalrecall .` builds a small non-root image of the `tks` server. [docs/container.md](docs/container.md) covers
+running one instance per host (a fixed container name plus the host lock, a bind-mounted host file), the token secret, the volumes,
+a read-only side-car, MCP through `docker exec -i`, daily runs and backups.
+
 ## Daily ingest and sources
 
 `tks daily` runs an unattended ingest: it locks the workspace, backs it up, lists new items of every configured source, fetches the
