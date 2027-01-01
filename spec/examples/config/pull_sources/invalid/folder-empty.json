@@ -1,0 +1,12 @@
+{
+ "sources": [
+  {
+   "name": "design",
+   "kind": "design_doc",
+   "adapter": {
+    "type": "drop_folder"
+   },
+   "folder": ""
+  }
+ ]
+}

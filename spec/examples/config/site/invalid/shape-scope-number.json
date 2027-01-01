@@ -1,0 +1,10 @@
+{
+ "version": 1,
+ "object_shapes": [
+  {
+   "slot": "x",
+   "pattern": "a",
+   "scope": 5
+  }
+ ]
+}

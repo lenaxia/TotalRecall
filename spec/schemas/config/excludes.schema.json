@@ -2,44 +2,29 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tks.invalid/v1/config/excludes.schema.json",
   "title": "config/excludes.toml (parsed)",
-  "description": "The exclusion rules, after the TOML subset of toml.rs is parsed. Required by every pull step that loads the config (a missing file refuses). Unknown keys are refused. Patterns are Python `re` syntax (the pyrx port); one that does not compile refuses the file.",
+  "description": "The exclusion rules, after the TOML subset of toml.rs is parsed. Required by every pull step that loads the config (a missing file refuses). Unknown keys are refused. Patterns are Python `re` syntax (the pyrx port); one that does not compile refuses the file, and so does an entry that is not a string (D19).",
   "x-source": "rust/crates/tks-pull/src/make_doc.rs:307",
   "type": "object",
   "properties": {
     "ids": {
       "type": "array",
       "items": {
-        "type": [
-          "string",
-          "number",
-          "boolean"
-        ],
-        "x-note": "A number or boolean is accepted and used as its Python text (`7`, `True`); write strings (ADP mismatch row)."
+        "type": "string"
       },
       "description": "Keys or ids: a document whose key, id or alias equals one, or whose subject or text holds it as a token (ASCII letters and digits not around it), is excluded `id:<as written>`. Case-insensitive."
     },
     "phrases": {
       "type": "array",
       "items": {
-        "type": [
-          "string",
-          "number",
-          "boolean"
-        ],
-        "x-note": "A number or boolean is accepted and used as its Python text (`7`, `True`); write strings (ADP mismatch row)."
+        "type": "string"
       },
       "description": "Substrings of subject or text, case-insensitive, no word boundary; `phrase:<as written>`."
     },
     "subjects": {
       "type": "array",
       "items": {
-        "type": [
-          "string",
-          "number",
-          "boolean"
-        ],
-        "x-format": "python-regex",
-        "x-note": "A number or boolean is accepted and used as its Python text (`7`, `True`); write strings (ADP mismatch row)."
+        "type": "string",
+        "x-format": "python-regex"
       },
       "description": "Regexes searched in the subject only, case-insensitive; `subject:<0-based index>`."
     },
@@ -47,13 +32,8 @@
       "type": "object",
       "x-extensible": true,
       "additionalProperties": {
-        "type": [
-          "string",
-          "number",
-          "boolean"
-        ],
-        "x-format": "python-regex",
-        "x-note": "A number or boolean is accepted and used as its Python text (`7`, `True`); write strings (ADP mismatch row)."
+        "type": "string",
+        "x-format": "python-regex"
       },
       "description": "name = regex, searched in subject and text, case-insensitive, in name order; `topic:<name>`."
     },
@@ -61,13 +41,8 @@
       "type": "object",
       "x-extensible": true,
       "additionalProperties": {
-        "type": [
-          "string",
-          "number",
-          "boolean"
-        ],
-        "x-format": "python-regex",
-        "x-note": "A number or boolean is accepted and used as its Python text (`7`, `True`); write strings (ADP mismatch row)."
+        "type": "string",
+        "x-format": "python-regex"
       },
       "description": "name = regex, case-sensitive (use `(?i)`), in name order; `secret:<name>`."
     }

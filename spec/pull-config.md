@@ -45,23 +45,30 @@ Exactly these ten keys are accepted; any other key refuses the file.
 | `kind` | yes | `design_doc`, `email`, `meeting_summary`, `ticket` or `slack` |
 | `adapter` | yes | `{"type": "drop_folder"}` (only with kind `design_doc`) or `{"type": "command", "argv": [...], timeouts}` ([source-adapter.md](source-adapter.md#configuring-an-adapter-source)) |
 | `window` | no | `day` (the window start is a date) or `time` (an ISO time); default `day` for `email` and `meeting_summary`, `time` otherwise |
-| `label` | no | what one document is, in the digest; default `mail`, `summary mail`, `ticket`, `chat thread`, `design document` by kind |
-| `pulled` | no | whether the digest names the source when it stayed silent; default true for a command adapter, false for a drop folder |
-| `add_kind` | no | the `tks add --kind` of its documents: `meeting`, `transcript`, `mail`, `ticket`, `design`, `note`, `slack`; default `design` for a drop folder, none for an adapter (then `tks add` takes the kind from the document's `Source:` line) |
-| `header_source` | no | a drop folder: the `Source:` line of its documents (1-40 of `a-z 0-9 - _`); ignored for an adapter source |
+| `label` | no | what one document is, in the digest (one non-empty line); default `mail`, `summary mail`, `ticket`, `chat thread`, `design document` by kind |
+| `pulled` | no | `true` or `false`: whether the digest names the source when it stayed silent; default true for a command adapter, false for a drop folder |
+| `add_kind` | no | the `tks add --kind` of its documents: `meeting`, `transcript`, `mail`, `ticket`, `design`, `note`, `slack`; default `design` for a drop folder, none for an adapter (then the add kind of the source's `kind`: `mail`, `meeting`, `ticket`, `slack`, `design`). It is written into each document's front matter as `kind`, which `tks add` reads before any header word (D18) |
+| `header_source` | no | the `Source:` line of its documents (1-40 of `a-z 0-9 - _`); an adapter's documents get it when their meta names none |
 | `name_prefix` | no | the doc-id prefix the digest uses for the source (1-4 of `a-z 0-9`); a drop folder's documents also get it as file prefix |
-| `folder` | no | a drop folder: its directory (`~` is expanded); default `design_inbox`, else `~/tks-inbox/design` |
+| `folder` | no | a drop folder: its directory, a non-empty string (`~` is expanded); default `design_inbox`, else `~/tks-inbox/design` |
 
-`label`, `window`, `add_kind` and the timeouts are read leniently: a value of the wrong type is treated as absent. `add_kind`,
-`header_source` and `name_prefix` are checked only when a document uses them (`tks add`, make-doc), not when the file is loaded;
-the schema checks them up front.
+D19: every key is checked when `tks daily` loads the file, not when a document first
+uses it: an unknown key, a value of the wrong type (`null` included), a `window` other than `day` / `time`, an `add_kind` outside the
+list, a `header_source` or `name_prefix` that breaks its word rule, or a timeout that is not a positive integer refuses the whole
+file, and the refusal names the source and the key (never the value). The shared keys the base reads are checked the same way:
+`design_inbox` and `owner_login` are strings; `owner_addresses`, `owner_names` and `skip_sender_patterns` lists of strings;
+`owner_user_id` a string or a list of strings; `skip_mail_rules` / `skip_ticket_rules` lists of objects with a `subject` / `title`
+and an optional `sender`. Every pattern (`skip_sender_patterns[i]`, `skip_mail_rules[i].subject`, `.sender`, `skip_ticket_rules[i].title`)
+must compile as a Python regular expression, or the load is refused naming it (`pull_sources.json skip_mail_rules[0].sender is not a
+valid regular expression`). Any other top-level key belongs to the adapters and is not read.
 
 ### The drop folder
 
 A `drop_folder` source lists the regular files of its folder whose name is `[A-Za-z0-9][A-Za-z0-9._-]{0,119}` with extension `md`,
 `markdown`, `txt`, `html` or `htm`, at most 1 MiB, changed (later of mtime and ctime) after the window start. A file may begin with
 `Key: value` header lines (`Url`, `Id`, `Title` / `Subject`, `Updated`, `Date`, `From`, `Source`, and the automation facts `Automated` (`yes`), `To` (`;`-separated), `Assignee`, `Created`, D47): `Url` is the external key
-(default `inbox:design/<file name>`), `Id` an earlier source id. Unlike an adapter's listing, the drop folder's listing is screened
+(default `inbox:design/<file name>`), `Id` an earlier source id, `Source` the document's `Source:` word (1-40 of `a-z 0-9 - _`;
+another value refuses the file at make-doc, D18). Unlike an adapter's listing, the drop folder's listing is screened
 by `excludes.toml` (counted as `dropped.excluded`), and its fetch screens the key and the document again before make-doc.
 
 ## `excludes.toml`
@@ -105,8 +112,8 @@ Only these five keys are allowed; any other refuses the file.
 
 The checks run in that order (ids, subjects, phrases, topics, secrets; topics and secrets by name), and the first match is the
 reason. The reason names the rule, never the matched text. Regular expressions are Python `re` syntax (look-around and
-backreferences work); one that does not compile refuses the file. A list entry or table value that is a number or boolean is used as
-its text (`7`, `True`); write strings.
+backreferences work); one that does not compile refuses the file. D19: every list entry and table value is a string; a number or a
+boolean refuses the file. A refusal names the entry (`subjects[1]`, `secrets.api_key`), never the pattern.
 
 What "key", "subject" and "text" are depends on the step:
 

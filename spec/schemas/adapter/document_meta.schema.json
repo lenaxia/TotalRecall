@@ -65,9 +65,13 @@
       "$ref": "common.schema.json#/$defs/name_prefix",
       "description": "Overrides the kind's file / doc-id prefix."
     },
+    "add_kind": {
+      "$ref": "common.schema.json#/$defs/add_kind",
+      "description": "The add kind the document is filed as, written into its front matter as `kind` (D18). Default: the add kind of `kind`."
+    },
     "source": {
-      "type": "string",
-      "description": "Overrides the `Source:` line, before `header_source` (not checked as a word)."
+      "$ref": "common.schema.json#/$defs/short_word",
+      "description": "Overrides the `Source:` line, before `header_source`; the same word rule (D18)."
     },
     "id": {
       "type": "string",

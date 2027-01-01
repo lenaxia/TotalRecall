@@ -90,7 +90,9 @@
           },
           "label": {
             "type": "string",
-            "description": "What one document is, in the digest (default per kind)."
+            "description": "What one document is, in the digest: one non-empty line (default per kind).",
+            "minLength": 1,
+            "pattern": "^[^\\n]*$"
           },
           "pulled": {
             "type": "boolean",
@@ -98,11 +100,11 @@
           },
           "add_kind": {
             "$ref": "../adapter/common.schema.json#/$defs/add_kind",
-            "description": "`tks add --kind` of its documents (default `design` for a drop folder; none for an adapter)."
+            "description": "`tks add --kind` of its documents, written into their front matter as `kind` (default `design` for a drop folder; for an adapter the add kind of `kind`)."
           },
           "header_source": {
             "$ref": "../adapter/common.schema.json#/$defs/short_word",
-            "description": "Drop folder: the `Source:` line of its documents."
+            "description": "The `Source:` line of its documents (drop folder; an adapter's documents get it when their meta names none)."
           },
           "name_prefix": {
             "$ref": "../adapter/common.schema.json#/$defs/name_prefix",
@@ -110,7 +112,8 @@
           },
           "folder": {
             "type": "string",
-            "description": "Drop folder: its directory (default `design_inbox`, else ~/tks-inbox/design)."
+            "description": "Drop folder: its directory (default `design_inbox`, else ~/tks-inbox/design).",
+            "minLength": 1
           }
         },
         "additionalProperties": false,
@@ -168,9 +171,10 @@
     "skip_sender_patterns": {
       "type": "array",
       "items": {
-        "type": "string"
+        "type": "string",
+        "x-format": "python-regex"
       },
-      "description": "Defaulted by load_sources; not read by the base."
+      "description": "Defaulted by load_sources; each must compile (D19), the load names the one that does not."
     },
     "owner_addresses": {
       "type": "array",
@@ -186,11 +190,13 @@
         "properties": {
           "subject": {
             "type": "string",
-            "description": "Python regular expression, `re.search`, case-sensitive."
+            "description": "Python regular expression, `re.search`, case-sensitive.",
+            "x-format": "python-regex"
           },
           "sender": {
             "type": "string",
-            "description": "Every sender must match."
+            "description": "Every sender must match.",
+            "x-format": "python-regex"
           }
         },
         "additionalProperties": true,
@@ -200,7 +206,7 @@
           "subject"
         ]
       },
-      "description": "Parsed only by `fetch::drop_rules`, which the base never calls."
+      "description": "Parsed by `fetch::drop_rules`; every pattern must compile when the file is loaded (D19)."
     },
     "skip_ticket_rules": {
       "type": "array",
@@ -209,11 +215,13 @@
         "properties": {
           "title": {
             "type": "string",
-            "description": "Python regular expression, `re.search`, case-sensitive."
+            "description": "Python regular expression, `re.search`, case-sensitive.",
+            "x-format": "python-regex"
           },
           "sender": {
             "type": "string",
-            "description": "Every sender must match."
+            "description": "Every sender must match.",
+            "x-format": "python-regex"
           }
         },
         "additionalProperties": true,

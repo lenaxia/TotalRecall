@@ -157,7 +157,14 @@ impl Site {
                 for s in a {
                     let slot = s.get("slot").and_then(Value::as_str).unwrap_or("");
                     let pat = s.get("pattern").and_then(Value::as_str).unwrap_or("");
-                    let scope = s.get("scope").and_then(Value::as_str).unwrap_or("all");
+                    // D19: a `scope` that is not text is refused, not read as `all`
+                    let scope = match s.get("scope") {
+                        None => "all",
+                        Some(Value::String(sc)) => sc.as_str(),
+                        Some(_) => {
+                            return Err(SiteError("object_shapes: scope must be all or siblings".into()));
+                        }
+                    };
                     let ok_keys = s.as_object().is_some_and(|o| {
                         o.keys()
                             .all(|k| matches!(k.as_str(), "slot" | "pattern" | "scope"))
@@ -188,6 +195,13 @@ impl Site {
                         o.keys()
                             .all(|k| matches!(k.as_str(), "kind" | "entity_type" | "pattern" | "name"))
                     });
+                    // D19: every value is text (a `name` of another type is refused, not read as none)
+                    if let Some(k) = ["kind", "entity_type", "pattern", "name"]
+                        .into_iter()
+                        .find(|k| s.get(*k).is_some_and(|v| !v.is_string()))
+                    {
+                        return Err(SiteError(format!("anchor_patterns: {k} must be a string")));
+                    }
                     let (kind, ty, pat, name) =
                         (get("kind"), get("entity_type"), get("pattern"), get("name"));
                     if !ok_keys

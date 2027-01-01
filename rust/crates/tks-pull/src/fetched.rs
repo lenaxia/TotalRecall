@@ -30,7 +30,7 @@ pub fn check_since(since: &str) -> Result<(), String> {
 ///   recorded as an error and the source's mark is held. A different `external_key` is allowed: the item is recorded under the
 ///   requested key.
 /// - ADP-4: the source's `header_source` and `name_prefix` (`pull_sources.json`) go into the metadata when it has none, as the drop
-///   folder's metadata gets them.
+///   folder's metadata gets them; D18: so does its `add_kind` (the document's front-matter `kind`).
 ///
 /// # Errors
 /// The protocol error message.
@@ -43,7 +43,7 @@ pub fn check_fetched(meta: &mut Value, kind: &str, spec: &Value) -> Result<(), S
         ));
     }
     if let Some(m) = meta.as_object_mut() {
-        for k in ["header_source", "name_prefix"] {
+        for k in ["header_source", "name_prefix", "add_kind"] {
             let has = m
                 .get(k)
                 .is_some_and(|v| v.as_str().is_some_and(|s| !s.is_empty()));

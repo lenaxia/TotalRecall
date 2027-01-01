@@ -160,7 +160,7 @@
   "predicate_rules.owns_mismatch": 6,
   "predicate_rules.stale_plan": 8,
   "promote_gate.reasons": 3,
-  "pull.build_document": 16,
+  "pull.build_document": 22,
   "pull.clean_text": 10,
   "pull.compose_email_thread": 8,
   "pull.compose_ticket": 5,
@@ -169,8 +169,9 @@
   "pull.hr_screen": 13,
   "pull.known_decision": 10,
   "pull.local_date": 21,
-  "pull.match_excludes": 29,
+  "pull.match_excludes": 35,
   "pull.one_line": 5,
+  "pull.sources": 53,
   "pull_state.advance": 13,
   "quotes.compact_tree": 6,
   "quotes.quote_line": 6,
@@ -342,6 +343,6 @@
   "store": "fa458734fed57e19442cf9094c506bc62b61690700e8e907c2395a761bf3f61f",
   "textnorm": "e529d8ffd65612fba11f171ce0ddfb93824a4bebc27396b9089b8ca78eda17cf"
  },
- "total_cases": 5996,
+ "total_cases": 6061,
  "unicode_version": "13.0.0"
 }

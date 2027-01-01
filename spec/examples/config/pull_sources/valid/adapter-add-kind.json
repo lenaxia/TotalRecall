@@ -1,0 +1,20 @@
+{
+ "sources": [
+  {
+   "name": "desk",
+   "kind": "ticket",
+   "adapter": {
+    "type": "command",
+    "argv": [
+     "desk-adapter"
+    ]
+   },
+   "add_kind": "note",
+   "header_source": "notes-tool",
+   "name_prefix": "nt",
+   "label": "help desk ticket",
+   "pulled": false,
+   "window": "time"
+  }
+ ]
+}

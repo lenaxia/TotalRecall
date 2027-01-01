@@ -54,7 +54,8 @@ after trimming, or not a string, refuses the profile, as does a list that is not
 
 ### `object_shapes`
 
-`{"slot": S, "pattern": RX, "scope"?: "all" | "siblings"}`, no other keys. `slot` and `pattern` must be non-empty strings. Values that
+`{"slot": S, "pattern": RX, "scope"?: "all" | "siblings"}`, no other keys. `slot` and `pattern` must be non-empty strings, and a
+`scope` that is not one of the two strings is refused (D19: it is never read as `all`). Values that
 match `pattern` fill the object slot `slot` of a row: two rows naming different values of one slot concern different objects.
 `scope: all` (default) uses the shape for a row's object slots and for the sibling test; `siblings` only for the sibling test of the
 recall's `later` join.
@@ -65,7 +66,7 @@ recall's `later` join.
 and `_`; `entity_type` one of `Person`, `Service`, `Team`, `Project`, `Concept`. `pattern` must compile and have at least one capture
 group: the first group names an entity of `entity_type`, anchored under `kind`. `name: camel` keeps a captured name of three or more
 characters that has a capital letter (a trailing `.`, `-` or `_` is cut); `slug` keeps it as written (a trailing `-` cut); an empty
-or missing `name` keeps it unfiltered.
+or missing `name` keeps it unfiltered. Every value is a string: a `name` of another type is refused (D19), never read as empty.
 
 ## Regular expressions
 

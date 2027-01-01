@@ -297,3 +297,32 @@ A few rules shape the public interfaces and are worth knowing before changing th
   error; `adapter_conformance` `dup_key` (the last as-is row) and the new `summary_bad_types` variant are protocol errors. Class
   tests `class_one_parser_reads_candidate_last` and `class_adapter_protocol_refuses_mistyped_fields`; the spec test
   `spec_adapter_message_examples_agree_with_the_client` holds the hello, candidate and summary examples to the client.
+- **A pulled document's kind is its front-matter `kind`, never its `Source:` word; the pull configuration is checked when it is
+  loaded (D18, D19).** D18: make-doc wrote no `kind` into the front matter, so `tks add` took a pulled document's kind from the
+  `Source:` header word. An adapter's `header_source` (or a `meta.source`) that is not a kind word filed the document wrongly: a
+  ticket source with `header_source: notes-tool` became a `note`, a summary with `bug-desk` a `ticket`, unless the daily passed an
+  `add_kind`; `meta.source` replaced the header without the word check. make-doc now writes `kind: <add kind>` (the meta's
+  `add_kind`, which the run copies from the source's `add_kind` as it copies `header_source` and `name_prefix`; else the add kind of
+  `meta.kind`: `design_doc` = design, `email` = mail, `meeting_summary` = meeting, `ticket`, `slack`), `tks add` reads it before any
+  header word, and `meta.source` follows the `header_source` rule (1-40 of `a-z 0-9 - _`; a drop-folder file's `Source:` header is
+  `meta.source`, so a file whose `Source:` is not such a word is refused at make-doc rather than filed by a guess). `meta.add_kind`
+  takes the seven add kinds only, as `pull_sources.json` does (a source-kind name such as `meeting_summary` is refused). D19: the
+  sources were read leniently: a bad `add_kind` failed every `tks add` of the source (its mark held every run), a bad
+  `header_source` / `name_prefix` refused every document, a `window`, `label`, `pulled` or `folder` of the wrong type became the
+  default (`pulled: null` became false), the `skip_sender_patterns` / `skip_mail_rules` / `skip_ticket_rules` patterns were never
+  compiled, an `excludes.toml` entry that is a number or a boolean became its Python text, and a site profile `scope` / anchor
+  `name` of the wrong type became the default. `sources::sources` now checks every source key (type, `null` included, the word
+  rules, the add kinds) and the shared keys the base reads (`design_inbox`, `owner_login`, `owner_addresses`, `owner_names`,
+  `owner_user_id`, `skip_sender_patterns`, `skip_mail_rules`, `skip_ticket_rules`: types, and every pattern compiles);
+  `parse_excludes` refuses a non-string entry; `Site::from_value` refuses a non-string `scope` / `name`. Every refusal names the key
+  (`skip_mail_rules[0].sender`, `subjects[1]`, `secrets.api_key`), never the value. The store-path secret shapes (SEC-2,
+  `SecretRules::for_config_dir`) stay lenient on purpose: a store path never refuses for a config problem, and `tks daily` refuses
+  the same file at load. Spec: `pull-config.md`, `source-adapter.md`, `site-profile.md`, `document-format.md`, the
+  `document_meta` / `pull_sources` / `excludes` schemas (excludes entries are strings; `number-coerced.toml` moved to `invalid/` as
+  `number-entries.toml`) and their examples. Conformance: new function `pull.sources` (53 cases: every `pull_sources` example,
+  one per refusal, near misses), 6 new `pull.build_document` and 6 new `pull.match_excludes` cases; the 10 recorded
+  `pull.build_document` results that write a document now hold `front.kind` (regenerated; the two HR-0 deviation cases get only the
+  `kind`). Class tests `class_pulled_document_kind_does_not_depend_on_the_header_word` (tks-agent: build, write and `add` without
+  `--kind`, 17 kinds and words, 7 refusals) and `class_source_config_is_refused_at_load` (tks-pull: every key of `pull_sources.json`,
+  `excludes.toml` and `site.json`, wrong type, unknown key and pattern that does not compile, with near misses); spec test
+  `class_every_example_config_pattern_compiles` (every shipped example configuration loads and every pattern in it compiles).

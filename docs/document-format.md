@@ -134,8 +134,10 @@ Three vocabularies meet:
 `tks agent add --kind` takes an add kind or the pull kind of the same row as its alias (`email` = mail, `meeting_summary` = meeting,
 `design_doc` = design; `tks-agent/src/add.rs` `KIND_ALIASES`); any other spelling is refused with both lists.
 
-An adapter may override the `Source:` header (`header_source`, a short word) and the file prefix (`name_prefix`); the daily then
-passes the source's `add_kind` as `--kind`, because an arbitrary header word may map to no kind.
+An adapter may override the `Source:` header (`header_source` or `source`, a short word) and the file prefix (`name_prefix`). The
+`Source:` word never decides the kind of a pulled document (D18): make-doc writes its add kind into the front matter as `kind`
+(`meta.add_kind`, else the source's `add_kind`, else the add kind of the pull kind in the table above), and `tks add` reads the front
+matter first. The daily also passes the source's `add_kind` as `--kind` when it has one.
 
 **Kind words** (front matter `kind`, header `kind:` and `source:`): the value is casefolded, runs of whitespace, `_` and `-` become
 one space, and the whole value, else its first word, is looked up:

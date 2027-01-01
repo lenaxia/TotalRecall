@@ -285,8 +285,8 @@ pub fn list(
 }
 
 /// `fetch` of one drop-folder file: the `design_doc` metadata (`body_text`, or `body_html` for an HTML file, inside it).
-/// The source's `header_source` and `name_prefix` (the `Source:` line and file prefix of its documents) are carried in the
-/// metadata.
+/// The source's `header_source` and `name_prefix` (the `Source:` line and file prefix of its documents) and its `add_kind` (D18: the
+/// front-matter `kind`) are carried in the metadata.
 pub fn meta_for(src: &Value, spec: &Value, name: &str) -> R<Value> {
     if !valid_key(name) {
         return refused(format!(
@@ -324,7 +324,7 @@ pub fn meta_for(src: &Value, spec: &Value, name: &str) -> R<Value> {
     if let Some(s) = head.get("source") {
         meta.insert("source".into(), s.clone());
     }
-    for k in ["header_source", "name_prefix"] {
+    for k in ["header_source", "name_prefix", "add_kind"] {
         if let Some(v) = spec.get(k).filter(|v| truthy(v)) {
             meta.insert(k.into(), v.clone());
         }

@@ -197,7 +197,8 @@ set by the run; an adapter's values for them are replaced. The run adds `decided
 | `fidelity` | all | `DESIGN_DOC`, `RAW_TRANSCRIPT`, `STT_SUMMARY` or `DERIVED` (default per kind) |
 | `flags` | all | of `sensitive`, `draft`, `generated` (`possible_hr` is accepted and dropped) |
 | `header_source` | all | the `Source:` line: 1-40 of `a-z 0-9 - _` |
-| `source` | all | also the `Source:` line, and it wins over `header_source` (not checked) |
+| `source` | all | also the `Source:` line, and it wins over `header_source`; the same word rule (D18) |
+| `add_kind` | all | the add kind the document is filed as (`meeting`, `transcript`, `mail`, `ticket`, `design`, `note`, `slack`); written into its front matter as `kind`. Default: the source's `add_kind`, else the add kind of `kind` (D18) |
 | `name_prefix` | all | the file and doc-id prefix: 1-4 of `a-z 0-9` |
 | `default_from` | all | the sender shown when `from` is empty: one non-empty line |
 | `tz` | all | IANA zone of `received_at` |

@@ -1,0 +1,7 @@
+{
+ "skip_mail_rules": [
+  {
+   "sender": "^builds@example\\.com$"
+  }
+ ]
+}

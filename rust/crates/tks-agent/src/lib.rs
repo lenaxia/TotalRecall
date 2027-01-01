@@ -59,6 +59,8 @@ mod class_kind_alias;
 #[cfg(test)]
 mod class_lease_docs;
 #[cfg(test)]
+mod class_pulled_kind;
+#[cfg(test)]
 mod class_redo;
 #[cfg(test)]
 mod class_review_replay;

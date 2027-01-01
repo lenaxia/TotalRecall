@@ -9,10 +9,8 @@ use tks_pull::{adapter, make_doc, sources, toml};
 use tks_schema::{examples, json_examples, load, validate_file};
 
 /// Examples the schema refuses and the code accepts today (the schema is stricter on purpose; MISMATCHES row in the note).
-const LENIENT: &[(&str, &str)] = &[
-    // ADP-20: `add_kind` is not checked when the sources are loaded (a bad value fails every `tks add` of the source)
-    ("config/pull_sources", "add-kind-unknown.json"),
-];
+/// Empty since D19 (ADP-20: `add_kind` is checked when the sources are loaded).
+const LENIENT: &[(&str, &str)] = &[];
 
 fn lenient(name: &str, file: &str) -> bool {
     LENIENT.iter().any(|(n, f)| *n == name && *f == file)
@@ -183,4 +181,114 @@ fn spec_conformance_build_document_inputs_agree_with_the_document_meta_schema() 
         n += 1;
     }
     assert!(n >= 16, "{n} cases");
+}
+
+/// `(key, pattern)` pairs.
+type Keyed = Vec<(String, String)>;
+
+/// Every pattern of a configuration value, with the key it sits under (`skip_mail_rules[0].subject`): the Python-syntax patterns of
+/// `pull_sources.json` and `excludes.toml`, and the Rust-syntax ones of a site profile.
+fn patterns_of(which: &str, v: &Value) -> (Keyed, Keyed) {
+    let (mut py, mut rs) = (Vec::new(), Vec::new());
+    let s = |x: &Value| x.as_str().unwrap_or_default().to_string();
+    let arr = |k: &str| v.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
+    match which {
+        "pull_sources" => {
+            for (i, p) in arr("skip_sender_patterns").iter().enumerate() {
+                py.push((format!("skip_sender_patterns[{i}]"), s(p)));
+            }
+            for (key, tk) in [("skip_mail_rules", "subject"), ("skip_ticket_rules", "title")] {
+                for (i, r) in arr(key).iter().enumerate() {
+                    for k in [tk, "sender"] {
+                        if let Some(p) = r.get(k) {
+                            py.push((format!("{key}[{i}].{k}"), s(p)));
+                        }
+                    }
+                }
+            }
+        }
+        "excludes" => {
+            for (i, p) in arr("subjects").iter().enumerate() {
+                py.push((format!("subjects[{i}]"), s(p)));
+            }
+            for t in ["topics", "secrets"] {
+                for (n, p) in v.get(t).and_then(Value::as_object).into_iter().flatten() {
+                    py.push((format!("{t}.{n}"), s(p)));
+                }
+            }
+        }
+        _ => {
+            for key in ["object_shapes", "anchor_patterns"] {
+                for (i, r) in arr(key).iter().enumerate() {
+                    rs.push((format!("{key}[{i}].pattern"), s(&r["pattern"])));
+                }
+            }
+            if let Some(p) = v.get("author_label_pattern") {
+                rs.push(("author_label_pattern".into(), s(p)));
+            }
+        }
+    }
+    (py, rs)
+}
+
+/// D19: every example configuration the spec and the docs ship (`spec/examples/config/{pull_sources,excludes,site}/valid`,
+/// `docs/examples/pull-config/excludes.toml`, the site crate's `example-site.json`) loads, and every pattern in it compiles in the
+/// syntax its key is read in. A shipped example that a user copies must never be refused at load.
+#[test]
+fn class_every_example_config_pattern_compiles() {
+    let mut files: Vec<(&str, String, Value)> = Vec::new();
+    for which in ["pull_sources", "excludes", "site"] {
+        for (f, p) in examples(&format!("config/{which}"), "valid") {
+            let text = std::fs::read_to_string(&p).unwrap();
+            let v: Value = if Path::new(&f).extension().is_some_and(|e| e == "toml") {
+                toml::loads(&text).unwrap()
+            } else {
+                serde_json::from_str(&text).unwrap()
+            };
+            files.push((which, format!("spec/examples/config/{which}/valid/{f}"), v));
+        }
+    }
+    let docs = tks_schema::spec_dir().join("../docs/examples/pull-config/excludes.toml");
+    files.push((
+        "excludes",
+        "docs/examples/pull-config/excludes.toml".into(),
+        toml::loads(&std::fs::read_to_string(docs).unwrap()).unwrap(),
+    ));
+    files.push((
+        "site",
+        "rust/crates/tks-site/example-site.json".into(),
+        serde_json::from_str(tks_site::EXAMPLE_JSON).unwrap(),
+    ));
+    let (mut out, mut n) = (Vec::new(), 0);
+    for (which, name, v) in &files {
+        let loaded = match *which {
+            "pull_sources" => sources::sources(v).map(|_| ()).map_err(|e| e.to_string()),
+            "excludes" => make_doc::parse_excludes(v).map(|_| ()).map_err(|e| e.to_string()),
+            _ => tks_site::Site::from_value(v)
+                .map(|_| ())
+                .map_err(|e| e.to_string()),
+        };
+        if let Err(e) = loaded {
+            out.push(format!("{name}: refused at load: {e}"));
+        }
+        let (py, rs) = patterns_of(which, v);
+        for (k, p) in &py {
+            n += 1;
+            if tks_pull::pyrx::Regex::new(p, 0).is_err() {
+                out.push(format!("{name} {k}: does not compile"));
+            }
+        }
+        for (k, p) in &rs {
+            n += 1;
+            if regex::Regex::new(p).is_err() {
+                out.push(format!("{name} {k}: does not compile"));
+            }
+        }
+    }
+    assert!(out.is_empty(), "{out:#?}");
+    assert!(
+        files.len() >= 15 && n >= 20,
+        "{} files, {n} patterns",
+        files.len()
+    );
 }

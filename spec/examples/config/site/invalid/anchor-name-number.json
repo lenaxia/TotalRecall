@@ -1,0 +1,11 @@
+{
+ "version": 1,
+ "anchor_patterns": [
+  {
+   "kind": "ticket",
+   "entity_type": "Project",
+   "pattern": "(QL-[0-9]+)",
+   "name": 1
+  }
+ ]
+}

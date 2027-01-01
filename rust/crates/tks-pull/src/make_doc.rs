@@ -56,6 +56,47 @@ pub const KINDS: [(&str, &str, &str, &str, &str); 5] = [
     ("ticket", "ticket", "RAW_TRANSCRIPT", "tk", "unknown"),
     ("slack", "slack", "RAW_TRANSCRIPT", "sl", "unknown"),
 ];
+/// The `tks add --kind` values (tks-agent `add::KINDS`; `spec/schemas/adapter/common.schema.json` `$defs/add_kind`).
+pub const ADD_KINDS: [&str; 7] = [
+    "meeting",
+    "transcript",
+    "mail",
+    "ticket",
+    "design",
+    "note",
+    "slack",
+];
+/// D18: the add kind of each source kind ([`KINDS`]): what `tks add` files a document of that kind as (tks-agent
+/// `add::KIND_ALIASES`; `ticket` and `slack` are add kinds themselves).
+pub const ADD_KIND_OF: [(&str, &str); 5] = [
+    ("design_doc", "design"),
+    ("email", "mail"),
+    ("meeting_summary", "meeting"),
+    ("ticket", "ticket"),
+    ("slack", "slack"),
+];
+
+/// D18: the add kind of a source kind.
+#[must_use]
+pub fn add_kind_of(source_kind: &str) -> Option<&'static str> {
+    ADD_KIND_OF.iter().find(|k| k.0 == source_kind).map(|k| k.1)
+}
+
+/// The `Source:` word rule of `header_source` and `meta.source` (D18, D19): 1-40 of `a-z 0-9 - _`.
+#[must_use]
+pub fn short_word(v: &str) -> bool {
+    !v.is_empty()
+        && v.len() <= 40
+        && v.chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_')
+}
+
+/// The `name_prefix` rule (D19): 1-4 of `a-z 0-9`.
+#[must_use]
+pub fn prefix_word(v: &str) -> bool {
+    short_word(v) && v.len() <= 4 && !v.contains(['-', '_'])
+}
+
 pub const DOC_FLAGS: [&str; 4] = ["possible_hr", "sensitive", "draft", "generated"];
 pub const FIDELITIES: [&str; 4] = ["DESIGN_DOC", "RAW_TRANSCRIPT", "STT_SUMMARY", "DERIVED"];
 pub const EXIT_OK: u8 = 0;
@@ -292,20 +333,29 @@ pub struct Excludes {
     pub(crate) secrets: Vec<(String, Regex)>,
 }
 
-fn table_sorted(v: Option<&Value>, flags: u8) -> PResult<Vec<(String, Regex)>> {
+/// D19: a `name = regular expression` table; every value is a string that compiles, else the refusal names `<key>.<name>`.
+fn table_sorted(key: &str, v: Option<&Value>, flags: u8) -> PResult<Vec<(String, Regex)>> {
     let Some(Value::Object(m)) = v else {
         return Ok(Vec::new());
     };
-    let mut items: Vec<(String, String)> = m.iter().map(|(k, v)| (k.clone(), py_str(v))).collect();
-    items.sort_dyn();
+    let mut items: Vec<(&String, &Value)> = m.iter().collect();
+    items.sort_by(|a, b| a.0.cmp(b.0));
     items
         .into_iter()
-        .map(|(n, p)| Regex::new(&p, flags).map(|r| (n, r)))
-        .collect::<Result<_, _>>()
-        .or_else(|e| refused(format!("excludes: not a valid regular expression ({e})")))
+        .map(|(n, p)| {
+            let Some(p) = p.as_str() else {
+                return refused(format!("excludes: {key}.{n} must be a string"));
+            };
+            Regex::new(p, flags)
+                .map(|r| (n.clone(), r))
+                .or_else(|_| refused(format!("excludes: {key}.{n} is not a valid regular expression")))
+        })
+        .collect()
 }
 
-/// `make_doc.parse_excludes`.
+/// `make_doc.parse_excludes`. D19: every entry is a string (a number or `true` is refused, not read as its text) and every pattern
+/// (`subjects`, `[topics]`, `[secrets]`) compiles; a refusal names the key and the entry (`subjects[2]`, `secrets.api_key`), never
+/// the pattern.
 pub fn parse_excludes(d: &Value) -> PResult<Excludes> {
     let Value::Object(m) = d else {
         return refused("excludes: not a table");
@@ -332,24 +382,34 @@ pub fn parse_excludes(d: &Value) -> PResult<Excludes> {
             ));
         }
     }
-    let list = |k: &str| -> Vec<String> {
+    let list = |k: &str| -> PResult<Vec<String>> {
         m.get(k)
             .and_then(Value::as_array)
-            .map(|a| a.iter().map(py_str).collect())
-            .unwrap_or_default()
+            .into_iter()
+            .flatten()
+            .enumerate()
+            .map(|(i, x)| match x {
+                Value::String(s) => Ok(s.clone()),
+                _ => refused(format!("excludes: {k}[{i}] must be a string")),
+            })
+            .collect()
     };
     let mut subjects = Vec::new();
-    for (i, p) in list("subjects").into_iter().enumerate() {
+    for (i, p) in list("subjects")?.into_iter().enumerate() {
         match Regex::new(&p, I) {
             Ok(r) => subjects.push((i, r)),
-            Err(e) => return refused(format!("excludes: not a valid regular expression ({e})")),
+            Err(_) => {
+                return refused(format!(
+                    "excludes: subjects[{i}] is not a valid regular expression"
+                ));
+            }
         }
     }
-    let topics = table_sorted(m.get("topics"), I)?;
-    let secrets = table_sorted(m.get("secrets"), 0)?;
+    let topics = table_sorted("topics", m.get("topics"), I)?;
+    let secrets = table_sorted("secrets", m.get("secrets"), 0)?;
     Ok(Excludes {
-        ids: list("ids"),
-        phrases: list("phrases"),
+        ids: list("ids")?,
+        phrases: list("phrases")?,
         subjects,
         topics,
         secrets,
@@ -453,17 +513,16 @@ pub fn build_document(meta: &Value, rules: Option<&Excludes>, known: Option<&Val
             Some(_) => refused(format!("{k} must be a short word (a-z, 0-9, -, _)")),
         }
     };
-    let short = |v: &str| {
-        !v.is_empty()
-            && v.len() <= 40
-            && v.chars()
-                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_')
+    let ksource = word("header_source", &short_word)?.unwrap_or_else(|| ksource.to_string());
+    let kprefix = word("name_prefix", &prefix_word)?.unwrap_or_else(|| kprefix.to_string());
+    // D18: `meta.source` (the `Source:` line, before `header_source`) follows the same word rule, and the document's kind is the
+    // front-matter `kind` (the source's `add_kind`, else the add kind of `meta.kind`), never a guess from that word
+    let msource = word("source", &short_word)?;
+    let add_kind = match meta.get("add_kind") {
+        None | Some(Value::Null) => add_kind_of(kind).unwrap_or("design").to_string(),
+        Some(Value::String(k)) if ADD_KINDS.contains(&k.as_str()) => k.clone(),
+        Some(_) => return refused(format!("add_kind must be one of {}", ADD_KINDS.join(", "))),
     };
-    let ksource = word("header_source", &short)?.unwrap_or_else(|| ksource.to_string());
-    let kprefix = word("name_prefix", &|v| {
-        short(v) && v.len() <= 4 && !v.contains(['-', '_'])
-    })?
-    .unwrap_or_else(|| kprefix.to_string());
     let kfrom = match meta.get("default_from") {
         None | Some(Value::Null) => kfrom.to_string(),
         Some(Value::String(v)) if !v.contains('\n') && !pystr::strip(v).is_empty() => {
@@ -620,10 +679,7 @@ pub fn build_document(meta: &Value, rules: Option<&Excludes>, known: Option<&Val
             extra.push((line, py_str(v)));
         }
     }
-    let source = meta
-        .get("source")
-        .filter(|v| truthy(v))
-        .map_or_else(|| ksource.clone(), py_str);
+    let source = msource.unwrap_or_else(|| ksource.clone());
     let id = meta
         .get("id")
         .filter(|v| truthy(v))
@@ -685,6 +741,7 @@ pub fn build_document(meta: &Value, rules: Option<&Excludes>, known: Option<&Val
     front.insert("external_key".into(), json!(ek));
     front.insert("date".into(), json!(date));
     front.insert("fidelity".into(), json!(fid));
+    front.insert("kind".into(), json!(add_kind));
     front.insert("flags".into(), json!(flags));
     front.insert("title".into(), json!(one_line(&subject)));
     let digest = hex::encode(&Sha256::digest(key.as_bytes())[..4]);
@@ -720,6 +777,11 @@ pub fn front_matter(front: &Value) -> String {
         format!("date: {}", g("date")),
         format!("fidelity: {}", g("fidelity")),
     ];
+    // D18: the add kind, read by `tks add` before any header word
+    let k = g("kind");
+    if !k.is_empty() {
+        lines.push(format!("kind: {k}"));
+    }
     if let Some(f) = front
         .get("flags")
         .and_then(Value::as_array)

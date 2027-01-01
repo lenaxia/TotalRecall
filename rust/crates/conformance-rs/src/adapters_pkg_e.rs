@@ -26,6 +26,7 @@ pub const ADAPTERS: &[(&str, Adapter)] = &[
     ("pull.match_excludes", match_excludes),
     ("pull.known_decision", known_decision),
     ("pull.build_document", build_document),
+    ("pull.sources", pull_sources),
     ("html_to_text.convert", html_convert),
     ("pull_state.advance", state_advance),
     ("cli.session", cli_session),
@@ -146,6 +147,19 @@ fn build_document(i: &Value) -> Result<Value, Fault> {
     };
     req(i, "meta")?;
     guard(run())
+}
+
+/// D19: `pull_sources.json` as the daily run loads it (`sources::sources`): each source's resolved settings, or `{"refused": true}`.
+fn pull_sources(i: &Value) -> Result<Value, Fault> {
+    let cfg = req(i, "config")?;
+    Ok(match tks_pull::sources::sources(cfg) {
+        Ok(all) => {
+            json!({"sources": all.iter().map(|s| json!({"name": s.name, "kind": s.kind, "add_kind": s.add_kind,
+            "day_window": s.day_window, "label": s.label, "pulled": s.pulled, "prefix": s.prefix(),
+            "drop_folder": s.is_drop_folder()})).collect::<Vec<_>>()})
+        }
+        Err(_) => json!({"refused": true}),
+    })
 }
 
 fn html_convert(i: &Value) -> Result<Value, Fault> {
