@@ -19,6 +19,7 @@
 //!   ([`particle_folds`]).
 
 use crate::tokens::{is_stopword, stem};
+use tks_core::SortDyn;
 use tks_textnorm::loose_key;
 
 /// TF-2: the verb particles (adverbs of direction) that make a phrasal verb with the word before them. A closed class of the language,
@@ -231,7 +232,7 @@ pub fn camel_stems(text: &str) -> Vec<String> {
         .filter_map(|w| key(w.0))
         .filter(|k| !plain.contains(k))
         .collect();
-    out.sort();
+    out.sort_dyn();
     out.dedup();
     out
 }

@@ -11,6 +11,7 @@
 //! (`tks_textnorm::lone`, U+F0000 + offset) is written as its `\udXXX` escape in both modes. Floats are `repr(float)`, `NaN` and
 //! `Infinity` as Python writes them.
 
+use crate::SortDyn;
 use crate::pyval::py_float_repr;
 use serde_json::{Number, Value};
 use std::fmt::Write as _;
@@ -135,7 +136,7 @@ impl Dumps {
                 let hinted = entries.len();
                 entries.extend(m.iter().filter(|(k, _)| !hints.first.contains(&k.as_str())));
                 if self.sort_keys {
-                    entries[hinted..].sort_by(|a, b| a.0.cmp(b.0));
+                    entries[hinted..].sort_by_dyn(|a, b| a.0.cmp(b.0));
                 }
                 for (i, (k, x)) in entries.into_iter().enumerate() {
                     self.sep(i, level + 1, out);

@@ -56,6 +56,7 @@ fn ch(s: &str) -> Vec<char> {
     s.chars().collect()
 }
 
+use tks_core::SortDyn;
 use tks_textnorm::py_strip as strip;
 
 /// `re.escape(f).replace(r"\ ", r"[\s-]+")` for one form.
@@ -140,7 +141,7 @@ impl ProjectForms {
         }
         let order = |m: &BTreeMap<String, BTreeSet<String>>| {
             let mut v: Vec<String> = m.keys().cloned().collect();
-            v.sort_by(|a, b| b.chars().count().cmp(&a.chars().count()).then_with(|| a.cmp(b)));
+            v.sort_by_dyn(|a, b| b.chars().count().cmp(&a.chars().count()).then_with(|| a.cmp(b)));
             v
         };
         let (rx_s, rx_i) = (alt(&order(&sens), false), alt(&order(&insens), true));

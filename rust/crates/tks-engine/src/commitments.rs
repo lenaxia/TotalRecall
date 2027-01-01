@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use tks_candidates::{LIKELY, is_generic};
 use tks_core::CollectBTree;
+use tks_core::SortDyn;
 use tks_core::pyval::{py_repr, py_str, truthy};
 use tks_core::{Error, ErrorCode};
 use tks_matcher::{Cluster, Docs, Index, Item, Proposal, best_suggestion, cluster_surfaces};
@@ -1050,7 +1051,7 @@ pub fn staged_with_suggestions(
             quote: it.quote.clone(),
         })
         .collect();
-    rows.sort_by(|a, b| b.docs.cmp(&a.docs).then_with(|| a.surface.cmp(&b.surface)));
+    rows.sort_by_dyn(|a, b| b.docs.cmp(&a.docs).then_with(|| a.surface.cmp(&b.surface)));
     rows.truncate(limit);
     let cl_items: BTreeMap<String, Item> = items
         .into_iter()

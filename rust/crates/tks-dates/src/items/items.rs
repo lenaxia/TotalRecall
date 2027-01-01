@@ -12,6 +12,7 @@ use crate::items::py::{chars, constant, join_ws, re_escape, rstrip, rx, slice, s
 use crate::pyre::{Regex, is_word};
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
+use tks_core::SortDyn;
 use tks_textnorm::{casefold, is_alnum, is_py_space};
 
 /// `MAX_ITEM_WORDS`: an S1 item is at most this many words.
@@ -93,7 +94,7 @@ fn forms_of<S: AsRef<str>>(forms: &[S]) -> Vec<String> {
         .filter(|f| f.chars().count() >= 2)
         .collect();
     let mut v: Vec<String> = set.into_iter().collect();
-    v.sort_by(|a, b| b.chars().count().cmp(&a.chars().count()).then_with(|| a.cmp(b)));
+    v.sort_by_dyn(|a, b| b.chars().count().cmp(&a.chars().count()).then_with(|| a.cmp(b)));
     v
 }
 

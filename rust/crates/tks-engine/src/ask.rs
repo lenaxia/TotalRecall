@@ -16,6 +16,7 @@ use crate::retrieve::{
 };
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
+use tks_core::SortDyn;
 use tks_core::{Error, ErrorCode};
 use tks_ontology::fold::{
     CONTESTED, DECOMPOSED, Fact as FoldFact, NO_EVIDENCE, ONLY_EVIDENCE, RESOLVED, Resolution,
@@ -380,7 +381,7 @@ pub fn answer_via_object(sc: Scope<'_>, entity_id: &str, pred: &str, as_of: Opti
             .filter(|(sk, r)| r.status == RESOLVED && !first_quals(sk).is_empty())
             .map(|(a, b)| (a, b))
             .collect();
-        qual.sort_by(|a, b| {
+        qual.sort_by_dyn(|a, b| {
             let (wa, wb) = (a.1.winner.as_ref(), b.1.winner.as_ref());
             wa.map(|w| &w.valid_from).cmp(&wb.map(|w| &w.valid_from))
         });
@@ -615,7 +616,7 @@ pub fn answer_with_unconfirmed(rt: &Retriever<'_>, a: &AskArgs) -> Result<Value>
                 .into_iter()
                 .map(|r| (value_order_key(&value_entry(rt, &r, "unconfirmed")), r))
                 .collect();
-            keyed.sort_by(|x, y| y.0.cmp(&x.0));
+            keyed.sort_by_dyn(|x, y| y.0.cmp(&x.0));
             rows = keyed.into_iter().map(|(_, r)| r).collect();
         }
         got["unconfirmed"] = Value::Array(rows.iter().cloned().map(Value::Object).collect());

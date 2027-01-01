@@ -11,6 +11,7 @@
 use crate::error::OpError;
 use crate::ops::OpDef;
 use serde_json::{Map, Value, json};
+use tks_core::SortDyn;
 
 /// The largest `limit` an operation takes (the bound its engine already used); `None` = the operation has no `limit`.
 #[must_use]
@@ -63,7 +64,7 @@ pub fn actor_ref(v: &Value) -> Result<Value, OpError> {
         .keys()
         .filter(|k| !matches!(k.as_str(), "id" | "kind" | "on_behalf_of"))
         .collect();
-    extra.sort();
+    extra.sort_dyn();
     if let Some(k) = extra.first() {
         return Err(OpError::bad(
             format!("actor takes id, kind and on_behalf_of, not {k}"),

@@ -5,6 +5,7 @@ use crate::read::Retriever;
 use crate::revisions::{anchor_of, doc_row, revision_text};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
+use tks_core::SortDyn;
 use tks_core::{Error, ErrorCode};
 use tks_store::{Result, Row, Store};
 
@@ -239,7 +240,7 @@ pub fn doc_rows(rt: &Retriever<'_>, doc: &Value, revision: &Value, as_of: Option
             ids.push(k.clone());
         }
     }
-    ids.sort();
+    ids.sort_dyn();
     if ids.len() > 1
         && let Value::String(d) = doc
     {

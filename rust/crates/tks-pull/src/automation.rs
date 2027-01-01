@@ -17,6 +17,7 @@ use serde_json::Value;
 use std::sync::LazyLock;
 
 use crate::pyjson::{py_str, truthy};
+use tks_core::SortDyn;
 
 /// The version of the automation rule a drop was decided under (`rule` of a run-state item). A `dropped` decision with an
 /// automation reason and another (or no) rule version is not \"decided before\": the next listing offers the item again.
@@ -299,7 +300,7 @@ pub fn escalation_clause(text: &str, anchor: &str) -> Option<Clause> {
         .filter_map(|r| r.as_ref())
         .flat_map(|r| r.captures_iter(text))
         .collect();
-    hits.sort_by_key(|c| c.get(0).map_or(usize::MAX, |m| m.start()));
+    hits.sort_by_key_dyn(|c| c.get(0).map_or(usize::MAX, |m| m.start()));
     hits.iter()
         .find_map(|c| clause_at(text, anchor, c, rel_rx, abs_rx))
 }

@@ -339,7 +339,7 @@ fn table_sorted(key: &str, v: Option<&Value>, flags: u8) -> PResult<Vec<(String,
         return Ok(Vec::new());
     };
     let mut items: Vec<(&String, &Value)> = m.iter().collect();
-    items.sort_by(|a, b| a.0.cmp(b.0));
+    items.sort_by_dyn(|a, b| a.0.cmp(b.0));
     items
         .into_iter()
         .map(|(n, p)| {

@@ -100,6 +100,7 @@ pub(crate) fn bad(msg: impl Into<String>) -> Error {
     Error::new(ErrorCode::InvalidRequest, msg)
 }
 
+use tks_core::SortDyn;
 use tks_textnorm::py_strip;
 
 /// Python truthiness of a column value, as text: a non-empty string.
@@ -371,7 +372,7 @@ fn save_heads(memo: Option<&Path>) {
         }
         m.added = 0;
         let mut keys: Vec<&String> = m.map.keys().collect();
-        keys.sort();
+        keys.sort_dyn();
         let mut w = tks_search::bin::Writer::new();
         w.usize(keys.len());
         for k in keys {
@@ -847,7 +848,7 @@ impl<'a> DocCatalog<'a> {
             };
             // HR-0: the possible_hr screen is removed; a flag an older manifest still carries is read and dropped, so no answer shows it
             flags.retain(|f| f != RETIRED_HR_FLAG);
-            flags.sort();
+            flags.sort_dyn();
             let sget = |k: &str| {
                 meta.and_then(|m| m.get(k))
                     .and_then(Value::as_str)
@@ -964,7 +965,7 @@ impl<'a> DocCatalog<'a> {
             }
             out.push(it);
         }
-        out.sort_by_cached_key(|x| {
+        out.sort_by_cached_key_dyn(|x| {
             let date = x["date"].as_str().map(str::to_string);
             let mirrored: String = date
                 .as_deref()
@@ -1753,7 +1754,7 @@ impl RetrieverData {
         self.sugg_added.set(0);
         let c = self.sugg_cache.borrow();
         let mut keys: Vec<&String> = c.keys().collect();
-        keys.sort();
+        keys.sort_dyn();
         let mut w = tks_search::bin::Writer::new();
         w.usize(keys.len());
         for k in keys {
@@ -4057,7 +4058,7 @@ pub fn save_forms(memo: Option<&Path>) {
         }
         m.added = 0;
         let mut keys: Vec<&String> = m.map.keys().collect();
-        keys.sort();
+        keys.sort_dyn();
         let mut w = tks_search::bin::Writer::new();
         w.usize(keys.len());
         for k in keys {
@@ -4466,7 +4467,7 @@ fn encode_index(idx: &SearchIndex) -> Vec<u8> {
     let ax = idx.aux();
     let mut w = tks_search::bin::Writer::new();
     let mut keys: Vec<&String> = ax.units.keys().collect();
-    keys.sort();
+    keys.sort_dyn();
     w.usize(keys.len());
     for k in keys {
         let u = &ax.units[k];
@@ -4743,7 +4744,7 @@ fn snapshot(rt: &Retriever<'_>, held: &HashSet<String>, prev: Option<&Snap>) -> 
             .iter()
             .map(|(e, f)| {
                 let mut v = f.clone();
-                v.sort();
+                v.sort_dyn();
                 (e.clone(), v)
             })
             .collect_btree(),
@@ -5108,7 +5109,7 @@ pub fn search_in(rt: &Retriever<'_>, idx: &SearchIndex, query_text: &str, kw: &V
     let complete: Vec<bool> = results.iter().map(|f| f.hits.len() == n_units).collect();
     let tiered = match_mode == "auto";
     let mut order: Vec<usize> = (0..results.len()).collect();
-    order.sort_by_cached_key(|&i| {
+    order.sort_by_cached_key_dyn(|&i| {
         let row = idx.row(results[i].row);
         order_key(
             complete[i],
@@ -5297,7 +5298,7 @@ struct Cand {
 /// The `relevance` / `due` / `observed` order of the matching rows ([`commitments_query_in`]).
 fn sort_cands(cands: &mut [Cand], order: &str, tier: &HashMap<String, u8>, scores: &HashMap<String, i128>) {
     match order {
-        "relevance" => cands.sort_by_cached_key(|c| {
+        "relevance" => cands.sort_by_cached_key_dyn(|c| {
             (
                 tier.get(&c.rec).copied().unwrap_or(0),
                 std::cmp::Reverse(scores.get(&c.rec).copied().unwrap_or(0)),
@@ -5305,9 +5306,11 @@ fn sort_cands(cands: &mut [Cand], order: &str, tier: &HashMap<String, u8>, score
             )
         }),
         "due" => {
-            cands.sort_by_cached_key(|c| (c.due.is_none(), c.due.clone().unwrap_or_default(), c.rec.clone()));
+            cands.sort_by_cached_key_dyn(|c| {
+                (c.due.is_none(), c.due.clone().unwrap_or_default(), c.rec.clone())
+            });
         }
-        _ => cands.sort_by_cached_key(|c| {
+        _ => cands.sort_by_cached_key_dyn(|c| {
             let neg: Vec<u32> = c.observed.chars().map(|ch| 0x0010_FFFF - ch as u32).collect();
             (neg, c.rec.clone())
         }),
@@ -5398,7 +5401,7 @@ fn group_cands(
         }
     }
     let mut list: Vec<(String, G)> = acc.into_iter().collect();
-    list.sort_by(|(ka, a), (kb, b)| b.count.cmp(&a.count).then_with(|| ka.cmp(kb)));
+    list.sort_by_dyn(|(ka, a), (kb, b)| b.count.cmp(&a.count).then_with(|| ka.cmp(kb)));
     list.into_iter()
             .take(MAX_LIMIT)
             .map(|(k, g)| {

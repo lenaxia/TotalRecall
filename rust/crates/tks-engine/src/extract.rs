@@ -7,6 +7,7 @@ use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use tks_core::CollectBTree;
+use tks_core::SortDyn;
 use tks_core::pyval::truthy;
 use tks_core::{Error, ErrorCode};
 use tks_matcher::{Index, best_suggestion};
@@ -504,7 +505,7 @@ pub(crate) fn batch_files(dir: &Path) -> Vec<std::path::PathBuf> {
                 .collect()
         })
         .unwrap_or_default();
-    v.sort();
+    v.sort_dyn();
     v
 }
 

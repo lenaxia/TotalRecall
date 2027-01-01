@@ -20,6 +20,7 @@
 use crate::read::{Retriever, bad, json_list, json_obj, opt, quotes_of, text, val};
 use crate::retrieve::slot_groups;
 use serde_json::{Map, Value, json};
+use tks_core::SortDyn;
 use tks_core::{Error, ErrorCode};
 use tks_ontology::{Cardinality, ONTOLOGY_VERSION, is_recency_first, predicate};
 use tks_search::doccat;
@@ -367,7 +368,7 @@ fn decisions_of(rt: &Retriever<'_>, claim_key: &str, fact_id: Option<&str>) -> R
             ));
         }
     }
-    out.sort_by(|a, b| a.0.cmp(&b.0));
+    out.sort_by_dyn(|a, b| a.0.cmp(&b.0));
     Ok(out.into_iter().take(20).map(|(_, v)| v).collect())
 }
 

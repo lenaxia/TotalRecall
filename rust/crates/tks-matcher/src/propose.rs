@@ -7,6 +7,7 @@ use tks_candidates::{
     FLOOR, Form, POSSIBLE, Weights, band, is_generic_token, is_stop, make_form, q, score_forms, token_weights,
 };
 use tks_core::CollectBTree;
+use tks_core::SortDyn;
 
 /// A scored candidate entity.
 #[derive(Debug, Clone, PartialEq)]
@@ -94,7 +95,7 @@ fn ranked(surface: &str, idx: &Index, type_guess: Option<&str>) -> Vec<Proposal>
                 .push(format!("ambiguous: {n_first} people share this first name"));
         }
     }
-    out.sort_by(|a, b| {
+    out.sort_by_dyn(|a, b| {
         b.score
             .total_cmp(&a.score)
             .then_with(|| a.entity_id.cmp(&b.entity_id))
@@ -231,7 +232,7 @@ pub fn cluster_surfaces(
         }
     }
     let mut order: Vec<&str> = items.keys().map(String::as_str).collect();
-    order.sort_by(|a, b| {
+    order.sort_by_dyn(|a, b| {
         items[*b]
             .n_docs()
             .cmp(&items[*a].n_docs())
@@ -333,6 +334,6 @@ pub fn cluster_surfaces(
             },
         )
         .collect();
-    out.sort_by(|a, b| b.doc_count.cmp(&a.doc_count).then_with(|| a.head.cmp(&b.head)));
+    out.sort_by_dyn(|a, b| b.doc_count.cmp(&a.doc_count).then_with(|| a.head.cmp(&b.head)));
     out
 }

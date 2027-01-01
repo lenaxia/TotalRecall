@@ -17,6 +17,7 @@ use crate::pyre::{Caps, Regex};
 use serde_json::{Value, json};
 use std::sync::OnceLock;
 use tks_core::Fault;
+use tks_core::SortDyn;
 use tks_textnorm::{is_alnum, is_py_space, normalize_newlines};
 
 /// `SYSTEM_AUTHOR_CONFIDENCE`.
@@ -602,7 +603,7 @@ fn top_headers(t: &[char], lines: &Lines, body_from: usize) -> Result<Vec<Head>,
     if chat.len() >= 3 {
         found.append(&mut chat);
     }
-    found.sort_by_key(|h| h.line); // stable, like the reference
+    found.sort_by_key_dyn(|h| h.line); // stable, like the reference
     let mut out: Vec<Head> = Vec::new();
     for h in found {
         if !out.iter().any(|o| o.line == h.line) {

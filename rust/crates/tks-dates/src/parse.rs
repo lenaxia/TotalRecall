@@ -8,6 +8,7 @@ use chrono::{Datelike, NaiveDate};
 use serde_json::Value;
 use std::sync::OnceLock;
 use tks_core::Fault;
+use tks_core::SortDyn;
 use tks_textnorm::collapse_ws;
 
 /// `_MONTH_NAMES`.
@@ -74,7 +75,7 @@ pub fn month_of(name: &str) -> i64 {
 /// `"|".join(sorted(keys, key=len, reverse=True))`: stable, so equal lengths keep insertion order.
 fn alternation(keys: &[String]) -> String {
     let mut v: Vec<&String> = keys.iter().collect();
-    v.sort_by_key(|k| std::cmp::Reverse(k.chars().count()));
+    v.sort_by_key_dyn(|k| std::cmp::Reverse(k.chars().count()));
     v.iter().map(|s| s.as_str()).collect::<Vec<_>>().join("|")
 }
 
@@ -432,7 +433,7 @@ pub fn full_dates_chars(t: &[char], order: Option<&str>) -> Result<Vec<FullDate>
         push(&m, d);
     }
     out.retain(|o| (1970..=2100).contains(&o.date.year()));
-    out.sort();
+    out.sort_dyn();
     Ok(out)
 }
 

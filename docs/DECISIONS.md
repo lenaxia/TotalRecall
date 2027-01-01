@@ -416,3 +416,12 @@ A few rules shape the public interfaces and are worth knowing before changing th
   documents, 1 or 2 documents waiting, with or without another failure beside them; near misses: one left-out document the "Needs
   you" line does not count, no "Needs you" line, a real reconcile failure, exit 0); e2e `e2e_finish_postpass_with_unanswerable_steps`
   now expects no D55 line and the note on the "Needs you" line naming X.
+- **The remaining standard stable sorts go through one shared sort body too (SZ-1).** `slice::sort`, `sort_by`, `sort_by_key` and
+  `sort_by_cached_key` compile a whole merge sort per element type and closure; the read crates (engine, dates, asks, search,
+  ontology, matcher, owner-rule, candidates, store, core) and a few later call sites (agent, l1, schema, workspace, pull) still
+  called them directly, 842 KB of the shipped binary was sort code. Their product call sites (97, test code unchanged) now use
+  `tks_core::SortDyn` (`sort_dyn` / `sort_by_dyn` / `sort_by_key_dyn` / `sort_by_cached_key_dyn`), which runs the standard stable
+  sort once on a permutation of indices with the same comparator: the same order, equal elements kept in place
+  (`every_sort_equals_the_std_stable_sort`). Unstable sorts are unchanged. `cargo build --profile dist --bin tks`: 19,897,256 ->
+  19,414,120 B (-483,136 B). Cold CLI reads on a 3,000-document synthetic workspace, 7 interleaved rounds, medians: every command
+  within 1.5% and byte-identical output (total of medians 1.038 -> 1.032 s).

@@ -24,6 +24,7 @@ use chrono::{Datelike, Duration, NaiveDate};
 use serde_json::Value;
 use std::path::Path;
 use std::sync::{Arc, OnceLock, RwLock};
+use tks_core::SortDyn;
 
 /// The default calendar (`data/holidays.json`).
 pub const DEFAULT_CALENDAR_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/holidays.json"));
@@ -349,7 +350,7 @@ impl Calendar {
     #[must_use]
     pub fn new(holidays: Vec<Holiday>) -> Self {
         let mut names: Vec<String> = holidays.iter().flat_map(|h| h.names.iter().cloned()).collect();
-        names.sort_by_key(|n| std::cmp::Reverse(n.chars().count()));
+        names.sort_by_key_dyn(|n| std::cmp::Reverse(n.chars().count()));
         let alternatives = if names.is_empty() {
             r"(?!x)x".to_string()
         } else {
@@ -399,7 +400,7 @@ impl Calendar {
                 found.push((m.start(), m.end(), shape));
             }
         }
-        found.sort_by_key(|&(s, e, _)| (s, std::cmp::Reverse(e - s)));
+        found.sort_by_key_dyn(|&(s, e, _)| (s, std::cmp::Reverse(e - s)));
         let mut out: Vec<(usize, usize, &'static str)> = Vec::new();
         for f in found {
             if out.last().is_none_or(|&(_, le, _)| f.0 >= le) {
@@ -493,7 +494,7 @@ impl Calendar {
                 }
             }
         }
-        cands.sort_by_key(|c| c.0);
+        cands.sort_by_key_dyn(|c| c.0);
         let (s, e, h) = *cands.first()?;
         let next_far = cands.get(1).is_none_or(|n| (n.0 - s).num_days() >= 14);
         let near = (s - anchor).num_days() <= 60;

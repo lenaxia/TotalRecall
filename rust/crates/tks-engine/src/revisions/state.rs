@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use tks_chunker::{ChunkConfig, Plan, chunk_document};
 use tks_core::CollectBTree;
+use tks_core::SortDyn;
 use tks_store::sha256_hex;
 use tks_workspace::Workspace;
 
@@ -296,7 +297,7 @@ fn stems_of(dir: &Path) -> Vec<String> {
                 .collect()
         })
         .unwrap_or_default();
-    out.sort();
+    out.sort_dyn();
     out
 }
 

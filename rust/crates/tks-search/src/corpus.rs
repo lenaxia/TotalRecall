@@ -38,6 +38,7 @@ impl Hasher for Fnv {
 
 type HashMap<K, V> = std::collections::HashMap<K, V, BuildHasherDefault<Fnv>>;
 type HashSet<K> = std::collections::HashSet<K, BuildHasherDefault<Fnv>>;
+use tks_core::SortDyn;
 use tks_core::numeric::quantise;
 use tks_core::{Fault, FaultKind};
 
@@ -120,7 +121,7 @@ impl Extra {
     /// The canonical encoding (terms and entity-only stems sorted): equal rows encode to equal bytes.
     fn encode(&self, w: &mut crate::bin::Writer) {
         let mut tf: Vec<(&String, &u32)> = self.tf.iter().collect();
-        tf.sort();
+        tf.sort_dyn();
         w.usize(tf.len());
         for (k, v) in tf {
             w.text(k);
@@ -142,7 +143,7 @@ impl Extra {
             w.texts(f);
         }
         let mut via: Vec<&String> = self.via_entity.iter().collect();
-        via.sort();
+        via.sort_dyn();
         w.texts(&via);
     }
 
@@ -562,7 +563,7 @@ impl Corpus {
                 .map(|(t, p)| (t.as_str(), std::borrow::Cow::Borrowed(p.as_slice())))
                 .collect(),
         };
-        terms.sort_by(|a, b| a.0.cmp(b.0));
+        terms.sort_by_dyn(|a, b| a.0.cmp(b.0));
         w.usize(terms.len());
         for (t, p) in &terms {
             w.text(t);
@@ -941,7 +942,7 @@ impl Corpus {
     /// Every row that satisfies at least one unit (`match_all`: every unit) and no exclusion, unsorted but in row order.
     pub fn run(&self, parsed: &Parsed, match_all: bool) -> Result<Vec<Found>, Fault> {
         let mut order: Vec<usize> = (0..parsed.units.len()).collect();
-        order.sort_by(|a, b| {
+        order.sort_by_dyn(|a, b| {
             parsed.units[*a].alts[0]
                 .stems
                 .cmp(&parsed.units[*b].alts[0].stems)
@@ -1054,7 +1055,7 @@ pub fn rank_rows(
             .ok_or_else(|| Fault::missing_key(format!("'{}'", c.row(f.row).kind)))?;
         items.push((rank, f, f.hits.len() == n_units));
     }
-    items.sort_by(|a, b| {
+    items.sort_by_dyn(|a, b| {
         order_key(a.2, a.1.score_q4, a.0, &c.row(a.1.row).id, tiered).cmp(&order_key(
             b.2,
             b.1.score_q4,

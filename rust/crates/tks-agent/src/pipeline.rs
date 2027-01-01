@@ -392,7 +392,7 @@ impl Walk<'_> {
             }
         };
         let mut entries: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
-        entries.sort();
+        entries.sort_dyn();
         for p in entries {
             let name = p
                 .file_name()

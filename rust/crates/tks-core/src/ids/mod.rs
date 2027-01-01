@@ -14,6 +14,7 @@
 //! lone surrogate hashes identically. Everything else uses [`Part::Str`].
 
 use crate::Fault;
+use crate::SortDyn;
 use sha2::{Digest, Sha256};
 use std::fmt::Write;
 
@@ -134,7 +135,7 @@ where
         .into_iter()
         .map(|(k, val)| format!("{k}={val}"))
         .collect();
-    v.sort();
+    v.sort_dyn();
     v
 }
 

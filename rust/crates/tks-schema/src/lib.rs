@@ -12,6 +12,7 @@ pub use minischema::{Issues, validate};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
+use tks_core::SortDyn;
 
 /// The `spec/schemas/` directory of this checkout.
 #[must_use]
@@ -139,7 +140,7 @@ pub fn examples(name: &str, which: &str) -> Vec<(String, PathBuf)> {
                 .collect()
         })
         .unwrap_or_default();
-    out.sort();
+    out.sort_dyn();
     out
 }
 

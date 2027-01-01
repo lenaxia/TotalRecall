@@ -12,6 +12,7 @@
 
 use regex::{Captures, Regex};
 use std::sync::OnceLock;
+use tks_core::SortDyn;
 
 /// The replacement text.
 pub const REDACTED: &str = "[REDACTED]";
@@ -203,7 +204,7 @@ impl SecretRules {
             return r;
         };
         let mut items: Vec<(&String, &serde_json::Value)> = sec.iter().collect();
-        items.sort_by(|a, b| a.0.cmp(b.0));
+        items.sort_by_dyn(|a, b| a.0.cmp(b.0));
         for (name, v) in items {
             let Some(p) = v.as_str() else { continue };
             if BUILTIN_SECRETS.iter().any(|(_, orig, _)| *orig == p) {

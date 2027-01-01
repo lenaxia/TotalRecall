@@ -13,6 +13,7 @@ use crate::read::{
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeSet, HashMap};
 use tks_candidates::normalize;
+use tks_core::SortDyn;
 use tks_core::{Error, ErrorCode};
 use tks_ontology::fold::RESOLVED;
 use tks_ontology::{Cardinality, DERIVED, fidelity_rank, is_recency_first, predicate};
@@ -197,8 +198,8 @@ fn order_rows(rows: Vec<RowMap>) -> Vec<RowMap> {
     let (mut conf, mut unconf): (Vec<RowMap>, Vec<RowMap>) = rows
         .into_iter()
         .partition(|r| r.get("confirmed") == Some(&json!(true)));
-    conf.sort_by_cached_key(|r| std::cmp::Reverse(sort_key(r)));
-    unconf.sort_by_cached_key(|r| std::cmp::Reverse(sort_key(r)));
+    conf.sort_by_cached_key_dyn(|r| std::cmp::Reverse(sort_key(r)));
+    unconf.sort_by_cached_key_dyn(|r| std::cmp::Reverse(sort_key(r)));
     conf.extend(unconf);
     conf
 }
@@ -501,7 +502,7 @@ pub fn commitments_for(
         }
         out.push(row);
     }
-    out.sort_by_cached_key(|x| {
+    out.sort_by_cached_key_dyn(|x| {
         let c = x.get("confirmed") == Some(&json!(true));
         let obs = x
             .get("observed_at")
@@ -609,7 +610,7 @@ pub fn search(rt: &Retriever<'_>, query: &str, a: &QueryArgs) -> Result<Value> {
     decorate(rt, &mut commits, &a.include)?;
     let groups = slot_groups(rt, &facts, a.include_unconfirmed, None, docs.as_ref(), 20)?;
     let mut sorted: Vec<&Target> = targets.iter().collect();
-    sorted.sort_by(|x, y| x.entity_id.cmp(&y.entity_id));
+    sorted.sort_by_dyn(|x, y| x.entity_id.cmp(&y.entity_id));
     let entities: Vec<Value> = sorted
         .iter()
         .map(|t| {
@@ -852,7 +853,7 @@ pub fn value_order_key(e: &RowMap) -> OrderKey {
 #[must_use]
 pub fn order_values(entries: Vec<RowMap>) -> Vec<RowMap> {
     let mut keyed: Vec<(OrderKey, RowMap)> = entries.into_iter().map(|e| (value_order_key(&e), e)).collect();
-    keyed.sort_by(|a, b| b.0.cmp(&a.0));
+    keyed.sort_by_dyn(|a, b| b.0.cmp(&a.0));
     keyed.into_iter().map(|(_, e)| e).collect()
 }
 
@@ -911,7 +912,7 @@ pub fn qualified_slot_views(
             out.push((k, sk, q, v));
         }
     }
-    out.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
+    out.sort_by_dyn(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
     Ok(out.into_iter().map(|(_, sk, q, v)| (sk, q, v)).collect())
 }
 
@@ -1272,7 +1273,7 @@ pub fn resolve_subject(rt: &Retriever<'_>, text: &str) -> Result<Subject> {
                 c["entity_id"].as_str().unwrap_or_default().to_string(),
             )
         };
-        cands.sort_by_key(key);
+        cands.sort_by_key_dyn(key);
         if cands.len() == 1 {
             let c = &cands[0];
             return Ok(Some(Subject {
@@ -1346,7 +1347,7 @@ pub fn resolve_subject(rt: &Retriever<'_>, text: &str) -> Result<Subject> {
         cands.push((v.score, candidate(rt, &v.entity_id, &v.how, v.score)?));
     }
     // sorted by (-score, entity_id) on the rounded score the candidate carries
-    cands.sort_by(|a, b| {
+    cands.sort_by_dyn(|a, b| {
         let (sa, sb) = (
             a.1["score"].as_f64().unwrap_or(0.0),
             b.1["score"].as_f64().unwrap_or(0.0),

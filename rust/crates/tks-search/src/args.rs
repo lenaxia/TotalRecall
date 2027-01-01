@@ -18,6 +18,7 @@ fn bad(msg: String) -> Fault {
     Fault::code(ErrorCode::InvalidRequest, msg)
 }
 
+use tks_core::SortDyn;
 use tks_textnorm::py_strip;
 
 /// `check_date(name, v)`: `None` for an absent value (`None` or `""`), else the ISO date itself.
@@ -151,7 +152,7 @@ pub fn as_set(name: &str, v: &Value, allowed: Option<&[String]>) -> Result<Optio
         let bad_values: Vec<&String> = out.iter().filter(|x| !allowed.contains(x)).collect();
         if !bad_values.is_empty() {
             let mut sorted = allowed.to_vec();
-            sorted.sort();
+            sorted.sort_dyn();
             let list = |v: &[&String]| -> String {
                 format!(
                     "[{}]",

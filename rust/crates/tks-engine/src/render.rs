@@ -5,6 +5,7 @@
 use crate::quotes::quote_line;
 use serde_json::{Map, Value, json};
 use std::fmt::Write as _;
+use tks_core::SortDyn;
 
 /// `numeric.fmt(x, 2)`.
 fn fmt2(x: f64) -> String {
@@ -417,7 +418,7 @@ pub fn format_ask(res: &Value) -> String {
                 .filter(|m| !m.is_empty())
                 .map_or_else(String::new, |m| {
                     let mut kv: Vec<(&String, String)> = m.iter().map(|(k, x)| (k, py(x))).collect();
-                    kv.sort();
+                    kv.sort_dyn();
                     format!(
                         " {{{}}}",
                         kv.iter()

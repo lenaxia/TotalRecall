@@ -10,6 +10,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 
 use serde_json::Value;
 use tks_chunker::correspondence::Block;
+use tks_core::SortDyn;
 use tks_owner_rule::surface::{composite_parts, same_surface, tokens as sm_tokens};
 
 use crate::py::{
@@ -437,9 +438,9 @@ pub struct Owner {
 }
 
 fn alt_desc(mut alts: Vec<String>) -> String {
-    alts.sort();
+    alts.sort_dyn();
     alts.dedup();
-    alts.sort_by_key(|a| std::cmp::Reverse(plen(a)));
+    alts.sort_by_key_dyn(|a| std::cmp::Reverse(plen(a)));
     alts.join("|")
 }
 

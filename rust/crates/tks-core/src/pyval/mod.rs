@@ -4,6 +4,7 @@
 //! profile; tks-sources itself is gone since sources-prune SP-2.)
 
 use crate::Fault;
+use crate::SortDyn;
 use regex::Regex;
 use serde_json::Value;
 use std::fmt::Write as _;
@@ -276,7 +277,7 @@ pub fn sorted_keys(v: &Value) -> Value {
         Value::Array(a) => Value::Array(a.iter().map(sorted_keys).collect()),
         Value::Object(m) => {
             let mut keys: Vec<&String> = m.keys().collect();
-            keys.sort();
+            keys.sort_dyn();
             Value::Object(
                 keys.into_iter()
                     .map(|k| (k.clone(), sorted_keys(&m[k])))

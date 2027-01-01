@@ -20,6 +20,7 @@ use crate::addressee::{self, BlockCtx, DocInfo, HEAD_LINES, Owner, TicketFields}
 use crate::locate;
 use crate::my_asks::{self, FROM, Opts};
 use crate::py::{chars, cslice, strip};
+use tks_core::SortDyn;
 
 thread_local! {
     /// CO-3: the newest view of `commitments.asks` before paging, under its memo key ([`open_asks_memo`])
@@ -557,7 +558,7 @@ impl Addressees {
             // merged into what the file holds: the answers `persist` kept for rows that are not asks stay for the next `commitments`
             let mut keep: Vec<String> = d.map().keys().cloned().collect();
             keep.extend(ids);
-            keep.sort();
+            keep.sort_dyn();
             keep.dedup();
             d.save(&keep);
         }
@@ -694,7 +695,7 @@ impl Addressees {
         }
         let mut ids: Vec<String> = d.map().keys().cloned().collect();
         ids.extend(d.fresh.borrow().keys().cloned());
-        ids.sort();
+        ids.sort_dyn();
         ids.dedup();
         d.save(&ids);
         d.fresh.borrow_mut().clear();
@@ -974,7 +975,7 @@ impl Addressees {
                 json!({"rec_id": id, "kind": kind, "status": st, "text": cslice(&text, 0, 200)}),
             ));
         }
-        recs.sort_by(|a, b| {
+        recs.sort_by_dyn(|a, b| {
             b.0.cmp(&a.0)
                 .then_with(|| a.2["rec_id"].as_str().cmp(&b.2["rec_id"].as_str()))
         });
@@ -1737,7 +1738,7 @@ impl AnswerCache {
                 .join("commitment_fixes.json")
         });
         let mut sorted: Vec<(&String, &Value)> = args.iter().collect();
-        sorted.sort_by(|a, b| a.0.cmp(b.0));
+        sorted.sort_by_dyn(|a, b| a.0.cmp(b.0));
         let parts = [
             tks_search::bin::code_key(),
             db.display().to_string(),
@@ -1847,7 +1848,7 @@ fn asker_says_open(body: &str, msgs: &[Msg], ai: usize, bi: usize, ask_words: &s
         .iter()
         .filter(|m| m.author == ask.author && m.ts > msgs[bi].ts)
         .collect();
-    after.sort_by(|a, b| a.ts.cmp(&b.ts));
+    after.sort_by_dyn(|a, b| a.ts.cmp(&b.ts));
     let mut open = false;
     for m in after {
         for sent in crate::chat::sentences(&crate::chat::own_part(&body[m.body..m.end])) {

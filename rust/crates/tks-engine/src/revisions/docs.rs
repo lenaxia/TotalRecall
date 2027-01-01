@@ -8,6 +8,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use tks_chunker::ChunkConfig;
 use tks_core::CollectBTree;
+use tks_core::SortDyn;
 use tks_core::ids::{Part, stable_hex};
 use tks_store::{Row, Store, in_transaction, row_i64, row_str};
 use tks_workspace::Workspace;
@@ -285,7 +286,7 @@ fn backfill_locked(store: &dyn Store, corpus: &Path) -> Result<BackfillCounts> {
         .filter_map(|r| row_str(r, "external_key").map(str::to_string))
         .collect();
     let mut ids: Vec<&String> = man.keys().collect();
-    ids.sort();
+    ids.sort_dyn();
     for doc_id in ids {
         let meta = &man[doc_id];
         let Some(file) = meta.get("file").and_then(Value::as_str) else {

@@ -147,6 +147,7 @@ pub fn patterns_compile() -> bool {
         && c(&format!(r"^(?:{}\s+|{}\b)", data::CUE, data::EOD))
 }
 
+use tks_core::SortDyn;
 use tks_textnorm::py_strip as strip;
 
 /// `re.findall(r"[A-Za-z]+", s)`.
@@ -245,7 +246,7 @@ pub fn find_phrases(text: &Value, relaxed: bool) -> Vec<Phrase> {
             shape,
         });
     }
-    found.sort_by_key(|f| (f.start, Reverse(f.end - f.start)));
+    found.sort_by_key_dyn(|f| (f.start, Reverse(f.end - f.start)));
     let mut out = Vec::new();
     let mut last = 0usize;
     let mut first = true;
@@ -334,7 +335,7 @@ pub fn choose(rec: &Value) -> Result<Option<Chosen>, Fault> {
         if pool.is_empty() {
             continue;
         }
-        pool.sort_by_key(|c| {
+        pool.sort_by_key_dyn(|c| {
             (
                 u8::from(c.source != "due_raw"),
                 u8::from(!cued(c)),

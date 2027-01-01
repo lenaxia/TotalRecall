@@ -12,6 +12,7 @@
 //! of one log (threads or processes) never interleave a repair with a write. Callers keep their own locks as before (the registry
 //! log is written inside a unit of work, which holds the database write lock).
 
+use crate::SortDyn;
 use std::fs::{File, OpenOptions};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -128,7 +129,7 @@ pub fn torn_side_files(path: &Path) -> Vec<PathBuf> {
         .filter(|e| e.file_name().to_str().is_some_and(|n| n.starts_with(&prefix)))
         .map(|e| e.path())
         .collect();
-    out.sort();
+    out.sort_dyn();
     out
 }
 

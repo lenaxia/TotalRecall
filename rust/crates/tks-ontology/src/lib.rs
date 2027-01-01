@@ -32,6 +32,7 @@ pub use generated::{
 
 use std::collections::BTreeSet;
 use std::fmt::{self, Write as _};
+use tks_core::SortDyn;
 use tks_textnorm::is_py_space;
 use unicode_general_category::{GeneralCategory, get_general_category};
 
@@ -75,7 +76,7 @@ pub fn qualifier_rule(short: bool) -> String {
             (p.id, ks)
         })
         .collect();
-    pq.sort_by(|a, b| a.0.cmp(b.0));
+    pq.sort_by_dyn(|a, b| a.0.cmp(b.0));
     if short {
         let parts: Vec<String> = pq
             .iter()

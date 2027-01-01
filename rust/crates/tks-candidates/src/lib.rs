@@ -21,6 +21,7 @@ pub use memo::{MemoScope, PersistentScores, bounded_levenshtein, ratio_at_least,
 use pychars::{clen, is_decimal, is_digit, str_isalpha};
 use std::collections::{BTreeMap, BTreeSet};
 use tks_core::CollectBTree;
+use tks_core::SortDyn;
 use tks_textnorm::{is_py_space, loose_key};
 
 pub const LIKELY: f64 = 0.85;
@@ -685,7 +686,7 @@ pub fn score_forms_uncached(
     if comps.is_empty() {
         return (0.0, Vec::new());
     }
-    comps.sort_by(|x, y| y.score.total_cmp(&x.score)); // stable, descending
+    comps.sort_by_dyn(|x, y| y.score.total_cmp(&x.score)); // stable, descending
     let top = comps[0].name;
     let extra: BTreeSet<&str> = comps[1..]
         .iter()

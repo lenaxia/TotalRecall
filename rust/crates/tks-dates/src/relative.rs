@@ -11,6 +11,7 @@ use crate::{Resolution, month_end, parse_date_value, shift_days, valid_date};
 use chrono::{Datelike, NaiveDate};
 use serde_json::Value;
 use std::sync::OnceLock;
+use tks_core::SortDyn;
 use tks_core::{Fault, FaultKind};
 use tks_textnorm::{collapse_ws, is_py_space};
 
@@ -56,7 +57,7 @@ fn rx() -> &'static Rx {
         // `_Rx` of the reference: ASCII-only case folding (D40, row 29: a phrase lookup must not match `\u{131}deally Friday`)
         let a = |p: &str| Regex::new(p, true).unwrap_or_else(|_| Regex::never());
         let mut keys: Vec<&str> = WEEKDAYS.iter().map(|(k, _)| *k).collect();
-        keys.sort_by_key(|k| std::cmp::Reverse(k.chars().count())); // stable: equal lengths keep insertion order
+        keys.sort_by_key_dyn(|k| std::cmp::Reverse(k.chars().count())); // stable: equal lengths keep insertion order
         let wd = keys.join("|");
         Rx {
             lead: a(

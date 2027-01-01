@@ -22,6 +22,7 @@ use crate::view::Addressees;
 
 mod chain;
 use chain::{AskCtx, DERIVE_CHAIN, MAIN_ASK_CLOSERS};
+use tks_core::SortDyn;
 
 /// The kinds whose finished record can show an ask done (a decision or a risk records no completion of an ask).
 const DONE_KINDS: [&str; 3] = ["action", "milestone", "event"];
@@ -309,7 +310,7 @@ impl<'a, 'r> StoreDerive<'a, 'r> {
             });
         }
         me_.meetings
-            .sort_by(|a, b| a.date.cmp(&b.date).then(a.doc.cmp(&b.doc)));
+            .sort_by_dyn(|a, b| a.date.cmp(&b.date).then(a.doc.cmp(&b.doc)));
         Some(me_)
     }
 
@@ -770,7 +771,7 @@ impl<'a, 'r> StoreDerive<'a, 'r> {
                 }
             }
             for v in m.values_mut() {
-                v.sort();
+                v.sort_dyn();
             }
             *self.channel_docs.borrow_mut() = Some(m);
         }
@@ -847,7 +848,7 @@ impl<'a, 'r> StoreDerive<'a, 'r> {
             })
             .collect();
         if sorted {
-            out.sort_by(|a, b| a.1.cmp(&b.1));
+            out.sort_by_dyn(|a, b| a.1.cmp(&b.1));
         }
         out
     }
@@ -1015,7 +1016,7 @@ impl<'a, 'r> StoreDerive<'a, 'r> {
         let at = self.ts(&ask.doc, &ask.quote)?;
         let start = crate::my_asks::day_number(&ask.day)?;
         let mut msgs = self.adr.messages(doc);
-        msgs.sort_by(|a, b| a.0.cmp(&b.0));
+        msgs.sort_by_dyn(|a, b| a.0.cmp(&b.0));
         let pi = msgs.iter().position(|m| m.0 == at)?;
         let key = crate::crossdoc::author_key;
         let counterpart = msgs[..pi]
@@ -1473,7 +1474,7 @@ impl<'a, 'r> StoreDerive<'a, 'r> {
         if moved.is_empty() {
             return None;
         }
-        moved.sort();
+        moved.sort_dyn();
         moved.dedup_by_key(|m| m.2);
         let mut history = vec![
             json!({"due": ask_due, "due_raw": ask.due_raw, "date": ask.day, "doc_id": ask.doc, "rec_id": ask.rec_id}),
@@ -1561,7 +1562,7 @@ impl StoreDerive<'_, '_> {
                         && day.as_str() <= self.as_of.as_str()
                 })
                 .collect();
-            later.sort_by(|a, b| (a.1, a.0).cmp(&(b.1, b.0)));
+            later.sort_by_dyn(|a, b| (a.1, a.0).cmp(&(b.1, b.0)));
             for (d, day) in later {
                 let hit = self
                     .adr
@@ -1575,7 +1576,7 @@ impl StoreDerive<'_, '_> {
             }
         }
         if !docs.is_empty() {
-            docs.sort();
+            docs.sort_dyn();
             out["escalated"] = json!({"at": docs[0].0, "doc_id": docs[0].1,
                                       "docs": docs.iter().map(|(_, d)| d.clone()).collect::<Vec<_>>()});
         }
@@ -1939,7 +1940,7 @@ impl StoreDerive<'_, '_> {
                     Some((n, d, key.clone(), st))
                 })
                 .collect();
-            v.sort();
+            v.sort_dyn();
             v
         });
         let lo = days.partition_point(|x| x.0 < start);
@@ -1949,7 +1950,7 @@ impl StoreDerive<'_, '_> {
             .filter(|x| keep(x.3.as_deref()) && x.1.as_str() <= self.as_of.as_str())
             .map(|x| (x.1.clone(), x.2.clone()))
             .collect();
-        out.sort();
+        out.sort_dyn();
         out
     }
 
@@ -2142,7 +2143,7 @@ impl StoreDerive<'_, '_> {
                 states.push((t, ts, st));
             }
         }
-        states.sort();
+        states.sort_dyn();
         states.pop().map(|(_, ts, closed)| (ts, closed))
     }
 
@@ -2263,7 +2264,7 @@ impl StoreDerive<'_, '_> {
                 .is_some_and(|a| self.me.contains(a))
         };
         let mut docs: Vec<&String> = by_doc.keys().collect();
-        docs.sort();
+        docs.sort_dyn();
         for doc in docs {
             let rows = &by_doc[doc];
             // (a) the steps of one assignment, the branches of one request: items of one list of one message
@@ -2283,7 +2284,7 @@ impl StoreDerive<'_, '_> {
                                 block.item_of(&q).map(|i| (i, sv(r, "rec_id")))
                             })
                             .collect();
-                        hit.sort();
+                        hit.sort_dyn();
                         for w in hit.windows(2) {
                             out.pairs.push((w[0].1.clone(), w[1].1.clone()));
                         }

@@ -16,6 +16,7 @@
 use std::collections::{BTreeSet, HashMap};
 
 use serde_json::{Map, Value};
+use tks_core::SortDyn;
 
 /// The people of the registry with every form they go by: `(id, s)` rows (debt7-fix PEOPLE-1: `tks_threads::authors`' one query).
 pub use tks_threads::authors::PEOPLE_SQL;
@@ -50,7 +51,7 @@ impl People {
             p.add(id, sf);
         }
         for v in p.names.values_mut() {
-            v.sort_by_key(|(w, _)| std::cmp::Reverse(w.len())); // the longest name first
+            v.sort_by_key_dyn(|(w, _)| std::cmp::Reverse(w.len())); // the longest name first
         }
         p
     }

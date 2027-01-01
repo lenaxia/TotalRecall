@@ -26,6 +26,7 @@ fn toks(s: &str) -> Vec<String> {
         .collect()
 }
 
+use tks_core::SortDyn;
 use tks_textnorm::py_strip as strip;
 
 /// `tokens(surface)` for a value: anything that is not a non-blank string has no tokens.
@@ -81,7 +82,7 @@ pub fn tokens(surface: &str) -> Vec<String> {
 pub fn surface_key(surface: &str) -> String {
     let mut t = tokens(surface);
     if t.len() >= 2 {
-        t.sort();
+        t.sort_dyn();
     }
     t.join(" ")
 }
@@ -111,8 +112,8 @@ pub fn same_tokens(ta: &[String], tb: &[String]) -> bool {
         return false;
     }
     let (mut sa, mut sb) = (ta.to_vec(), tb.to_vec());
-    sa.sort();
-    sb.sort();
+    sa.sort_dyn();
+    sb.sort_dyn();
     if sa == sb {
         return true;
     }

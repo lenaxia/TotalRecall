@@ -5,6 +5,7 @@ use crate::{Dialect, Result, Row, internal};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use tks_core::CollectBTree;
+use tks_core::SortDyn;
 use tks_core::ids::{FactKey, clarification_id, fact_ids};
 use tks_core::pyval::py_json_dumps;
 use tks_core::{Error, ErrorCode};
@@ -1411,7 +1412,7 @@ mod provided {
         }
         let mut rows: Vec<(String, usize, String)> =
             by.into_iter().map(|(s, d)| (s, d.len(), d.join(","))).collect();
-        rows.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        rows.sort_by_dyn(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
         Ok(rows)
     }
 

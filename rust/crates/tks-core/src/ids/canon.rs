@@ -1,6 +1,7 @@
 //! Canonical JSON: sorted keys (by code point), compact separators, ASCII-escaped (Python
 //! `json.dumps(sort_keys=True, ensure_ascii=True, separators=(",", ":"))`).
 
+use crate::SortDyn;
 use serde_json::Value;
 use std::fmt::Write;
 
@@ -64,7 +65,7 @@ fn write_value(v: &Value, out: &mut String) {
         Value::Object(m) => {
             // keys sorted by code point: Rust `str` ordering is UTF-8 byte order, which equals code point order
             let mut keys: Vec<&String> = m.keys().collect();
-            keys.sort();
+            keys.sort_dyn();
             out.push('{');
             for (i, k) in keys.iter().enumerate() {
                 if i > 0 {

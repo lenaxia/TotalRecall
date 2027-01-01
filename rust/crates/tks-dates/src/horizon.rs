@@ -8,6 +8,7 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 use serde_json::Value;
+use tks_core::SortDyn;
 
 /// The word classes (`data/horizons.json`).
 pub const HORIZONS_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/horizons.json"));
@@ -82,7 +83,7 @@ fn strings(v: &Value, k: &str) -> Vec<String> {
 /// An alternation of literal phrases, longest first, each space a run of whitespace.
 fn alt(words: &[String]) -> String {
     let mut w: Vec<&String> = words.iter().collect();
-    w.sort_by(|a, b| b.len().cmp(&a.len()).then(a.cmp(b)));
+    w.sort_by_dyn(|a, b| b.len().cmp(&a.len()).then(a.cmp(b)));
     w.dedup();
     let parts: Vec<String> = w.iter().map(|x| regex::escape(x).replace(' ', r"\s+")).collect();
     format!("(?:{})", parts.join("|"))

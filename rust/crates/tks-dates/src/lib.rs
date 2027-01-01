@@ -13,6 +13,7 @@
 use chrono::{Datelike, Duration, NaiveDate};
 use serde_json::Value;
 use tks_core::Fault;
+use tks_core::SortDyn;
 
 pub mod adapt;
 pub mod anchored;
@@ -234,7 +235,7 @@ pub fn doc_anchor(meta: &Value) -> Option<(NaiveDate, &'static str)> {
         _ => Vec::new(),
     };
     if edits.len() >= 3 {
-        edits.sort();
+        edits.sort_dyn();
         let n = edits.len();
         let d = if n % 2 == 1 {
             edits[n / 2]
@@ -383,14 +384,14 @@ pub fn pick_interval(
         }
         _ => {
             let mut ranked: Vec<Interval> = cands.to_vec();
-            ranked.sort_by_key(|c| (dist(*c, anchor), c.0));
+            ranked.sort_by_key_dyn(|c| (dist(*c, anchor), c.0));
             ranked.first().copied().ok_or_else(empty)?
         }
     };
     let mut near_equal = false;
     if direction != "future" && direction != "past" {
         let mut ranked: Vec<Interval> = cands.to_vec();
-        ranked.sort_by_key(|c| dist(*c, anchor));
+        ranked.sort_by_key_dyn(|c| dist(*c, anchor));
         if ranked.len() > 1 {
             near_equal = (dist(ranked[1], anchor) - dist(ranked[0], anchor)).abs() <= NEAR_EQUAL_DAYS;
         }

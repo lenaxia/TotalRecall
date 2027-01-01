@@ -10,6 +10,7 @@ use tks_textnorm::loose_key;
 
 use crate::addressee::is_open;
 use crate::py::{Rx, casefold, cslice, plen, split_ws};
+use tks_core::SortDyn;
 
 mod band;
 
@@ -707,7 +708,7 @@ pub fn view_all(
         // the newest record decides; on one day a closing record wins, then a meeting's own action-list line (AP-1), then one with a
         // due day, then the lowest id
         let pref = |x: &Rec| joins.prefer.contains(x.s("rec_id").unwrap_or(""));
-        grp.sort_by(|a, b| {
+        grp.sort_by_dyn(|a, b| {
             let closed = |x: &Rec| {
                 let st = x.s("status").unwrap_or("");
                 matches!(st, "done" | "cancelled" | "reassigned") || !is_open(Some(st))
@@ -906,7 +907,7 @@ pub fn view_all(
                 copies.extend(h.iter().cloned());
             }
         }
-        copies.sort();
+        copies.sort_dyn();
         copies.dedup();
         head.insert("band".into(), json!(bnd));
         head.insert("days".into(), days.map_or(Value::Null, |d| json!(d)));
@@ -953,7 +954,7 @@ pub fn view_all(
     }
     let listed = |b: &str| band_listed(b, opts);
     let mut shown: Vec<Map<String, Value>> = asks.into_iter().filter(|x| listed(&band_of_row(x))).collect();
-    shown.sort_by_cached_key(sort_key);
+    shown.sort_by_cached_key_dyn(sort_key);
     let older_n = shown.iter().filter(|x| older_overdue(x)).count();
     // AC-4: the bands `total` counts (the header's breakdown sums to it; the others are named as not listed)
     let bands = json!(ORDER.iter().filter(|b| listed(b)).collect::<Vec<_>>());
@@ -1079,7 +1080,7 @@ fn waiting_ask(
             copies.extend(h.iter().cloned());
         }
     }
-    copies.sort();
+    copies.sort_dyn();
     copies.dedup();
     head.insert("band".into(), json!(bnd));
     head.insert("days".into(), days.map_or(Value::Null, |d| json!(d)));

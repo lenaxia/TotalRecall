@@ -9,6 +9,7 @@ use tks_ontology::EntityRegistry;
 
 use tks_core::pyval::py_type_name as type_name;
 
+use tks_core::SortDyn;
 use tks_core::pyval::py_str;
 
 /// `tokens(rec.get(key))`: a missing / null / empty value has no tokens; a truthy non-string is the reference's `TypeError`.
@@ -245,7 +246,7 @@ pub fn audit_markdown(rows: &[Value], dry: bool) -> String {
         if m == 0 { 0.0 } else { c as f64 / m as f64 }
     };
     let mut worst: Vec<&Value> = rows.iter().collect();
-    worst.sort_by(|a, b| {
+    worst.sort_by_dyn(|a, b| {
         ratio(b)
             .total_cmp(&ratio(a))
             .then_with(|| num(b, "corrected").cmp(&num(a, "corrected")))

@@ -15,6 +15,7 @@
 
 use serde_json::{Map, Value, json};
 use tks_core::Fault;
+use tks_core::SortDyn;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct PrivacyPolicy {
@@ -690,7 +691,7 @@ fn py_int(v: &Value) -> Option<i64> {
 
 /// Sorted pairs, every name a `PassConfig` field (`WorkspacePolicies.__post_init__`).
 pub fn check_passes(mut pairs: Vec<(String, i64)>) -> Result<Vec<(String, i64)>, Fault> {
-    pairs.sort();
+    pairs.sort_dyn();
     let bad: Vec<String> = pairs
         .iter()
         .map(|(k, _)| k.as_str())

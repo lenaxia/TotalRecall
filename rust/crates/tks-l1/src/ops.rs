@@ -57,6 +57,7 @@ pub fn op_def(operation: &str) -> Option<&'static OpDef> {
 }
 
 use Shape::{Poc, Spec};
+use tks_core::SortDyn;
 
 /// Every operation of the reference dispatcher (`tks/l1_ops.py` `OPS`), in its order, with the same request keys (`idempotency_key` and
 /// `actor` are added to every mutating operation by the dispatcher). An operation whose `pending` names a port package is validated
@@ -620,7 +621,7 @@ fn call_checked(
                 && !mutating_keys.contains(&k.as_str())
         })
         .collect();
-    unknown.sort();
+    unknown.sort_dyn();
     if let Some(first) = unknown.first() {
         let list: Vec<&str> = unknown.iter().map(|s| s.as_str()).collect();
         return Err(
@@ -1674,7 +1675,7 @@ fn document_json(doc_id: &str, meta: &Value, external_key: Option<&str>, revisio
         .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect())
         .unwrap_or_default();
     flags.retain(|f| f != tks_engine::read::RETIRED_HR_FLAG);
-    flags.sort();
+    flags.sort_dyn();
     let rev = revision.unwrap_or_else(|| meta.get("revision").and_then(Value::as_i64).unwrap_or(1));
     json!({
         "doc_id": doc_id,
@@ -1827,7 +1828,7 @@ fn documents_put(c: &mut Ctx<'_>) -> Res<Value> {
             .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect())
             .unwrap_or_default();
         merged.extend(flags.iter().cloned());
-        merged.sort();
+        merged.sort_dyn();
         merged.dedup();
         if !merged.is_empty() {
             extra.insert("flags".into(), json!(merged));
@@ -2049,7 +2050,7 @@ fn documents_flag(c: &mut Ctx<'_>) -> Res<Value> {
             .unwrap_or_default();
         fl.extend(add.iter().cloned());
         fl.retain(|f| !rem.contains(f) && f != tks_engine::read::RETIRED_HR_FLAG);
-        fl.sort();
+        fl.sort_dyn();
         fl.dedup();
         if fl.is_empty() {
             meta.shift_remove("flags");

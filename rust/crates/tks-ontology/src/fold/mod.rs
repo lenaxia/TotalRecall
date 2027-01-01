@@ -13,6 +13,7 @@
 use crate::{DERIVED, RETRACTION, fidelity_rank, is_eligible_mode, is_recency_first};
 use std::collections::BTreeMap;
 use tks_core::Fault;
+use tks_core::SortDyn;
 
 pub const RESOLVED: &str = "RESOLVED";
 pub const CONTESTED: &str = "CONTESTED";
@@ -165,7 +166,7 @@ pub fn resolve_slot(facts: &[Fact], close_edges: &[(String, String)]) -> Result<
     if live.is_empty() {
         if !closed_at.is_empty() && !dead.is_empty() {
             let mut targets: Vec<String> = close_edges.iter().map(|(t, _)| t.clone()).collect();
-            targets.sort();
+            targets.sort_dyn();
             targets.dedup();
             let mut r = Resolution::of(DECOMPOSED);
             r.decomposed_into = targets;
@@ -183,7 +184,7 @@ pub fn resolve_slot(facts: &[Fact], close_edges: &[(String, String)]) -> Result<
     for f in &elig {
         keyed.push((sort_key(f)?, f));
     }
-    keyed.sort_by(|a, b| b.0.cmp(&a.0));
+    keyed.sort_by_dyn(|a, b| b.0.cmp(&a.0));
     // ES-1: on `status`, the one predicate that states what a thing is now, an edge supersedes what was said up to its own date,
     // not what is observed after it. When a strictly later eligible fact states a different value, the later facts (none has an
     // edge, or it would rank first) take the lead in their own order; the edge fact stays as history. A later fact that only
@@ -278,13 +279,13 @@ pub fn resolve_set_slot(facts: &[Fact]) -> Resolution {
         !(f.source_fidelity == DERIVED && f.assertion_mode != RETRACTION && primary.contains(&pair_key(f)))
     });
     let mut sorted_events = events.clone();
-    sorted_events.sort_by(|a, b| (&a.valid_from, &a.fact_id).cmp(&(&b.valid_from, &b.fact_id)));
+    sorted_events.sort_by_dyn(|a, b| (&a.valid_from, &a.fact_id).cmp(&(&b.valid_from, &b.fact_id)));
     let mut latest: BTreeMap<PairKey<'_>, &Fact> = BTreeMap::new();
     for f in &sorted_events {
         latest.insert(pair_key(f), f);
     }
     let mut ordered: Vec<&Fact> = latest.values().copied().collect();
-    ordered.sort_by(|a, b| (&a.valid_from, &a.fact_id).cmp(&(&b.valid_from, &b.fact_id)));
+    ordered.sort_by_dyn(|a, b| (&a.valid_from, &a.fact_id).cmp(&(&b.valid_from, &b.fact_id)));
     let live: Vec<&Fact> = ordered
         .iter()
         .copied()
