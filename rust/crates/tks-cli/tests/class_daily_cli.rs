@@ -203,6 +203,13 @@ fn errors(v: &Value, at: &str, out: &mut Vec<String>) {
     }
 }
 
+/// D53: the stub adapter's argv. The stub is written 0644 and run as `/bin/sh -c 'exec python3 "$0" "$@"' <stub>`, so no test thread
+/// ever executes a file it has just written: a child another thread forked in between still holds the writing descriptor until
+/// its own exec, and Linux refuses to execute a file open for writing (ETXTBSY), as in a740136b.
+fn stub_argv(stub: &std::path::Path) -> Value {
+    json!(["/bin/sh", "-c", "exec python3 \"$0\" \"$@\"", stub])
+}
+
 /// The workspace of a world: its documents, registry and open review rows; its config, drop folder and stub server.
 fn setup(w: &World, wi: usize, root: &Path) -> (PathBuf, String, String) {
     let ws = root.join("ws");
@@ -307,11 +314,11 @@ fn setup(w: &World, wi: usize, root: &Path) -> (PathBuf, String, String) {
     std::fs::write(
         ws.join("config").join("pull_sources.json"),
         json!({"owner_login": "qvale", "ticket_groups": [], "sources": [
-            {"name": "meetings", "kind": "meeting_summary", "adapter": {"type": "command", "argv": [bin.join("stub-adapter")]}},
-            {"name": "email", "kind": "email", "adapter": {"type": "command", "argv": [bin.join("stub-adapter")]}},
-            {"name": "tickets", "kind": "ticket", "adapter": {"type": "command", "argv": [bin.join("stub-adapter")]}},
+            {"name": "meetings", "kind": "meeting_summary", "adapter": {"type": "command", "argv": stub_argv(&bin.join("stub-adapter"))}},
+            {"name": "email", "kind": "email", "adapter": {"type": "command", "argv": stub_argv(&bin.join("stub-adapter"))}},
+            {"name": "tickets", "kind": "ticket", "adapter": {"type": "command", "argv": stub_argv(&bin.join("stub-adapter"))}},
             {"name": "design", "kind": "design_doc", "adapter": {"type": "drop_folder"}, "folder": inbox.to_string_lossy()},
-            {"name": "slack", "kind": "slack", "adapter": {"type": "command", "argv": [bin.join("stub-adapter")]}}
+            {"name": "slack", "kind": "slack", "adapter": {"type": "command", "argv": stub_argv(&bin.join("stub-adapter"))}}
         ]})
         .to_string(),
     )
@@ -323,7 +330,6 @@ fn setup(w: &World, wi: usize, root: &Path) -> (PathBuf, String, String) {
     {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(ws.join("tks-agent.toml"), std::fs::Permissions::from_mode(0o600)).unwrap();
-        std::fs::set_permissions(bin.join("stub-adapter"), std::fs::Permissions::from_mode(0o755)).unwrap();
     }
     let path = format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default());
     (ws, path, file)

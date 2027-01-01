@@ -326,3 +326,11 @@ A few rules shape the public interfaces and are worth knowing before changing th
   `--kind`, 17 kinds and words, 7 refusals) and `class_source_config_is_refused_at_load` (tks-pull: every key of `pull_sources.json`,
   `excludes.toml` and `site.json`, wrong type, unknown key and pattern that does not compile, with near misses); spec test
   `class_every_example_config_pattern_compiles` (every shipped example configuration loads and every pattern in it compiles).
+- **The `tks-cli` integration tests run their stub adapter through `/bin/sh` too (D53).** `class_candidate_listing`,
+  `class_automated_items` and `class_daily_cli` wrote the Python stub adapter with mode 0755 and named it as the adapter's `argv`, so
+  the daily run executed a file the test had just written: the same ETXTBSY window as `adapter::tests` (a child another test thread
+  forked in between holds the writing descriptor until its own exec). The stub is now written with the default mode and the
+  adapter is `["/bin/sh", "-c", "exec python3 \"$0\" \"$@\"", <stub>]`, so `python3` only reads it. The other sites of the pattern
+  stay: `tks-pull` `adapter.rs` `class_test_adapter_scripts_run_while_other_threads_fork` executes scripts on purpose to count the
+  failures it avoids, and `conformance-rs` `class_corpus_python_resolved_before_env_clear` writes 0755 files it only resolves, never
+  runs; `daily.rs` `class_one_parser_reads_candidate_last` already runs `/bin/sh <script>`.

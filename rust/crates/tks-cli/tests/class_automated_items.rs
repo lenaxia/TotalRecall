@@ -55,6 +55,13 @@ else:
     out({"type": "document", "meta": m})
 "#;
 
+/// D53: the stub adapter's argv. The stub is written 0644 and run as `/bin/sh -c 'exec python3 "$0" "$@"' <stub>`, so no test thread
+/// ever executes a file it has just written: a child another thread forked in between still holds the writing descriptor until
+/// its own exec, and Linux refuses to execute a file open for writing (ETXTBSY), as in a740136b.
+fn stub_argv(stub: &std::path::Path) -> Value {
+    json!(["/bin/sh", "-c", "exec python3 \"$0\" \"$@\"", stub])
+}
+
 const LAST: &str = "2030-04-02T09:00:00Z";
 
 /// One owner and how the worlds name them.
@@ -156,7 +163,7 @@ fn setup(root: &Path, o: &Owner, data: &Value) -> (PathBuf, String, PathBuf) {
     let bin = root.join("bin");
     std::fs::create_dir_all(&bin).unwrap();
     let stub = bin.join("stub-adapter");
-    let cmd = |n: &str, k: &str| json!({"name": n, "kind": k, "window": "time", "adapter": {"type": "command", "argv": [&stub]}});
+    let cmd = |n: &str, k: &str| json!({"name": n, "kind": k, "window": "time", "adapter": {"type": "command", "argv": stub_argv(&stub)}});
     std::fs::write(
         cfg.join("pull_sources.json"),
         json!({"owner_login": o.login, "owner_names": [o.name], "owner_addresses": [o.address], "sources": [
@@ -174,7 +181,6 @@ fn setup(root: &Path, o: &Owner, data: &Value) -> (PathBuf, String, PathBuf) {
     {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(ws.join("tks-agent.toml"), std::fs::Permissions::from_mode(0o600)).unwrap();
-        std::fs::set_permissions(&stub, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
     let path = format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default());
     (ws, path, inbox)
