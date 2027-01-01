@@ -2353,7 +2353,7 @@
           "type": "string"
          },
          "flags": {
-          "description": "possible_hr for performance, pay, leave, health or hiring content",
+          "description": "sensitive, draft or generated; possible_hr is accepted and ignored",
           "items": {
            "enum": [
             "possible_hr",
@@ -6056,7 +6056,7 @@
     }
    ],
    "notes": {
-    "HR-0": "the possible_hr keyword screen is removed: no document is flagged for HR terms, a possible_hr flag a caller passes is dropped"
+    "HR-0": "the possible_hr keyword screen is removed: no document is flagged for HR terms, a possible_hr flag a caller passes is dropped; a possible_hr filter is accepted and ignored (D30)"
    }
   },
   {
@@ -6079,7 +6079,7 @@
     }
    ],
    "notes": {
-    "HR-0": "the possible_hr keyword screen is removed: no document is flagged for HR terms, a possible_hr flag a caller passes is dropped"
+    "HR-0": "the possible_hr keyword screen is removed: no document is flagged for HR terms, a possible_hr flag a caller passes is dropped; a possible_hr filter is accepted and ignored (D30)"
    }
   },
   {
@@ -6097,17 +6097,40 @@
     },
     {
      "pointer": "/result/calls/8/result/items",
-     "value": [],
+     "value": [
+      {
+       "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+       "title": "Kelp weekly",
+       "date": "2026-10-01",
+       "date_basis": "date",
+       "created": null,
+       "modified": null,
+       "kind": "STT_SUMMARY",
+       "fidelity": "STT_SUMMARY",
+       "source_type": "meeting-summary",
+       "age": null,
+       "flags": [],
+       "possible_hr": false,
+       "revision": 1,
+       "state": "active",
+       "in_manifest": true,
+       "counts": {
+        "facts": 0,
+        "staged": 0,
+        "commitments": 0
+       }
+      }
+     ],
      "decision": "HR-0"
     },
     {
      "pointer": "/result/calls/8/result/total",
-     "value": 0,
+     "value": 1,
      "decision": "HR-0"
     }
    ],
    "notes": {
-    "HR-0": "the possible_hr keyword screen is removed: no document is flagged for HR terms, a possible_hr flag a caller passes is dropped"
+    "HR-0": "the possible_hr keyword screen is removed: no document is flagged for HR terms, a possible_hr flag a caller passes is dropped; a possible_hr filter is accepted and ignored (D30)"
    }
   },
   {

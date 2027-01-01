@@ -255,6 +255,11 @@ pub struct CatalogData {
     files: BTreeMap<String, BTreeSet<String>>,
     /// file key -> document id (`DocCatalog.canonical`), built on first use
     by_file: std::cell::OnceCell<BTreeMap<String, String>>,
+    /// document key -> the manifest id its entry was read under
+    ids: BTreeMap<String, String>,
+    /// D12: document key -> the head of the text of the revision the database holds, for an entry the manifest shows ahead of it
+    /// (the document file already holds the next revision's text)
+    held_heads: BTreeMap<String, Head>,
 }
 
 /// A snapshot of the documents of one workspace: manifest entries, titles from the first bytes of each file, and the per-document
@@ -392,25 +397,90 @@ fn head_info(path: &Path) -> Head {
     doccat::head_of(&String::from_utf8_lossy(&raw))
 }
 
+/// The revision of a manifest entry: an integer >= 1, else 1 (`revisions::docs::meta_revision`).
+fn entry_revision(meta: &Map<String, Value>) -> i64 {
+    meta.get("revision")
+        .filter(|v| !v.is_boolean())
+        .and_then(Value::as_i64)
+        .filter(|r| *r >= 1)
+        .unwrap_or(1)
+}
+
+/// D12: a manifest entry written for a revision after `rev` (the one the database holds), as it was at `rev`: the revision and its
+/// listed revisions up to it (revision 1 has neither, as a new document's entry), and the date of `rev` (its listed date, else the
+/// stored revision's anchor date); a `modified` date follows it, as a put sets both.
+fn hold_entry(meta: &mut Map<String, Value>, rev: i64, anchor: Option<&str>) {
+    let listed = meta
+        .get("revisions")
+        .and_then(Value::as_array)
+        .and_then(|a| {
+            a.iter()
+                .find(|r| r.get("revision").and_then(Value::as_i64) == Some(rev))
+        })
+        .and_then(|r| r.get("date"))
+        .and_then(Value::as_str)
+        .filter(|d| !d.is_empty())
+        .map(str::to_string);
+    if rev <= 1 {
+        meta.remove("revision");
+        meta.remove("revisions");
+    } else {
+        meta.insert("revision".into(), json!(rev));
+        if let Some(Value::Array(a)) = meta.get_mut("revisions") {
+            a.retain(|r| r.get("revision").and_then(Value::as_i64).is_none_or(|x| x <= rev));
+        }
+    }
+    if let Some(d) = listed.or_else(|| anchor.filter(|d| !d.is_empty()).map(str::to_string)) {
+        if meta.get("modified").is_some_and(|v| !v.is_null()) {
+            meta.insert("modified".into(), json!(d));
+        }
+        meta.insert("date".into(), json!(d));
+    }
+}
+
+/// D30: the title of a document in the document views (`documents.list`, `documents.get`): its manifest `title`, else the title of
+/// its file's head.
+#[must_use]
+pub fn view_title(meta: Option<&Map<String, Value>>, head: Option<&str>) -> Option<String> {
+    meta.and_then(|m| m.get("title"))
+        .and_then(Value::as_str)
+        .filter(|t| !t.is_empty())
+        .or(head)
+        .map(str::to_string)
+}
+
+/// A document's manifest entry and its title in the document views ([`document_entry`]).
+pub type DocumentEntry = (Map<String, Value>, Option<String>);
+
+/// D12 / D30: one document as the catalogue shows it (`documents.get`): its manifest entry held to the database's revision
+/// ([`CatalogData::hold_to_db`]) and its title by [`view_title`]. `None` when the manifest has no entry of that id.
+///
+/// # Errors
+/// A store error.
+pub fn document_entry(store: &dyn Store, corpus_dir: &Path, doc_id: &str) -> Result<Option<DocumentEntry>> {
+    let mut data = CatalogData::default();
+    data.load_entries(store, corpus_dir)?;
+    let key = doccat::doc_key(Some(doc_id));
+    if data.ids.get(&key).map(String::as_str) != Some(doc_id) {
+        return Ok(None);
+    }
+    let Some(meta) = data.entries.get(&key).cloned() else {
+        return Ok(None);
+    };
+    let cat = DocCatalog::with_data(store, std::rc::Rc::new(data));
+    let head = cat.title_of_file(&key, Some(&meta)).0;
+    save_heads(cat.memo.as_deref());
+    let title = view_title(Some(&meta), head.as_deref());
+    Ok(Some((meta, title)))
+}
+
 impl CatalogData {
-    /// Read the manifest of `corpus_dir` (if any) and the per-document row counts of `store`.
+    /// Read the manifest of `corpus_dir` (if any), as the database has committed it ([`CatalogData::hold_to_db`]), and the
+    /// per-document row counts of `store`.
     fn load(store: &dyn Store, corpus_dir: Option<&Path>) -> Result<Self> {
         let mut cat = Self::default();
         if let Some(dir) = corpus_dir {
-            let mf = dir.join("manifest.json");
-            if mf.is_file()
-                && let Some(Value::Object(m)) = std::fs::read_to_string(&mf)
-                    .ok()
-                    .and_then(|t| tks_core::json::parse_str(&t).ok())
-            {
-                for (k, v) in m {
-                    if let Value::Object(o) = v {
-                        cat.entries.insert(doccat::doc_key(Some(&k)), o);
-                    }
-                }
-            }
-            cat.manifest = Some(mf);
-            cat.docs_dir = Some(dir.join("docs"));
+            cat.load_entries(store, dir)?;
         }
         let (counts, first_seen, stated, files) = persisted(
             store,
@@ -473,6 +543,81 @@ impl CatalogData {
         cat.stated = stated;
         cat.files = files;
         Ok(cat)
+    }
+
+    /// The manifest entries of `dir` (`manifest.json`, `docs/`), held to the database ([`CatalogData::hold_to_db`]).
+    fn load_entries(&mut self, store: &dyn Store, dir: &Path) -> Result<()> {
+        let mf = dir.join("manifest.json");
+        if mf.is_file()
+            && let Some(Value::Object(m)) = std::fs::read_to_string(&mf)
+                .ok()
+                .and_then(|t| tks_core::json::parse_str(&t).ok())
+        {
+            for (k, v) in m {
+                if let Value::Object(o) = v {
+                    let key = doccat::doc_key(Some(&k));
+                    self.ids.insert(key.clone(), k);
+                    self.entries.insert(key, o);
+                }
+            }
+        }
+        self.manifest = Some(mf);
+        self.docs_dir = Some(dir.join("docs"));
+        self.hold_to_db(store)
+    }
+
+    /// D12: the catalogue never runs ahead of the database. A put of a document's next revision writes the manifest (and the
+    /// document file) inside its unit of work, before it commits its rows; a reader in that window, or after a crash there (until
+    /// the next writable open records or heals it), read revision N+1 from the files beside revision N's rows. So each document's
+    /// revision is the one of the `documents` table (`current_revision`): an entry ahead of it is shown as it was at that revision
+    /// (its listed revisions up to it, that revision's date from the entry's `revisions` list, else from the revision's row; the
+    /// head of that revision's stored text). An entry the database is at or ahead of is left as it is, and so is an entry without a
+    /// row: a new document's entry is written before its row exists by `poc.ingest_doc` too, which leaves the row to the next
+    /// backfill, so such an entry is a committed state as well.
+    fn hold_to_db(&mut self, store: &dyn Store) -> Result<()> {
+        if self.entries.is_empty() || !store.has_table("documents")? {
+            return Ok(());
+        }
+        let rows = store.query(
+            "SELECT doc_id, current_revision FROM documents ORDER BY doc_id",
+            &[],
+        )?;
+        let cur: BTreeMap<String, (String, i64)> = rows
+            .iter()
+            .filter_map(|r| {
+                let id = row_str(r, "doc_id")?;
+                Some((
+                    doccat::doc_key(Some(id)),
+                    (id.to_string(), tks_store::row_i64(r, "current_revision")?),
+                ))
+            })
+            .collect_btree();
+        let held: Vec<(String, String, i64)> = self
+            .entries
+            .iter()
+            .filter_map(|(k, meta)| {
+                let (id, n) = cur.get(k)?;
+                (*n < entry_revision(meta)).then(|| (k.clone(), id.clone(), *n))
+            })
+            .collect();
+        for (k, id, n) in held {
+            let row = store
+                .query(
+                    "SELECT anchor_date, text FROM document_revisions WHERE doc_id=? AND revision=? ORDER BY revision",
+                    &[json!(id), json!(n)],
+                )?
+                .into_iter()
+                .next();
+            let Some(meta) = self.entries.get_mut(&k) else {
+                continue;
+            };
+            hold_entry(meta, n, row.as_ref().and_then(|r| row_str(r, "anchor_date")));
+            if let Some(text) = row.as_ref().and_then(|r| row_str(r, "text")) {
+                let cut: String = text.chars().take(HEAD_BYTES).collect();
+                self.held_heads.insert(k, doccat::head_of(&cut));
+            }
+        }
+        Ok(())
     }
 
     fn bump(&mut self, doc: Option<&str>, field: usize, n: i64, observed: Option<String>) {
@@ -630,6 +775,9 @@ impl<'a> DocCatalog<'a> {
         key: &str,
         meta: Option<&Map<String, Value>>,
     ) -> (Option<String>, Option<String>) {
+        if let Some(h) = self.held_heads.get(key) {
+            return h.clone();
+        }
         let Some(dir) = &self.docs_dir else {
             return (None, None);
         };
@@ -768,7 +916,6 @@ impl<'a> DocCatalog<'a> {
         date_to: Option<&str>,
         kind: &Value,
         source_type: &Value,
-        possible_hr: Option<bool>,
         with_rows: Option<bool>,
     ) -> Vec<Map<String, Value>> {
         let qt = title.map(tokenize).unwrap_or_default();
@@ -798,9 +945,6 @@ impl<'a> DocCatalog<'a> {
                 .as_ref()
                 .is_some_and(|k| !k.contains(&casefold(&s("source_type").unwrap_or_default())))
             {
-                continue;
-            }
-            if possible_hr.is_some_and(|p| it["possible_hr"].as_bool() != Some(p)) {
                 continue;
             }
             let date = s("date");
@@ -872,7 +1016,7 @@ impl<'a> DocCatalog<'a> {
             return Some(std::iter::once(key).collect());
         }
         Some(
-            self.find(Some(spec), None, None, &Value::Null, &Value::Null, None, None)
+            self.find(Some(spec), None, None, &Value::Null, &Value::Null, None)
                 .iter()
                 .filter_map(|i| i["doc_id"].as_str().map(str::to_string))
                 .collect(),
@@ -959,13 +1103,14 @@ pub fn documents_list(cat: &DocCatalog<'_>, kw: &Value) -> Result<Value> {
                 arg(a, "fidelity")
             };
             let title = arg_str(a, "title")?.filter(|t| !t.is_empty());
+            // HR-0 / D30: `possible_hr` is a plain flag no document carries; it is accepted (checked as a boolean) and ignored
+            arg_bool(a, "possible_hr")?;
             let mut items = cat.find(
                 title.as_deref(),
                 date_from.as_deref(),
                 date_to.as_deref(),
                 kind,
                 arg(a, "source_type"),
-                arg_bool(a, "possible_hr")?,
                 arg_bool(a, "with_rows")?,
             );
             if let Some(fl) = casefold_set(arg(a, "flags_any")) {
@@ -982,7 +1127,18 @@ pub fn documents_list(cat: &DocCatalog<'_>, kw: &Value) -> Result<Value> {
             items
         };
     let total = items.len();
-    let page: Vec<Value> = items.drain(..).skip(off).take(lim).map(Value::Object).collect();
+    let page: Vec<Value> = items
+        .drain(..)
+        .skip(off)
+        .take(lim)
+        .map(|mut it| {
+            // D30: the title of the document views ([`view_title`]), as `documents.get` shows it
+            let id = it["doc_id"].as_str().unwrap_or("").to_string();
+            let t = view_title(cat.entry(&id), it["title"].as_str());
+            it.insert("title".into(), or_null(t.as_deref()));
+            Value::Object(it)
+        })
+        .collect();
     let more = total > off + page.len();
     Ok(json!({
         "items": page, "total": total, "limit_applied": lim, "offset": off, "truncated": more,
@@ -1091,6 +1247,9 @@ pub struct RetrieverData {
     sugg_added: std::cell::Cell<usize>,
     /// the per-table versions this state was read at (`table_versions`), when the counters are installed
     versions: Option<BTreeMap<String, String>>,
+    /// D13: the read key ([`retriever_key`]) this state was read at, when it held from before the first read to after the last
+    /// (no write committed while it was read); `None` otherwise, or without a key
+    loaded_at: Option<String>,
     /// memo of the read views built over this content (`rt._score_cache` of the reference: decision links, entity-page tables, ...)
     memo: RefCell<HashMap<String, std::rc::Rc<dyn std::any::Any>>>,
     addressees: std::cell::OnceCell<Box<dyn AddresseeLookup>>,
@@ -1500,8 +1659,13 @@ impl<'a> Retriever<'a> {
         let data = if let Some(d) = hit {
             d
         } else {
-            let d = std::rc::Rc::new(RetrieverData::load(store, corpus_dir)?);
-            if let Some(k) = key {
+            let mut d = RetrieverData::load(store, corpus_dir)?;
+            // D13: a state read across a commit mixes two database versions: it is used for this read only, never kept
+            if key.is_some() && retriever_key(store, corpus_dir) == key {
+                d.loaded_at.clone_from(&key);
+            }
+            let d = std::rc::Rc::new(d);
+            if let Some(k) = key.filter(|_| d.loaded_at.is_some()) {
                 RETRIEVER_CACHE.with(|c| {
                     let mut c = c.borrow_mut();
                     // the states it replaces are freed later, off the request (`collect_garbage`)
@@ -1668,6 +1832,7 @@ impl RetrieverData {
             sugg_primed: std::cell::Cell::new(false),
             sugg_added: std::cell::Cell::new(0),
             versions: table_versions(store),
+            loaded_at: None,
             memo: RefCell::new(HashMap::new()),
             addressees: std::cell::OnceCell::new(),
             corrections: std::cell::OnceCell::new(),
@@ -1986,7 +2151,15 @@ impl Retriever<'_> {
                             .and_then(|p| load_index(p, None))
                             .map(std::sync::Arc::new)
                     });
+                    build_step("index:stamped");
                     let i = build_index_stamped(self, prev.as_deref(), Some(now.clone()))?;
+                    build_step("index:built");
+                    // D13: the stamp and the rows are separate reads (no unit of work spans them), and the content part of a stamp
+                    // is the same again after a write and its undo: an index is kept under its stamp only when no write committed
+                    // from before this retriever's state was read to after the build (the read key, with its change counters, held)
+                    if !self.built_in_one_state(fast.as_deref(), &now)? {
+                        return Ok(self.search_idx.get_or_init(|| std::sync::Arc::new(i)));
+                    }
                     if let Some(p) = &disk {
                         save_index(p, &i);
                     }
@@ -2003,6 +2176,21 @@ impl Retriever<'_> {
             }
         }
         Ok(self.search_idx.get_or_init(|| idx))
+    }
+
+    /// D13: whether an index built now with stamp `now` read one database state: this retriever's state was read under one read key
+    /// ([`retriever_key`]: the change counters, or the change token, and the manifest), the key when the index was asked for
+    /// (`fast`) is that one, and it still is after the build. The counters only grow, so a write and its undo move them although
+    /// the content is the same again. Without a read key the stamp is computed again and compared.
+    fn built_in_one_state(&self, fast: Option<&str>, now: &str) -> Result<bool> {
+        let Some(f) = fast else {
+            return Ok(stamp(self.store, &self.catalog)? == now);
+        };
+        let after = retriever_key(
+            self.store,
+            self.catalog.manifest.as_deref().and_then(Path::parent),
+        );
+        Ok(self.data.loaded_at.as_deref() == Some(f) && after.as_deref() == Some(f))
     }
 
     /// The registry forms of every entity in id order: `(entity_id, forms)` with the id first, the name second, then the aliases.
@@ -2994,6 +3182,29 @@ impl SearchIndex {
     }
 }
 
+/// The D13 test hook's function.
+#[cfg(test)]
+pub(crate) type BuildHook = Box<dyn FnMut(&str)>;
+
+#[cfg(test)]
+thread_local! {
+    /// D13 test hook: called at the steps of a search-index build on this thread (`index:stamped` once the stamp is read,
+    /// `index:built` once the rows are read); the class test writes and undoes a row there from another connection.
+    pub(crate) static BUILD_HOOK: RefCell<Option<BuildHook>> = RefCell::new(None);
+}
+
+#[cfg(test)]
+fn build_step(point: &str) {
+    BUILD_HOOK.with(|h| {
+        if let Some(f) = h.borrow_mut().as_mut() {
+            f(point);
+        }
+    });
+}
+
+#[cfg(not(test))]
+fn build_step(_: &str) {}
+
 /// The validity key of the index (ST-1): `<stamp>:<content>`. `<stamp>` is the reference's revision stamp ([`py_stamp`], shown as
 /// `index.stamp`); `<content>` is a digest of every column of every row of [`CONTENT_TABLES`]. The reference's stamp hashes only
 /// identifying columns (row ids, owner and subject entities), so an in-place UPDATE of a commitment's text, date, status or `stated_by`
@@ -3074,7 +3285,9 @@ fn stamp(store: &dyn Store, cat: &DocCatalog<'_>) -> Result<String> {
         h.update(d.as_bytes());
     }
     let key = format!("{py}:{}", &tks_store::hex(&h.finalize())[..16]);
-    if let (Some(hd), Some(g)) = (head, gate) {
+    // D13: a digest read after a write that landed while the stamp was computed is not kept under the counters read before it
+    let unmoved = tv.is_some() && table_versions(store) == tv;
+    if let (Some(hd), Some(g), true) = (head, gate, unmoved) {
         memo.head = hd;
         memo.key = Some((g, key.clone()));
         if let Some(f) = &file {
@@ -4799,7 +5012,7 @@ pub fn search_in(rt: &Retriever<'_>, idx: &SearchIndex, query_text: &str, kw: &V
     let weak = arg_truthy(a, "include_weak").unwrap_or(false);
     let detail = arg_truthy(a, "detail").unwrap_or(false);
     let unconfirmed = arg_truthy(a, "unconfirmed");
-    let possible_hr = arg_truthy(a, "possible_hr");
+    // HR-0 / D30: `possible_hr` is a plain flag no row carries; it is accepted and ignored, as `documents.list` does
     let predicate = arg_str(a, "predicate")?.filter(|p| !p.is_empty());
     // `_docs`: an already resolved set of document keys (what `ask` passes to its related rows); an empty set is "no scope"
     let docs = match a.get("_docs") {
@@ -4848,9 +5061,6 @@ pub fn search_in(rt: &Retriever<'_>, idx: &SearchIndex, query_text: &str, kw: &V
             .as_ref()
             .is_some_and(|s| !row.status.as_deref().is_some_and(|x| s.contains(x)))
         {
-            return false;
-        }
-        if possible_hr.is_some_and(|p| row.flags.iter().any(|f| f == "possible_hr") != p) {
             return false;
         }
         if let Some(ok) = &owner_ok {
@@ -5308,10 +5518,16 @@ pub fn commitments_query_in(rt: &Retriever<'_>, prebuilt: Option<&SearchIndex>, 
     let unresolved_owner = arg_bool(a, "unresolved_owner")?;
     let has_due = arg_bool(a, "has_due")?;
     if !rt.store.has_table("commitments")? {
+        // D30: the default order of the answer with rows (relevance for a text query)
+        let default_order = if arg_str(a, "text")?.is_some_and(|t| !t.is_empty()) {
+            "relevance"
+        } else {
+            "observed"
+        };
         return Ok(json!({
             "commitments": [], "groups": if group_by.is_some() { json!([]) } else { Value::Null }, "total": 0,
             "limit_applied": lim, "offset": off, "truncated": false, "counts": {"confirmed": 0, "unconfirmed": 0},
-            "next_cursor": Value::Null, "order": order.unwrap_or_else(|| "observed".into()),
+            "next_cursor": Value::Null, "order": order.unwrap_or_else(|| default_order.into()),
         }));
     }
     let cat = &rt.catalog;
@@ -5812,9 +6028,10 @@ mod tests {
         );
         let doc = search_in(&rt, &idx, "budget", &json!({"doc": "d2"})).unwrap();
         assert!(ids(&doc, "rows", "id").iter().all(|i| i != "c1"));
-        // HR-0: no row is possible_hr any more, so the filter finds none (the manifest of d2 still names the flag)
+        // HR-0 / D30: `possible_hr` is a plain flag, accepted and ignored (the manifest of d2 still names it)
         let hr = search_in(&rt, &idx, "budget", &json!({"possible_hr": true})).unwrap();
-        assert!(hr["rows"].as_array().unwrap().is_empty(), "{hr}");
+        let plain = search_in(&rt, &idx, "budget", &json!({})).unwrap();
+        assert_eq!(hr["rows"], plain["rows"], "{hr}");
         let stated = search_in(&rt, &idx, "budget", &json!({"stated_by": "Priya"})).unwrap();
         assert_eq!(ids(&stated, "rows", "id"), ["c1"]);
         let paged = search_in(&rt, &idx, "budget", &json!({"limit": 1, "offset": 1})).unwrap();

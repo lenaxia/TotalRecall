@@ -125,7 +125,7 @@ now moves a torn tail aside before appending; the base config, guard on, describ
 | `IncrementalIngest_m_heal.cfg` | HealOnOpen=FALSE | violate:FilesAgree | PASS | 201 | 00s | Invariant FilesAgree is violated. |
 | `IncrementalIngest_m_sametext.cfg` | SameTextNoOp=FALSE | violate:NoDuplicateRevision | PASS | 6652 | 00s | Invariant NoDuplicateRevision is violated. |
 | `IncrementalIngest_m_onetx.cfg` | ApplyInOneTx=FALSE | violate:OneRevisionRows | PASS | 281 | 00s | Invariant OneRevisionRows is violated. |
-| `IncrementalIngest_asis_catalog.cfg` | CatalogFromDb=FALSE | violate:CatalogConsistent | PASS | 86 | 00s | Invariant CatalogConsistent is violated. |
+| `IncrementalIngest_m_catalog.cfg` | CatalogFromDb=FALSE | violate:CatalogConsistent | PASS | 72 | 00s | Invariant CatalogConsistent is violated. |
 | `IncrementalIngest_v_deep.cfg` | MaxDisrupt=3 | ok | PASS | 12238335 | 03min 23s | no error |
 
 ## UndoComposition

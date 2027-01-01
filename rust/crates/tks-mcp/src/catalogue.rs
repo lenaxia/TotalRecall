@@ -423,7 +423,7 @@ pub(crate) static DAILY: &[Daily] = &[
             ),
             (
                 "flags",
-                "possible_hr for performance, pay, leave, health or hiring content",
+                "sensitive, draft or generated; possible_hr is accepted and ignored",
             ),
         ],
     },

@@ -65,7 +65,7 @@
       "minItems": 0,
       "maxItems": 8,
       "uniqueItems": true,
-      "description": "possible_hr for performance, pay, leave, health or hiring content"
+      "description": "sensitive, draft or generated; possible_hr is accepted and ignored"
     },
     "idempotency_key": {
       "type": "string",

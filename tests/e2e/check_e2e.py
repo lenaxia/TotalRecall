@@ -17,7 +17,8 @@ answer or its JSON; each `never` phrase must not. Tools:
   model      `misses: true`: the fake model's misses.jsonl is empty
 Assertions whose expectation is a rule rather than a phrase (marks, decided items, the digest's shape, the fake model's calls, the
 review answer and its undo, front matter, a second finish, the undecided-mark variant) have a scripted check (CUSTOM). After the
-last run, `e2e_fix_undo_keeps_later_write` (MUST, D06), `e2e_concurrent_puts_manifest` (D05), `e2e_two_drains_one_answer` (D08) and
+last run, `e2e_fix_undo_keeps_later_write` (MUST, D06), `e2e_concurrent_puts_manifest` (D05, D12), `e2e_search_index_aba` (MUST, D13),
+`e2e_two_drains_one_answer` (D08) and
 `e2e_redo_one_accepted_answer` (D34) and `e2e_registry_torn_tail` (MUST, D04) run on copies of the workspace, and `e2e_policy_write_keeps_every_key`
 (MUST, D07/D31) and `e2e_ingest_symlink_loop` (MUST, D22) on a fresh one, and the run-lock checks (MUST, D09-D11:
 `e2e_lock_stale_takeover_single_holder`, `e2e_begin_same_second_releases_lock`, `e2e_resume_or_new_after_lock`,
@@ -39,6 +40,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -707,11 +709,60 @@ PUT_KINDS = ["meeting", "mail", "ticket", "design", "note"]
 PUT_NAMES = ["Odile Brack", "Fenn Garrow", "Ines Vadde", "Ravi Lund", "Juno Alba", "Pia Selm", "Ola Penn", "Wren Tamsin"]
 
 
-def c_concurrent_puts_manifest(ws: Path, tks: str, env: dict, tmp: Path, rounds: int = 6, width: int = 6) -> tuple:
-    """e2e_concurrent_puts_manifest (D05, TLA IncrementalIngest PutLock): on a copy of the workspace after the last run, `rounds`
-    rounds of `width` `tks agent add` processes started at once (new documents of every kind, and from round 2 on revisions of
-    documents of the round before): every add succeeds, and afterwards every document has its manifest entry and every entry agrees
-    with the database (TEST-PLAN: two adds at once; more of them make the race show on every run of an unfixed build)."""
+class CatalogueReader(threading.Thread):
+    """The #12 part of e2e_concurrent_puts_manifest (D12, TLA IncrementalIngest CatalogFromDb): an MCP server (`extra`: its
+    options) answers `tks_documents` in a loop while the adds run; right after each answer the database's `documents` rows are read.
+    The database only moves forward, so an item whose revision is above the one read after the answer is a revision the catalogue
+    showed before it was committed."""
+
+    def __init__(self, tks: str, ws: Path, env: dict, extra: tuple):
+        super().__init__(daemon=True)
+        self.tks, self.ws, self.env, self.extra = tks, ws, env, extra
+        self.stop = threading.Event()
+        self.reads = 0
+        self.bad: list = []
+
+    def run(self):
+        import sqlite3
+        loc = json.loads((self.ws / "workspace.json").read_text()).get("location", {}).get("path", "tks.db")
+        mcp = Mcp(self.tks, self.ws, self.env, self.extra)
+        try:
+            while not self.stop.is_set():
+                m = mcp.call_raw("tools/call", {"name": "tks_documents", "arguments": {"limit": 200}})
+                items = ((m.get("result") or {}).get("structuredContent") or {}).get("items")
+                db = sqlite3.connect(f"file:{self.ws / loc}?mode=ro", uri=True)
+                try:
+                    cur = dict(db.execute("SELECT doc_id, current_revision FROM documents"))
+                finally:
+                    db.close()
+                if not isinstance(items, list):
+                    text = json.dumps(m)[:160]
+                    if "WORKSPACE_LOCKED" not in text and "retryable" not in text:
+                        self.bad.append(f"no items: {text}")
+                    continue
+                self.reads += 1
+                for it in items:
+                    d, rev = it.get("doc_id"), it.get("revision") or 1
+                    # a new document is listed from its manifest entry (D12 covers a document's next revision): no row yet is not
+                    # a failure
+                    if d in cur and rev > cur[d]:
+                        self.bad.append(f"{d}: listed at revision {rev}, the database holds {cur[d]}")
+        except (OSError, ValueError, BrokenPipeError) as e:
+            self.bad.append(f"reader {self.extra}: {e!r}")
+        finally:
+            if mcp.p.poll() is None:
+                mcp.close()
+
+
+def c_concurrent_puts_manifest(ws: Path, tks: str, env: dict, tmp: Path, rounds: int = 6, width: int = 6,
+                               min_reads: int = 200, max_rounds: int = 20) -> tuple:
+    """e2e_concurrent_puts_manifest (D05, TLA IncrementalIngest PutLock; D12, CatalogFromDb): on a copy of the workspace after
+    the last run, `rounds` rounds of `width` `tks agent add` processes started at once (new documents of every kind, and from round
+    2 on revisions of documents of the round before): every add succeeds, and afterwards every document has its manifest entry and
+    every entry agrees with the database (TEST-PLAN: two adds at once; more of them make the race show on every run of an unfixed
+    build). Meanwhile two read-only `tks mcp` readers (a writable server would own the workspace) list the documents in a loop
+    ([`CatalogueReader`]): no answer shows a revision the database does not hold (#12, MUST; more rounds until `min_reads` answers
+    were checked)."""
     w = tmp / "puts-ws"
     if w.exists():
         shutil.rmtree(w)
@@ -720,7 +771,12 @@ def c_concurrent_puts_manifest(ws: Path, tks: str, env: dict, tmp: Path, rounds:
     src = tmp / "puts-src"
     src.mkdir(exist_ok=True)
     failed, adds = [], 0
-    for r in range(rounds):
+    readers = [CatalogueReader(tks, w, env, ("--read-only",)) for _ in range(2)]
+    for rd in readers:
+        rd.start()
+    r = -1
+    while r + 1 < rounds or (sum(rd.reads for rd in readers) < min_reads and r + 1 < max_rounds):
+        r += 1
         procs = []
         for i in range(width):
             kind = PUT_KINDS[(r + i) % len(PUT_KINDS)]
@@ -741,13 +797,96 @@ def c_concurrent_puts_manifest(ws: Path, tks: str, env: dict, tmp: Path, rounds:
             adds += 1
             if p.returncode:
                 failed.append(f"{key}: exit {p.returncode} {err.strip()[-160:]}")
+    for rd in readers:
+        rd.stop.set()
+    for rd in readers:
+        rd.join(timeout=120)
     n, bad = manifest_db_disagreements(w)
     shutil.rmtree(w, ignore_errors=True)
-    detail = f"{adds} adds in {rounds} rounds of {width}; {n} documents"
-    if failed or bad:
-        return "fail", f"{detail}; failed adds {failed[:3]}; {len(bad)} disagreements: {bad[:4]}"
+    reads = sum(rd.reads for rd in readers)
+    ahead = [b for rd in readers for b in rd.bad]
+    detail = f"{adds} adds in {r + 1} rounds of {width}; {n} documents; {reads} catalogue reads, {len(ahead)} ahead of the database"
+    if failed or bad or ahead:
+        return "fail", f"{detail}; failed adds {failed[:3]}; {len(bad)} disagreements: {bad[:4]}; ahead: {ahead[:4]}"
     return "pass", detail
 
+
+
+def c_search_index_aba(ws: Path, tks: str, env: dict, tmp: Path, trials: int = 4, cycles: int = 8, secs: float = 0.6) -> tuple:
+    """e2e_search_index_aba (D13, TLA CacheCoherence counters / post-check; #16): on a copy of the workspace after the last run, a
+    writer changes a commitment's text and changes it back, again and again (a write and its undo, as a fix apply and its undo),
+    while a `tks mcp` reader asks `tks_search` in a loop, so index builds run across the write and its undo. Each time the writer
+    stops (`cycles` times per trial; the database is then as before), the long-lived reader answers `tks_search` exactly as before
+    the first write, and at the end of each trial so does a new `tks mcp` process: the index of the middle state is never kept under
+    the stamp of the state before it. MUST, in each of `trials` trials (a read-write and a read-only reader in turn)."""
+    import sqlite3
+    w = tmp / "aba-ws"
+    if w.exists():
+        shutil.rmtree(w)
+    shutil.copytree(ws, w, symlinks=True)
+    loc = json.loads((w / "workspace.json").read_text()).get("location", {}).get("path", "tks.db")
+    dbp = w / loc
+    db = sqlite3.connect(f"file:{dbp}?mode=ro", uri=True)
+    row = db.execute("SELECT rec_id, text FROM commitments WHERE length(text) > 20 ORDER BY rec_id LIMIT 1").fetchone()
+    db.close()
+    if not row:
+        shutil.rmtree(w, ignore_errors=True)
+        return "fail", "no commitment row in the workspace"
+    rid, text = row
+    words = [t for t in re.findall(r"[A-Za-z]{5,}", text)][:2]
+    queries = [" ".join(words) or text[:20], "zephyrine handover"]
+    middle = f"Zephyrine handover: {text}"
+
+    def answers(mcp: Mcp) -> list:
+        return [mcp.tool("tks_search", {"text": q, "limit": 20}) for q in queries]
+
+    first = Mcp(tks, w, env)
+    base = answers(first)
+    first.close()
+    bad, searches, flips = [], 0, [0]
+
+    def compare(who: str, got: list, t: int, c: int) -> None:
+        for q, a, b in zip(queries, base, got):
+            if a != b:
+                bad.append(f"trial {t + 1} cycle {c + 1}: {who} answers {q!r} otherwise ({len(b)} vs {len(a)} characters; middle "
+                           f"word found: {'zephyrine' in b.lower()})")
+
+    for t in range(trials):
+        reader = Mcp(tks, w, env, ("--read-only",) if t % 2 else ())
+        for c in range(cycles):
+            stop = threading.Event()
+
+            def writer():
+                con = sqlite3.connect(str(dbp), timeout=30)
+                try:
+                    while not stop.is_set():
+                        con.execute("UPDATE commitments SET text=? WHERE rec_id=?", (middle, rid))
+                        con.commit()
+                        time.sleep(0.003)
+                        con.execute("UPDATE commitments SET text=? WHERE rec_id=?", (text, rid))
+                        con.commit()
+                        flips[0] += 1
+                        time.sleep(0.003)
+                finally:
+                    con.close()
+
+            th = threading.Thread(target=writer, daemon=True)
+            th.start()
+            end = time.time() + secs
+            while time.time() < end:
+                reader.tool("tks_search", {"text": queries[searches % 2], "limit": 20})
+                searches += 1
+            stop.set()
+            th.join(timeout=60)
+            compare("the long-lived reader", answers(reader), t, c)
+        reader.close()
+        fresh = Mcp(tks, w, env)
+        compare("a new process", answers(fresh), t, cycles - 1)
+        fresh.close()
+    shutil.rmtree(w, ignore_errors=True)
+    detail = (f"{trials} trials of {cycles} write+undo phases ({searches} searches, {flips[0]} write+undo); commitment {rid}; "
+              f"queries {queries}")
+    return ("fail", f"{detail}; {len(bad)} differences: {bad[:4]}") if bad else ("pass", detail)
 
 
 class L1:
@@ -1537,7 +1676,13 @@ def main() -> int:
         except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness
             v, det = "fail", f"harness error {e!r}"
         results.append({"run": runs[-1]["run"], "id": "e2e_concurrent_puts_manifest", "level": "MUST", "verdict": v,
-                        "detail": det, "note": "two writers never lose a manifest entry (D05)"})
+                        "detail": det, "note": "two writers never lose a manifest entry (D05); the catalogue never runs ahead (D12)"})
+        try:
+            v, det = c_search_index_aba(ws, a.tks, env or dict(os.environ), tmp)
+        except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness
+            v, det = "fail", f"harness error {e!r}"
+        results.append({"run": runs[-1]["run"], "id": "e2e_search_index_aba", "level": "MUST", "verdict": v, "detail": det,
+                        "note": "an index built across a write and its undo is never kept (D13)"})
         last_now = runs[-1]["now"]
         for cid, fn, note in (("e2e_two_drains_one_answer", c_two_drains_one_answer,
                                "two workers draining one step at once leave one accepted answer (D08)"),

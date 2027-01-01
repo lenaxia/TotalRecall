@@ -159,7 +159,7 @@ Model: 2 documents, 2 writer processes, 3 put attempts, 2 disruptions.
 | two puts at once (same or different documents) | interleaved `Start`, `WriteMan`, `Commit` | `FilesAgree` (mutant `m_putlock`, `asis_putlock` until WP06/D05: the manifest is read-modify-written by each put; without a writer lock one put's entry is lost) |
 | a revision row that exists already | `Commit` conflict, files restored | `FilesAgree` |
 | a put sent again after its answer was lost | `Resend` | `NoDuplicateRevision` (mutant `m_sametext`) |
-| a reader during a put | `CatRead` between `WriteMan` and `Commit` | `CatalogConsistent` (mutant `asis_catalog`: a catalogue read from the manifest file shows the revision early) |
+| a reader during a put | `CatRead` between `WriteMan` and `Commit` | `CatalogConsistent` (mutant `m_catalog`, `asis_catalog` until WP15/D12: a catalogue read from the manifest file shows the revision early; the build takes each document's revision from the database) |
 | a reader during an apply | committed state between row updates | `OneRevisionRows` (mutant `m_onetx`) |
 
 ## 4. PullWatermarks: every item is taken, dropped or excluded; the mark moves
@@ -258,7 +258,7 @@ Model: 2 workspaces, 2 contents, 3 writes, one reader process per workspace shar
 | an in-place edit that keeps the row ids | `Write` with `KeyHasContent` and `KeyHasCounters` off | `FreshAnswers` (`asis_st1`: ST-1, a stale index after in-place edits) |
 | a memo shared by two workspaces in one process | `KeyHasWorkspace` off | `FreshAnswers` (`asis_mw1`: MW-1) |
 | a write between the key read and the computation | `Compute` after `Write` | `FreshAnswers` (mutant `m_postcheck`; with counters in the key the post-check is redundant: `m_postcheck_only` passes) |
-| a write and its undo during one computation (content back to the old value) | `Write`, `Write` around `Compute` | `FreshAnswers` (mutant `m_counters`: a content-only key needs the key and the data read in one snapshot, or a counter) |
+| a write and its undo during one computation (content back to the old value) | `Write`, `Write` around `Compute` | `FreshAnswers` (mutant `m_counters`: a content-only key needs the key and the data read in one snapshot, or a counter; until WP15/D13 the search index was kept under its content stamp, read in another snapshot than its rows, with no post-check: the constants of `m_postcheck`; the build now keeps an index only when its read key, change counters included, held from before its state was read to after the build) |
 | a seed that changes nothing | `NoOpWrite` | `NoOpKeepsKey` (`asis_lv1`: LV-1, a no-op seed invalidating every cache) |
 | a reader dies before it stores; a person deletes the cache | `ReaderCrash`, `Clear` | `FreshAnswers` |
 

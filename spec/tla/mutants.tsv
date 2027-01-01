@@ -61,7 +61,7 @@ IncrementalIngest	m_fileundo_ghost	FileUndo=FALSE	INVARIANT	NoGhostRevision	viol
 IncrementalIngest	m_heal	HealOnOpen=FALSE	INVARIANT	FilesAgree	violate
 IncrementalIngest	m_sametext	SameTextNoOp=FALSE	INVARIANT	NoDuplicateRevision	violate
 IncrementalIngest	m_onetx	ApplyInOneTx=FALSE	INVARIANT	OneRevisionRows	violate
-IncrementalIngest	asis_catalog	CatalogFromDb=FALSE	INVARIANT	CatalogConsistent	violate
+IncrementalIngest	m_catalog	CatalogFromDb=FALSE	INVARIANT	CatalogConsistent	violate
 UndoComposition	asis_fr2	DropNoOp=FALSE,CancelRows={r2}	PROPERTY	Converges	violate
 UndoComposition	v_cancel	CancelRows={r2}	-	-	ok
 UndoComposition	assume_fixpoint	Toggle=TRUE	PROPERTY	Converges	violate

@@ -138,6 +138,7 @@ fn tools_list_is_the_reference_for_every_catalogue_but_mcp1() {
                 json!("my own action items too (default true; false = asks of me only)")
             );
             *own = json!("also my own action items");
+            flags_description_back(tools, &want);
             // AC-2: the asks that only involve the reader are listed on request
             let props = tools[k]["inputSchema"]["properties"].as_object_mut().unwrap();
             assert!(
@@ -194,6 +195,21 @@ fn tools_list_is_the_reference_for_every_catalogue_but_mcp1() {
     let (_f, s) = server("full");
     assert_eq!(s.catalogue().tools.len(), 22);
     assert!(data("tools-list-daily.json").len() < 25_000);
+}
+
+/// HR-0 / D30 (WP15): `possible_hr` is a plain flag, accepted and ignored, so `tks_add_document`'s `flags` description names no
+/// content for it; the reference's description is put back before the listings are compared.
+fn flags_description_back(tools: &mut [Value], want: &Value) {
+    let add = |v: &[Value]| v.iter().position(|t| t["name"] == "tks_add_document").unwrap();
+    let mine = add(tools);
+    let flags = &mut tools[mine]["inputSchema"]["properties"]["flags"]["description"];
+    assert_eq!(
+        *flags,
+        json!("sensitive, draft or generated; possible_hr is accepted and ignored")
+    );
+    let theirs = &want["result"]["tools"];
+    let at = add(theirs.as_array().unwrap());
+    *flags = theirs[at]["inputSchema"]["properties"]["flags"]["description"].clone();
 }
 
 /// The `tools/list` answer and the `initialize` instructions of `which`, as the server writes them.

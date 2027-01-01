@@ -203,7 +203,10 @@ same on a replay. A result carries a receipt only when that call was keyed, and 
 key and is refused on a read-only workspace) that stores nothing under it.
 Documents (`documents.put` / `get` / `flag`) have the fixed shape `common.schema.json#/$defs/document`: `doc_id`, `external_key`,
 `fidelity`, `date`, `title`, `possible_hr` (always false now), `flags` (sorted), `revision`, `state` (`active`). No operation returns
-document text except `documents.get` / `documents.revisions` with `include_text`.
+document text except `documents.get` / `documents.revisions` with `include_text`. `documents.get` and `documents.list` show a
+document the same way (D30): the title is the manifest `title`, else the title of the document file's head; the revision, date and
+title are those of the revision the database holds, never a revision a put has written to the files but not committed (D12). `possible_hr` is a plain flag: `documents.put` accepts it and stores
+no such flag, and the `possible_hr` argument of `documents.list` and `facts.search` is accepted (a boolean) and ignored.
 
 ## 4. Idempotency
 

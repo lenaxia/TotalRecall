@@ -334,3 +334,35 @@ A few rules shape the public interfaces and are worth knowing before changing th
   stay: `tks-pull` `adapter.rs` `class_test_adapter_scripts_run_while_other_threads_fork` executes scripts on purpose to count the
   failures it avoids, and `conformance-rs` `class_corpus_python_resolved_before_env_clear` writes 0755 files it only resolves, never
   runs; `daily.rs` `class_one_parser_reads_candidate_last` already runs `/bin/sh <script>`.
+- **The document views never run ahead of the database, the search index is kept only under its own snapshot's key, and
+  `documents.get` and `documents.list` agree (D12, D13, D30).** D12: the catalogue (`documents.list`, every row's `doc_title` /
+  `doc_date`, `doc=` selectors) read the manifest file, which a put writes inside its unit of work before it commits its rows; a
+  reader in that window, or after a crash there until the next writable open records or heals it, showed revision N+1 (its date,
+  and the head of the document file, which already holds the new text) beside revision N's rows. `CatalogData::hold_to_db` now
+  takes each document's revision from the `documents` table: an entry ahead of it is shown as it was at that revision (its listed
+  revisions up to it, that revision's listed date or the stored revision's anchor date, the head of that revision's stored text).
+  An entry without a row is still shown: `poc.ingest_doc` writes a new document's entry and file and leaves its row to the next
+  backfill, so a row-less entry is a committed state too, and the create of a new document (no earlier revision to show) is left
+  as it was. `documents.get` reads the same entry (`read::document_entry`). TLA+: `IncrementalIngest_asis_catalog` is now
+  `m_catalog`. D13: the read path runs no unit of work, so the index stamp (`stamp`: the revision stamp and the content digests)
+  and the rows the build reads are separate reads of the database, and a write and its undo between them (a fix applied, then
+  undone) leave a stamp equal to the first one while the rows are the middle state's; that index was kept in memory and on disk
+  under the first stamp and answered every later read. An index is now kept (in memory and on disk) only when the read key
+  (`retriever_key`: the change counters, else the change token, and the manifest) held from before the retriever's state was read
+  to after the build; the counters only grow, so a write and its undo move them although the content is the same again. Otherwise
+  the index answers that one read and is not kept. A retriever state read across a commit is not kept either, and `stamp` keeps
+  its per-table digests only when the counters did not move while it read them. TLA+: the as-is build had `m_postcheck`'s
+  constants (`PostCheck` and `KeyHasCounters` off), so no row changes; the base model describes the build now. D30:
+  `documents.list` showed the title of the document file's head and `documents.get` the manifest `title`; both now use one rule
+  (`read::view_title`: the manifest `title`, else the head's title). `possible_hr` is a plain flag: it is accepted and dropped by
+  `documents.put` as before, and the `possible_hr` argument of `documents.list` (a boolean, as before) and `facts.search` is
+  accepted and ignored (it filtered on a flag no document carries, so `true` answered nothing); the `flags` description of
+  `tks_add_document` no longer names any content for it. The output key `possible_hr` (always false) stays, as
+  `common.schema.json#/$defs/document` requires it. `commitments.query` on a database without the table answers the default order
+  of the answer with rows (`relevance` for a text query). Class tests `class_catalogue_never_shows_an_uncommitted_revision` and
+  `class_document_get_and_list_agree` (tks-l1) and `class_index_built_across_a_write_and_its_undo_is_not_kept` with its near
+  misses (tks-engine, a test hook between the stamp and the build); e2e `e2e_concurrent_puts_manifest` checks the catalogue
+  against the database during the puts (MUST) and the new `e2e_search_index_aba` (MUST).
+  `class_add_and_ingest_store_the_same_document` (tks-agent, D21) read the stored title through `documents.get`; it now expects
+  the view's title (the file's first line for a file without a stored title) and checks the title `add` stored separately (still
+  none for such a file).

@@ -58,7 +58,9 @@ fn stored(l1: &L1, doc_id: &Value) -> Map<String, Value> {
     out
 }
 
-/// (file name, text, --date, --flag, expected date, expected date source, expected title)
+/// (file name, text, --date, --flag, expected date, expected date source, expected title). The title is the one `documents.get`
+/// shows (D30: the stored title, else the first line of the file as `documents.list` shows it): add and ingest store no title for
+/// a file whose first line is plain prose.
 type Case = (
     &'static str,
     String,
@@ -94,22 +96,22 @@ fn cases() -> Vec<Case> {
         (
             "harbor_sync_20300412.txt",
             "Harbor sync\n\nTamsin Okoro sends the survey.\n".into(),
-            None, &[], "2030-04-12", "file_name", Value::Null,
+            None, &[], "2030-04-12", "file_name", json!("Harbor sync"),
         ),
         (
             "build-x12030-01-015.md",
             "Build notes\n\nOrla Penhale reruns the build.\n".into(),
-            None, &[], "2029-08-08", "file_mtime", Value::Null,
+            None, &[], "2029-08-08", "file_mtime", json!("Build notes"),
         ),
         (
             "weekly.md",
             "Weekly notes\n\nOrla Penhale reruns the build.\nQuoted mail below:\nSubject: Not the title\nDate: 2031-12-31\n".into(),
-            None, &[], "2029-08-08", "file_mtime", Value::Null,
+            None, &[], "2029-08-08", "file_mtime", json!("Weekly notes"),
         ),
         (
             "retro.md",
             "Retro 2030-09-09\n\nThe crew keeps the Friday demo.\n".into(),
-            None, &[], "2029-08-08", "file_mtime", Value::Null,
+            None, &[], "2029-08-08", "file_mtime", json!("Retro 2030-09-09"),
         ),
         (
             "flags-merge.md",
@@ -119,7 +121,7 @@ fn cases() -> Vec<Case> {
         (
             "explicit-2030-02-02.md",
             "---\ndate: 2030-03-03\n---\nDate: 2030-04-04\n\nDepot review.\n".into(),
-            Some("2031-05-05"), &[], "2031-05-05", "argument", Value::Null,
+            Some("2031-05-05"), &[], "2031-05-05", "argument", json!("Depot review."),
         ),
     ]
 }
@@ -196,6 +198,25 @@ fn class_add_and_ingest_store_the_same_document() {
         }
         if a["title"] != want_title {
             errs.push(format!("{name}: title {} want {want_title}", a["title"]));
+        }
+        // the title add stores: none for a file whose first line is plain prose (the view shows that line, D30)
+        let head_only = [
+            "harbor_sync_20300412.txt",
+            "build-x12030-01-015.md",
+            "weekly.md",
+            "retro.md",
+            "explicit-2030-02-02.md",
+        ];
+        let want_stored = if head_only.contains(&name) {
+            Value::Null
+        } else {
+            want_title.clone()
+        };
+        if ra["title"] != want_stored {
+            errs.push(format!(
+                "{name}: add stored title {} want {want_stored}",
+                ra["title"]
+            ));
         }
     }
     // a front-matter value one of them refuses: add errs, ingest skips that file with the value named and stores the next one

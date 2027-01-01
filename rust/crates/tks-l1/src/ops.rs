@@ -1891,8 +1891,14 @@ fn documents_get(c: &mut Ctx<'_>) -> Res<Value> {
         tks_engine::revisions::backfill(store, &c.tks.ws).map_err(core)?;
     }
     let row = tks_engine::revisions::doc_row(store, &doc_id).map_err(core)?;
-    let manifest = manifest_of(c)?;
-    let meta = manifest.get(&doc_id).cloned();
+    // D12 / D30: the entry as the catalogue (`documents.list`) shows it: held to the database's revision, a document not committed
+    // yet not shown; its title by the one title rule of the document views
+    manifest_of(c)?;
+    let (meta, title) =
+        match tks_engine::read::document_entry(store, &c.tks.ws.corpus_dir, &doc_id).map_err(core)? {
+            Some((m, t)) => (Some(Value::Object(m)), t),
+            None => (None, None),
+        };
     if row.is_none() && meta.is_none() {
         return Err(
             OpError::new(ErrorCode::NotFound, "no such document").with_detail("doc_id", json!(doc_id))
@@ -1949,8 +1955,10 @@ fn documents_get(c: &mut Ctx<'_>) -> Res<Value> {
                 .map(str::to_string)
         });
     let empty = json!({});
+    let mut document = document_json(&doc_id, meta.as_ref().unwrap_or(&empty), ek.as_deref(), Some(cur));
+    document["title"] = title.map_or(Value::Null, Value::String);
     Ok(json!({
-        "document": document_json(&doc_id, meta.as_ref().unwrap_or(&empty), ek.as_deref(), Some(cur)),
+        "document": document,
         "revision": rev,
         "text": if want_text { text.map_or(Value::Null, Value::String) } else { Value::Null },
         "chunks": chunks.unwrap_or(Value::Null),
