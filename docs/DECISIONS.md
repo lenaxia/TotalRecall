@@ -102,7 +102,7 @@ A few rules shape the public interfaces and are worth knowing before changing th
   capability; an adapter without it keeps dropping them itself). A drop made under an older rule version is not decided before:
   the next listing offers it again, the window opening back to it (at most 30 days), and the current rule judges it (D47). Class
   tests `class_automated_item_addressed_to_owner_is_kept`, `class_dropped_automation_is_reoffered_after_rule_change`; e2e
-  `tests/e2e/check_escalation.py`; TLA `PullWatermarks` `OwnerWarned` (`asis_reoffer`, `asis_reofferwindow`). A drop-folder file saved
+  `tests/e2e/check_escalation.py`; TLA `PullWatermarks` `OwnerWarned` (`m_reoffer`, `m_reofferwindow`). A drop-folder file saved
   with a BOM and CRLF line ends gives the same header facts, and its document keeps the `Created:` line and front matter that D20's
   reader reads without a warning (variant of `class_automated_item_addressed_to_owner_is_kept`).
 - **A deadline with a consequence is the ask's due day and its escalation.** "Confirm within 7 days (5 business days, two
@@ -466,3 +466,11 @@ A few rules shape the public interfaces and are worth knowing before changing th
   new functions `config.load` (every `config/{alias_guard,entity_anchors,holidays,seed,agent}` example, one refusal per key type,
   near misses) and `config.word_line`. Class tests `class_present_config_files_are_read_or_refused` and
   `class_workspace_config_has_one_directory` (tks-cli); e2e `e2e_config_dir_with_corpus_subdir`.
+- **TLA+ `asis_*` rows exist only while a gap is open (WP19).** The rows whose guard the build now has were flipped to `m_*`
+  (PullWatermarks `m_adapterskip`, `m_adaptertrunc`, `m_alllisted`, `m_reoffer`, `m_reofferwindow`; CacheCoherence `m_st1`,
+  `m_mw1`, `m_lv1`; WalOpen `m_rc38`; UndoComposition `m_fr2`); `spec/tla/README.md` says to flip a row in the change that closes
+  its gap. `UndoComposition_asis_sg3` stays: SG3-1 keeps a person's undo of a review-row close (`tks_triage::autoclose`), but
+  `commitments fix undo` records nothing, so the next plan of the same documents (`tks daily postpass --run RUN`, a later run's
+  DP-5 plan that touches the rows) applies the undone corrections again on unchanged evidence. Coverage: every guard constant has
+  a mutant; `WorkQueue_m_nolock_accepted` now breaks `AtMostOneAccepted`; `KeepsOneAccepted` has no guard constant to turn off;
+  every module has a `v_deep` variant.

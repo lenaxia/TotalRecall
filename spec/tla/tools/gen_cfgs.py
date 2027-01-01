@@ -4,6 +4,7 @@
 mutants.tsv columns (tab separated, '#' comments):
   module   name   overrides   kind   property   expect
     overrides: comma-separated CONST=VALUE (or CONST<-Definition) pairs applied to the module's base cfg (<module>.cfg)
+               (a set value may hold commas: Stems={1, 2, 3})
     kind:      INVARIANT or PROPERTY: the generated cfg checks only `property` (a comma-separated list for a variant);
                '-' keeps the base cfg's properties
     expect:    'violate' (the property must fail) or 'ok'
@@ -39,10 +40,11 @@ for m in modules:
 for module, name, overrides, kind, prop, expect in rows:
     base = open(os.path.join(here, f"{module}.cfg")).read()
     text = base
-    for ov in [o for o in overrides.split(",") if o.strip() and o.strip() != "-"]:
+    # a comma inside braces belongs to a set value (Stems={1, 2, 3}), not to the list of overrides
+    for ov in [o for o in re.split(r",(?![^{]*\})", overrides) if o.strip() and o.strip() != "-"]:
         op = "<-" if "<-" in ov else "="
         k, v = [x.strip() for x in ov.split(op, 1)]
-        pat = re.compile(rf"^(\s*){re.escape(k)}\s*(=|<-)\s*\S+\s*$", re.M)
+        pat = re.compile(rf"^(\s*){re.escape(k)}\s*(=|<-)\s*\S.*?\s*$", re.M)
         if not pat.search(text):
             sys.exit(f"{module}.cfg has no constant {k}")
         text = pat.sub(rf"\g<1>{k} {op} {v}", text)

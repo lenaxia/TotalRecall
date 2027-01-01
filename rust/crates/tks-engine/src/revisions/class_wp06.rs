@@ -579,7 +579,7 @@ fn variants() -> Vec<Variant> {
     ]
 }
 
-/// D05 (WP06, TLA `IncrementalIngest_asis_putlock`, `PutLock`): see the module documentation.
+/// D05 (WP06, TLA `IncrementalIngest_m_putlock`, `PutLock`): see the module documentation.
 #[test]
 #[allow(clippy::too_many_lines)] // spawn, barrier, wait, then every check of one variant
 fn class_two_processes_put_documents_and_both_entries_survive() {

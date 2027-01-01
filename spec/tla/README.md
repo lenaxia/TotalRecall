@@ -47,8 +47,11 @@ python3 tools/gen_cfgs.py
 ```
 
 `models.tsv` lists every model with its expectation: `ok` (TLC finds no error) or `violate:<Property>` (the config checks only
-that property, and TLC must report it violated). The `v_deep` variants add one disruption (or one log line); for DailyRun and
-WorkQueue they check the safety properties only, since TLC's liveness check of those state spaces is slow in a 1 GB heap.
+that property, and TLC must report it violated). Every module has a `v_deep` variant, a larger bound that must still pass: one
+more disruption (DailyRun, WorkQueue, IncrementalIngest, PullWatermarks, UndoComposition), one more log line (Registry), one more
+crash and scratch stem (RunStateFile: a claimed stem is never reused, so the model needs at least writers + crashes stems), one more
+write (CacheCoherence), one more version and restore (WalOpen). For DailyRun and WorkQueue they check the safety properties only,
+since TLC's liveness check of those state spaces is slow in a 1 GB heap.
 
 ## Files
 
@@ -56,7 +59,7 @@ WorkQueue they check the safety properties only, since TLC's liveness check of t
 |---|---|
 | `<Module>.tla`, `<Module>.cfg` | the spec and its base model: every guard on, every property checked |
 | `mutants.tsv` | one row per mutant or variant: the constants it changes, the one property it checks, the expectation |
-| `cfg/<Module>_<name>.cfg` | the generated configs (`m_*` one guard off, `asis_*` the behaviour as built today, `assume_*` an environment assumption dropped, `v_*` a variant that must still pass) |
+| `cfg/<Module>_<name>.cfg` | the generated configs (`m_*` one guard off, `asis_*` a guard the current build still lacks (an open gap), `assume_*` an environment assumption dropped, `v_*` a variant that must still pass) |
 | `models.tsv` | generated: every model and its expectation |
 | `run_tlc.sh` | the runner |
 | `tools/gen_cfgs.py` | the config generator |
@@ -66,8 +69,13 @@ WorkQueue they check the safety properties only, since TLC's liveness check of t
 
 Each guard of a protocol is a `BOOLEAN` constant that is `TRUE` in the base config. Names say what the guard does
 (`AtomicTakeover`, `CheckToken`, `PostValidate`, ...). An `asis_*` config sets a guard the way the current build behaves where
-reading the code showed it differs from the safe design; its expected verdict is a violation, and the list of those places is
-kept with the implementation, not here. An `assume_*` config drops an environment assumption the protocol relies on (a lock is
+reading the code showed it differs from the safe design; its expected verdict is a violation. `asis_*` rows exist only while
+that gap is open in the code: the base config (every guard `TRUE`) describes the build everywhere else. The change that closes
+the gap also flips the row to `m_*` (same overrides, property and expectation; a name no other row of the module uses): rename it
+in `mutants.tsv`, delete the old `cfg/` file, run `python3 tools/gen_cfgs.py`, and update every reference to the old name (this
+README, `RESULTS.md`, the docs and the code comments that cite it). An `m_*` row then keeps the guard from being removed
+unnoticed. A fixed defect's old `asis_*` name is mentioned only as history ("`asis_x` until WPnn").
+An `assume_*` config drops an environment assumption the protocol relies on (a lock is
 only stale when its holder is dead; a source lists an item within the overlap of its last activity; the fix rules are a fixed
 point): it shows what the assumption buys.
 
@@ -182,15 +190,15 @@ Model: 3 items (last 1, 1, 2), times 1..4, overlap 1, limit 2, adapter cap 1, 2 
 | failure mode | action | property |
 |---|---|---|
 | decided items fill the run's limit | `List` with `LV3` off (and the adapter not told what was decided) | `AllHandled` (mutant `m_lv3`: LV-3) |
-| decided items fill the adapter's own cap | `List` with `AdapterSkipsDecided` off | `AllHandled` (`asis_adapterskip`: the adapter is given the written documents but not the dropped ones; ties at the mark starve the rest) |
-| the adapter cuts its listing | `List`, `Finish` with `KeepAdapterTruncated` off | `NoItemBehindMark` (`asis_adaptertrunc`: a cut listing must not move the mark to the run start) |
-| the agent stops with candidates undecided | `FinishEarly` | `NoItemBehindMark` (`asis_alllisted`: the mark may move only when every listed candidate was decided) |
+| decided items fill the adapter's own cap | `List` with `AdapterSkipsDecided` off | `AllHandled` (mutant `m_adapterskip`, `asis_adapterskip` until PW-2: the adapter was given the written documents but not the dropped ones, so ties at the mark starved the rest; the run now writes every decided `<<key, last>>` to `decided-<source>.json` and passes it as `--decided`, which an adapter that caps its listing must honour before its cap (`spec/source-adapter.md`, the decided file)) |
+| the adapter cuts its listing | `List`, `Finish` with `KeepAdapterTruncated` off | `NoItemBehindMark` (mutant `m_adaptertrunc`, `asis_adaptertrunc` until PW-1: a cut listing must not move the mark to the run start; the build keeps the adapter's `truncated` and bounds the mark by `listed_last`) |
+| the agent stops with candidates undecided | `FinishEarly` | `NoItemBehindMark` (mutant `m_alllisted`, `asis_alllisted` until PW-3: the mark may move only when every listed candidate was decided) |
 | adapter timeout, malformed line, refusal, version mismatch | `ListFails`, `FinishError` | `NoItemBehindMark` (mutant `m_errorkeeps`) |
 | the run dies before finish | `Crash` | `AllHandled` |
 | new activity on an item | `Activity` | `AllHandled`, `NoItemBehindMark` |
 | a source shows items late | `ItemVisible <- LagVisible` | `NoItemBehindMark` (`assume_lag`: the overlap must cover the source's lag) |
 | out-of-order visibility under the limit | `v_back`, `m_neverback` | `MarkMonotone` (mutant `m_neverback`) |
-| an older rule dropped an owner item as automation, then the rule changed (D47) | `Decide` (`auto1`), `RuleChange`, `List` | `OwnerWarned` (`asis_reoffer`: the old drop stays decided; `asis_reofferwindow`: it is no longer decided but the mark passed it, so the window must open back to it; `v_noowner`: no owner item) |
+| an older rule dropped an owner item as automation, then the rule changed (D47) | `Decide` (`auto1`), `RuleChange`, `List` | `OwnerWarned` (mutant `m_reoffer`, `asis_reoffer` until D47: the old drop stays decided; mutant `m_reofferwindow`, `asis_reofferwindow` until D47: it is no longer decided but the mark passed it, so the window must open back to it; `v_noowner`: no owner item) |
 
 `m_lv3_only` (LV-3 off while the adapter skips decided items) and `m_pastdecided` pass: once the adapter leaves decided items
 out before its cap, the run-level filter and the "newest listed" mark are redundant in this model.
@@ -215,7 +223,7 @@ Model: 2 workers, 2 steps, 5 lease ids, 3 attempts, 2 disruptions, 1 redo.
 
 | failure mode | action | property |
 |---|---|---|
-| a lease lapses while its worker is between check and write, another worker takes the step | `ExpireLive`, `NextItem`, `Check`, `Write` | `AtMostOneAnswer` (`m_nolock`, as-is before WP07: check..commit must hold one writer lock across processes; DY-1's class of lost update at the queue level) |
+| a lease lapses while its worker is between check and write, another worker takes the step | `ExpireLive`, `NextItem`, `Check`, `Write` | `AtMostOneAnswer` (`m_nolock`, as-is before WP07: check..commit must hold one writer lock across processes; DY-1's class of lost update at the queue level; `m_nolock_accepted`: the same guard off breaks `AtMostOneAccepted` too, two rows accepted for one step and token) |
 | a step is redone and answered again: the earlier accepted row of the same item stays accepted | `Redo`, `NextItem`, `Check`, `Write`, `Commit` | `SingleAccepted` (`m_supersede`, as-is before WP07: the new acceptance must supersede the item's earlier rows), `KeepsOneAccepted` |
 | crash between write and commit, retry | `Crash`, `Restart`, `NextItem` (reclaim), `Check` (recovery) | `AtMostOneAccepted`, `AllAnswered` |
 | a submission sent twice (lost answer) | `Resend` | `AtMostOneAccepted` |
@@ -228,13 +236,16 @@ Model: 2 workers, 2 steps, 5 lease ids, 3 attempts, 2 disruptions, 1 redo.
 | a redo reopens a step but leaves its work item `submitted` (the daily counts nothing pending and never offers the document) | `Redo` with `RedoRequeues` off | `AllAnswered` (mutant `m_redorequeues`, as-is before wp-d55/D56: `tks agent redo` must put the reopened steps' items back to pending; a second redo requeues an item a drain without a transport released to needs attention, as `Requeue`) |
 
 `m_unique` (two live leases per item allowed) passes: under the writer lock the step check refuses the second submission; the
-unique-lease rule saves duplicate work, it is not what keeps the answers single.
+unique-lease rule saves duplicate work, it is not what keeps the answers single. `CheckLease`, `CheckToken` and `UniqueActiveLease`
+off each keep `AtMostOneAccepted` (the QF-6 recovery accepts only when no row of the step and token exists); `SubmitUnderLock` is
+its guard. `KeepsOneAccepted` has no guard constant: a row is superseded only inside the acceptance of a newer one (`Accept`), so no
+one-guard mutant can break it (`Supersede` off supersedes nothing).
 
 **RunStateFile.** Several commands of one run save the run's state file side by side (DY-1: parallel takes lost an update). A save
 takes an exclusive lock, re-reads the file, merges its own changes since its base (three-way) and replaces the file by rename; a
 take claims its scratch stem with an exclusive create.
 
-Properties: `NoLostItem`, `NeverTorn`, `DistinctStems`, `AllSaved` (liveness, WF). Model: 2 writers, 4 stems, 2 crashes.
+Properties: `NoLostItem`, `NeverTorn`, `DistinctStems`, `AllSaved` (liveness, WF). Model: 2 writers, 4 stems, 2 crashes; `v_deep` 5 stems, 3 crashes.
 
 | failure mode | action | property |
 |---|---|---|
@@ -256,11 +267,11 @@ Model: 2 workspaces, 2 contents, 3 writes, one reader process per workspace shar
 
 | failure mode | action | property |
 |---|---|---|
-| an in-place edit that keeps the row ids | `Write` with `KeyHasContent` and `KeyHasCounters` off | `FreshAnswers` (`asis_st1`: ST-1, a stale index after in-place edits) |
-| a memo shared by two workspaces in one process | `KeyHasWorkspace` off | `FreshAnswers` (`asis_mw1`: MW-1) |
+| an in-place edit that keeps the row ids | `Write` with `KeyHasContent` and `KeyHasCounters` off | `FreshAnswers` (mutant `m_st1`, `asis_st1` until ST-1: a stale index after in-place edits; the index key now holds a digest of every indexed column and the change counters) |
+| a memo shared by two workspaces in one process | `KeyHasWorkspace` off | `FreshAnswers` (mutant `m_mw1`, `asis_mw1` until MW-1: the read memos are now kept per workspace) |
 | a write between the key read and the computation | `Compute` after `Write` | `FreshAnswers` (mutant `m_postcheck`; with counters in the key the post-check is redundant: `m_postcheck_only` passes) |
 | a write and its undo during one computation (content back to the old value) | `Write`, `Write` around `Compute` | `FreshAnswers` (mutant `m_counters`: a content-only key needs the key and the data read in one snapshot, or a counter; until WP15/D13 the search index was kept under its content stamp, read in another snapshot than its rows, with no post-check: the constants of `m_postcheck`; the build now keeps an index only when its read key, change counters included, held from before its state was read to after the build) |
-| a seed that changes nothing | `NoOpWrite` | `NoOpKeepsKey` (`asis_lv1`: LV-1, a no-op seed invalidating every cache) |
+| a seed that changes nothing | `NoOpWrite` | `NoOpKeepsKey` (mutant `m_lv1`, `asis_lv1` until LV-1: a no-op seed invalidated every cache; the open now skips a seed when nothing it reads changed) |
 | a reader dies before it stores; a person deletes the cache | `ReaderCrash`, `Clear` | `FreshAnswers` |
 
 ## 7. WalOpen: a long-lived read-only reader during a writer's run
@@ -279,7 +290,7 @@ Model: 2 pages, versions up to 3, one restore.
 
 | failure mode | action | property |
 |---|---|---|
-| a writer starts after an immutable open | `WStart`, `WCheckpoint` during a statement | `NoTornRead` (`asis_rc38`: no check at all; `m_postvalidate`, `asis_postvalidate` until WP06/D14: the check before the statement alone leaves the window in which a writer starts and checkpoints during the statement) |
+| a writer starts after an immutable open | `WStart`, `WCheckpoint` during a statement | `NoTornRead` (mutant `m_rc38`, `asis_rc38` until RC3-8: no check at all; `m_postvalidate`, `asis_postvalidate` until WP06/D14: the check before the statement alone leaves the window in which a writer starts and checkpoints during the statement) |
 | the same, freshness | as above | `FreshRead` (`m_postvalidate_fresh`, `asis_postvalidate_fresh` until WP06/D14) |
 | a restore with the same size and time | `Restore` | `FreshRead` (mutant `m_inode`; `m_reopen`: a plain read-only connection keeps reading the replaced file without the check) |
 | a unit of work across a writer's checkpoint | `UnitBegin`, statements, `WCheckpoint` | `UnitConsistent` (`m_unit`, `asis_unit` until WP06/D14) |
@@ -299,11 +310,11 @@ Model: 2 rows, 2 evidence states, 3 passes per run, 3 disruptions.
 
 | failure mode | action | property |
 |---|---|---|
-| two rules that cancel within one plan | `CancelRows`, `DropNoOp` off | `Converges` (`asis_fr2`: FR-2) |
+| two rules that cancel within one plan | `CancelRows`, `DropNoOp` off | `Converges` (mutant `m_fr2`, `asis_fr2` until FR-2: a plan now drops a correction that changes no stored value) |
 | a rule that is not a fixed point | `Toggle` | `Converges` (`assume_fixpoint`) |
 | undo files undone oldest first | `UndoStep` | `UndoRestores` (mutant `m_newestfirst`; needs two passes on one row: new evidence between passes) |
 | crash between the undo file and the rows (or disk full writing the file) | `PassCrash` | `UndoRestores` (mutant `m_undofilefirst`) |
-| the next automatic pass after a person's undo | `PassStart` after `PersonUndo` | `PersonUndoSticks` (`asis_sg3`: SG3-UNDO) |
+| the next automatic pass after a person's undo | `PassStart` after `PersonUndo` | `PersonUndoSticks` (`asis_sg3`, an OPEN gap: SG3-UNDO is fixed for the review rows `finish` closes (SG3-1 keeps a person's undo while the close's evidence is unchanged), but a person's `commitments fix undo --run RUN` records nothing, and the next plan of the same documents (`tks daily postpass --run RUN`, or a later run's DP-5 plan that touches those rows) applies the same corrections again on unchanged evidence) |
 | a reconcile or a person writes a row between apply and undo | `OtherWrite` | `LaterWriteKept` (`m_undocheck`: an undo that restores blindly, the code before D06) |
 | new evidence after an undo | `NewEvidence` | `PersonUndoSticks` (a new decision is allowed), `Converges` |
 

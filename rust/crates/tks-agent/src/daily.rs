@@ -3535,7 +3535,7 @@ mod tests {
         Some(t)
     }
 
-    /// PW-1 (pull watermarks, TLA+ `PullWatermarks` `asis_adaptertrunc`), class `class_pw_listing_cut_keeps_truncated_and_bounds_the_mark`:
+    /// PW-1 (pull watermarks, TLA+ `PullWatermarks` `m_adaptertrunc`), class `class_pw_listing_cut_keeps_truncated_and_bounds_the_mark`:
     /// a listing the adapter cut stays truncated whatever the per-run limit does, and the newest `last` the mark may take is the
     /// newest listed one (decided-before items included) older than every candidate the limit cut. Variants: adapter cut / limit cut /
     /// both / neither, decided-before items older and newer than the cut, several orders; near misses: no cut at all keeps
@@ -3576,8 +3576,8 @@ mod tests {
         }
     }
 
-    /// PW-3 (TLA+ `PullWatermarks` `asis_alllisted`), class `class_pw_mark_never_passes_a_listed_undecided_candidate`: a source whose
-    /// listing kept a candidate no item of the run decided keeps its mark, whatever the other items did; PW-1 (`asis_adapterskip`): a
+    /// PW-3 (TLA+ `PullWatermarks` `m_alllisted`), class `class_pw_mark_never_passes_a_listed_undecided_candidate`: a source whose
+    /// listing kept a candidate no item of the run decided keeps its mark, whatever the other items did; PW-1 (`m_adapterskip`): a
     /// truncated listing whose kept candidates are all decided moves the mark to `listed_last`, even when the run took none (every
     /// listed item was decided before). Near misses: every kept candidate decided moves the mark to the run's start; a per-channel
     /// source is held per channel instead.

@@ -237,7 +237,7 @@ fn gen_of(s: &SqliteStore) -> String {
         .unwrap_or_default()
 }
 
-/// D14 (TLA `WalOpen_asis_postvalidate`, `WalOpen_asis_postvalidate_fresh`: `PostValidate`).
+/// D14 (TLA `WalOpen_m_postvalidate`, `WalOpen_m_postvalidate_fresh`: `PostValidate`).
 #[test]
 #[allow(clippy::too_many_lines)] // the table of variants and the check of each
 fn class_read_only_reader_never_returns_a_torn_result() {
@@ -398,7 +398,7 @@ fn class_read_only_reader_never_returns_a_torn_result() {
     assert!(bad.is_empty(), "D14 torn reads:\n{}", bad.join("\n"));
 }
 
-/// D14 (TLA `WalOpen_asis_unit`: `UnitOnRo`).
+/// D14 (TLA `WalOpen_m_unit`: `UnitOnRo`).
 #[test]
 fn class_read_only_store_unit_runs_on_a_mode_ro_connection() {
     let mut bad = Vec::new();
