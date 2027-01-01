@@ -270,3 +270,13 @@ A few rules shape the public interfaces and are worth knowing before changing th
   the call writes carry its id, `clarifications.apply_pack` / `poc.answer_group` record it as the decision's actor, and
   `tasks.submit` reads it as before. Class tests `class_every_refusal_names_its_key_the_same_way` (through `tks l1 serve`, MCP,
   HTTP and the SDK) and `class_sdk_actor_reaches_the_submission`.
+- **A test adapter script is run by `/bin/sh`, never executed itself (D53).** `adapter::tests` wrote each fake adapter as an
+  executable script and started it at once. When another test thread of the same binary forked between the write and the start,
+  the child held a copy of the writing thread's descriptor until its own exec, and Linux refuses to execute a file that is open
+  for writing (`ETXTBSY`, "Text file busy"): the spawn failed and the test saw that error instead of the answer it asserted (three
+  full-workspace runs failed `class_adapter_protocol_versions_timeouts_and_exit_codes` at the "timed out" check this way; a
+  sibling test showed the message itself). Writing to a temporary name and renaming does not help, since the child holds the same
+  file; a longer timeout does not either. The harness now writes each script with mode 0644 and runs it as `/bin/sh <script>`,
+  which only reads it. Class test `class_test_adapter_scripts_run_while_other_threads_fork` starts 160 scripts while two threads
+  fork and exec meanwhile and requires every one to answer; it also counts, without asserting, how many of 160 executed scripts
+  fail under the same load.

@@ -499,15 +499,32 @@ mod tests {
     use super::*;
     use std::os::unix::fs::PermissionsExt;
 
+    /// D53: a test adapter is a shell script run as `/bin/sh <script>`, never executed itself. A script written and then executed
+    /// at once fails with ETXTBSY ("Text file busy") when another test thread forks in between: the forked child holds a copy of
+    /// the writing thread's descriptor until it execs, and Linux refuses to execute a file open for writing. Writing to a temporary
+    /// name and renaming does not help (the child holds the same inode); `/bin/sh` only reads the file.
+    fn sh_script(dir: &Path, name: &str, body: &str) -> String {
+        let p = dir.join(name);
+        std::fs::write(&p, body).unwrap();
+        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o644)).unwrap();
+        p.to_string_lossy().into_owned()
+    }
+
+    /// The adapter of a script of [`sh_script`], with the given `adapter` object fields.
+    fn sh_adapter(dir: &Path, name: &str, body: &str, cfg: &Value) -> Adapter {
+        let mut c = json!({"type": "command", "argv": ["/bin/sh", sh_script(dir, name, body)]});
+        for (k, v) in cfg.as_object().into_iter().flatten() {
+            c[k] = v.clone();
+        }
+        Adapter::from_config(&c).unwrap()
+    }
+
     /// An adapter script answering `hello`, `list` and `fetch` with the given lines.
     fn script(dir: &Path, name: &str, hello: &str, list: &str, fetch: &str) -> Adapter {
-        let p = dir.join(name);
         let body = format!(
-            "#!/bin/sh\ncase \"$1\" in\nhello) cat <<'EOF'\n{hello}\nEOF\n;;\nlist) cat <<'EOF'\n{list}\nEOF\n;;\nfetch) cat <<'EOF'\n{fetch}\nEOF\n;;\nesac\n"
+            "case \"$1\" in\nhello) cat <<'EOF'\n{hello}\nEOF\n;;\nlist) cat <<'EOF'\n{list}\nEOF\n;;\nfetch) cat <<'EOF'\n{fetch}\nEOF\n;;\nesac\n"
         );
-        std::fs::write(&p, body).unwrap();
-        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
-        Adapter::from_config(&json!({"type": "command", "argv": [p], "timeout_seconds": 5})).unwrap()
+        sh_adapter(dir, name, &body, &json!({"timeout_seconds": 5}))
     }
 
     const HELLO: &str = r#"{"type":"hello","protocol":"tks-source/1","adapter":"t","version":"1","sources":[{"name":"notes","kinds":["email"],"marks":"window","until":false}]}"#;
@@ -524,6 +541,75 @@ mod tests {
             None,
             Some(&d.join("decided.json")),
         )
+    }
+
+    /// D53, class `class_test_adapter_scripts_run_while_other_threads_fork`: a test adapter written and started while other test
+    /// threads fork and exec (as `cargo test` runs them) always starts: 4 writer threads x 40 scripts of varying size and name, 2
+    /// threads spawning short processes meanwhile; every request answers its script's line. The same load with the scripts
+    /// executed themselves (mode 0755, `argv` the script) is counted and printed, not asserted (the race is timing-dependent):
+    /// that count is how often the old harness failed with ETXTBSY.
+    #[test]
+    fn class_test_adapter_scripts_run_while_other_threads_fork() {
+        let t = tempfile::tempdir().unwrap();
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let forkers: Vec<_> = (0..2)
+            .map(|_| {
+                let stop = stop.clone();
+                std::thread::spawn(move || {
+                    while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                        let _ = Command::new("/bin/true").stdin(Stdio::null()).status();
+                    }
+                })
+            })
+            .collect();
+        let run = |direct: bool| -> (usize, Vec<String>) {
+            let (busy, bad) = std::thread::scope(|sc| {
+                let hs: Vec<_> = (0..4)
+                    .map(|w| {
+                        let d = t.path().to_path_buf();
+                        sc.spawn(move || {
+                            let (mut busy, mut bad) = (0usize, Vec::new());
+                            for i in 0..40 {
+                                let name = format!("{}-{w}-{i}", if direct { "x" } else { "s" });
+                                let pad = "#".repeat(i * 97 % 4000);
+                                let body = format!("{pad}\necho '{{\"type\":\"document\",\"meta\":{{\"kind\":\"email\",\"external_key\":\"{name}\"}}}}'\n");
+                                let a = if direct {
+                                    let p = d.join(&name);
+                                    std::fs::write(&p, format!("#!/bin/sh\n{body}")).unwrap();
+                                    std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+                                    Adapter::from_config(&json!({"type": "command", "argv": [p], "timeout_seconds": 20})).unwrap()
+                                } else {
+                                    sh_adapter(&d, &name, &body, &json!({"timeout_seconds": 20}))
+                                };
+                                match a.fetch("notes", "k", &d) {
+                                    Ok((m, _)) if m["external_key"] == name.as_str() => {}
+                                    Err(e) if e.to_string().contains("Text file busy") => busy += 1,
+                                    r => bad.push(format!("{name}: {r:?}")),
+                                }
+                            }
+                            (busy, bad)
+                        })
+                    })
+                    .collect();
+                hs.into_iter()
+                    .map(|h| h.join().unwrap())
+                    .fold((0, Vec::new()), |(b, mut v), (b2, v2)| {
+                        v.extend(v2);
+                        (b + b2, v)
+                    })
+            });
+            (busy, bad)
+        };
+        let (busy_direct, _) = run(true);
+        let (busy, bad) = run(false);
+        stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        for f in forkers {
+            f.join().unwrap();
+        }
+        eprintln!(
+            "D53: executed scripts: {busy_direct} of 160 refused with ETXTBSY; scripts run by /bin/sh: {busy} of 160"
+        );
+        assert_eq!((busy, bad), (0, Vec::<String>::new()));
     }
 
     /// AP-1..AP-4, class `class_adapter_protocol_refuses_malformed_messages`: a good adapter's hello, listing and document are
@@ -612,10 +698,7 @@ mod tests {
             DOC,
         );
         assert!(v2.hello(d).unwrap_err().to_string().contains("tks-source/2"));
-        let p = d.join("slow");
-        std::fs::write(&p, "#!/bin/sh\nsleep 30\n").unwrap();
-        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
-        let mut slow = Adapter::from_config(&json!({"type": "command", "argv": [p]})).unwrap();
+        let mut slow = sh_adapter(d, "slow", "sleep 30\n", &json!({}));
         slow.hello_timeout = Duration::from_millis(300);
         let t0 = Instant::now();
         assert!(slow.hello(d).unwrap_err().to_string().contains("timed out"));
@@ -627,29 +710,29 @@ mod tests {
             (7, "Automated"),
             (9, "Refused"),
         ] {
-            let p = d.join(format!("exit{code}"));
-            std::fs::write(&p, format!("#!/bin/sh\necho reason >&2\nexit {code}\n")).unwrap();
-            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
-            let a = Adapter::from_config(&json!({"type": "command", "argv": [p]})).unwrap();
+            let a = sh_adapter(
+                d,
+                &format!("exit{code}"),
+                &format!("echo reason >&2\nexit {code}\n"),
+                &json!({}),
+            );
             let e = a.fetch("notes", "k", d).unwrap_err();
             assert!(format!("{e:?}").starts_with(want), "exit {code}: {e:?}");
         }
         // AP-6: output over the cap ends the request at once with that reason, not at the timeout
-        let p = d.join("flood");
-        std::fs::write(&p, "#!/bin/sh\nwhile :; do echo '{\"type\":\"log\",\"message\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}'; done\n").unwrap();
-        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
-        let mut flood =
-            Adapter::from_config(&json!({"type": "command", "argv": [p], "timeout_seconds": 60})).unwrap();
+        let mut flood = sh_adapter(
+            d,
+            "flood",
+            "while :; do echo '{\"type\":\"log\",\"message\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}'; done\n",
+            &json!({"timeout_seconds": 60}),
+        );
         flood.max_output = 100_000;
         let t0 = Instant::now();
         let e = flood.fetch("notes", "k", d).unwrap_err().to_string();
         assert!(e.contains("more than 100000 bytes"), "{e}");
         assert!(t0.elapsed() < Duration::from_secs(20), "{:?}", t0.elapsed());
         // AP-7: a process the adapter started keeps its output open after it exits: bounded by the timeout, then the whole group ends
-        let p = d.join("orphan");
-        std::fs::write(&p, format!("#!/bin/sh\n(sleep 60) &\necho '{DOC}'\n")).unwrap();
-        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
-        let mut orphan = Adapter::from_config(&json!({"type": "command", "argv": [p]})).unwrap();
+        let mut orphan = sh_adapter(d, "orphan", &format!("(sleep 60) &\necho '{DOC}'\n"), &json!({}));
         orphan.fetch_timeout = Duration::from_secs(2);
         let t0 = Instant::now();
         let e = orphan.fetch("notes", "k", d).unwrap_err().to_string();
