@@ -386,9 +386,8 @@ A few rules shape the public interfaces and are worth knowing before changing th
   Class test `class_finish_applies_fixes_when_only_unanswerable_items_remain` (tks-agent, 6 worlds x 0 / 5 unrelated documents,
   near misses: each budget / stop / crash / client stop, a release for another reason, a client error, a worker crash, an
   incomplete or absent reconcile, a withheld document, no report, no status, an exit 3 no open step explains, exit 2, exit 0);
-  e2e `e2e_finish_postpass_with_unanswerable_steps` (MUST). The fixtures' R09 document that the fake model always refuses now gets
-  the failure line in its run's digest (its reconcile exits 3 as before, with no line); the harness check H-BACKUP ("finish reports
-  no failure") accepts that line when every document it names is one the same digest lists as needing attention.
+  e2e `e2e_finish_postpass_with_unanswerable_steps` (MUST). When every left-out document already waits for a person, D57 folds the
+  line into the digest's "Needs you" line.
 - **`tks agent redo` puts the work items of the steps it reopened back into the queue (D56).** A redo reopened the steps in the
   passes files and removed the stamps, but the steps' work items stayed `submitted`. `tasks.status` counts items by state, so the
   daily's `pending` showed the document `left 0` and never offered it to its extractors; only a `tasks.next` naming the document
@@ -403,3 +402,17 @@ A few rules shape the public interfaces and are worth knowing before changing th
   Class test `class_redone_document_is_offered_to_the_next_daily` (tks-agent, 6 worlds x 0 / 5 unrelated documents, 3 of them with
   a transport-less drain and a second redo; near misses: nothing offered before the redo, a document not redone is never offered,
   nothing offered after the extraction).
+- **A document that waits for a person is named once in the digest, and is not a failure (D57).** After D55, a finish whose
+  reconcile left out only documents whose steps wait for a person printed the D55 line `run --docs exit 3: N doc(s) with model steps
+  the drain cannot do (...)` and counted it in "N failure(s)", although the same digest's "Needs you: N doc(s) need attention (...)"
+  line already names those documents (the fixtures' R09 document, which the fake model always refuses, got "1 failure(s)").
+  `fold_into_attention` now decides: when every document the rule left out is one the "Needs you" line counts (the
+  `pending_summary` rows with `needs_attention`, read before the reconcile), the D55 line is neither printed nor counted and the
+  "Needs you" line ends `; the post-pass ran for the other M, the next run continues them`. A left-out document that line does
+  not count (for example one whose step first waited during the reconcile) keeps the D55 line, and it counts as a failure; the
+  other exit-3 lines (`partial (stopped: X)`, no report) are unchanged. `postpass.left_out` still names every left-out document.
+  The harness check H-BACKUP is back to "finish reports no failure" (the relaxation D55 added is removed: R09's digest has no
+  failure again). Class test `class_digest_does_not_count_a_wait_for_a_person_twice` (tks-agent, 6 worlds x 0 / 5 unrelated
+  documents, 1 or 2 documents waiting, with or without another failure beside them; near misses: one left-out document the "Needs
+  you" line does not count, no "Needs you" line, a real reconcile failure, exit 0); e2e `e2e_finish_postpass_with_unanswerable_steps`
+  now expects no D55 line and the note on the "Needs you" line naming X.

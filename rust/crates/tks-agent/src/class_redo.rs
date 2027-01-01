@@ -759,3 +759,170 @@ fn class_finish_applies_fixes_when_only_unanswerable_items_remain() {
         }
     }
 }
+
+/// The digest of a finish in a fresh run directory: no source, no asks, the given `pend` rows, failures and \"Needs you\" note.
+fn digest_of(pend: &Value, failures: &[String], note: Option<&str>) -> (Vec<String>, Value) {
+    let dir = tempfile::tempdir().unwrap();
+    let d = dir.path().join("runs").join("20300402T150000Z");
+    std::fs::create_dir_all(&d).unwrap();
+    let mut run = crate::daily::Run::open(&d);
+    run.state = json!({"run_id": "20300402T150000Z", "status": "open", "started": "2030-04-02T15:00:00Z", "config": "cfg.toml",
+                       "items": {}, "docs": [], "sources": {}, "windows": {}});
+    let inp = crate::digest::Inputs {
+        person: "reader".into(),
+        today: "2030-04-02".into(),
+        ..Default::default()
+    };
+    let g = crate::daily::build_digest(&run, &inp, &[], &json!({"questions": 0}), pend, failures, note);
+    let lines = g["lines"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|l| l.as_str().unwrap().to_string())
+        .collect();
+    (lines, g)
+}
+
+/// D57, class `class_digest_does_not_count_a_wait_for_a_person_twice`: when every document the D55 rule leaves out of the finish's
+/// post-pass is one the same digest's \"Needs you\" line counts (it waits for a person, who is told there), the D55 line is not a
+/// failure: it is not printed, not counted in \"N failure(s)\", and the \"Needs you\" line says that the post-pass ran for the other
+/// documents and the next run continues them. Before D57 that digest said \"1 failure(s)\" and named the same documents twice.
+/// Worlds: chat / ticket / mail / meeting documents, 1 or 2 of them waiting for a person, with or without another failure beside it,
+/// x 0 / 5 unrelated documents (corpus growth). Near misses (the D55 line stays and counts): one left-out document the \"Needs you\"
+/// line does not count, no \"Needs you\" line at all; and nothing folds for a real reconcile failure or an exit 0.
+#[test]
+fn class_digest_does_not_count_a_wait_for_a_person_twice() {
+    use crate::daily::{fold_into_attention, postpass_rule};
+    for (variant, (forms, nstuck, other)) in [
+        (vec![0usize, 1], 1usize, false),
+        (vec![1, 2], 2, false),
+        (vec![2, 3], 1, true),
+        (vec![3, 0], 2, false),
+        (vec![1, 3], 1, false),
+        (vec![0, 2], 2, true),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        for growth in [0usize, 5] {
+            let ctx = format!("variant {variant} growth {growth}");
+            let mut docs: Vec<Doc> = forms
+                .iter()
+                .enumerate()
+                .map(|(i, f)| doc(i, *f, true, false))
+                .collect();
+            docs.extend((0..growth).map(|g| doc(10 + g, g % 4, false, false)));
+            let keys: Vec<String> = docs.iter().take(nstuck).map(|d| d.key.clone()).collect();
+            let mut w = world(&docs, 0);
+            w.run();
+            let mut stuck = w.ids_of(&keys);
+            stuck.sort();
+            crate::redo::redo(&w.root, &w.state_dir, &stuck, "pass2", false).unwrap();
+            // the steps wait for a person: a drain without a transport released them
+            run_without_transport(&mut w, None);
+            // the finish: `pending_summary` before the reconcile (what "Needs you" counts), the reconcile, the status after it
+            let st = status_of(&w);
+            let pend = json!({"documents": st.iter().map(|(d, r)| json!({"doc_id": d, "needs_attention": r["needs_attention"],
+                                                                          "left": left_of(r)})).collect::<Vec<_>>()});
+            let complete: Vec<String> = st
+                .iter()
+                .filter(|(_, r)| left_of(r) == 0)
+                .map(|(d, _)| d.clone())
+                .collect();
+            let (code, rep) = run_without_transport(&mut w, Some(&complete));
+            assert_eq!(code, 3, "{ctx}: {rep}");
+            let after = status_of(&w);
+            let rows: Vec<Value> = complete.iter().map(|d| after[d].clone()).collect();
+            let rule = postpass_rule(code, Some(&rep), Some(&rows), &complete);
+            assert_eq!(rule.left_out, stuck, "{ctx}");
+            let base: Vec<String> = if other {
+                vec!["source tickets: adapter down".to_string()]
+            } else {
+                Vec::new()
+            };
+            // every left-out document is in "Needs you": no D55 line, not counted, the note on the "Needs you" line
+            let (failure, note) = fold_into_attention(&rule, &pend);
+            let mut fails = base.clone();
+            fails.extend(failure.clone());
+            let (lines, g) = digest_of(&pend, &fails, note.as_deref());
+            let head = &lines[0];
+            if other {
+                assert!(head.ends_with(" 1 failure(s)."), "{ctx}: {head}");
+            } else {
+                assert!(head.ends_with(" No failures."), "{ctx}: {head}");
+            }
+            assert_eq!(failure, None, "{ctx}: {rule:?}");
+            assert!(
+                !g.to_string().contains("the drain cannot do"),
+                "{ctx}: printed twice: {lines:#?}"
+            );
+            let needs = lines
+                .iter()
+                .find(|l| l.starts_with("Needs you: "))
+                .unwrap_or_else(|| panic!("{ctx}: {lines:#?}"));
+            assert!(
+                needs.starts_with(&format!("Needs you: {} doc(s) need attention (", stuck.len())),
+                "{ctx}: {needs}"
+            );
+            for d in &stuck {
+                assert!(needs.contains(d.as_str()), "{ctx}: {needs}");
+            }
+            assert!(
+                needs.ends_with(&format!(
+                    "; the post-pass ran for the other {}, the next run continues them",
+                    rule.docs.len()
+                )),
+                "{ctx}: {needs}"
+            );
+            // near misses: a left-out document "Needs you" does not count keeps the D55 line, and it counts
+            let mut partial = pend.clone();
+            for r in partial["documents"].as_array_mut().unwrap() {
+                if r["doc_id"] == json!(stuck[0]) {
+                    r["needs_attention"] = json!(0);
+                }
+            }
+            let none = json!({"documents": []});
+            for (what, p) in [
+                ("one left-out document not in Needs you", &partial),
+                ("no Needs you", &none),
+            ] {
+                let (failure, note) = fold_into_attention(&rule, p);
+                assert_eq!(failure, rule.failure, "{ctx}: {what}");
+                assert_eq!(note, None, "{ctx}: {what}");
+                let mut fails = base.clone();
+                fails.extend(failure);
+                let (lines, _) = digest_of(p, &fails, note.as_deref());
+                let want = if other { 2 } else { 1 };
+                assert!(
+                    lines[0].ends_with(&format!(" {want} failure(s).")),
+                    "{ctx}: {what}: {}",
+                    lines[0]
+                );
+                assert!(
+                    lines
+                        .iter()
+                        .any(|l| l.starts_with("Failures: ") && l.contains("the drain cannot do")),
+                    "{ctx}: {what}: {lines:#?}"
+                );
+                assert!(
+                    lines.iter().all(
+                        |l| !l.contains("the post-pass ran for the other") || l.starts_with("Failures: ")
+                    ),
+                    "{ctx}: {what}: {lines:#?}"
+                );
+            }
+            // a real reconcile failure and an exit 0 fold nothing
+            let mut stop = rep.clone();
+            stop["drain"]["stopped_because"] = json!("max_steps");
+            let real = postpass_rule(3, Some(&stop), Some(&rows), &complete);
+            assert_eq!(
+                fold_into_attention(&real, &pend),
+                (real.failure.clone(), None),
+                "{ctx}"
+            );
+            assert!(real.failure.is_some(), "{ctx}");
+            let zero = postpass_rule(0, Some(&rep), Some(&rows), &complete);
+            assert_eq!(fold_into_attention(&zero, &pend), (None, None), "{ctx}");
+        }
+    }
+}

@@ -1203,8 +1203,12 @@ def c_finish_postpass_with_unanswerable_steps(ws: Path, tks: str, env: dict, tmp
                        f"{json.dumps(fin.get('ran'))})")
         if post.get("left_out") != [x]:
             bad.append(f"finish: postpass.left_out {post.get('left_out')!r}, expected [{x!r}]")
-        if "the drain cannot do" not in json.dumps(fin) or x not in json.dumps(fin.get("digest") or fin):
-            bad.append(f"finish: no failure line naming {x}: {fails[:200] or json.dumps(fin.get('digest'))[:200]}")
+        # D57: X waits for a person and the digest's "Needs you" line names it, so no D55 failure line names it a second time
+        needs = [ln for ln in (fin.get("digest") or {}).get("lines") or [] if ln.startswith("Needs you: ")]
+        if "the drain cannot do" in fails:
+            bad.append(f"finish: the D55 failure line repeats the Needs you line (D57): {fails[:200]}")
+        if not needs or x not in needs[0] or "the post-pass ran for the other" not in needs[0]:
+            bad.append(f"finish: the Needs you line does not name {x} with the post-pass note: {needs or fails[:200]}")
         fixed = fx.get("corrections", 0) if isinstance(fx, dict) else 0
         # the corrections the finish applied are undone, so the first catch-up has work to do
         undone = 0
@@ -1615,35 +1619,6 @@ def run_lock_checks(tks: str, env: dict, tmp: Path, run: str) -> list:
     return out
 
 
-D55_LINE = re.compile(r"run --docs exit 3: \d+ doc\(s\) with model steps the drain cannot do \(([^)]*)\); the post-pass ran for "
-                      r"the other \d+, the next run continues them")
-
-
-def expected_attention_removed(text: str) -> str:
-    """A finish output without the D55 failure line when every document it names is in the digest's `need attention (...)` line,
-    and with the digest's failure count taken back by one (so only another failure leaves a `Failures:` line)"""
-    try:
-        d = json.loads(text)
-    except ValueError:
-        return text
-    g = d.get("digest") or {}
-    needs = set()
-    for ln in g.get("lines") or []:
-        m = re.search(r"need attention \(([^)]*)\)", ln)
-        if m:
-            needs |= {x.strip() for x in m.group(1).split(",")}
-    kept = []
-    for f in g.get("failures") or []:
-        m = D55_LINE.fullmatch(f)
-        if m and {x.strip() for x in m.group(1).split(",")} <= needs:
-            continue
-        kept.append(f)
-    if len(kept) == len(g.get("failures") or []):
-        return text
-    # the remaining failures in the shape the digest prints them, one `Failures:` line when any is left
-    return ("Failures: " + "; ".join(kept)) if kept else ""
-
-
 def check(a: dict, ctx: dict) -> tuple:
     """-> (verdict pass|fail|manual, detail)"""
     if a["id"] in CUSTOM:
@@ -1842,11 +1817,9 @@ def main() -> int:
             for cand in c.get("candidates", []):
                 taken.add((src, cand.get("key"), cand.get("last")))
         ctx["mcp"].close()  # c_dg6 restarts the server
-        # harness check: finish reports no failure of its own. D55: a run whose reconcile stops only at documents that wait for a
-        # person (the fixtures' terminal refusals) names them in a failure line; that line is expected when every document it names
-        # is one the same digest lists as needing attention
+        # harness check: finish reports no failure of its own
         fin = [f.read_text() for f in sorted((out / rid).glob("*-finish.out"))]
-        bad = [ln.strip() for t in fin for ln in expected_attention_removed(t).splitlines() if "Failures:" in ln]
+        bad = [ln.strip() for t in fin for ln in t.splitlines() if "Failures:" in ln]
         results.append({"run": rid, "id": "H-BACKUP", "level": "MUST", "verdict": "fail" if bad else "pass",
                         "detail": "; ".join(bad)[:300], "note": "finish reports no failure"})
     if runs and runs[-1]["run"] != "R00":

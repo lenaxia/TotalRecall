@@ -1924,14 +1924,16 @@ fn digest_title(run_id: &str, act_on: usize) -> Option<String> {
 /// skipped, "Needs you"; "Act on" (at most 5), "What changed" (at most 5), "Still open" (one line) and the review line last. At most
 /// [`DIGEST_MAX_LINES`] lines: "What changed" gives up lines first, then "Act on" (never below 3). `text` puts a blank line between
 /// the blocks (header and "Act on" are one block), so it reads the same as plain text and as Markdown.
+/// `attention_note` (D57) is appended to the "Needs you" line: what the finish's post-pass did beside the documents that line names.
 #[allow(clippy::too_many_lines)]
-fn build_digest(
+pub(crate) fn build_digest(
     run: &Run,
     inp: &crate::digest::Inputs,
     slips: &[Value],
     pack: &Value,
     pend: &Value,
     failures: &[String],
+    attention_note: Option<&str>,
 ) -> Value {
     use crate::digest::{ACT_MAX, CHANGED_MAX, section_head};
     let today = inp.today.as_str();
@@ -2043,8 +2045,9 @@ fn build_digest(
             .collect::<Vec<_>>()
             .join(", ");
         extra.push(format!(
-            "Needs you: {} doc(s) need attention ({ids})",
-            attention.len()
+            "Needs you: {} doc(s) need attention ({ids}){}",
+            attention.len(),
+            attention_note.map_or_else(String::new, |n| format!("; {n}"))
         ));
     }
     // the room the sections get within DIGEST_MAX_LINES: header, extra, two section heads, still open, review
@@ -2274,6 +2277,7 @@ fn cmd_finish(o: &Opts, run: &mut Run, no_recall: bool) -> R<Value> {
     }
     let mut ran = Value::Null;
     let mut post = Value::Null;
+    let mut attention_note: Option<String> = None;
     if !complete.is_empty() {
         // the post-passes run here, around the agent's reconcile (rows-a4: `--no-postpass`, so `run` does not run them again)
         // D11: `--daily-run` keeps this run's lock fresh through the reconcile run's drain rounds
@@ -2368,7 +2372,10 @@ fn cmd_finish(o: &Opts, run: &mut Run, no_recall: bool) -> R<Value> {
             &[("docs", json!(rule.docs.len())), ("result", post.clone())],
         );
         ran = json!({"exit": cp.code});
-        if let Some(f) = rule.failure {
+        // D57: documents left out that the digest's "Needs you" line already names are not a failure; the line carries the note
+        let (failure, note) = fold_into_attention(&rule, &pend);
+        attention_note = note;
+        if let Some(f) = failure {
             failures.push(f);
         } else if cp.code != 0 && cp.code != 3 {
             let src = if cp.stderr.trim().is_empty() {
@@ -2444,7 +2451,15 @@ fn cmd_finish(o: &Opts, run: &mut Run, no_recall: bool) -> R<Value> {
     }
     let today = local_today();
     let inp = digest_inputs(o, run, &docs, today, None);
-    let digest = build_digest(run, &inp, &slips, &pack, &pend, &failures);
+    let digest = build_digest(
+        run,
+        &inp,
+        &slips,
+        &pack,
+        &pend,
+        &failures,
+        attention_note.as_deref(),
+    );
     if digest.get("no_change") == Some(&json!(true)) {
         run.log("digest_no_change", &[("act_on", digest["act_on"].clone())]);
     }
@@ -2591,6 +2606,38 @@ pub(crate) fn postpass_rule(
         left_out,
         failure: Some(failure),
     }
+}
+
+/// The documents the digest's "Needs you" line counts: the rows of `pend` (`pending_summary`) with `needs_attention`.
+pub(crate) fn attention_ids(pend: &Value) -> std::collections::BTreeSet<String> {
+    pend["documents"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|r| r.get("needs_attention").is_some_and(truthy))
+        .map(|r| py_str(&r["doc_id"]))
+        .collect()
+}
+
+/// D57: the failure line `finish` adds for `rule`, and the note for the digest's "Needs you" line. When every document the D55 rule
+/// left out is one that line counts (`attention_ids` of `pend`: each waits for a person, who is told there already), the D55 line
+/// is not a failure: it is neither printed nor counted, and the "Needs you" line says instead that the post-pass ran for the other
+/// documents and the next run continues them. A left-out document the line does not count keeps the D55 failure line as it was.
+pub(crate) fn fold_into_attention(rule: &PostpassRule, pend: &Value) -> (Option<String>, Option<String>) {
+    let attention = attention_ids(pend);
+    if rule.failure.is_none()
+        || rule.left_out.is_empty()
+        || !rule.left_out.iter().all(|d| attention.contains(d))
+    {
+        return (rule.failure.clone(), None);
+    }
+    (
+        None,
+        Some(format!(
+            "the post-pass ran for the other {}, the next run continues them",
+            rule.docs.len()
+        )),
+    )
 }
 
 /// `complete` split into the documents with no open or waiting model step in `rows` (`pending`, `leased`, `needs_attention`; a
@@ -4232,6 +4279,7 @@ mod tests {
                     &json!({"questions": 0}),
                     &json!({"documents": []}),
                     &[],
+                    None,
                 );
                 let first = d["lines"][0].as_str().unwrap_or("").to_string();
                 assert!(
@@ -4258,6 +4306,7 @@ mod tests {
                     &json!({"questions": 0}),
                     &json!({"documents": []}),
                     &[],
+                    None,
                 );
                 let first2 = d2["lines"][0].as_str().unwrap_or("");
                 assert!(!first2.contains("nothing new"), "{v}/{earlier}: {first2}");
@@ -4282,6 +4331,7 @@ mod tests {
             &json!({"questions": 10}),
             &json!({"documents": []}),
             &[],
+            None,
         );
         assert_eq!(
             (d["post"].clone(), d["docs_in"].clone()),
@@ -4321,6 +4371,7 @@ mod tests {
             &json!({"questions": 10, "open_total": 50}),
             &pend,
             &fails,
+            None,
         );
         let lines: Vec<String> = d["lines"]
             .as_array()
@@ -4352,6 +4403,7 @@ mod tests {
             &json!({"questions": 0}),
             &json!({"documents": []}),
             &["source email: down".to_string()],
+            None,
         );
         assert_eq!(d["post"], json!(true));
     }
@@ -4407,6 +4459,7 @@ mod tests {
                 &old["review_pack"],
                 &json!({"documents": []}),
                 &failures,
+                None,
             );
             if std::env::var("DG_DUMP").is_ok() {
                 let _ = std::fs::write(
@@ -4606,6 +4659,7 @@ mod tests {
                 &json!({"questions": 0}),
                 &json!({"documents": []}),
                 &[],
+                None,
             );
             let lines: Vec<String> = d["lines"].as_array().unwrap().iter().map(py_str).collect();
             let src_line = lines.iter().find(|l| l.starts_with("Sources:"));
@@ -4650,6 +4704,7 @@ mod tests {
             &json!({"questions": 0}),
             &json!({"documents": []}),
             &[],
+            None,
         );
         assert!(d["text"].as_str().unwrap().contains(
             "Sources: meetings ok, email ok, tickets error (ticket server unavailable), slack ok; meetings: no summary mail since 09-06"
@@ -4710,6 +4765,7 @@ mod tests {
                 &pack,
                 &json!({"documents": []}),
                 &[],
+                None,
             );
             let last: String = d["lines"]
                 .as_array()
