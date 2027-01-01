@@ -9,7 +9,10 @@
     "all"
   ],
   "x-operation": "documents.list",
-  "x-annotations": [],
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
   "x-tool-description": "Find documents (meetings, emails, tickets, notes) by title words, date range, kind (STT_SUMMARY, RAW_TRANSCRIPT, DESIGN_DOC, ...) or source type; each item has doc_id, title, date, kind, revision, possible_hr (shown, never filtered unless asked) and counts of facts / staged / commitments. Then pass doc_id as `doc` to tks_commitments / tks_query / tks_search: 'follow-ups of the Nov 10 check-in' = tks_documents + tks_commitments(doc).",
   "type": "object",
   "properties": {

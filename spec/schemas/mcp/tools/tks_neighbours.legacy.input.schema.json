@@ -9,7 +9,10 @@
     "all"
   ],
   "x-operation": "graph.neighbourhood",
-  "x-annotations": [],
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
   "x-tool-description": "What an entity is connected to: the entities within `depth` hops and the edges that reach them (owns, uses, member_of, reports_to, replaces, part_of, depends_on, related_to and their inverses), computed from the folds; every edge with its quotes and documents and `confirmed` (false = a staged fact). `mentions` adds co-mention suggestions (layer co_mention, never facts). `kinds` filters by predicate or inverse name.",
   "type": "object",
   "properties": {

@@ -9,7 +9,10 @@
     "all"
   ],
   "x-operation": "entities.get",
-  "x-annotations": [],
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
   "x-tool-description": "The page of one entity (person, team, service, project): identity and aliases, owns / owned-by and other relations (staged ones marked confirmed=false), open actions it owes (soonest due first), decisions, risks / blockers, the timeline of its status / target_date values, and every document that links it (strongest first) with what it says; deduplicated, bounded, each row with its quote. Give entity_id or surface (a name, alias, login or `Last, First`).",
   "type": "object",
   "properties": {

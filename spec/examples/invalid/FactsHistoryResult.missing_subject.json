@@ -1,4 +1,5 @@
 {
+  "view": "slot",
   "predicate": "target_date",
   "as_of": null,
   "current": {

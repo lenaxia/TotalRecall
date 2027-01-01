@@ -326,6 +326,12 @@ pub fn answer(sc: Scope<'_>, subject: &str, pred: &str, as_of: Option<&str>) -> 
                 .collect();
             out.insert("sides".into(), Value::Array(sides));
         }
+        DECOMPOSED => {
+            // D29 (MCP-33): the decomposition shape of tks_ask.output (`members` + `decomposed_into`), as `answer_via_object` answers it
+            let (members, into) = decomposition(sc, (subject, pred), &rows, as_of, &edges)?;
+            out.insert("members".into(), Value::Array(members));
+            out.insert("decomposed_into".into(), json!(into));
+        }
         _ => {
             let ev: Vec<Value> = res
                 .evidence
@@ -336,6 +342,72 @@ pub fn answer(sc: Scope<'_>, subject: &str, pred: &str, as_of: Option<&str>) -> 
         }
     }
     Ok(Value::Object(out))
+}
+
+/// D29 (MCP-33): a subject-directed slot whose facts a cross-slot edge closed (`fold_one` answered `DECOMPOSED`). `decomposed_into`
+/// is the closed slot, as `answer_via_object` names it; `members` are the slots whose facts carry the edge `SLOT:<closed slot>`
+/// (the subject's own qualified slots, or another subject's slot that took over the same object entity), each folded as of `as_of`
+/// and listed when it resolves, oldest first: `who` is the open end (the value for a slot of this subject, the subject for another's),
+/// with its qualifiers, `as_of` and `source`.
+fn decomposition(
+    sc: Scope<'_>,
+    (subject, pred): (&str, &str),
+    rows: &[Row],
+    as_of: Option<&str>,
+    edges: &[(String, String)],
+) -> Result<(Vec<Value>, Vec<String>)> {
+    let Some(first) = rows.first() else {
+        return Ok((Vec::new(), Vec::new()));
+    };
+    let closed = s_of(first, "slot_key");
+    let into: Vec<String> = edges
+        .iter()
+        .filter(|(t, vf)| *t == closed && as_of.is_none_or(|a| a.is_empty() || vf.as_str() <= a))
+        .map(|(t, _)| t.clone())
+        .take(1)
+        .collect();
+    let edge = format!("SLOT:{closed}");
+    let mut cand: Vec<Row> = sc.load_subject_facts(subject, pred)?;
+    let objects: BTreeSet<String> = rows
+        .iter()
+        .filter_map(|r| row_str(r, "object_entity_id").map(str::to_string))
+        .collect();
+    for oe in &objects {
+        cand.extend(sc.load_facts_by_object(pred, oe)?);
+    }
+    let mut order: Vec<String> = Vec::new();
+    for r in &cand {
+        let sk = s_of(r, "slot_key");
+        if row_str(r, "supersedes") == Some(edge.as_str()) && sk != closed && !order.contains(&sk) {
+            order.push(sk);
+        }
+    }
+    let mut found: Vec<(String, Value)> = Vec::new();
+    for sk in &order {
+        let mut seen = BTreeSet::new();
+        let slot_rows: Vec<Row> = cand
+            .iter()
+            .filter(|r| s_of(r, "slot_key") == *sk && seen.insert(s_of(r, "fact_id")))
+            .cloned()
+            .collect();
+        let facts: Vec<FoldFact> = slot_rows.iter().map(to_fact).collect();
+        let r = fold_one(&facts, as_of, &[])?;
+        if r.status != RESOLVED {
+            continue;
+        }
+        let Some(w) = r.winner.as_ref() else { continue };
+        let who = if w.subject == subject {
+            &w.object
+        } else {
+            &w.subject
+        };
+        found.push((
+            w.valid_from.clone(),
+            json!({"who": who, "qualifiers": quals_of_fact(w), "as_of": w.valid_from, "source": source_of(&slot_rows, &w.fact_id)}),
+        ));
+    }
+    found.sort_by_dyn(|a, b| a.0.cmp(&b.0));
+    Ok((found.into_iter().map(|(_, m)| m).collect(), into))
 }
 
 /// `"who owns X?"`: the slots where X is the OBJECT. A set predicate answers a SET; a decomposition beats single winners.

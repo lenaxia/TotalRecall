@@ -9,7 +9,10 @@
     "all"
   ],
   "x-operation": "workspace.stats",
-  "x-annotations": [],
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
   "x-tool-description": "Corpus counts + pending inbox size.",
   "type": "object",
   "properties": {},

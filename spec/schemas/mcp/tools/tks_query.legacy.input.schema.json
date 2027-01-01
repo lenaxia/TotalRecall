@@ -9,7 +9,10 @@
     "all"
   ],
   "x-operation": "facts.query",
-  "x-annotations": [],
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
   "x-tool-description": "Everything known about an entity (name, alias, first name), an unresolved surface, or a free-text phrase: facts and commitments. Confirmed rows carry confirmed:true; staged facts come back confirmed:false with staged_status, reason, flags, endpoint surfaces, quote and match (alias|likely_variant|entity|surface|quote) + match_score. Commitments with an unresolved owner/subject carry owner_confirmed:false and the matcher's suggestion.",
   "type": "object",
   "properties": {

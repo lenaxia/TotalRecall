@@ -9,7 +9,10 @@
     "all"
   ],
   "x-operation": "facts.dismiss",
-  "x-annotations": [],
+  "x-annotations": [
+    "destructiveHint",
+    "idempotentHint"
+  ],
   "x-tool-description": "Mark a claim wrong (claim-keyed; re-extractions inherit).",
   "type": "object",
   "properties": {

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tks.invalid/v1/mcp/jsonrpc/tools-list.result.schema.json",
   "title": "tools/list response",
-  "description": "The answer to `tools/list`: every tool of the catalogue the server was started with (`--tools`, default `daily`), in catalogue order, with name, description, inputSchema and (except legacy tools) annotations. There is no outputSchema and no pagination (no `nextCursor`). daily lists 8 tools, owner 15, full 22; spec, legacy and all are the reference catalogues.",
+  "description": "The answer to `tools/list`: every tool of the catalogue the server was started with (`--tools`, default `daily`), in catalogue order, with name, description, inputSchema and annotations. There is no outputSchema and no pagination (no `nextCursor`). daily lists 8 tools, owner 15, full 22; spec, legacy and all are the reference catalogues.",
   "x-source": "rust/crates/tks-mcp/src/server.rs:333",
   "type": "object",
   "additionalProperties": false,
@@ -43,7 +43,8 @@
       "required": [
         "name",
         "description",
-        "inputSchema"
+        "inputSchema",
+        "annotations"
       ],
       "properties": {
         "name": {
@@ -119,7 +120,7 @@
     "annotations": {
       "type": "object",
       "additionalProperties": false,
-      "description": "the tool's hints. Daily-family tools keep only the true ones of the spec entry; spec tools all four; tks_poc_* only readOnlyHint; legacy tools have no annotations key.",
+      "description": "D29: the tool's hints, all 4 on every tool of every catalogue, false ones included (a client applies the MCP default to an absent hint, which reads a write as destructive and every tool as open-world). A tool of an operation of spec/mcp-tools.json states them as that entry does; tks_recall and tks_poc_* state them from the dispatcher's table: read-only when not mutating, destructive only for poc.prune_idempotency, idempotent, never open-world.",
       "properties": {
         "readOnlyHint": {
           "type": "boolean"
@@ -133,7 +134,13 @@
         "openWorldHint": {
           "type": "boolean"
         }
-      }
+      },
+      "required": [
+        "readOnlyHint",
+        "destructiveHint",
+        "idempotentHint",
+        "openWorldHint"
+      ]
     }
   }
 }

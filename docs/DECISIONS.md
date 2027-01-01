@@ -474,3 +474,23 @@ A few rules shape the public interfaces and are worth knowing before changing th
   DP-5 plan that touches the rows) applies the undone corrections again on unchanged evidence. Coverage: every guard constant has
   a mutant; `WorkQueue_m_nolock_accepted` now breaks `AtMostOneAccepted`; `KeepsOneAccepted` has no guard constant to turn off;
   every module has a `v_deep` variant.
+- **MCP texts and hints say what the tools do (D29).** Every tool of every catalogue (`daily`, `owner`, `full`, `spec`, `legacy`,
+  `all`) now states all 4 annotation hints, false ones included (`tks_mcp::hints`): the daily family kept only the true hints of the
+  spec entry, `tks_poc_*` had `readOnlyHint` alone, `tks_recall` two hints and the legacy tools none, so a client applying the MCP
+  defaults read `tks_add_document` and `tks_review_answer` as destructive and every tool as open-world. A tool of an operation of
+  `spec/mcp-tools.json` states that entry's hints; `facts.recall` and `poc.*` (not in the spec) take them from the dispatcher's
+  table: read-only when not mutating, destructive only for `poc.prune_idempotency` (it deletes stored rows), idempotent (reads, and
+  writes that take an idempotency key), never open-world. `tks_events` says "newest first" (`registry_events.listing` walks the
+  log from its end); `tks_review_next`'s `kind` names all 9 kinds its enum allows. `tks mcp --tools <unknown>` and the conformance
+  adapter give one message, `unknown catalogue "<name>": one of daily, owner, full, spec, legacy, all`
+  (`tks_mcp::unknown_catalogue`). The crate doc and Cargo description name the 6 catalogues (the doc said `daily` was the
+  21-tool catalogue). A subject-directed `facts.ask` whose slot a cross-slot edge closed answers `DECOMPOSED` with `members` and
+  `decomposed_into` (the shape `tks_ask.output` requires now, as `answer_via_object` already answered) instead of an empty
+  `evidence`. `facts.history` answers the view it was asked for: `view: "slot"` on the slot view (it had none), `view: "owners"`
+  on the owners view (it said `owner_history`). Spec: `tools-list.result` (annotations required, all 4), `FactsHistoryResult`,
+  the `facts.history` output in `mcp-tools.json`, `tks_history.output`, `tks_ask.output`, examples. Class tests
+  `class_every_listed_tool_states_all_four_hints`, `class_enum_parameter_texts_list_every_value`,
+  `class_order_words_match_the_listing_order`, `class_crate_texts_name_every_catalogue` (tks-mcp),
+  `class_unknown_catalogue_message_lists_every_catalogue` (tks-cli), `class_a_decomposed_ask_names_its_members_and_slots`
+  (tks-engine), `class_history_answers_the_requested_view` (tks-history); re-recorded `mcp.catalogue` goldens and `mcp.session`
+  deviations (`d29`).

@@ -9,7 +9,9 @@
     "all"
   ],
   "x-operation": "poc.apply_response",
-  "x-annotations": [],
+  "x-annotations": [
+    "idempotentHint"
+  ],
   "x-tool-description": "Ingest the LLM's extraction response for a queued doc.",
   "type": "object",
   "properties": {

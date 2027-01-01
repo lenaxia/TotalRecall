@@ -13,7 +13,7 @@
     "readOnlyHint",
     "idempotentHint"
   ],
-  "x-tool-description": "The registry decisions (answers, aliases, new entities, splits, retypes, dismissals), newest last, with their event ids.",
+  "x-tool-description": "The registry decisions (answers, aliases, new entities, splits, retypes, dismissals), newest first, with their event ids.",
   "type": "object",
   "additionalProperties": false,
   "properties": {

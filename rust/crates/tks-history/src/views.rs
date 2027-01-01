@@ -1352,7 +1352,7 @@ pub fn facts_history(rt: &Retriever<'_>, kw: &Map<String, Value>) -> R<Value> {
                 offset: arg(kw, "offset").clone(),
                 restated_shown: RESTATED_SHOWN,
             };
-            slot_history(rt, &tx, &pred, &a)
+            slot_history(rt, &tx, &pred, &a).map(|v| with_view("slot", v))
         }
         "slips" | "owners" => {
             let a = ChangeArgs {
@@ -1365,6 +1365,7 @@ pub fn facts_history(rt: &Retriever<'_>, kw: &Map<String, Value>) -> R<Value> {
                 include_unconfirmed: flag(kw, "include_unconfirmed", false),
             };
             change_events(rt, if view == "slips" { "target_date" } else { "owner" }, &a)
+                .map(|v| with_view(&view, v))
         }
         _ => {
             let a = DecisionArgs {
@@ -1377,6 +1378,20 @@ pub fn facts_history(rt: &Retriever<'_>, kw: &Map<String, Value>) -> R<Value> {
             };
             decision_chains(rt, text.as_deref(), &a)
         }
+    }
+}
+
+/// D29 (MCP-34): `facts.history` answers the view it was asked for: `view` first, the requested name (`owners`, not `change_events`'
+/// own `owner_history`; `slot`, which `slot_history` leaves out because its other callers fold it into their own shapes).
+fn with_view(view: &str, v: Value) -> Value {
+    match v {
+        Value::Object(m) => {
+            let mut out = Obj::new();
+            out.insert("view".into(), json!(view));
+            out.extend(m.into_iter().filter(|(k, _)| k != "view"));
+            Value::Object(out)
+        }
+        other => other,
     }
 }
 
@@ -1466,7 +1481,7 @@ pub fn format_history(res: &Value) -> String {
                 ps(get(x, "doc_id"))
             ));
         }
-    } else if matches!(view.as_str(), "slips" | "owner_history" | "changes") {
+    } else if matches!(view.as_str(), "slips" | "owners" | "owner_history" | "changes") {
         let mut h = format!(
             "{} change(s) of {}",
             ps(get(res, "total")),

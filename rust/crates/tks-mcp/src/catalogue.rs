@@ -38,6 +38,17 @@ pub const KEY_PATTERN: &str = "^[A-Za-z0-9._:-]{8,128}$";
 /// The catalogues `--tools` accepts: the 3 profiles of the daily tools first (SB-1), then the reference's other catalogues.
 pub const CATALOGUES: [&str; 6] = ["daily", "owner", "full", "spec", "legacy", "all"];
 
+/// D29 (MCP-7): the one message for a catalogue name that is not one of [`CATALOGUES`], shared by `tks mcp --tools` and the conformance
+/// adapter: the name as given (JSON-quoted) and every catalogue.
+#[must_use]
+pub fn unknown_catalogue(which: &str) -> String {
+    format!(
+        "unknown catalogue {}: one of {}",
+        Value::String(which.to_string()),
+        CATALOGUES.join(", ")
+    )
+}
+
 /// SB-1: the answerer catalogue, the default (settle S3: on 105 questions the 8-tool and the 22-tool catalogues both score 87.6%, paired
 /// +0.0 [-2.1, +1.9], 0 confident-wrong, and 8 tools cost 11% fewer credits per answer). Listed in `full`'s order.
 pub const DAILY_TOOLS: [&str; 8] = [
@@ -432,7 +443,10 @@ pub(crate) static DAILY: &[Daily] = &[
         operation: "clarifications.pack",
         keys: Some(&["kind", "limit", "offset"]),
         description: "The clarification questions worth answering now (unknown names), with evidence and choices, plus the index tks_review_answer needs.",
-        params: &[("kind", "person | service | project | team | concept | any")],
+        params: &[(
+            "kind",
+            "person | service | project | team | concept | unknown | any (one group kind); commitment (the commitment corrections) | all (one review across kinds, ranked by payoff)",
+        )],
     },
     Daily {
         name: "tks_review_answer",
@@ -452,7 +466,7 @@ pub(crate) static DAILY: &[Daily] = &[
         name: "tks_events",
         operation: "registry.events",
         keys: Some(&["status", "entity_id", "limit", "offset"]),
-        description: "The registry decisions (answers, aliases, new entities, splits, retypes, dismissals), newest last, with their event ids.",
+        description: "The registry decisions (answers, aliases, new entities, splits, retypes, dismissals), newest first, with their event ids.",
         params: &[("status", "event kind, e.g. alias, new_entity, split, junk")],
     },
     Daily {
@@ -791,6 +805,45 @@ fn poc_schema(o: &tks_l1::OpDef) -> Value {
     json!({"type": "object", "additionalProperties": false, "properties": props, "required": required})
 }
 
+/// The 4 MCP tool hints, in the order MCP lists them.
+pub const HINTS: [&str; 4] = [
+    "readOnlyHint",
+    "destructiveHint",
+    "idempotentHint",
+    "openWorldHint",
+];
+
+/// The `poc.*` operations that remove stored records (the only destructive ones of the extension).
+const DESTRUCTIVE_POC: [&str; 1] = ["poc.prune_idempotency"];
+
+/// D29: the `annotations` of every tool that calls `operation`, all 4 hints always present (false ones included). An operation of
+/// `spec/mcp-tools.json` states them as its spec entry does; the operations the spec does not list (`facts.recall`, `poc.*`) state
+/// them from the dispatcher's table: read-only when not mutating, destructive only for [`DESTRUCTIVE_POC`], idempotent (a read, or a
+/// write that takes an idempotency key: required by the spec and `tks_poc_*` schemas, derived for the daily and legacy tools), never
+/// open-world (TKS reads and writes its own workspace only).
+#[must_use]
+pub fn hints(operation: &str) -> Value {
+    let stated = spec_doc()
+        .get("tools")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .find(|t| t["operation"] == json!(operation))
+        .and_then(|t| t.get("annotations"))
+        .and_then(Value::as_object);
+    let read_only = operation == tks_recall::OPERATION || op_static(operation).is_some_and(|o| !o.mutating);
+    let derived = [read_only, DESTRUCTIVE_POC.contains(&operation), true, false];
+    let mut m = Map::new();
+    for (k, d) in HINTS.iter().zip(derived) {
+        let v = stated
+            .and_then(|a| a.get(*k))
+            .and_then(Value::as_bool)
+            .unwrap_or(d);
+        m.insert((*k).to_string(), Value::Bool(v));
+    }
+    Value::Object(m)
+}
+
 fn op_static(name: &str) -> Option<&'static tks_l1::OpDef> {
     OPS.iter().find(|o| o.name == name)
 }
@@ -977,18 +1030,10 @@ impl Catalogue {
                     continue;
                 };
                 let sch = daily_schema(&restrict(&t["inputSchema"], o), d.keys, d.params);
-                let mut ann = Map::new();
-                for (k, v) in t
-                    .get("annotations")
-                    .and_then(Value::as_object)
-                    .into_iter()
-                    .flatten()
-                {
-                    if tks_core::pyval::truthy(v) {
-                        ann.insert(k.clone(), v.clone());
-                    }
-                }
-                let listing = json!({"name": d.name, "description": d.description, "inputSchema": sch.clone(), "annotations": ann});
+                // D29: all four hints as the spec entry states them, false ones included (an absent hint takes the MCP default, which
+                // reads a write as destructive and every tool as open-world)
+                let listing = json!({"name": d.name, "description": d.description, "inputSchema": sch.clone(),
+                                     "annotations": hints(o.name)});
                 cat.push(Tool {
                     name: d.name.to_string(),
                     operation: o.name,
@@ -1016,7 +1061,7 @@ impl Catalogue {
                 let sch = restrict(&t["inputSchema"], o);
                 let name = t["name"].as_str().unwrap_or_default().to_string();
                 let listing = json!({"name": name, "description": t["description"], "inputSchema": sch.clone(),
-                                     "annotations": t.get("annotations").cloned().unwrap_or_else(|| json!({}))});
+                                     "annotations": hints(o.name)});
                 cat.push(Tool {
                     name,
                     operation: o.name,
@@ -1032,7 +1077,7 @@ impl Catalogue {
                 let name = format!("tks_poc_{}", &o.name[4..]);
                 let sch = poc_schema(o);
                 let listing = json!({"name": name, "description": format!("proof-of-concept extension {} (facade shapes)", o.name),
-                                     "inputSchema": sch.clone(), "annotations": {"readOnlyHint": !o.mutating}});
+                                     "inputSchema": sch.clone(), "annotations": hints(o.name)});
                 cat.push(Tool {
                     name,
                     operation: o.name,
@@ -1057,12 +1102,15 @@ impl Catalogue {
                 if o.mutating {
                     cat.derive_keys.insert(name.clone());
                 }
+                // D29: the legacy tools state the hints of the operation they call, as every other catalogue does
+                let mut listing = t.clone();
+                listing["annotations"] = hints(o.name);
                 cat.push(Tool {
                     name,
                     operation: o.name,
                     args,
                     schema: t["inputSchema"].clone(),
-                    listing: t.clone(),
+                    listing,
                 });
             }
         }
@@ -1094,7 +1142,7 @@ impl Catalogue {
             "additionalProperties": false,
         });
         let listing = json!({"name": "tks_recall", "description": RECALL_DESCRIPTION, "inputSchema": schema.clone(),
-                             "annotations": {"readOnlyHint": true, "idempotentHint": true}});
+                             "annotations": hints(tks_recall::OPERATION)});
         self.tools.insert(
             0,
             Tool {

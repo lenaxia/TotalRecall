@@ -132,7 +132,12 @@
       }
     },
     "decomposed_into": {
-      "description": "the slots a decomposition splits into"
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "the slots the decomposition closed (D29: a subject-directed ask answers them too)"
     },
     "candidates": {
       "type": "array",
@@ -294,18 +299,9 @@
         "x-reason": "a condition on keys, not a shape"
       },
       "then": {
-        "anyOf": [
-          {
-            "required": [
-              "members",
-              "decomposed_into"
-            ]
-          },
-          {
-            "required": [
-              "evidence"
-            ]
-          }
+        "required": [
+          "members",
+          "decomposed_into"
         ]
       }
     },

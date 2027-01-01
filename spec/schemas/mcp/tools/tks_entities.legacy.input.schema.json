@@ -9,7 +9,10 @@
     "all"
   ],
   "x-operation": "entities.search",
-  "x-annotations": [],
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
   "x-tool-description": "Find entities by text (id, name, alias, `Last, First`, first name, likely variants); best first.",
   "type": "object",
   "properties": {

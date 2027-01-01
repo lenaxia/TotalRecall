@@ -20,14 +20,16 @@
    "mcp.catalogue-2028835a": {
     "result": {
      "count": 8,
-     "bytes": 11927,
-     "sha256": "3de594ace10be117e43275a794b48f21dd6327e0b35e44ac59e8cefa4fab25b6",
+     "bytes": 12295,
+     "sha256": "4a5dc0d38ea03225f4212854df594399822b7c5ddce3033898997ac282ec8c4f",
      "tools": [
       {
        "name": "tks_recall",
        "annotations": {
         "readOnlyHint": true,
-        "idempotentHint": true
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "466a1c0e97934256",
        "schema": {
@@ -71,7 +73,9 @@
        "name": "tks_search",
        "annotations": {
         "readOnlyHint": true,
-        "idempotentHint": true
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "3b188c3682e3b2d4",
        "schema": {
@@ -230,7 +234,9 @@
        "name": "tks_entity",
        "annotations": {
         "readOnlyHint": true,
-        "idempotentHint": true
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "cf7176114ec0821b",
        "schema": {
@@ -350,7 +356,9 @@
        "name": "tks_doc_diff",
        "annotations": {
         "readOnlyHint": true,
-        "idempotentHint": true
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "c3acc13043a77be0",
        "schema": {
@@ -394,7 +402,9 @@
        "name": "tks_commitments",
        "annotations": {
         "readOnlyHint": true,
-        "idempotentHint": true
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "258e5ab788924abe",
        "schema": {
@@ -579,7 +589,9 @@
        "name": "tks_my_asks",
        "annotations": {
         "readOnlyHint": true,
-        "idempotentHint": true
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "d32544b45c1d0a43",
        "schema": {
@@ -640,7 +652,9 @@
        "name": "tks_documents",
        "annotations": {
         "readOnlyHint": true,
-        "idempotentHint": true
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "6a909a5e81104565",
        "schema": {
@@ -705,7 +719,9 @@
        "name": "tks_document",
        "annotations": {
         "readOnlyHint": true,
-        "idempotentHint": true
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "7a7f7806b1011470",
        "schema": {
@@ -736,12 +752,17 @@
    "mcp.catalogue-2f8fa42d": {
     "result": {
      "count": 17,
-     "bytes": 14017,
-     "sha256": "db4e433b1382ec2e549d711db1ebd7d4fcf4a079303322ec553484264fb387c7",
+     "bytes": 15788,
+     "sha256": "b4bd15f876ef0f02a40e67eeef3262a1872b096df71af0826e395f14ff3ee324",
      "tools": [
       {
        "name": "tks_ask",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "cc999616de62e143",
        "schema": {
         "type": "object",
@@ -800,7 +821,12 @@
       },
       {
        "name": "tks_query",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "0b001e9d41b85c60",
        "schema": {
         "type": "object",
@@ -860,7 +886,12 @@
       },
       {
        "name": "tks_search",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "756da83e7a2b3cdb",
        "schema": {
         "type": "object",
@@ -957,7 +988,12 @@
       },
       {
        "name": "tks_documents",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "5fdba35405f67b84",
        "schema": {
         "type": "object",
@@ -995,7 +1031,12 @@
       },
       {
        "name": "tks_commitments",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "33731ccbd7faec91",
        "schema": {
         "type": "object",
@@ -1110,7 +1151,12 @@
       },
       {
        "name": "tks_entity",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "5911fce5dfc895bc",
        "schema": {
         "type": "object",
@@ -1140,7 +1186,12 @@
       },
       {
        "name": "tks_entities",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "8f14331f6b4e2ca7",
        "schema": {
         "type": "object",
@@ -1166,7 +1217,12 @@
       },
       {
        "name": "tks_timeline",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "691c42fd18b1e632",
        "schema": {
         "type": "object",
@@ -1203,7 +1259,12 @@
       },
       {
        "name": "tks_neighbours",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "eca07af4b1ad3e83",
        "schema": {
         "type": "object",
@@ -1244,7 +1305,12 @@
       },
       {
        "name": "tks_path",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "34dd08475ca85ae1",
        "schema": {
         "type": "object",
@@ -1283,7 +1349,12 @@
       },
       {
        "name": "tks_ingest",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "23a1e70ac471373b",
        "schema": {
         "type": "object",
@@ -1315,7 +1386,12 @@
       },
       {
        "name": "tks_apply",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "71b616c03858e787",
        "schema": {
         "type": "object",
@@ -1340,7 +1416,12 @@
       },
       {
        "name": "tks_pending",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "b465110c413ab53b",
        "schema": {
         "type": "object",
@@ -1349,7 +1430,12 @@
       },
       {
        "name": "tks_resolve",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "f43f777463985a12",
        "schema": {
         "type": "object",
@@ -1374,7 +1460,12 @@
       },
       {
        "name": "tks_correct",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "0cc3cbf0c58c2529",
        "schema": {
         "type": "object",
@@ -1399,7 +1490,12 @@
       },
       {
        "name": "tks_harvest",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "a990ce2b888f61c0",
        "schema": {
         "type": "object",
@@ -1408,7 +1504,12 @@
       },
       {
        "name": "tks_stats",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "693896d3fbb2ed90",
        "schema": {
         "type": "object",
@@ -1421,8 +1522,8 @@
    "mcp.catalogue-b2ae615b": {
     "result": {
      "count": 67,
-     "bytes": 113157,
-     "sha256": "10680327a34914471cc02c27122de6040d043663ed7093bb4ff344b0e2c4eb99",
+     "bytes": 115471,
+     "sha256": "a28d9a7edd5dc790289c2ffb959e7ea81ec471e4dd96ef3c9e8ca7e5b31e8a07",
      "tools": [
       {
        "name": "tks_workspace_capabilities",
@@ -7443,7 +7544,10 @@
       {
        "name": "tks_poc_answer_group",
        "annotations": {
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "24a4cc05c0d9b714",
        "schema": {
@@ -7468,7 +7572,10 @@
       {
        "name": "tks_poc_apply_response",
        "annotations": {
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "1f458a6880777131",
        "schema": {
@@ -7493,7 +7600,10 @@
       {
        "name": "tks_poc_harvest",
        "annotations": {
-        "readOnlyHint": true
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "1f32cabea868815a",
        "schema": {
@@ -7506,7 +7616,10 @@
       {
        "name": "tks_poc_ingest_doc",
        "annotations": {
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "1bed3ba34e04eb2d",
        "schema": {
@@ -7535,7 +7648,10 @@
       {
        "name": "tks_poc_pending",
        "annotations": {
-        "readOnlyHint": true
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "8e84d2eb76f96f71",
        "schema": {
@@ -7548,7 +7664,10 @@
       {
        "name": "tks_poc_promote",
        "annotations": {
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "cf1e671816884367",
        "schema": {
@@ -7569,7 +7688,10 @@
       {
        "name": "tks_poc_prune_idempotency",
        "annotations": {
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "37865f762d5529dd",
        "schema": {
@@ -7591,7 +7713,10 @@
       {
        "name": "tks_poc_resolve_clarification",
        "annotations": {
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "9c48d51cdfbe4893",
        "schema": {
@@ -7615,7 +7740,12 @@
       },
       {
        "name": "tks_ask",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "cc999616de62e143",
        "schema": {
         "type": "object",
@@ -7674,7 +7804,12 @@
       },
       {
        "name": "tks_query",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "0b001e9d41b85c60",
        "schema": {
         "type": "object",
@@ -7734,7 +7869,12 @@
       },
       {
        "name": "tks_search",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "756da83e7a2b3cdb",
        "schema": {
         "type": "object",
@@ -7831,7 +7971,12 @@
       },
       {
        "name": "tks_documents",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "5fdba35405f67b84",
        "schema": {
         "type": "object",
@@ -7869,7 +8014,12 @@
       },
       {
        "name": "tks_commitments",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "33731ccbd7faec91",
        "schema": {
         "type": "object",
@@ -7984,7 +8134,12 @@
       },
       {
        "name": "tks_entity",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "5911fce5dfc895bc",
        "schema": {
         "type": "object",
@@ -8014,7 +8169,12 @@
       },
       {
        "name": "tks_entities",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "8f14331f6b4e2ca7",
        "schema": {
         "type": "object",
@@ -8040,7 +8200,12 @@
       },
       {
        "name": "tks_timeline",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "691c42fd18b1e632",
        "schema": {
         "type": "object",
@@ -8077,7 +8242,12 @@
       },
       {
        "name": "tks_neighbours",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "eca07af4b1ad3e83",
        "schema": {
         "type": "object",
@@ -8118,7 +8288,12 @@
       },
       {
        "name": "tks_path",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "34dd08475ca85ae1",
        "schema": {
         "type": "object",
@@ -8157,7 +8332,12 @@
       },
       {
        "name": "tks_ingest",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "23a1e70ac471373b",
        "schema": {
         "type": "object",
@@ -8189,7 +8369,12 @@
       },
       {
        "name": "tks_apply",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "71b616c03858e787",
        "schema": {
         "type": "object",
@@ -8214,7 +8399,12 @@
       },
       {
        "name": "tks_pending",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "b465110c413ab53b",
        "schema": {
         "type": "object",
@@ -8223,7 +8413,12 @@
       },
       {
        "name": "tks_resolve",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "f43f777463985a12",
        "schema": {
         "type": "object",
@@ -8248,7 +8443,12 @@
       },
       {
        "name": "tks_correct",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "0cc3cbf0c58c2529",
        "schema": {
         "type": "object",
@@ -8273,7 +8473,12 @@
       },
       {
        "name": "tks_harvest",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "a990ce2b888f61c0",
        "schema": {
         "type": "object",
@@ -8282,7 +8487,12 @@
       },
       {
        "name": "tks_stats",
-       "annotations": {},
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       },
        "description_sha256": "693896d3fbb2ed90",
        "schema": {
         "type": "object",
@@ -8295,8 +8505,8 @@
    "mcp.catalogue-bef0a70c": {
     "result": {
      "count": 50,
-     "bytes": 99141,
-     "sha256": "7b218859641b3d462f890e2d1b8280d0b258f00e4818ed390920498d7dc24a33",
+     "bytes": 99684,
+     "sha256": "d40ebaaa4ed759eb9518f7dbcc4e1def4a3eae5b0ed15fc6b121916a648dc5e8",
      "tools": [
       {
        "name": "tks_workspace_capabilities",
@@ -14317,7 +14527,10 @@
       {
        "name": "tks_poc_answer_group",
        "annotations": {
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "24a4cc05c0d9b714",
        "schema": {
@@ -14342,7 +14555,10 @@
       {
        "name": "tks_poc_apply_response",
        "annotations": {
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "1f458a6880777131",
        "schema": {
@@ -14367,7 +14583,10 @@
       {
        "name": "tks_poc_harvest",
        "annotations": {
-        "readOnlyHint": true
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "1f32cabea868815a",
        "schema": {
@@ -14380,7 +14599,10 @@
       {
        "name": "tks_poc_ingest_doc",
        "annotations": {
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "1bed3ba34e04eb2d",
        "schema": {
@@ -14409,7 +14631,10 @@
       {
        "name": "tks_poc_pending",
        "annotations": {
-        "readOnlyHint": true
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "8e84d2eb76f96f71",
        "schema": {
@@ -14422,7 +14647,10 @@
       {
        "name": "tks_poc_promote",
        "annotations": {
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "cf1e671816884367",
        "schema": {
@@ -14443,7 +14671,10 @@
       {
        "name": "tks_poc_prune_idempotency",
        "annotations": {
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "37865f762d5529dd",
        "schema": {
@@ -14465,7 +14696,10 @@
       {
        "name": "tks_poc_resolve_clarification",
        "annotations": {
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
        },
        "description_sha256": "9c48d51cdfbe4893",
        "schema": {
@@ -14493,7 +14727,7 @@
    "mcp.catalogue-cc0089a9": {
     "error": {
      "kind": "invalid_value",
-     "message": "unknown catalogue \"weekly\""
+     "message": "unknown catalogue \"weekly\": one of daily, owner, full, spec, legacy, all"
     }
    }
   },

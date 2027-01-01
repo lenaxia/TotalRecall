@@ -856,6 +856,7 @@ dependencies = [
  "tks-dates",
  "tks-l1",
  "tks-recall",
+ "tks-registry",
  "tks-schema",
  "tks-sdk",
  "tks-textnorm",

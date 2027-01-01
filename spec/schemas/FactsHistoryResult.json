@@ -8,6 +8,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "view": {
+          "const": "slot"
+        },
         "subject": {
           "type": "object",
           "additionalProperties": false,
@@ -1974,6 +1977,7 @@
         }
       },
       "required": [
+        "view",
         "subject",
         "predicate",
         "as_of",
@@ -1994,8 +1998,7 @@
           "type": "string",
           "enum": [
             "slips",
-            "owner_history",
-            "changes"
+            "owners"
           ]
         },
         "predicate": {

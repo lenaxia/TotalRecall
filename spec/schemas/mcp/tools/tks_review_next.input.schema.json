@@ -30,7 +30,7 @@
         "commitment",
         "all"
       ],
-      "description": "person | service | project | team | concept | any"
+      "description": "person | service | project | team | concept | unknown | any (one group kind); commitment (the commitment corrections) | all (one review across kinds, ranked by payoff)"
     },
     "limit": {
       "type": "integer",

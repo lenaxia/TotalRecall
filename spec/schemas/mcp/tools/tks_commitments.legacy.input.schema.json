@@ -9,7 +9,10 @@
     "all"
   ],
   "x-operation": "commitments.query",
-  "x-annotations": [],
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
   "x-tool-description": "Commitment records (actions, decisions, risks, blockers, milestones, events) with server-side filters: owner, kind, status, due_after / due_before window, overdue + as_of, doc (id or title words), unresolved_owner, stated_by (who wrote the sentence), text; group_by=doc|owner|entity returns counts instead of rows. Rows carry doc_title/doc_date/doc_kind and the verbatim `quote` (cite the quote, not the summary `text`).",
   "type": "object",
   "properties": {

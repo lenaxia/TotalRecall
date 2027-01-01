@@ -9,7 +9,10 @@
     "all"
   ],
   "x-operation": "graph.path",
-  "x-annotations": [],
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
   "x-tool-description": "How two entities are related: the shortest paths (at most k, at most max_hops) between them, tried over confirmed edges first, then staged ones, then (with mentions) co-mentions; `tier` names which found it, each hop carries its quote. NO_PATH when nothing connects them.",
   "type": "object",
   "properties": {

@@ -20,8 +20,8 @@ Schemas (draft 2020-12) for everything on this page:
 ## Profiles (`--tools`)
 
 `--tools` takes one of `daily`, `owner`, `full`, `spec`, `legacy`, `all` (`CATALOGUES`, `tks-mcp/src/catalogue.rs`). Without
-`--tools` the server uses **`daily`**. Any other name stops `tks mcp` with `--tools must be one of daily, owner, full, spec, legacy, all`
-(exit 2).
+`--tools` the server uses **`daily`**. Any other name stops `tks mcp` with `unknown catalogue "<name>": one of daily, owner, full, spec, legacy, all`
+(exit 2; the conformance adapter gives the same message, `tks_mcp::unknown_catalogue`).
 
 The task-shaped tools form one family with three profiles. Every tool is listed byte for byte the same in each profile that has it;
 only the set of tools and the `initialize` instructions differ.
@@ -69,9 +69,15 @@ and `all` (names `tks_ask`, `tks_history`, `tks_timeline`). Each text names only
 | `initialize` | `protocolVersion`: the client's when it is one of `2025-06-18`, `2025-03-26`, `2024-11-05`, else `2025-06-18`; `capabilities: {"tools": {"listChanged": false}}`; `serverInfo: {"name": "tks", "version": "0.7.0"}`; `instructions` |
 | `ping` | `{}` |
 | `notifications/...` | no answer |
-| `tools/list` | `{"tools": [...]}`: `name`, `description`, `inputSchema`, `annotations` (legacy tools have none). No `outputSchema`, no paging |
+| `tools/list` | `{"tools": [...]}`: `name`, `description`, `inputSchema`, `annotations`. No `outputSchema`, no paging |
 | `tools/call` | see below |
 | anything else | error -32601 `unknown method '<name>'` |
+
+**Annotations (D29).** Every tool of every catalogue states all 4 MCP hints, false ones included: `readOnlyHint`, `destructiveHint`,
+`idempotentHint`, `openWorldHint` (a client applies the MCP default to an absent hint: a write then reads as destructive and every
+tool as open-world). A tool of an operation of `spec/mcp-tools.json` (daily family, spec and legacy tools alike) states them as that
+entry does; `tks_recall` and `tks_poc_*` state them from the dispatcher's table (read-only when not mutating, destructive only for
+`poc.prune_idempotency`, idempotent, never open-world). `tks_mcp::hints(operation)`.
 
 Without `initialize` the newest protocol applies.
 
@@ -208,8 +214,9 @@ Arguments: **`external_key`**, **`text`**, **`fidelity`** (`DESIGN_DOC`, `RAW_TR
 `title`, `flags`, `idempotency_key`. Output: `document`, `created`, `revision_changed`, `chunks`, `receipt`, and `revision_diff` for a
 revision.
 
-**`tks_review_next`** (owner, full). The clarification questions worth answering now, with evidence and choices. Arguments: `kind`,
-`limit`, `offset`. Output: `questions` and `index` (the entries `tks_review_answer` takes).
+**`tks_review_next`** (owner, full). The clarification questions worth answering now, with evidence and choices. Arguments: `kind`
+(a group kind `person`, `service`, `project`, `team`, `concept`, `unknown`, `any`; `commitment`: the commitment corrections; `all`: one
+review across kinds, ranked by payoff), `limit`, `offset`. Output: `questions` and `index` (the entries `tks_review_answer` takes).
 
 **`tks_review_answer`** (owner, full; *writes* unless `dry_run`). Answer review questions. Arguments: **`index`** (entries from
 `tks_review_next`), **`answers`** (`{id, choice, other}`), `dry_run`, `idempotency_key`. Output: `applied`, `skipped`, `unanswered`,
@@ -238,7 +245,7 @@ per status `answer` / `as_of` / `why` (resolved), `sides` (contested), `evidence
 
 **`tks_history`** (full). Change over time. Arguments: `view` (`slot`, `slips`, `owners`, `decisions`), `text`, `predicate`, `as_of`,
 `since`, `until`, `doc`, `revision`, `only_changed`, `limit`, `offset`. Output by view: slot (`subject`, `predicate`, `as_of`,
-`current`, `episodes`, `counts`, `total`, `offset`, `truncated`; no `view` key), slips and owners (`view` `slips` or `owner_history`,
+`current`, `episodes`, `counts`, `total`, `offset`, `truncated`; `view: "slot"`), slips and owners (`view` `slips` or `owners`,
 `changes`, ...), decisions (`view: "decisions"`, `decisions`, ...).
 
 **`tks_neighbours`** (full). What an entity is connected to, every edge with its quotes. Arguments: **`entity`**, `depth`, `kinds`,

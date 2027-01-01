@@ -81,4 +81,6 @@ mod class_as_of_props;
 #[cfg(test)]
 mod class_wp15;
 #[cfg(test)]
+mod class_wp18;
+#[cfg(test)]
 mod tests;

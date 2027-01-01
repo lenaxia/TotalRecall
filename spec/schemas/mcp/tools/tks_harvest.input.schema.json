@@ -9,7 +9,10 @@
     "all"
   ],
   "x-operation": "poc.harvest",
-  "x-annotations": [],
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
   "x-tool-description": "Unresolvable surfaces ranked — glossary candidates.",
   "type": "object",
   "properties": {},

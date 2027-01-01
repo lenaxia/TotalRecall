@@ -1,0 +1,34 @@
+{
+ "status": "DECOMPOSED",
+ "slot": "orrery|target_date",
+ "confirmed": true,
+ "subject_resolution": {
+  "surface": "Orrery",
+  "entity_id": "orrery",
+  "name": "Orrery",
+  "how": "name"
+ },
+ "members": [
+  {
+   "who": "2029-12-15",
+   "qualifiers": {
+    "milestone": "beta"
+   },
+   "as_of": "2029-07-05",
+   "source": "orrery-beta"
+  },
+  {
+   "who": "2030-03-31",
+   "qualifiers": {
+    "milestone": "ga"
+   },
+   "as_of": "2029-08-02",
+   "source": "orrery-ga"
+  }
+ ],
+ "decomposed_into": [
+  "orrery|target_date|"
+ ],
+ "unconfirmed": [],
+ "values": []
+}

@@ -84,7 +84,7 @@ pub fn run(args: &[String]) -> ExitCode {
         let f = Flags::parse(args, &valued, &switches).map_err(|e| format!("{e}\n{USAGE}"))?;
         let which = f.value("tools").unwrap_or("daily").to_string();
         if !CATALOGUES.contains(&which.as_str()) {
-            return Err(format!("--tools must be one of {}", CATALOGUES.join(", ")));
+            return Err(tks_mcp::unknown_catalogue(&which));
         }
         // without --workspace the first tool call answers that it is required (the reference opens its default workspace then)
         if let Some(root) = f.value("workspace")
@@ -104,7 +104,8 @@ pub fn run(args: &[String]) -> ExitCode {
             ro: OnceLock::new(),
             rw: OnceLock::new(),
         };
-        let server = McpServer::new(Arc::new(lazy), &which).ok_or("unknown catalogue")?;
+        let server =
+            McpServer::new(Arc::new(lazy), &which).ok_or_else(|| tks_mcp::unknown_catalogue(&which))?;
         let server = server.with_renderers(crate::render_hooks());
         let stdin = std::io::stdin();
         let stdout = std::io::stdout();

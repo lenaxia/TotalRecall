@@ -22,7 +22,9 @@
         },
         "annotations": {
           "readOnlyHint": true,
-          "idempotentHint": true
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
         },
         "outputSchema": {
           "type": "object"

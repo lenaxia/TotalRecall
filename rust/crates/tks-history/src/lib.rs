@@ -11,6 +11,8 @@
 pub mod ask;
 #[cfg(test)]
 mod class_tests;
+#[cfg(test)]
+mod class_wp18;
 pub mod docdiff;
 pub mod entity;
 pub mod graph;

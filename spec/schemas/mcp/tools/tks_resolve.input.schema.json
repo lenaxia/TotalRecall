@@ -9,7 +9,9 @@
     "all"
   ],
   "x-operation": "poc.resolve_clarification",
-  "x-annotations": [],
+  "x-annotations": [
+    "idempotentHint"
+  ],
   "x-tool-description": "Answer a clarification: 'alias:<entity_id>' | 'new:<Type>:<entity_id>' | 'noise'.",
   "type": "object",
   "properties": {

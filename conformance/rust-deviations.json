@@ -508,12 +508,312 @@
       "upcoming": 0
      },
      "decision": "AC-6..AC-8"
+    },
+    {
+     "pointer": "/result/calls/49/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "surface": null
+      },
+      "predicate": "target_date",
+      "as_of": null,
+      "current": {
+       "value": "2026-12-01",
+       "since": "2026-10-15",
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "quote": "Kelp Farm launch slips to 2026-12-01.",
+       "last_stated": "2026-10-15",
+       "last_doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "state": "contested",
+       "contested_by": [
+        {
+         "value": "2026-11-15",
+         "valid_from": "2026-11-01",
+         "stated_on": "2026-11-01",
+         "doc_id": "doc_f588f13b5f4a2497666d7410",
+         "doc_title": "Kelp status",
+         "role": "restated_old",
+         "fact_id": "76ade2317de1006249f2a8e3",
+         "confirmed": false,
+         "quote": "Status table: Kelp Farm launch target 2026-11-15."
+        }
+       ]
+      },
+      "episodes": [
+       {
+        "value": "2026-12-01",
+        "since": "2026-10-15",
+        "stated_in": {
+         "value": "2026-12-01",
+         "valid_from": "2026-10-15",
+         "stated_on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "doc_title": "Kelp weekly",
+         "role": "change",
+         "fact_id": "b48fe0c8b9c253a286c3baaf",
+         "confirmed": false,
+         "quote": "Kelp Farm launch slips to 2026-12-01."
+        },
+        "restated": 0,
+        "restated_in": [],
+        "stale_restatements": [
+         {
+          "value": "2026-11-15",
+          "valid_from": "2026-11-01",
+          "stated_on": "2026-11-01",
+          "doc_id": "doc_f588f13b5f4a2497666d7410",
+          "doc_title": "Kelp status",
+          "role": "restated_old",
+          "fact_id": "76ade2317de1006249f2a8e3",
+          "confirmed": false,
+          "quote": "Status table: Kelp Farm launch target 2026-11-15."
+         }
+        ],
+        "contested": true,
+        "contested_by": [
+         {
+          "value": "2026-11-15",
+          "valid_from": "2026-11-01",
+          "stated_on": "2026-11-01",
+          "doc_id": "doc_f588f13b5f4a2497666d7410",
+          "doc_title": "Kelp status",
+          "role": "restated_old",
+          "fact_id": "76ade2317de1006249f2a8e3",
+          "confirmed": false,
+          "quote": "Status table: Kelp Farm launch target 2026-11-15."
+         }
+        ]
+       },
+       {
+        "value": "2026-11-15",
+        "since": "2026-10-01",
+        "stated_in": {
+         "value": "2026-11-15",
+         "valid_from": "2026-10-01",
+         "stated_on": "2026-10-01",
+         "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "doc_title": "Kelp weekly",
+         "role": "initial",
+         "fact_id": "31a2f0b34dec81617884cdd4",
+         "confirmed": false,
+         "quote": "Kelp Farm launch target is 2026-11-15."
+        },
+        "restated": 0,
+        "restated_in": [],
+        "superseded_by": {
+         "value": "2026-12-01",
+         "on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "fact_id": "b48fe0c8b9c253a286c3baaf"
+        },
+        "until": "2026-10-15"
+       }
+      ],
+      "counts": {
+       "statements": 4,
+       "changes": 1,
+       "restated": 0,
+       "restated_old": 1,
+       "evidence": 0,
+       "unconfirmed": 4,
+       "contested": 1,
+       "items": 1
+      },
+      "total": 2,
+      "offset": 0,
+      "truncated": false,
+      "items": [
+       {
+        "item": "wave 2",
+        "rule": "Q",
+        "current": {
+         "value": "2027-01-20",
+         "since": "2026-11-01",
+         "doc_id": "doc_f588f13b5f4a2497666d7410",
+         "quote": "Kelp Farm wave 2 target is 2027-01-20.",
+         "last_stated": "2026-11-01",
+         "last_doc_id": "doc_f588f13b5f4a2497666d7410",
+         "state": "settled"
+        },
+        "changes": 0,
+        "episodes": [
+         {
+          "value": "2027-01-20",
+          "since": "2026-11-01",
+          "stated_in": {
+           "value": "2027-01-20",
+           "valid_from": "2026-11-01",
+           "stated_on": "2026-11-01",
+           "doc_id": "doc_f588f13b5f4a2497666d7410",
+           "doc_title": "Kelp status",
+           "role": "initial",
+           "fact_id": "25e51f7bc20b63d70b8120c9",
+           "confirmed": false,
+           "quote": "Kelp Farm wave 2 target is 2027-01-20."
+          },
+          "restated": 0,
+          "restated_in": []
+         }
+        ]
+       }
+      ]
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/52/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "surface": null
+      },
+      "predicate": "owner",
+      "as_of": null,
+      "current": {
+       "value": "Tobi Rask",
+       "since": "2026-10-15",
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "quote": "Tobi Rask now owns Kelp Farm.",
+       "last_stated": "2026-10-15",
+       "last_doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "state": "settled"
+      },
+      "episodes": [
+       {
+        "value": "Tobi Rask",
+        "since": "2026-10-15",
+        "stated_in": {
+         "value": "Tobi Rask",
+         "valid_from": "2026-10-15",
+         "stated_on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "doc_title": "Kelp weekly",
+         "role": "change",
+         "fact_id": "ab52601f3d4f56382558a422",
+         "confirmed": false,
+         "quote": "Tobi Rask now owns Kelp Farm."
+        },
+        "restated": 0,
+        "restated_in": []
+       },
+       {
+        "value": "Iris Moll",
+        "since": "2026-10-01",
+        "stated_in": {
+         "value": "Iris Moll",
+         "valid_from": "2026-10-01",
+         "stated_on": "2026-10-01",
+         "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "doc_title": "Kelp weekly",
+         "role": "initial",
+         "fact_id": "ec65ac7f4467c4dbaf7c4edd",
+         "confirmed": false,
+         "quote": "Iris Moll owns Kelp Farm."
+        },
+        "restated": 0,
+        "restated_in": [],
+        "superseded_by": {
+         "value": "Tobi Rask",
+         "on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "fact_id": "ab52601f3d4f56382558a422"
+        },
+        "until": "2026-10-15"
+       }
+      ],
+      "counts": {
+       "statements": 2,
+       "changes": 1,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 2,
+       "contested": 0
+      },
+      "total": 2,
+      "offset": 0,
+      "truncated": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/57/result/view",
+     "value": "owners",
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/62/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "surface": null
+      },
+      "predicate": "target_date",
+      "as_of": null,
+      "current": {
+       "value": "2026-12-10",
+       "since": "2026-11-02",
+       "doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "quote": "Drip Controller GA target is 2026-12-10.",
+       "last_stated": "2026-11-02",
+       "last_doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "state": "settled"
+      },
+      "episodes": [
+       {
+        "value": "2026-12-10",
+        "since": "2026-11-02",
+        "stated_in": {
+         "value": "2026-12-10",
+         "valid_from": "2026-11-02",
+         "stated_on": "2026-11-02",
+         "doc_id": "doc_d42fea1ca8affc44023a68e9",
+         "doc_title": "Drip Controller plan",
+         "role": "initial",
+         "fact_id": "515d962fa05886703ff36e46",
+         "confirmed": true,
+         "revision": 1,
+         "withdrawn_in_revision": 2,
+         "quote": "Drip Controller GA target is 2026-12-10."
+        },
+        "restated": 0,
+        "restated_in": []
+       }
+      ],
+      "counts": {
+       "statements": 1,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      },
+      "total": 1,
+      "offset": 0,
+      "truncated": false,
+      "doc_scope": {
+       "doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "revision": 1,
+       "current_revision": 2,
+       "revision_date": "2026-11-02"
+      }
+     },
+     "decision": "D29"
     }
    ],
    "notes": {
     "QF-7": "format_entity renders a relation row without relation / other_name (predicate, other end or value); the reference raised KeyError 'other_name'",
     "AC-1..AC-4": "commitments.asks bands answered / involves, counts of every band, listed (the bands total counts), the header's breakdown of the listed bands; tks_my_asks include_involved",
-    "AC-6..AC-8": "commitments.asks band lapsed (short-horizon chat and meeting promises past their window), counts.lapsed, listed, the header's not listed with include_lapsed; tks_my_asks include_lapsed"
+    "AC-6..AC-8": "commitments.asks band lapsed (short-horizon chat and meeting promises past their window), counts.lapsed, listed, the header's not listed with include_lapsed; tks_my_asks include_lapsed",
+    "D29": "WP18: facts.history answers the view asked for: view slot on the slot view, owners (not owner_history) on the owners view"
    }
   },
   {
@@ -766,6 +1066,32 @@
      "pointer": "/result/calls/8/result/sha256",
      "value": "a7109d437f2f9a0f8f598a65dcafd9b1fca7e0aa1f6dbdc6093f10a3583f2983",
      "decision": "D46"
+    },
+    {
+     "pointer": "/result/calls/9/result/bytes",
+     "value": 1678,
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/9/result/keys",
+     "value": [
+      "as_of",
+      "counts",
+      "current",
+      "episodes",
+      "offset",
+      "predicate",
+      "subject",
+      "total",
+      "truncated",
+      "view"
+     ],
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/9/result/sha256",
+     "value": "8ebe5a8645aa6e92862d60bb09a9318d4de5103bcb12a0dfdcb2269017df341c",
+     "decision": "D29"
     }
    ],
    "notes": {
@@ -775,7 +1101,8 @@
     "AC-1..AC-4": "commitments.asks bands answered / involves, counts of every band, listed (the bands total counts), the header's breakdown of the listed bands; tks_my_asks include_involved",
     "AC-6..AC-8": "commitments.asks band lapsed (short-horizon chat and meeting promises past their window), counts.lapsed, listed, the header's not listed with include_lapsed; tks_my_asks include_lapsed",
     "ORD-1": "stale-asks ORD-1: the default my_asks order puts overdue rows due more than 30 days ago after the undated rows (the text block under an 'older than 30 days (overdue):' line, the header 'N overdue (M older than 30 days)'), and the answer carries overdue_older when M > 0; the rows, their fields and every count are unchanged",
-    "D46": "one ask of a ticket without a requester names the ticket's From: as who asked (asked_by), so the asks pages that list it and their render grow"
+    "D46": "one ask of a ticket without a requester names the ticket's From: as who asked (asked_by), so the asks pages that list it and their render grow",
+    "D29": "WP18: facts.history answers the view asked for: view slot on the slot view, owners (not owner_history) on the owners view"
    }
   },
   {
@@ -2819,6 +3146,236 @@
       }
      },
      "decision": "UA-1"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/0/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/1/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/2/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/3/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/4/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/5/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/6/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/7/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/8/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/9/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/10/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/11/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/12/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/13/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/14/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/15/annotations",
+     "value": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/16/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/16/inputSchema/properties/kind/description",
+     "value": "person | service | project | team | concept | unknown | any (one group kind); commitment (the commitment corrections) | all (one review across kinds, ranked by payoff)",
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/17/annotations",
+     "value": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/18/annotations",
+     "value": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/19/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/19/description",
+     "value": "The registry decisions (answers, aliases, new entities, splits, retypes, dismissals), newest first, with their event ids.",
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/20/annotations",
+     "value": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/responses/8/result/tools/21/annotations",
+     "value": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "decision": "D29"
     }
    ],
    "notes": {
@@ -2826,7 +3383,8 @@
     "AC-6..AC-8": "commitments.asks band lapsed (short-horizon chat and meeting promises past their window), counts.lapsed, listed, the header's not listed with include_lapsed; tks_my_asks include_lapsed; AW-1 (asks-waiting): tks_my_asks include_waiting (band waiting, listed only on request)",
     "RC-19..RC-21": "tks_recall cursor (schema), its description and the initialize instructions name the next page, also matched, the newest status line and the row markers",
     "AG-1": "AG-1: the initialize instructions and the tks_recall description carry the answering procedure on top of RC-19..RC-21 (read the full text of the 3 to 5 most relevant documents, the newest included; answer every part, newest state first; no open, overdue or absent claim without reading the newest document). Text bytes only.",
-    "UA-1": "a refused unknown argument names what the tool takes and which tools take the key (message and details); the issue list is the reference's"
+    "UA-1": "a refused unknown argument names what the tool takes and which tools take the key (message and details); the issue list is the reference's",
+    "D29": "WP18: every tool states all 4 annotation hints (false ones included), tks_events says newest first, tks_review_next's kind names every kind; facts.history answers view slot / owners"
    }
   },
   {
@@ -5047,13 +5605,98 @@
       "upcoming": 2
      },
      "decision": "AC-6..AC-8"
+    },
+    {
+     "pointer": "/result/responses/19/result/structuredContent",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "surface": null
+      },
+      "predicate": "owner",
+      "as_of": null,
+      "current": {
+       "value": "tobi",
+       "name": "Tobi Rask",
+       "since": "2026-10-15",
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "quote": "Tobi Rask now owns Kelp Farm.",
+       "last_stated": "2026-10-15",
+       "last_doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "state": "settled"
+      },
+      "episodes": [
+       {
+        "value": "tobi",
+        "name": "Tobi Rask",
+        "since": "2026-10-15",
+        "stated_in": {
+         "value": "tobi",
+         "name": "Tobi Rask",
+         "valid_from": "2026-10-15",
+         "stated_on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "doc_title": "Kelp weekly",
+         "role": "change",
+         "fact_id": "8ee124d9f895f427335c0157",
+         "confirmed": true,
+         "quote": "Tobi Rask now owns Kelp Farm."
+        },
+        "restated": 0,
+        "restated_in": []
+       },
+       {
+        "value": "iris",
+        "name": "Iris Moll",
+        "since": "2026-10-01",
+        "stated_in": {
+         "value": "iris",
+         "name": "Iris Moll",
+         "valid_from": "2026-10-01",
+         "stated_on": "2026-10-01",
+         "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "doc_title": "Kelp weekly",
+         "role": "initial",
+         "fact_id": "1d6c481acfa3cc5d172a7852",
+         "confirmed": true,
+         "quote": "Iris Moll owns Kelp Farm."
+        },
+        "restated": 0,
+        "restated_in": [],
+        "superseded_by": {
+         "value": "tobi",
+         "name": "Tobi Rask",
+         "on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "fact_id": "8ee124d9f895f427335c0157"
+        },
+        "until": "2026-10-15"
+       }
+      ],
+      "counts": {
+       "statements": 2,
+       "changes": 1,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      },
+      "total": 2,
+      "offset": 0,
+      "truncated": false
+     },
+     "decision": "D29"
     }
    ],
    "notes": {
     "RC-15": "RC-1/RC-3/RC-4: the daily catalogue lists tks_recall first, tks_search with full and the answering guidance, the include_own default described; initialize carries the RC-4 instructions; a daily tks_search answers lean rows recall-r3: the tks_recall description, limit (RC-13) and full (RC-14); the initialize guidance (RC-15).",
     "AC-1..AC-4": "commitments.asks bands answered / involves, counts of every band, listed (the bands total counts), the header's breakdown of the listed bands; tks_my_asks include_involved",
     "AC-6..AC-8": "commitments.asks band lapsed (short-horizon chat and meeting promises past their window), counts.lapsed, listed, the header's not listed with include_lapsed; tks_my_asks include_lapsed",
-    "HD-2": "heads-dates: the lean search docs: lines carry each document date, title and row summary as a recall heading (was RC-15 title-only lines)"
+    "HD-2": "heads-dates: the lean search docs: lines carry each document date, title and row summary as a recall heading (was RC-15 title-only lines)",
+    "D29": "WP18: every tool states all 4 annotation hints (false ones included), tks_events says newest first, tks_review_next's kind names every kind; facts.history answers view slot / owners"
    }
   },
   {
@@ -7194,6 +7837,2918 @@
    ],
    "notes": {
     "ES-2": "entity page: one relation row per edge, a staged copy of a listed confirmed edge is dropped (critic3 C3-15); counts.relations, bytes, sha256 and the budget cut move"
+   }
+  },
+  {
+   "case": "l1.scale_session-b6713b8c",
+   "set": [
+    {
+     "pointer": "/result/calls/5/result/bytes",
+     "value": 2898,
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/5/result/sha256",
+     "value": "7065fd0f6de28f70719b644ecfbdb40c77d1141ce6b98ff0a0180be902a76a89",
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/5/result/view",
+     "value": "owners",
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/6/result/bytes",
+     "value": 1083,
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/6/result/sha256",
+     "value": "89f52b99f03f4d7200de929c4ba02bf77bf8d07178591c09106cc13229c26f62",
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/6/result/view",
+     "value": "owners",
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/7/result/bytes",
+     "value": 1058,
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/7/result/sha256",
+     "value": "58ffad02372a70898d2979f6ebdff2e374f77ceecadd108da1d784fc47eebf64",
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/7/result/view",
+     "value": "owners",
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/13/result",
+     "value": {
+      "sha256": "8ebe5a8645aa6e92862d60bb09a9318d4de5103bcb12a0dfdcb2269017df341c",
+      "bytes": 1678,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "total": 1,
+      "offset": 0,
+      "truncated": false,
+      "counts": {
+       "statements": 13,
+       "changes": 0,
+       "restated": 12,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/14/result",
+     "value": {
+      "sha256": "396788d39b4a80c811166ed126bb2749786ab9f11d7a3216835ec18d11f06e3e",
+      "bytes": 1683,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "total": 1,
+      "offset": 0,
+      "truncated": false,
+      "counts": {
+       "statements": 5,
+       "changes": 0,
+       "restated": 4,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/15/result",
+     "value": {
+      "sha256": "c0fbc728b7d85768d077b15481706fe15e63ad3761ac913ba33e615b85b525b5",
+      "bytes": 1709,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "total": 1,
+      "offset": 0,
+      "truncated": false,
+      "counts": {
+       "statements": 11,
+       "changes": 0,
+       "restated": 10,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/16/result",
+     "value": {
+      "sha256": "6c408bb2b4ef2b683a895b5f1a1a22f77b5cbb95846365088a598f6153135797",
+      "bytes": 298,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "total": 0,
+      "offset": 0,
+      "truncated": false,
+      "counts": {
+       "statements": 0,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/17/result",
+     "value": {
+      "sha256": "5d5b4aacfa1099f6d154d23b9d51eb055897afc3ec111b618aa04be72583092b",
+      "bytes": 297,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "total": 0,
+      "offset": 0,
+      "truncated": false,
+      "counts": {
+       "statements": 0,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    }
+   ],
+   "notes": {
+    "D29": "WP18: facts.history answers the view asked for: view slot on the slot view, owners (not owner_history) on the owners view"
+   }
+  },
+  {
+   "case": "l1.scale_session-b871dd7d",
+   "set": [
+    {
+     "pointer": "/result/calls/0/result",
+     "value": {
+      "sha256": "8ebe5a8645aa6e92862d60bb09a9318d4de5103bcb12a0dfdcb2269017df341c",
+      "bytes": 1678,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "target_date",
+      "subject": {
+       "entity_id": "kiln",
+       "name": "Kiln",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 13,
+       "changes": 0,
+       "restated": 12,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/1/result",
+     "value": {
+      "sha256": "fa48e996e7efd2386d4da3545b884098ea8087980a94defaf72a0e626b3cc458",
+      "bytes": 4498,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "owner",
+      "subject": {
+       "entity_id": "kiln",
+       "name": "Kiln",
+       "surface": null
+      },
+      "total": 3,
+      "truncated": false,
+      "counts": {
+       "statements": 23,
+       "changes": 2,
+       "restated": 12,
+       "restated_old": 0,
+       "evidence": 5,
+       "unconfirmed": 8,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/2/result",
+     "value": {
+      "sha256": "950719fca6319f4887fbf78a1ac1bef8267870d87e37485027a24238c660fec3",
+      "bytes": 3080,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "status",
+      "subject": {
+       "entity_id": "kiln",
+       "name": "Kiln",
+       "surface": null
+      },
+      "total": 2,
+      "truncated": false,
+      "counts": {
+       "statements": 13,
+       "changes": 1,
+       "restated": 11,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/3/result",
+     "value": {
+      "sha256": "1a4a87650ca84bfd813a1e0ef5a0d691adbc0a0f98ec52493e7c2afc3e63c9a0",
+      "bytes": 1701,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "target_date",
+      "subject": {
+       "entity_id": "farfield",
+       "name": "Farfield",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 12,
+       "changes": 0,
+       "restated": 11,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/4/result",
+     "value": {
+      "sha256": "ba6f23130503d2ef02cde54e301f52e39a32c8a26684673b802956fcf9394728",
+      "bytes": 3087,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "owner",
+      "subject": {
+       "entity_id": "farfield",
+       "name": "Farfield",
+       "surface": null
+      },
+      "total": 2,
+      "truncated": false,
+      "counts": {
+       "statements": 15,
+       "changes": 1,
+       "restated": 11,
+       "restated_old": 0,
+       "evidence": 2,
+       "unconfirmed": 2,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/5/result",
+     "value": {
+      "sha256": "a20dac340dc21539e92753a62a39af040b33c9a90021dcf329641143798c8ec1",
+      "bytes": 3111,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "status",
+      "subject": {
+       "entity_id": "farfield",
+       "name": "Farfield",
+       "surface": null
+      },
+      "total": 2,
+      "truncated": false,
+      "counts": {
+       "statements": 12,
+       "changes": 1,
+       "restated": 10,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/6/result",
+     "value": {
+      "sha256": "c0fbc728b7d85768d077b15481706fe15e63ad3761ac913ba33e615b85b525b5",
+      "bytes": 1709,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "target_date",
+      "subject": {
+       "entity_id": "sunset-gate",
+       "name": "Sunset Gate",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 11,
+       "changes": 0,
+       "restated": 10,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/7/result",
+     "value": {
+      "sha256": "28695c6f30cce9b10de491fd288857084e57fd3275ebfd015224d9cc3a2d2c00",
+      "bytes": 4290,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "owner",
+      "subject": {
+       "entity_id": "sunset-gate",
+       "name": "Sunset Gate",
+       "surface": null
+      },
+      "total": 3,
+      "truncated": false,
+      "counts": {
+       "statements": 17,
+       "changes": 2,
+       "restated": 10,
+       "restated_old": 0,
+       "evidence": 3,
+       "unconfirmed": 4,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/8/result",
+     "value": {
+      "sha256": "f417f2c18605ca814fc4511caa7b764cd929ced84095fb66d62547b0ad5ce823",
+      "bytes": 2840,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "status",
+      "subject": {
+       "entity_id": "sunset-gate",
+       "name": "Sunset Gate",
+       "surface": null
+      },
+      "total": 2,
+      "truncated": false,
+      "counts": {
+       "statements": 11,
+       "changes": 1,
+       "restated": 9,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/9/result",
+     "value": {
+      "sha256": "adc42875ef9801409f756632e7d5e70227944e099003f13e07fea35afc5fd2e3",
+      "bytes": 2454,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "target_date",
+      "subject": {
+       "entity_id": "clearwater",
+       "name": "Clearwater",
+       "surface": null
+      },
+      "total": 2,
+      "truncated": false,
+      "counts": {
+       "statements": 13,
+       "changes": 1,
+       "restated": 11,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/10/result",
+     "value": {
+      "sha256": "7e2623fc2f01da534b7f1131a2a7997da34c932de2837ea4b81e3bdc4c36fe6c",
+      "bytes": 2530,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "owner",
+      "subject": {
+       "entity_id": "clearwater",
+       "name": "Clearwater",
+       "surface": null
+      },
+      "total": 2,
+      "truncated": false,
+      "counts": {
+       "statements": 17,
+       "changes": 1,
+       "restated": 11,
+       "restated_old": 0,
+       "evidence": 2,
+       "unconfirmed": 4,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/11/result",
+     "value": {
+      "sha256": "1ce1c05a357ec8179946b9da68f7c8695ed249c9cbec6a05df3797906088d531",
+      "bytes": 3115,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "status",
+      "subject": {
+       "entity_id": "clearwater",
+       "name": "Clearwater",
+       "surface": null
+      },
+      "total": 2,
+      "truncated": false,
+      "counts": {
+       "statements": 13,
+       "changes": 1,
+       "restated": 11,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/12/result",
+     "value": {
+      "sha256": "f5d7ae42aa2327f0d4e44db108b4dccf56d6c8e77f4a448cde1a123df1a5c404",
+      "bytes": 1696,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "target_date",
+      "subject": {
+       "entity_id": "ironclad",
+       "name": "Ironclad",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 8,
+       "changes": 0,
+       "restated": 7,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/13/result",
+     "value": {
+      "sha256": "750e9aecbc9359653c5401c480e0106a7cd5bd558f0346afac7799f3f41568c2",
+      "bytes": 1795,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "owner",
+      "subject": {
+       "entity_id": "ironclad",
+       "name": "Ironclad",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 10,
+       "changes": 0,
+       "restated": 7,
+       "restated_old": 0,
+       "evidence": 2,
+       "unconfirmed": 2,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/14/result",
+     "value": {
+      "sha256": "3eef2a93887c6684a8a993830cc40fb345dc171cf35591f36a6891dbad66ad40",
+      "bytes": 2824,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "status",
+      "subject": {
+       "entity_id": "ironclad",
+       "name": "Ironclad",
+       "surface": null
+      },
+      "total": 2,
+      "truncated": false,
+      "counts": {
+       "statements": 8,
+       "changes": 1,
+       "restated": 6,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/15/result",
+     "value": {
+      "sha256": "6dd89da32709295dff380b4af49e94a2d681a321165d6b88bf6e5e9f367ae7f8",
+      "bytes": 1701,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "target_date",
+      "subject": {
+       "entity_id": "lightbox",
+       "name": "Lightbox",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 10,
+       "changes": 0,
+       "restated": 9,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/16/result",
+     "value": {
+      "sha256": "57d600eb6f3026cb63fcef26b812e5ce156593c2a94a10b9d0be4c1d33345323",
+      "bytes": 1849,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "owner",
+      "subject": {
+       "entity_id": "lightbox",
+       "name": "Lightbox",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 12,
+       "changes": 0,
+       "restated": 9,
+       "restated_old": 0,
+       "evidence": 2,
+       "unconfirmed": 2,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/17/result",
+     "value": {
+      "sha256": "ddde8d7b1eabf2e872c0ff7dbaac5cc4c6b4def0447f6343998e72334b97da64",
+      "bytes": 3119,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "status",
+      "subject": {
+       "entity_id": "lightbox",
+       "name": "Lightbox",
+       "surface": null
+      },
+      "total": 2,
+      "truncated": false,
+      "counts": {
+       "statements": 10,
+       "changes": 1,
+       "restated": 8,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/18/result",
+     "value": {
+      "sha256": "49b48a1a0863765f9077bb34023204a841d95de8eabe94dbd381d6e71847240d",
+      "bytes": 1682,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "target_date",
+      "subject": {
+       "entity_id": "augur",
+       "name": "Augur",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 7,
+       "changes": 0,
+       "restated": 6,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/19/result",
+     "value": {
+      "sha256": "ff56ec918846d06d1b5022cd65032bf7693ad558ce2f095b7490b0cc7086e501",
+      "bytes": 1800,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "owner",
+      "subject": {
+       "entity_id": "augur",
+       "name": "Augur",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 9,
+       "changes": 0,
+       "restated": 6,
+       "restated_old": 0,
+       "evidence": 2,
+       "unconfirmed": 2,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/20/result",
+     "value": {
+      "sha256": "9bdb0f11b336b102415c6118e293a92721bbe9bcaaff287d2deaa5504b36d881",
+      "bytes": 2548,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "status",
+      "subject": {
+       "entity_id": "augur",
+       "name": "Augur",
+       "surface": null
+      },
+      "total": 2,
+      "truncated": false,
+      "counts": {
+       "statements": 7,
+       "changes": 1,
+       "restated": 5,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/21/result",
+     "value": {
+      "sha256": "ed1e8666d2f81fccee95fdcecaed0ee402a1fa117ee372af2cb20ebdd1aeedc8",
+      "bytes": 1688,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "target_date",
+      "subject": {
+       "entity_id": "thrift",
+       "name": "Thrift",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 4,
+       "changes": 0,
+       "restated": 3,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/22/result",
+     "value": {
+      "sha256": "29f496cd2f69d7ef818ddeb7ab0f1577086e95f112c83081be61bce3afa9495a",
+      "bytes": 1798,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "owner",
+      "subject": {
+       "entity_id": "thrift",
+       "name": "Thrift",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 7,
+       "changes": 0,
+       "restated": 3,
+       "restated_old": 0,
+       "evidence": 2,
+       "unconfirmed": 3,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/23/result",
+     "value": {
+      "sha256": "32293f80f8fb246213955e22f2747a02b951a01b560c96ef5ad6dd85f139d8a5",
+      "bytes": 1655,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "status",
+      "subject": {
+       "entity_id": "thrift",
+       "name": "Thrift",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 4,
+       "changes": 0,
+       "restated": 3,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/24/result",
+     "value": {
+      "sha256": "2e68bcd32a5430c45c5fe517f580acff0b943b66c989985604f4e92728181ed1",
+      "bytes": 1688,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "target_date",
+      "subject": {
+       "entity_id": "lethe",
+       "name": "Lethe",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 9,
+       "changes": 0,
+       "restated": 8,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/25/result",
+     "value": {
+      "sha256": "8db005be5275b990b1c34a94cbc1dd724db542131b62522922d0f2df123a1e0f",
+      "bytes": 1801,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "owner",
+      "subject": {
+       "entity_id": "lethe",
+       "name": "Lethe",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 10,
+       "changes": 0,
+       "restated": 8,
+       "restated_old": 0,
+       "evidence": 1,
+       "unconfirmed": 1,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/26/result",
+     "value": {
+      "sha256": "a312a156dd4fe6dbf8ea67a7a6843fa49c48205b03b32b2c65ebbaa29032a18a",
+      "bytes": 3090,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "status",
+      "subject": {
+       "entity_id": "lethe",
+       "name": "Lethe",
+       "surface": null
+      },
+      "total": 2,
+      "truncated": false,
+      "counts": {
+       "statements": 9,
+       "changes": 1,
+       "restated": 7,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/27/result",
+     "value": {
+      "sha256": "63a7b7a15c9ca6843ff37cf7b9c1100512653c3031e4356aec656d8840792536",
+      "bytes": 1164,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "target_date",
+      "subject": {
+       "entity_id": "nightjar",
+       "name": "Nightjar",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 2,
+       "changes": 0,
+       "restated": 1,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/28/result",
+     "value": {
+      "sha256": "84d17c2aa5043f3a056b0dd66583eff075accac81ebf694483f93955d3229494",
+      "bytes": 1236,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "owner",
+      "subject": {
+       "entity_id": "nightjar",
+       "name": "Nightjar",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 4,
+       "changes": 0,
+       "restated": 1,
+       "restated_old": 0,
+       "evidence": 1,
+       "unconfirmed": 2,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/29/result",
+     "value": {
+      "sha256": "751ae45dcdb2d100a20c68f3bf38066a771349176eff42413b1a46e92e96234f",
+      "bytes": 1139,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "status",
+      "subject": {
+       "entity_id": "nightjar",
+       "name": "Nightjar",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 2,
+       "changes": 0,
+       "restated": 1,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/30/result",
+     "value": {
+      "sha256": "9fc6bee51139b64e0b801fc90650d1a71abdc2f42fecbfdddaee377d1b73f4f9",
+      "bytes": 1707,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "target_date",
+      "subject": {
+       "entity_id": "bridgewell",
+       "name": "Bridgewell",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 6,
+       "changes": 0,
+       "restated": 5,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/31/result",
+     "value": {
+      "sha256": "b1711e9ffe088cac843561d0924a8b31488e204995d3c488863cc5375a3b5413",
+      "bytes": 1825,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "owner",
+      "subject": {
+       "entity_id": "bridgewell",
+       "name": "Bridgewell",
+       "surface": null
+      },
+      "total": 1,
+      "truncated": false,
+      "counts": {
+       "statements": 7,
+       "changes": 0,
+       "restated": 5,
+       "restated_old": 0,
+       "evidence": 1,
+       "unconfirmed": 1,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/32/result",
+     "value": {
+      "sha256": "4c7694429de3eb659f52298d2ad3431c988e6473aac473388320f3e5a8757a18",
+      "bytes": 2568,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "status",
+      "subject": {
+       "entity_id": "bridgewell",
+       "name": "Bridgewell",
+       "surface": null
+      },
+      "total": 2,
+      "truncated": false,
+      "counts": {
+       "statements": 6,
+       "changes": 1,
+       "restated": 4,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/33/result",
+     "value": {
+      "sha256": "d31a8274a1c6059a4b6e12b8754ea98eeb4c86a6b33e92680252ba6e8cf8aa0e",
+      "bytes": 301,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "target_date",
+      "subject": {
+       "entity_id": "crucible",
+       "name": "Crucible",
+       "surface": null
+      },
+      "total": 0,
+      "truncated": false,
+      "counts": {
+       "statements": 0,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/34/result",
+     "value": {
+      "sha256": "64dcc6d109cd856a685e98572f730a709a0877c12edb462e87588b9904e8870d",
+      "bytes": 295,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "owner",
+      "subject": {
+       "entity_id": "crucible",
+       "name": "Crucible",
+       "surface": null
+      },
+      "total": 0,
+      "truncated": false,
+      "counts": {
+       "statements": 0,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/35/result",
+     "value": {
+      "sha256": "0ae9b175456850699c2801e6d2a0c8f26026a44d1ac1ab35b84858056eb3ccbd",
+      "bytes": 296,
+      "keys": [
+       "as_of",
+       "counts",
+       "current",
+       "episodes",
+       "offset",
+       "predicate",
+       "subject",
+       "total",
+       "truncated",
+       "view"
+      ],
+      "view": "slot",
+      "predicate": "status",
+      "subject": {
+       "entity_id": "crucible",
+       "name": "Crucible",
+       "surface": null
+      },
+      "total": 0,
+      "truncated": false,
+      "counts": {
+       "statements": 0,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      }
+     },
+     "decision": "D29"
+    }
+   ],
+   "notes": {
+    "D29": "WP18: facts.history answers the view asked for: view slot on the slot view, owners (not owner_history) on the owners view"
+   }
+  },
+  {
+   "case": "l1.session-27205b9b",
+   "set": [
+    {
+     "pointer": "/result/calls/6/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "surface": null
+      },
+      "predicate": "target_date",
+      "as_of": null,
+      "current": {
+       "value": "2027-01-15",
+       "since": "2026-11-20",
+       "doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "quote": "Drip Controller GA moves to 2027-01-15.",
+       "last_stated": "2026-11-20",
+       "last_doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "state": "settled"
+      },
+      "episodes": [
+       {
+        "value": "2027-01-15",
+        "since": "2026-11-20",
+        "stated_in": {
+         "value": "2027-01-15",
+         "valid_from": "2026-11-20",
+         "stated_on": "2026-11-20",
+         "doc_id": "doc_d42fea1ca8affc44023a68e9",
+         "doc_title": "Drip Controller plan",
+         "role": "change",
+         "fact_id": "1f6b36a505a75d67fe4752de",
+         "confirmed": true,
+         "revision": 2,
+         "quote": "Drip Controller GA moves to 2027-01-15."
+        },
+        "restated": 0,
+        "restated_in": []
+       },
+       {
+        "value": "2026-12-10",
+        "since": "2026-11-02",
+        "stated_in": {
+         "value": "2026-12-10",
+         "valid_from": "2026-11-02",
+         "stated_on": "2026-11-02",
+         "doc_id": "doc_d42fea1ca8affc44023a68e9",
+         "doc_title": "Drip Controller plan",
+         "role": "initial",
+         "fact_id": "515d962fa05886703ff36e46",
+         "confirmed": true,
+         "revision": 1,
+         "withdrawn_in_revision": 2,
+         "quote": "Drip Controller GA target is 2026-12-10."
+        },
+        "restated": 0,
+        "restated_in": [],
+        "superseded_by": {
+         "value": "2027-01-15",
+         "on": "2026-11-20",
+         "doc_id": "doc_d42fea1ca8affc44023a68e9",
+         "fact_id": "1f6b36a505a75d67fe4752de"
+        },
+        "until": "2026-11-20"
+       }
+      ],
+      "counts": {
+       "statements": 2,
+       "changes": 1,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      },
+      "total": 2,
+      "offset": 0,
+      "truncated": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/7/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "surface": null
+      },
+      "predicate": "target_date",
+      "as_of": null,
+      "current": {
+       "value": "2026-12-10",
+       "since": "2026-11-02",
+       "doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "quote": "Drip Controller GA target is 2026-12-10.",
+       "last_stated": "2026-11-02",
+       "last_doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "state": "settled"
+      },
+      "episodes": [
+       {
+        "value": "2026-12-10",
+        "since": "2026-11-02",
+        "stated_in": {
+         "value": "2026-12-10",
+         "valid_from": "2026-11-02",
+         "stated_on": "2026-11-02",
+         "doc_id": "doc_d42fea1ca8affc44023a68e9",
+         "doc_title": "Drip Controller plan",
+         "role": "initial",
+         "fact_id": "515d962fa05886703ff36e46",
+         "confirmed": true,
+         "revision": 1,
+         "withdrawn_in_revision": 2,
+         "quote": "Drip Controller GA target is 2026-12-10."
+        },
+        "restated": 0,
+        "restated_in": []
+       }
+      ],
+      "counts": {
+       "statements": 1,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      },
+      "total": 1,
+      "offset": 0,
+      "truncated": false,
+      "doc_scope": {
+       "doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "revision": 1,
+       "current_revision": 2,
+       "revision_date": "2026-11-02"
+      }
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/8/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "surface": null
+      },
+      "predicate": "target_date",
+      "as_of": "2026-11-10",
+      "current": {
+       "value": "2026-12-10",
+       "since": "2026-11-02",
+       "doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "quote": "Drip Controller GA target is 2026-12-10.",
+       "last_stated": "2026-11-02",
+       "last_doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "state": "settled"
+      },
+      "episodes": [
+       {
+        "value": "2026-12-10",
+        "since": "2026-11-02",
+        "stated_in": {
+         "value": "2026-12-10",
+         "valid_from": "2026-11-02",
+         "stated_on": "2026-11-02",
+         "doc_id": "doc_d42fea1ca8affc44023a68e9",
+         "doc_title": "Drip Controller plan",
+         "role": "initial",
+         "fact_id": "515d962fa05886703ff36e46",
+         "confirmed": true,
+         "revision": 1,
+         "withdrawn_in_revision": 2,
+         "quote": "Drip Controller GA target is 2026-12-10."
+        },
+        "restated": 0,
+        "restated_in": []
+       }
+      ],
+      "counts": {
+       "statements": 1,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      },
+      "total": 1,
+      "offset": 0,
+      "truncated": false,
+      "doc_scope": {
+       "doc_id": "doc_d42fea1ca8affc44023a68e9",
+       "revision": 1,
+       "current_revision": 2,
+       "revision_date": "2026-11-02"
+      }
+     },
+     "decision": "D29"
+    }
+   ],
+   "notes": {
+    "D29": "WP18: facts.history answers the view asked for: view slot on the slot view, owners (not owner_history) on the owners view"
+   }
+  },
+  {
+   "case": "l1.session-4dbbb9ee",
+   "set": [
+    {
+     "pointer": "/result/calls/6/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "surface": null
+      },
+      "predicate": "status",
+      "as_of": null,
+      "current": null,
+      "episodes": [],
+      "counts": {
+       "statements": 0,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      },
+      "total": 0,
+      "offset": 0,
+      "truncated": false
+     },
+     "decision": "D29"
+    }
+   ],
+   "notes": {
+    "D29": "WP18: facts.history answers the view asked for: view slot on the slot view, owners (not owner_history) on the owners view"
+   }
+  },
+  {
+   "case": "l1.session-55ee7090",
+   "set": [
+    {
+     "pointer": "/result/calls/8/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "surface": null
+      },
+      "predicate": "target_date",
+      "as_of": null,
+      "current": {
+       "value": "2026-12-01",
+       "since": "2026-10-15",
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "quote": "Kelp Farm launch slips to 2026-12-01.",
+       "last_stated": "2026-10-15",
+       "last_doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "state": "contested",
+       "contested_by": [
+        {
+         "value": "2026-11-15",
+         "valid_from": "2026-11-01",
+         "stated_on": "2026-11-01",
+         "doc_id": "doc_f588f13b5f4a2497666d7410",
+         "doc_title": "Kelp status",
+         "role": "restated_old",
+         "fact_id": "2e72c6647b07daa287ca3278",
+         "confirmed": true,
+         "quote": "Status table: Kelp Farm launch target 2026-11-15."
+        }
+       ]
+      },
+      "episodes": [
+       {
+        "value": "2026-12-01",
+        "since": "2026-10-15",
+        "stated_in": {
+         "value": "2026-12-01",
+         "valid_from": "2026-10-15",
+         "stated_on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "doc_title": "Kelp weekly",
+         "role": "change",
+         "fact_id": "aab38f941313619bf7b621b4",
+         "confirmed": true,
+         "quote": "Kelp Farm launch slips to 2026-12-01."
+        },
+        "restated": 0,
+        "restated_in": [],
+        "stale_restatements": [
+         {
+          "value": "2026-11-15",
+          "valid_from": "2026-11-01",
+          "stated_on": "2026-11-01",
+          "doc_id": "doc_f588f13b5f4a2497666d7410",
+          "doc_title": "Kelp status",
+          "role": "restated_old",
+          "fact_id": "2e72c6647b07daa287ca3278",
+          "confirmed": true,
+          "quote": "Status table: Kelp Farm launch target 2026-11-15."
+         }
+        ],
+        "contested": true,
+        "contested_by": [
+         {
+          "value": "2026-11-15",
+          "valid_from": "2026-11-01",
+          "stated_on": "2026-11-01",
+          "doc_id": "doc_f588f13b5f4a2497666d7410",
+          "doc_title": "Kelp status",
+          "role": "restated_old",
+          "fact_id": "2e72c6647b07daa287ca3278",
+          "confirmed": true,
+          "quote": "Status table: Kelp Farm launch target 2026-11-15."
+         }
+        ]
+       },
+       {
+        "value": "2026-11-15",
+        "since": "2026-10-01",
+        "stated_in": {
+         "value": "2026-11-15",
+         "valid_from": "2026-10-01",
+         "stated_on": "2026-10-01",
+         "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "doc_title": "Kelp weekly",
+         "role": "initial",
+         "fact_id": "282117859e0c40cfb9cce85b",
+         "confirmed": true,
+         "quote": "Kelp Farm launch target is 2026-11-15."
+        },
+        "restated": 0,
+        "restated_in": [],
+        "superseded_by": {
+         "value": "2026-12-01",
+         "on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "fact_id": "aab38f941313619bf7b621b4"
+        },
+        "until": "2026-10-15"
+       }
+      ],
+      "counts": {
+       "statements": 4,
+       "changes": 1,
+       "restated": 0,
+       "restated_old": 1,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 1,
+       "items": 1
+      },
+      "total": 2,
+      "offset": 0,
+      "truncated": false,
+      "items": [
+       {
+        "item": "wave 2",
+        "rule": "Q",
+        "current": {
+         "value": "2027-01-20",
+         "since": "2026-11-01",
+         "doc_id": "doc_f588f13b5f4a2497666d7410",
+         "quote": "Kelp Farm wave 2 target is 2027-01-20.",
+         "last_stated": "2026-11-01",
+         "last_doc_id": "doc_f588f13b5f4a2497666d7410",
+         "state": "settled"
+        },
+        "changes": 0,
+        "episodes": [
+         {
+          "value": "2027-01-20",
+          "since": "2026-11-01",
+          "stated_in": {
+           "value": "2027-01-20",
+           "valid_from": "2026-11-01",
+           "stated_on": "2026-11-01",
+           "doc_id": "doc_f588f13b5f4a2497666d7410",
+           "doc_title": "Kelp status",
+           "role": "initial",
+           "fact_id": "c0179e6185f29c8b15a20e47",
+           "confirmed": true,
+           "quote": "Kelp Farm wave 2 target is 2027-01-20."
+          },
+          "restated": 0,
+          "restated_in": []
+         }
+        ]
+       }
+      ]
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/9/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "surface": null
+      },
+      "predicate": "target_date",
+      "as_of": "2026-10-20",
+      "current": {
+       "value": "2026-12-01",
+       "since": "2026-10-15",
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "quote": "Kelp Farm launch slips to 2026-12-01.",
+       "last_stated": "2026-10-15",
+       "last_doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "state": "settled"
+      },
+      "episodes": [
+       {
+        "value": "2026-12-01",
+        "since": "2026-10-15",
+        "stated_in": {
+         "value": "2026-12-01",
+         "valid_from": "2026-10-15",
+         "stated_on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "doc_title": "Kelp weekly",
+         "role": "change",
+         "fact_id": "aab38f941313619bf7b621b4",
+         "confirmed": true,
+         "quote": "Kelp Farm launch slips to 2026-12-01."
+        },
+        "restated": 0,
+        "restated_in": []
+       },
+       {
+        "value": "2026-11-15",
+        "since": "2026-10-01",
+        "stated_in": {
+         "value": "2026-11-15",
+         "valid_from": "2026-10-01",
+         "stated_on": "2026-10-01",
+         "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "doc_title": "Kelp weekly",
+         "role": "initial",
+         "fact_id": "282117859e0c40cfb9cce85b",
+         "confirmed": true,
+         "quote": "Kelp Farm launch target is 2026-11-15."
+        },
+        "restated": 0,
+        "restated_in": [],
+        "superseded_by": {
+         "value": "2026-12-01",
+         "on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "fact_id": "aab38f941313619bf7b621b4"
+        },
+        "until": "2026-10-15"
+       }
+      ],
+      "counts": {
+       "statements": 2,
+       "changes": 1,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      },
+      "total": 2,
+      "offset": 0,
+      "truncated": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/10/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "surface": null
+      },
+      "predicate": "target_date",
+      "as_of": null,
+      "current": {
+       "value": "2026-12-01",
+       "since": "2026-10-15",
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "quote": "Kelp Farm launch slips to 2026-12-01.",
+       "last_stated": "2026-10-15",
+       "last_doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "state": "contested",
+       "contested_by": [
+        {
+         "value": "2026-11-15",
+         "valid_from": "2026-11-01",
+         "stated_on": "2026-11-01",
+         "doc_id": "doc_f588f13b5f4a2497666d7410",
+         "doc_title": "Kelp status",
+         "role": "restated_old",
+         "fact_id": "2e72c6647b07daa287ca3278",
+         "confirmed": true,
+         "quote": "Status table: Kelp Farm launch target 2026-11-15."
+        }
+       ]
+      },
+      "episodes": [
+       {
+        "value": "2026-12-01",
+        "since": "2026-10-15",
+        "stated_in": {
+         "value": "2026-12-01",
+         "valid_from": "2026-10-15",
+         "stated_on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "doc_title": "Kelp weekly",
+         "role": "change",
+         "fact_id": "aab38f941313619bf7b621b4",
+         "confirmed": true,
+         "quote": "Kelp Farm launch slips to 2026-12-01."
+        },
+        "restated": 0,
+        "restated_in": [],
+        "stale_restatements": [
+         {
+          "value": "2026-11-15",
+          "valid_from": "2026-11-01",
+          "stated_on": "2026-11-01",
+          "doc_id": "doc_f588f13b5f4a2497666d7410",
+          "doc_title": "Kelp status",
+          "role": "restated_old",
+          "fact_id": "2e72c6647b07daa287ca3278",
+          "confirmed": true,
+          "quote": "Status table: Kelp Farm launch target 2026-11-15."
+         }
+        ],
+        "contested": true,
+        "contested_by": [
+         {
+          "value": "2026-11-15",
+          "valid_from": "2026-11-01",
+          "stated_on": "2026-11-01",
+          "doc_id": "doc_f588f13b5f4a2497666d7410",
+          "doc_title": "Kelp status",
+          "role": "restated_old",
+          "fact_id": "2e72c6647b07daa287ca3278",
+          "confirmed": true,
+          "quote": "Status table: Kelp Farm launch target 2026-11-15."
+         }
+        ]
+       },
+       {
+        "value": "2026-11-15",
+        "since": "2026-10-01",
+        "stated_in": {
+         "value": "2026-11-15",
+         "valid_from": "2026-10-01",
+         "stated_on": "2026-10-01",
+         "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "doc_title": "Kelp weekly",
+         "role": "initial",
+         "fact_id": "282117859e0c40cfb9cce85b",
+         "confirmed": true,
+         "quote": "Kelp Farm launch target is 2026-11-15."
+        },
+        "restated": 0,
+        "restated_in": [],
+        "superseded_by": {
+         "value": "2026-12-01",
+         "on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "fact_id": "aab38f941313619bf7b621b4"
+        },
+        "until": "2026-10-15"
+       }
+      ],
+      "counts": {
+       "statements": 4,
+       "changes": 1,
+       "restated": 0,
+       "restated_old": 1,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 1,
+       "items": 1
+      },
+      "total": 2,
+      "offset": 0,
+      "truncated": false,
+      "items": [
+       {
+        "item": "wave 2",
+        "rule": "Q",
+        "current": {
+         "value": "2027-01-20",
+         "since": "2026-11-01",
+         "doc_id": "doc_f588f13b5f4a2497666d7410",
+         "quote": "Kelp Farm wave 2 target is 2027-01-20.",
+         "last_stated": "2026-11-01",
+         "last_doc_id": "doc_f588f13b5f4a2497666d7410",
+         "state": "settled"
+        },
+        "changes": 0,
+        "episodes": [
+         {
+          "value": "2027-01-20",
+          "since": "2026-11-01",
+          "stated_in": {
+           "value": "2027-01-20",
+           "valid_from": "2026-11-01",
+           "stated_on": "2026-11-01",
+           "doc_id": "doc_f588f13b5f4a2497666d7410",
+           "doc_title": "Kelp status",
+           "role": "initial",
+           "fact_id": "c0179e6185f29c8b15a20e47",
+           "confirmed": true,
+           "quote": "Kelp Farm wave 2 target is 2027-01-20."
+          },
+          "restated": 0,
+          "restated_in": []
+         }
+        ]
+       }
+      ]
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/11/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "surface": null
+      },
+      "predicate": "target_date",
+      "as_of": null,
+      "current": {
+       "value": "2026-12-01",
+       "since": "2026-10-15",
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "quote": "Kelp Farm launch slips to 2026-12-01.",
+       "last_stated": "2026-10-15",
+       "last_doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "state": "contested",
+       "contested_by": [
+        {
+         "value": "2026-11-15",
+         "valid_from": "2026-11-01",
+         "stated_on": "2026-11-01",
+         "doc_id": "doc_f588f13b5f4a2497666d7410",
+         "doc_title": "Kelp status",
+         "role": "restated_old",
+         "fact_id": "2e72c6647b07daa287ca3278",
+         "confirmed": true,
+         "quote": "Status table: Kelp Farm launch target 2026-11-15."
+        }
+       ]
+      },
+      "episodes": [
+       {
+        "value": "2026-11-15",
+        "since": "2026-10-01",
+        "stated_in": {
+         "value": "2026-11-15",
+         "valid_from": "2026-10-01",
+         "stated_on": "2026-10-01",
+         "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "doc_title": "Kelp weekly",
+         "role": "initial",
+         "fact_id": "282117859e0c40cfb9cce85b",
+         "confirmed": true,
+         "quote": "Kelp Farm launch target is 2026-11-15."
+        },
+        "restated": 0,
+        "restated_in": [],
+        "superseded_by": {
+         "value": "2026-12-01",
+         "on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "fact_id": "aab38f941313619bf7b621b4"
+        },
+        "until": "2026-10-15"
+       }
+      ],
+      "counts": {
+       "statements": 4,
+       "changes": 1,
+       "restated": 0,
+       "restated_old": 1,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 1,
+       "items": 1
+      },
+      "total": 2,
+      "offset": 1,
+      "truncated": false,
+      "items": [
+       {
+        "item": "wave 2",
+        "rule": "Q",
+        "current": {
+         "value": "2027-01-20",
+         "since": "2026-11-01",
+         "doc_id": "doc_f588f13b5f4a2497666d7410",
+         "quote": "Kelp Farm wave 2 target is 2027-01-20.",
+         "last_stated": "2026-11-01",
+         "last_doc_id": "doc_f588f13b5f4a2497666d7410",
+         "state": "settled"
+        },
+        "changes": 0,
+        "episodes": [
+         {
+          "value": "2027-01-20",
+          "since": "2026-11-01",
+          "stated_in": {
+           "value": "2027-01-20",
+           "valid_from": "2026-11-01",
+           "stated_on": "2026-11-01",
+           "doc_id": "doc_f588f13b5f4a2497666d7410",
+           "doc_title": "Kelp status",
+           "role": "initial",
+           "fact_id": "c0179e6185f29c8b15a20e47",
+           "confirmed": true,
+           "quote": "Kelp Farm wave 2 target is 2027-01-20."
+          },
+          "restated": 0,
+          "restated_in": []
+         }
+        ]
+       }
+      ]
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/12/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "surface": null
+      },
+      "predicate": "owner",
+      "as_of": null,
+      "current": {
+       "value": "tobi",
+       "name": "Tobi Rask",
+       "since": "2026-10-15",
+       "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "quote": "Tobi Rask now owns Kelp Farm.",
+       "last_stated": "2026-10-15",
+       "last_doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+       "state": "settled"
+      },
+      "episodes": [
+       {
+        "value": "tobi",
+        "name": "Tobi Rask",
+        "since": "2026-10-15",
+        "stated_in": {
+         "value": "tobi",
+         "name": "Tobi Rask",
+         "valid_from": "2026-10-15",
+         "stated_on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "doc_title": "Kelp weekly",
+         "role": "change",
+         "fact_id": "8ee124d9f895f427335c0157",
+         "confirmed": true,
+         "quote": "Tobi Rask now owns Kelp Farm."
+        },
+        "restated": 0,
+        "restated_in": []
+       },
+       {
+        "value": "iris",
+        "name": "Iris Moll",
+        "since": "2026-10-01",
+        "stated_in": {
+         "value": "iris",
+         "name": "Iris Moll",
+         "valid_from": "2026-10-01",
+         "stated_on": "2026-10-01",
+         "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "doc_title": "Kelp weekly",
+         "role": "initial",
+         "fact_id": "1d6c481acfa3cc5d172a7852",
+         "confirmed": true,
+         "quote": "Iris Moll owns Kelp Farm."
+        },
+        "restated": 0,
+        "restated_in": [],
+        "superseded_by": {
+         "value": "tobi",
+         "name": "Tobi Rask",
+         "on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "fact_id": "8ee124d9f895f427335c0157"
+        },
+        "until": "2026-10-15"
+       }
+      ],
+      "counts": {
+       "statements": 2,
+       "changes": 1,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      },
+      "total": 2,
+      "offset": 0,
+      "truncated": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/13/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "surface": null
+      },
+      "predicate": "status",
+      "as_of": null,
+      "current": null,
+      "episodes": [],
+      "counts": {
+       "statements": 0,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      },
+      "total": 0,
+      "offset": 0,
+      "truncated": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/14/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "drip",
+       "name": "Drip Controller",
+       "surface": null
+      },
+      "predicate": "target_date",
+      "as_of": null,
+      "current": null,
+      "episodes": [],
+      "counts": {
+       "statements": 0,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      },
+      "total": 0,
+      "offset": 0,
+      "truncated": false
+     },
+     "decision": "D29"
+    }
+   ],
+   "notes": {
+    "D29": "WP18: facts.history answers the view asked for: view slot on the slot view, owners (not owner_history) on the owners view"
+   }
+  },
+  {
+   "case": "l1.session-83373ca2",
+   "set": [
+    {
+     "pointer": "/result/calls/17/result/view",
+     "value": "owners",
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/18/result/view",
+     "value": "owners",
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/24/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "surface": null
+      },
+      "predicate": "flies",
+      "as_of": null,
+      "current": null,
+      "episodes": [],
+      "counts": {
+       "statements": 0,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      },
+      "total": 0,
+      "offset": 0,
+      "truncated": false
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/27/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": null,
+       "name": null,
+       "surface": "nobody"
+      },
+      "predicate": "owner",
+      "as_of": null,
+      "current": null,
+      "episodes": [],
+      "counts": {
+       "statements": 0,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0
+      },
+      "total": 0,
+      "offset": 0,
+      "truncated": false
+     },
+     "decision": "D29"
+    }
+   ],
+   "notes": {
+    "D29": "WP18: facts.history answers the view asked for: view slot on the slot view, owners (not owner_history) on the owners view"
+   }
+  },
+  {
+   "case": "l1.session-904e7716",
+   "set": [
+    {
+     "pointer": "/result/calls/11/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "reef",
+       "name": "Reef Survey",
+       "surface": null
+      },
+      "predicate": "target_date",
+      "as_of": null,
+      "current": null,
+      "episodes": [],
+      "counts": {
+       "statements": 2,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0,
+       "items": 2
+      },
+      "total": 0,
+      "offset": 0,
+      "truncated": false,
+      "items": [
+       {
+        "item": "Fleet-wide readiness",
+        "rule": "L",
+        "current": {
+         "value": "2027-02-01",
+         "since": "2026-11-12",
+         "doc_id": "doc_8b213b7a36dcd541256d38be",
+         "quote": "| Reef Survey dive kit | 2027-02-01 |",
+         "last_stated": "2026-11-12",
+         "last_doc_id": "doc_8b213b7a36dcd541256d38be",
+         "state": "settled"
+        },
+        "changes": 0,
+        "episodes": [
+         {
+          "value": "2027-02-01",
+          "since": "2026-11-12",
+          "stated_in": {
+           "value": "2027-02-01",
+           "valid_from": "2026-11-12",
+           "stated_on": "2026-11-12",
+           "doc_id": "doc_8b213b7a36dcd541256d38be",
+           "doc_title": "Reef plan",
+           "role": "initial",
+           "fact_id": "f323d312a1285be67ba689f4",
+           "confirmed": true,
+           "quote": "| Reef Survey dive kit | 2027-02-01 |"
+          },
+          "restated": 0,
+          "restated_in": []
+         }
+        ]
+       },
+       {
+        "item": "Pilot readiness",
+        "rule": "L",
+        "current": {
+         "value": "2026-12-01",
+         "since": "2026-11-12",
+         "doc_id": "doc_8b213b7a36dcd541256d38be",
+         "quote": "| Reef Survey dive kit | 2026-12-01 |",
+         "last_stated": "2026-11-12",
+         "last_doc_id": "doc_8b213b7a36dcd541256d38be",
+         "state": "settled"
+        },
+        "changes": 0,
+        "episodes": [
+         {
+          "value": "2026-12-01",
+          "since": "2026-11-12",
+          "stated_in": {
+           "value": "2026-12-01",
+           "valid_from": "2026-11-12",
+           "stated_on": "2026-11-12",
+           "doc_id": "doc_8b213b7a36dcd541256d38be",
+           "doc_title": "Reef plan",
+           "role": "initial",
+           "fact_id": "83264764aaaed8c6d4df31ac",
+           "confirmed": true,
+           "quote": "| Reef Survey dive kit | 2026-12-01 |"
+          },
+          "restated": 0,
+          "restated_in": []
+         }
+        ]
+       }
+      ]
+     },
+     "decision": "D29"
+    },
+    {
+     "pointer": "/result/calls/12/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": "kelp",
+       "name": "Kelp Farm",
+       "surface": null
+      },
+      "predicate": "target_date",
+      "as_of": null,
+      "current": {
+       "value": "2026-12-04",
+       "since": "2026-11-12",
+       "doc_id": "doc_8b213b7a36dcd541256d38be",
+       "quote": "Kelp Farm read endpoints move to TLS by 2026-12-04.",
+       "last_stated": "2026-11-12",
+       "last_doc_id": "doc_8b213b7a36dcd541256d38be",
+       "state": "settled"
+      },
+      "episodes": [
+       {
+        "value": "2026-12-04",
+        "since": "2026-11-12",
+        "stated_in": {
+         "value": "2026-12-04",
+         "valid_from": "2026-11-12",
+         "stated_on": "2026-11-12",
+         "doc_id": "doc_8b213b7a36dcd541256d38be",
+         "doc_title": "Reef plan",
+         "role": "change",
+         "fact_id": "7feefcd148ba51e557b33b35",
+         "confirmed": true,
+         "quote": "Kelp Farm read endpoints move to TLS by 2026-12-04."
+        },
+        "restated": 0,
+        "restated_in": []
+       },
+       {
+        "value": "2026-12-01",
+        "since": "2026-10-15",
+        "stated_in": {
+         "value": "2026-12-01",
+         "valid_from": "2026-10-15",
+         "stated_on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "doc_title": "Kelp weekly",
+         "role": "change",
+         "fact_id": "aab38f941313619bf7b621b4",
+         "confirmed": true,
+         "quote": "Kelp Farm launch slips to 2026-12-01."
+        },
+        "restated": 0,
+        "restated_in": [],
+        "stale_restatements": [
+         {
+          "value": "2026-11-15",
+          "valid_from": "2026-11-01",
+          "stated_on": "2026-11-01",
+          "doc_id": "doc_f588f13b5f4a2497666d7410",
+          "doc_title": "Kelp status",
+          "role": "restated_old",
+          "fact_id": "2e72c6647b07daa287ca3278",
+          "confirmed": true,
+          "quote": "Status table: Kelp Farm launch target 2026-11-15."
+         }
+        ],
+        "superseded_by": {
+         "value": "2026-12-04",
+         "on": "2026-11-12",
+         "doc_id": "doc_8b213b7a36dcd541256d38be",
+         "fact_id": "7feefcd148ba51e557b33b35"
+        },
+        "until": "2026-11-12"
+       },
+       {
+        "value": "2026-11-15",
+        "since": "2026-10-01",
+        "stated_in": {
+         "value": "2026-11-15",
+         "valid_from": "2026-10-01",
+         "stated_on": "2026-10-01",
+         "doc_id": "doc_cec3faa3fca94cfcaa7b3fdd",
+         "doc_title": "Kelp weekly",
+         "role": "initial",
+         "fact_id": "282117859e0c40cfb9cce85b",
+         "confirmed": true,
+         "quote": "Kelp Farm launch target is 2026-11-15."
+        },
+        "restated": 0,
+        "restated_in": [],
+        "superseded_by": {
+         "value": "2026-12-01",
+         "on": "2026-10-15",
+         "doc_id": "doc_dd39dcb6b1c5bdfab7a6fea2",
+         "fact_id": "aab38f941313619bf7b621b4"
+        },
+        "until": "2026-10-15"
+       }
+      ],
+      "counts": {
+       "statements": 6,
+       "changes": 2,
+       "restated": 0,
+       "restated_old": 1,
+       "evidence": 0,
+       "unconfirmed": 0,
+       "contested": 0,
+       "items": 2
+      },
+      "total": 3,
+      "offset": 0,
+      "truncated": false,
+      "items": [
+       {
+        "item": "start",
+        "rule": "S2",
+        "current": {
+         "value": "2026-12-18",
+         "since": "2026-11-12",
+         "doc_id": "doc_8b213b7a36dcd541256d38be",
+         "quote": "Iris will begin scoping the Kelp Farm before 2026-12-18.",
+         "last_stated": "2026-11-12",
+         "last_doc_id": "doc_8b213b7a36dcd541256d38be",
+         "state": "settled"
+        },
+        "changes": 0,
+        "episodes": [
+         {
+          "value": "2026-12-18",
+          "since": "2026-11-12",
+          "stated_in": {
+           "value": "2026-12-18",
+           "valid_from": "2026-11-12",
+           "stated_on": "2026-11-12",
+           "doc_id": "doc_8b213b7a36dcd541256d38be",
+           "doc_title": "Reef plan",
+           "role": "initial",
+           "fact_id": "8546758343b2c0518b3c6665",
+           "confirmed": true,
+           "quote": "Iris will begin scoping the Kelp Farm before 2026-12-18."
+          },
+          "restated": 0,
+          "restated_in": []
+         }
+        ]
+       },
+       {
+        "item": "wave 2",
+        "rule": "Q",
+        "current": {
+         "value": "2027-01-20",
+         "since": "2026-11-01",
+         "doc_id": "doc_f588f13b5f4a2497666d7410",
+         "quote": "Kelp Farm wave 2 target is 2027-01-20.",
+         "last_stated": "2026-11-01",
+         "last_doc_id": "doc_f588f13b5f4a2497666d7410",
+         "state": "settled"
+        },
+        "changes": 0,
+        "episodes": [
+         {
+          "value": "2027-01-20",
+          "since": "2026-11-01",
+          "stated_in": {
+           "value": "2027-01-20",
+           "valid_from": "2026-11-01",
+           "stated_on": "2026-11-01",
+           "doc_id": "doc_f588f13b5f4a2497666d7410",
+           "doc_title": "Kelp status",
+           "role": "initial",
+           "fact_id": "c0179e6185f29c8b15a20e47",
+           "confirmed": true,
+           "quote": "Kelp Farm wave 2 target is 2027-01-20."
+          },
+          "restated": 0,
+          "restated_in": []
+         }
+        ]
+       }
+      ]
+     },
+     "decision": "D29"
+    }
+   ],
+   "notes": {
+    "D29": "WP18: facts.history answers the view asked for: view slot on the slot view, owners (not owner_history) on the owners view"
+   }
+  },
+  {
+   "case": "l1.session-f2d9a05c",
+   "set": [
+    {
+     "pointer": "/result/calls/7/result",
+     "value": {
+      "view": "slot",
+      "subject": {
+       "entity_id": null,
+       "name": null,
+       "surface": "Coral Nursery"
+      },
+      "predicate": "owner",
+      "as_of": null,
+      "current": {
+       "value": "Hana Ito",
+       "since": "2026-11-10",
+       "doc_id": "doc_dd9476504aa68f3f0accc22c",
+       "quote": "Hana Ito will lead the Coral Nursery from 2026-11-10.",
+       "last_stated": "2026-11-06",
+       "last_doc_id": "doc_dd9476504aa68f3f0accc22c",
+       "state": "settled"
+      },
+      "episodes": [
+       {
+        "value": "Hana Ito",
+        "since": "2026-11-10",
+        "stated_in": {
+         "value": "Hana Ito",
+         "valid_from": "2026-11-10",
+         "stated_on": "2026-11-06",
+         "doc_id": "doc_dd9476504aa68f3f0accc22c",
+         "doc_title": "Coral sync",
+         "role": "initial",
+         "fact_id": "7ffbe86f36424b03f445ed16",
+         "confirmed": false,
+         "quote": "Hana Ito will lead the Coral Nursery from 2026-11-10."
+        },
+        "restated": 0,
+        "restated_in": []
+       }
+      ],
+      "counts": {
+       "statements": 1,
+       "changes": 0,
+       "restated": 0,
+       "restated_old": 0,
+       "evidence": 0,
+       "unconfirmed": 1,
+       "contested": 0
+      },
+      "total": 1,
+      "offset": 0,
+      "truncated": false
+     },
+     "decision": "D29"
+    }
+   ],
+   "notes": {
+    "D29": "WP18: facts.history answers the view asked for: view slot on the slot view, owners (not owner_history) on the owners view"
    }
   }
  ]

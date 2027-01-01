@@ -88,6 +88,39 @@ fn actor_refs_back(got: &mut Value, want: &Value) -> usize {
     n
 }
 
+/// D29 (WP18): every tool states all 4 hints (the reference kept only the true ones in `daily`, `readOnlyHint` alone on `tks_poc_*` and
+/// none on the legacy tools), `tks_events` says "newest first" (the order it lists in) and `tks_review_next`'s `kind` names every kind.
+/// Put the reference's annotations and those two texts back; how many tools had their hints put back.
+fn d29_back(got: &mut Value, want: &Value) -> usize {
+    let mut n = 0;
+    for (g, w) in got["result"]["tools"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .zip(want["result"]["tools"].as_array().unwrap())
+    {
+        let a = g.as_object_mut().unwrap().shift_remove("annotations").unwrap();
+        assert_eq!(a.as_object().unwrap().len(), 4, "{a}");
+        if let Some(wa) = w.get("annotations") {
+            g["annotations"] = wa.clone();
+        }
+        n += 1;
+        if g["name"] == "tks_events" {
+            let d = g["description"]
+                .as_str()
+                .unwrap()
+                .replace("newest first", "newest last");
+            g["description"] = json!(d);
+        }
+        if g["name"] == "tks_review_next" {
+            let k = &mut g["inputSchema"]["properties"]["kind"]["description"];
+            assert!(k.as_str().unwrap().contains("commitment"), "{k}");
+            *k = w["inputSchema"]["properties"]["kind"]["description"].clone();
+        }
+    }
+    n
+}
+
 #[test]
 #[allow(clippy::items_after_statements)]
 fn tools_list_is_the_reference_for_every_catalogue_but_mcp1() {
@@ -183,6 +216,7 @@ fn tools_list_is_the_reference_for_every_catalogue_but_mcp1() {
         }
         // D25: a spec tool's `actor` is the dispatcher's; the reference listed the strict ActorRef object
         let actors = actor_refs_back(&mut got, &want);
+        assert!(d29_back(&mut got, &want) > 0, "{which}");
         assert!(!matches!(reference, "spec" | "all") || actors > 0, "{which}");
         let mut n = 0;
         drop_involved(&mut got, &mut n);
@@ -262,9 +296,10 @@ fn rust_profiles_write_their_golden_bytes() {
             "{which}: instructions golden"
         );
     }
-    // the profiles' sizes (SB-1 report): daily < owner < full; full is the 22-tool list of 27 KB
+    // the profiles' sizes (SB-1 report): daily < owner < full; full is the 22-tool list of 27 KB (D29: 27,218 B with every tool's false
+    // hints stated, +1,259 B)
     let size = |w: &str| listing_and_instructions(w).0.len();
-    assert!(size("daily") < size("owner") && size("owner") < size("full") && size("full") < 27_000);
+    assert!(size("daily") < size("owner") && size("owner") < size("full") && size("full") < 28_000);
 }
 
 /// SB-1: `daily` and `owner` list exactly their tools, in `full`'s order, each entry byte for byte `full`'s; a call to a tool of `full`

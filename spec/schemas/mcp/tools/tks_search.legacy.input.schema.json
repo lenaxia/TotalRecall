@@ -9,7 +9,10 @@
     "all"
   ],
   "x-operation": "facts.search",
-  "x-annotations": [],
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
   "x-tool-description": "Ranked token search over facts, staged facts, commitments and document titles. Words match in any order after stemming (\"migrations\" finds \"migrating\"); \"quoted words\" are a phrase; -word excludes; a name matches its registry aliases only. If no row has every word, the best rows with some words are returned (relaxed: true). Rows carry score, kind, doc id/title/date, the quote and flags (unconfirmed, derived, held, stale, ...). Use this when tks_query finds nothing or the question is about a topic, not an entity.",
   "type": "object",
   "properties": {

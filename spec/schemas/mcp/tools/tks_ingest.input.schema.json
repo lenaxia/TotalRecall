@@ -9,7 +9,9 @@
     "all"
   ],
   "x-operation": "poc.ingest_doc",
-  "x-annotations": [],
+  "x-annotations": [
+    "idempotentHint"
+  ],
   "x-tool-description": "Queue a document for fact extraction. Returns the extraction prompt (run it through any LLM, then tks_apply) and any pending questions.",
   "type": "object",
   "properties": {

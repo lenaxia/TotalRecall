@@ -9,7 +9,10 @@
     "all"
   ],
   "x-operation": "facts.ask",
-  "x-annotations": [],
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
   "x-tool-description": "Query grounded, temporal knowledge. Returns an answer shape (RESOLVED/CONTESTED/DECOMPOSED/SET/ONLY_EVIDENCE/NO_EVIDENCE, or AMBIGUOUS_SUBJECT with candidates) with provenance. The subject may be an entity id or a surface (name, alias, login, 'Last, First'); `subject_resolution` says how it was resolved. `values` lists every known fact of the slot, newest first, each with the verbatim `quote` (cite it), document id/title/date, fidelity and role (staged rows included); with nothing held or staged, `related_rows` holds up to 5 search hits (never an answer).",
   "type": "object",
   "properties": {

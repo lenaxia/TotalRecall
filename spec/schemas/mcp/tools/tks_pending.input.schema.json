@@ -9,7 +9,10 @@
     "all"
   ],
   "x-operation": "poc.pending",
-  "x-annotations": [],
+  "x-annotations": [
+    "readOnlyHint",
+    "idempotentHint"
+  ],
   "x-tool-description": "The inbox: clarifications needed, fuzzy binds to confirm, contested slots to adjudicate. Surface these to the user.",
   "type": "object",
   "properties": {},

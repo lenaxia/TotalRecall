@@ -783,7 +783,7 @@ fn mcp_session(i: &Value) -> Result<Value, Fault> {
         s.tks.clone()
     };
     let server = tks_mcp::McpServer::new(api, which)
-        .ok_or_else(|| other("unknown catalogue"))?
+        .ok_or_else(|| Fault::invalid_value(tks_mcp::unknown_catalogue(which)))?
         .with_renderers(renderers());
     if let Some(lines) = i.get("lines").and_then(Value::as_array) {
         return serve_lines(&server, lines, &s);
@@ -819,7 +819,7 @@ fn mcp_session(i: &Value) -> Result<Value, Fault> {
 fn mcp_catalogue(i: &Value) -> Result<Value, Fault> {
     let which = i.get("catalogue").and_then(Value::as_str).unwrap_or("daily");
     let cat = tks_mcp::Catalogue::get(which)
-        .ok_or_else(|| Fault::invalid_value(format!("unknown catalogue {which:?}")))?;
+        .ok_or_else(|| Fault::invalid_value(tks_mcp::unknown_catalogue(which)))?;
     let tools = Value::Array(cat.listing());
     let blob = tks_core::pyjson::dumps_compact(&tools, false);
     let cj = tks_core::pyjson::Dumps::compact().sorted(true).dumps(&tools);
