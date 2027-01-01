@@ -7,4 +7,8 @@
 # ORDER BY (the commitment reads of `commitments.asks`) spilled to /var/tmp, and on a host whose other users keep the page cache full of
 # dirty pages each spill write waited in the kernel's writeback throttle (balance_dirty_pages): 1.3 s of CPU took 12-28 s. The
 # databases are tens of MB, so an in-memory sort costs at most that much memory.
-LIBSQLITE3_FLAGS = "-DSQLITE_TEMP_STORE=2 -USQLITE_ENABLE_FTS3 -USQLITE_ENABLE_FTS3_PARENTHESIS -USQLITE_ENABLE_FTS5 -USQLITE_ENABLE_RTREE -USQLITE_ENABLE_DBSTAT_VTAB -USQLITE_ENABLE_LOAD_EXTENSION -DSQLITE_OMIT_LOAD_EXTENSION -USQLITE_SOUNDEX"
+# SZ-2: the C APIs no crate calls are compiled out: the deprecated ones (sqlite3_trace, sqlite3_profile, ...), shared-cache mode (no
+# connection opens one), the progress callback, column declared types and column metadata (rusqlite's `hooks`, `trace`,
+# `column_decltype` and `column_metadata` features are off, so nothing references them). SQL, the query planner and every setting
+# TKS uses are unchanged.
+LIBSQLITE3_FLAGS = "-DSQLITE_TEMP_STORE=2 -USQLITE_ENABLE_FTS3 -USQLITE_ENABLE_FTS3_PARENTHESIS -USQLITE_ENABLE_FTS5 -USQLITE_ENABLE_RTREE -USQLITE_ENABLE_DBSTAT_VTAB -USQLITE_ENABLE_LOAD_EXTENSION -DSQLITE_OMIT_LOAD_EXTENSION -USQLITE_SOUNDEX -DSQLITE_OMIT_DEPRECATED -DSQLITE_OMIT_SHARED_CACHE -DSQLITE_OMIT_PROGRESS_CALLBACK -DSQLITE_OMIT_DECLTYPE -USQLITE_ENABLE_COLUMN_METADATA"

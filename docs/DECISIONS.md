@@ -425,3 +425,8 @@ A few rules shape the public interfaces and are worth knowing before changing th
   (`every_sort_equals_the_std_stable_sort`). Unstable sorts are unchanged. `cargo build --profile dist --bin tks`: 19,897,256 ->
   19,414,120 B (-483,136 B). Cold CLI reads on a 3,000-document synthetic workspace, 7 interleaved rounds, medians: every command
   within 1.5% and byte-identical output (total of medians 1.038 -> 1.032 s).
+- **SQLite without the C APIs nothing calls (SZ-2).** `rust/.cargo/config.toml` adds `SQLITE_OMIT_DEPRECATED`,
+  `SQLITE_OMIT_SHARED_CACHE`, `SQLITE_OMIT_PROGRESS_CALLBACK`, `SQLITE_OMIT_DECLTYPE` and drops `SQLITE_ENABLE_COLUMN_METADATA`
+  (the bundled build's default). No crate opens a shared cache or sets a progress handler, and rusqlite's `hooks`, `trace`,
+  `column_decltype` and `column_metadata` features, the only callers of those functions, are off; a reference to a removed
+  function would fail the link. SQL, the planner (STAT4 stays) and the settings TKS uses are unchanged. Dist: -13,344 B.
