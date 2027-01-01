@@ -112,14 +112,15 @@ Messages are validated per line by `spec/schemas/adapter/message.schema.json` (a
 |---|---|---|
 | `protocol` | yes | exactly `tks-source/1`; any other string (`tks-source/2`, `tks-source/1.1`) or none is refused |
 | `adapter`, `version` | no | free text, shown in messages only |
-| `sources` | no | a list with one entry per source the adapter serves; a value that is not a list counts as empty |
+| `sources` | no | a list with one entry per source the adapter serves (absent or null: none); any other value refuses the hello |
 | `sources[].name` | yes | a source name; one bad name refuses the whole hello |
-| `sources[].kinds` | no | the source kinds it serves the source as; the run refuses the source when its configured `kind` is not in the list (an empty or missing list serves nothing) |
-| `sources[].marks` | no | `window` (default) or `per_channel`; any other string refuses the hello |
-| `sources[].until` | no | true when `list` takes `--until`; default false |
+| `sources[].kinds` | no | a list of strings: the source kinds it serves the source as; the run refuses the source when its configured `kind` is not in the list (an empty or missing list serves nothing); any other value refuses the hello |
+| `sources[].marks` | no | `window` (default) or `per_channel`; any other value, of any type, refuses the hello |
+| `sources[].until` | no | `true` when `list` takes `--until`; default `false`; any other value (`"yes"`, `1`) refuses the hello |
 | `sources[].automation` | no | `"judge"`: the adapter can send automated items as documents for the run to judge ([Automated items](#automated-items)); the run then adds `--automation judge` to `list` and `fetch` of the source. Absent: no flag is sent. Any other value refuses the hello |
 
-The run uses the entry whose `name` is the source being listed; a source not in `sources` is refused. Unknown fields are ignored.
+The run uses the entry whose `name` is the source being listed; a source not in `sources` is refused. Unknown fields are ignored;
+an optional field that is `null` counts as absent.
 
 `marks` selects how the source's position is kept:
 
@@ -136,14 +137,16 @@ The run uses the entry whose `name` is the source being listed; a source not in 
 | field | required | rule |
 |---|---|---|
 | `key` | yes | a non-empty string without a line feed; the item's id, passed back as `fetch --key` |
-| `last` | yes | the item's last activity: an ISO date-time (`2030-03-04T09:15:00Z`, `2030-02-18T14:02:11-08:00`) or date, or `null` when unknown |
+| `last` | yes | the item's last activity: an ISO date-time (`2030-03-04T09:15:00Z`, `2030-02-18T14:02:11-08:00`) or date, or `null` when unknown; any other value is a protocol error (see below) |
 | `channel` | per_channel | the channel the item belongs to (a key of the summary's `channels`) |
 | anything else | no | shown to the person or agent deciding which candidates to take: `title`, `senders`, `status`, `preview`, ... |
 
-Keys should be unique within a listing; TKS does not check it and keeps the first decision for a repeated key. `handled` is set by
-the run (an adapter's value is overwritten). Write `last` in RFC 3339 with `Z` or an offset: the run compares it with earlier
-decisions after converting it to UTC, and a `last` it cannot convert (a value TKS reads but not in that form) is never recognised as
-already decided, so the item is offered again every run.
+A key is listed once: a listing that repeats a key is a protocol error. `handled` is set by the run (an adapter's value is
+overwritten). `last` is read by one parser, the one the run compares it with earlier decisions by after converting it to UTC: the
+whole value is a date `YYYY-MM-DD`, optionally followed by `T` or a space and `HH:MM[:SS[.fraction]]`, then nothing, `Z` or an
+offset `+HH:MM` / `+HHMM` (hours below 24), with the month, day and time in range. Anything else (`2030/03/04 09:00`, a space before
+the offset, trailing text, a leading space, `2030-02-30`) is a protocol error, so every listed item can be recognised as already
+decided and every cut listing can move its mark. Write RFC 3339 with `Z` or an offset.
 
 ### summary
 
@@ -155,13 +158,14 @@ The last message of a listing; exactly one, and nothing but `log` lines may foll
 
 | field | default | rule |
 |---|---|---|
-| `dropped` | `{}` | reason -> count of items the adapter left out before anyone saw them; reasons are free words (`automated_sender`, `known_unchanged`, `decided_before`, ...) |
-| `truncated` | false | true when the adapter stopped early (a page cap, a search limit); the mark then never passes an item it did not list |
-| `channels` | | per_channel: channel -> newest message time listed, as a chat time `<seconds>.<microseconds>` (`1897546531.000100`) |
-| `held` | | per_channel: channels whose mark must not move this run |
+| `dropped` | `{}` | an object: reason -> count (a non-negative integer) of items the adapter left out before anyone saw them; reasons are free words (`automated_sender`, `known_unchanged`, `decided_before`, ...) |
+| `truncated` | false | `true` when the adapter stopped early (a page cap, a search limit); the mark then never passes an item it did not list; `true` or `false` only |
+| `channels` | | per_channel: an object, channel -> newest message time listed, as a chat time string `<seconds>.<microseconds>` (`1897546531.000100`) |
+| `held` | | per_channel: a list of strings, the channels whose mark must not move this run |
 | anything else | | kept with the listing and shown to the agent (`folder`, `scanned_pages`, ...) |
 
-`candidates` and `listed_last` are set by the run; an adapter's values for them are replaced. The run adds `decided_before`,
+A field of the table with a value of another type is a protocol error; `null` counts as absent. `candidates` and `listed_last` are
+set by the run; an adapter's values for them are replaced. The run adds `decided_before`,
 `over_limit` and `secret_key` to `dropped`, and sets `redacted` (see below).
 
 ### document
@@ -278,8 +282,36 @@ The answer is decided in this order:
 5. The answer's shape: `hello` must be exactly one hello message; `list` must be candidates followed by exactly one summary (a
    missing summary, a second summary or a candidate after it is an error); `fetch` must be exactly one document. Log lines do not
    count.
+6. The answer's fields: each field the run reads has its one type and form (the tables above; the list below).
 
-Every protocol error is reported as a refusal whose message starts `adapter protocol:`. A refused `hello` or `list` refuses
+### Protocol errors
+
+Every protocol error is reported as a refusal whose message starts `adapter protocol:`, followed by one of:
+
+| cause | message (after `adapter protocol: `) |
+|---|---|
+| framing | `line N is not one JSON object`, `line N: unknown type ...`, `stream did not contain valid UTF-8`, `more than 67108864 bytes of output` |
+| hello of another protocol | `the adapter speaks "..."; this build speaks "tks-source/1"` |
+| hello shape | `hello must print exactly one message`, `hello must answer a hello message` |
+| a source name that is not `[a-z][a-z0-9_-]{0,31}` | `hello: bad source name "..."` |
+| `sources` of another type | `hello: "sources" must be a list` |
+| `kinds` of another type | `hello: S: kinds must be a list of strings` |
+| any other `marks` value | `hello: S: marks must be window or per_channel` |
+| `until` of another type | `hello: S: until must be true or false` |
+| any other `automation` value | `hello: S: automation must be "judge"` |
+| capabilities | `the adapter does not serve S (hello)`, `the adapter serves S as kind(s) [...], the source is kind K` |
+| missing, empty or multi-line key | `a candidate needs a one-line "key"` |
+| a key listed twice | `candidate K: duplicate key (a key is listed once)` |
+| a missing `last`, or one the run's parser does not read | `candidate K: "last" must be an ISO time or null` |
+| `truncated` of another type | `summary: "truncated" must be true or false` |
+| `dropped` not an object, or a count that is not a non-negative integer | `summary: "dropped" must be an object of counts (reason -> non-negative integer)` |
+| `channels` not an object, or a value that is not a chat time | `summary: "channels" must be an object of chat message times (channel -> "<seconds>.<microseconds>")` |
+| `held` of another type | `summary: "held" must be a list of channel names (strings)` |
+| listing shape | `output after the summary`, `list ended without a summary`, `list: unexpected ...` |
+| document shape | `fetch must print exactly one message`, `fetch must answer a document message`, `a document needs a "meta" object`, `body_html must be a string` |
+| error lines and exit 3 | `error code "..." is not one of ...`; the message of a `usage` error; the last standard error line of exit 3 |
+
+A refused `hello` or `list` refuses
 `tks daily candidates` for the source (exit 2) and leaves its mark where it was; a refused `fetch` records the item as an `error`,
 which keeps the source's mark from moving this run, so the next run lists the same window again.
 
@@ -290,6 +322,10 @@ which keeps the source's mark from moving this run, so the next run lists the sa
 | `hello` | `hello_timeout_seconds` | 30 s |
 | `list` | `timeout_seconds`, else `list_timeout_seconds` | 900 s |
 | `fetch` | `timeout_seconds`, else `fetch_timeout_seconds` | 300 s |
+
+Each key is a positive integer of seconds (absent or null: the default). Any other value (`0`, `-5`, `"30"`, `2.5`) refuses the source
+when `pull_sources.json` is loaded (`pull_sources.json sources: mail: adapter timeout_seconds must be a positive integer (seconds), not "30"`), never a
+silent default.
 
 The run starts the program in its own process group, polls it every 20 ms and kills the whole group at the deadline. When the program
 has exited but a process it started still holds its standard output open, the run waits for the end of the output until the
@@ -365,7 +401,9 @@ declared support for it in its hello (as `--until` is). Anything else (a new req
 * [ ] Every line is one JSON object, UTF-8, with a known `type`; debug output goes to standard error or `log` lines.
 * [ ] `list` prints candidates (each with a one-line `key` and `last`, ISO with zone or null) and then exactly one summary; nothing
       but logs after it.
-* [ ] Keys are unique in a listing and `fetch --key` accepts every listed key.
+* [ ] Keys are unique in a listing (a repeated key refuses the listing) and `fetch --key` accepts every listed key.
+* [ ] Every field has its type: `truncated` and `until` are booleans, `dropped` counts are non-negative integers, `channels`
+      values are chat time strings, `held` and `kinds` are lists of strings.
 * [ ] `truncated: true` whenever the listing stopped before the window's end.
 * [ ] The decided file's items are left out before any cap.
 * [ ] `fetch` prints one document whose `meta.kind` is the source's kind and whose `meta` make-doc accepts (validate it against

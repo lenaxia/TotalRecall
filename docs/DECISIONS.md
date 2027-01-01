@@ -280,3 +280,20 @@ A few rules shape the public interfaces and are worth knowing before changing th
   which only reads it. Class test `class_test_adapter_scripts_run_while_other_threads_fork` starts 160 scripts while two threads
   fork and exec meanwhile and requires every one to answer; it also counts, without asserting, how many of 160 executed scripts
   fail under the same load.
+- **One parser reads a candidate's `last`, and the adapter protocol refuses a field of the wrong type (D15, D16).** The adapter
+  client checked `last` with `chatkey::secs_of_iso`, which reads ten leading characters as a date and ignores what follows the
+  seconds, while the daily run compares `last` with earlier decisions through `to_utc_iso`. A value only the first read (a space or
+  text after the time, a partial offset, `-` in place of `:`) was listed, never recognised as decided (offered again every run) and
+  ignored by `listed_last`, so a cut listing of such items never moved the mark. `to_utc_iso` now lives in `tks-pull`
+  (`chatkey::to_utc_iso`, re-exported by the daily run), reads the whole value (nothing after the offset, offset hours below 24, a
+  fraction has digits, only digits in the number fields), and the client refuses any other `last` as a protocol error. The client
+  also refuses, each with a protocol error naming the field, a key listed twice (the second take answered the first outcome), a
+  summary `truncated` that is not a boolean, `dropped` that is not an object of non-negative integers, `channels` that is not an
+  object of chat message times (a value the marks could not apply was silently never applied), `held` that is not a list of
+  strings, and a hello `sources` that is not a list, `kinds` that is not a list of strings, `marks` of another type and `until`
+  that is not a boolean; `null` counts as absent everywhere. A timeout of a command adapter that is not a positive integer refuses
+  the source when `pull_sources.json` is loaded (it fell back to the default). Reading leniently hid a broken adapter behind a
+  default; refusing reports it at the first run and leaves the mark where it was. `spec/source-adapter.md` lists every protocol
+  error; `adapter_conformance` `dup_key` (the last as-is row) and the new `summary_bad_types` variant are protocol errors. Class
+  tests `class_one_parser_reads_candidate_last` and `class_adapter_protocol_refuses_mistyped_fields`; the spec test
+  `spec_adapter_message_examples_agree_with_the_client` holds the hello, candidate and summary examples to the client.

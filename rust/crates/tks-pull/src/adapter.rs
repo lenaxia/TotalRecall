@@ -17,6 +17,10 @@
 //! Exit codes: 0 done, 2 refused, 3 usage or protocol, 4 excluded, 6 not addressed, 7 automated; any other is a failure. An error
 //! line wins over the exit code. A request that outlives its timeout is killed and refused. Output after the closing message, a
 //! line that is not one JSON object, an unknown `type`, a missing summary and a hello of another protocol major are protocol errors.
+//! So is a field of the wrong type or form ([`read_hello`], [`read_listing`]; D15, D16): a `last` the run's one parser
+//! ([`crate::chatkey::to_utc_iso`]) does not read, a key listed twice, a hello `marks` / `until` / `kinds` / `sources` of another
+//! type, a summary `truncated` / `dropped` / `channels` / `held` of another type; and a timeout of the source's `adapter` object that is
+//! not a positive integer refuses the source when it is loaded.
 //! The adapter's environment carries `TKS_SOURCE_PROTOCOL=1`.
 
 use serde_json::{Map, Value, json};
@@ -27,7 +31,7 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 use crate::fetch::FetchError;
-use crate::pyjson::{py_str, truthy};
+use crate::pyjson::py_str;
 
 /// The protocol name and major version this build speaks.
 pub const PROTOCOL: &str = "tks-source/1";
@@ -138,18 +142,30 @@ impl Adapter {
         {
             argv[0] = format!("{}/{rest}", h.to_string_lossy());
         }
-        let t = |k: &str, d: u64| cfg.get(k).and_then(Value::as_u64).filter(|x| *x > 0).unwrap_or(d);
-        let all = cfg
-            .get("timeout_seconds")
-            .and_then(Value::as_u64)
-            .filter(|x| *x > 0);
+        // D16: a timeout is absent (or null: the default) or a positive integer of seconds; anything else refuses the source when it
+        // is loaded, never a silent default
+        let secs = |k: &str| -> R<Option<u64>> {
+            match cfg.get(k) {
+                None | Some(Value::Null) => Ok(None),
+                Some(v) => v.as_u64().filter(|x| *x > 0).map(Some).ok_or_else(|| {
+                    FetchError::Refused(format!(
+                        "adapter {k} must be a positive integer (seconds), not {}",
+                        crate::pyjson::dumps(v)
+                    ))
+                }),
+            }
+        };
+        let all = secs("timeout_seconds")?;
+        let (hello, list, fetch) = (
+            secs("hello_timeout_seconds")?,
+            secs("list_timeout_seconds")?,
+            secs("fetch_timeout_seconds")?,
+        );
         Ok(Self {
             argv,
-            hello_timeout: Duration::from_secs(t("hello_timeout_seconds", HELLO_TIMEOUT)),
-            list_timeout: Duration::from_secs(all.unwrap_or_else(|| t("list_timeout_seconds", LIST_TIMEOUT))),
-            fetch_timeout: Duration::from_secs(
-                all.unwrap_or_else(|| t("fetch_timeout_seconds", FETCH_TIMEOUT)),
-            ),
+            hello_timeout: Duration::from_secs(hello.unwrap_or(HELLO_TIMEOUT)),
+            list_timeout: Duration::from_secs(all.or(list).unwrap_or(LIST_TIMEOUT)),
+            fetch_timeout: Duration::from_secs(all.or(fetch).unwrap_or(FETCH_TIMEOUT)),
             max_output: MAX_OUTPUT,
             judge_automation: false,
         })
@@ -286,57 +302,7 @@ impl Adapter {
             config_dir.to_string_lossy().into_owned(),
         ];
         let (msgs, _) = self.request(&args, self.hello_timeout)?;
-        let [h] = msgs.as_slice() else {
-            return Err(protocol("hello must print exactly one message"));
-        };
-        if h.get("type").and_then(Value::as_str) != Some("hello") {
-            return Err(protocol("hello must answer a hello message"));
-        }
-        let p = h.get("protocol").and_then(Value::as_str).unwrap_or("");
-        if p != PROTOCOL {
-            return Err(protocol(format!(
-                "the adapter speaks {p:?}; this build speaks {PROTOCOL:?}"
-            )));
-        }
-        let mut sources = Vec::new();
-        for s in h.get("sources").and_then(Value::as_array).into_iter().flatten() {
-            let name = s.get("name").and_then(Value::as_str).unwrap_or("");
-            if !crate::sources::valid_name(name) {
-                return Err(protocol(format!("hello: bad source name {name:?}")));
-            }
-            let marks = s.get("marks").and_then(Value::as_str).unwrap_or("window");
-            if !matches!(marks, "window" | "per_channel") {
-                return Err(protocol(format!(
-                    "hello: {name}: marks must be window or per_channel"
-                )));
-            }
-            let automation = match s.get("automation") {
-                None | Some(Value::Null) => false,
-                Some(Value::String(v)) if v == crate::automation::JUDGE_VALUE => true,
-                Some(_) => {
-                    return Err(protocol(format!(
-                        "hello: {name}: automation must be \"{}\"",
-                        crate::automation::JUDGE_VALUE
-                    )));
-                }
-            };
-            sources.push(Caps {
-                name: name.to_string(),
-                kinds: s
-                    .get("kinds")
-                    .and_then(Value::as_array)
-                    .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect())
-                    .unwrap_or_default(),
-                per_channel: marks == "per_channel",
-                until: s.get("until").is_some_and(truthy),
-                automation_judge: automation,
-            });
-        }
-        Ok(Hello {
-            adapter: h.get("adapter").map_or_else(String::new, py_str),
-            version: h.get("version").map_or_else(String::new, py_str),
-            sources,
-        })
+        read_hello(&msgs)
     }
 
     #[allow(clippy::too_many_arguments)] // one argument per flag of the request
@@ -376,45 +342,7 @@ impl Adapter {
         }
         self.judge_args(&mut args);
         let (msgs, _) = self.request(&args, self.list_timeout)?;
-        let mut cands = Vec::new();
-        let mut summary: Option<Map<String, Value>> = None;
-        for m in msgs {
-            if summary.is_some() {
-                return Err(protocol("output after the summary"));
-            }
-            match m.get("type").and_then(Value::as_str) {
-                Some("candidate") => {
-                    if !m
-                        .get("key")
-                        .is_some_and(|k| k.as_str().is_some_and(|k| !k.is_empty() && !k.contains('\n')))
-                    {
-                        return Err(protocol("a candidate needs a one-line \"key\""));
-                    }
-                    // AP-1: `last` is required: an ISO time, or null for an item without a known last activity
-                    match m.get("last") {
-                        Some(Value::Null) => {}
-                        Some(Value::String(l)) if crate::chatkey::secs_of_iso(l).is_some() => {}
-                        _ => {
-                            return Err(protocol(format!(
-                                "candidate {}: \"last\" must be an ISO time or null",
-                                m.get("key").map_or_else(String::new, py_str)
-                            )));
-                        }
-                    }
-                    let mut c = m;
-                    c.remove("type");
-                    cands.push(Value::Object(c));
-                }
-                Some("summary") => summary = Some(m),
-                t => return Err(protocol(format!("list: unexpected {t:?}"))),
-            }
-        }
-        let mut out = summary.ok_or_else(|| protocol("list ended without a summary"))?;
-        out.remove("type");
-        out.insert("candidates".into(), Value::Array(cands));
-        out.entry("dropped").or_insert_with(|| json!({}));
-        out.entry("truncated").or_insert(json!(false));
-        Ok(Value::Object(out))
+        read_listing(msgs)
     }
 
     fn judge_args(&self, args: &mut Vec<String>) {
@@ -457,6 +385,178 @@ impl Adapter {
         };
         Ok((meta, body))
     }
+}
+
+/// `hello`'s answer: exactly one hello message of this protocol, and per source its capabilities. D16: a mistyped field is a protocol
+/// error naming it, never a default: `sources` a list (absent or null: none), `kinds` a list of strings, `marks` `window` or
+/// `per_channel`, `until` true or false, `automation` `judge` (each optional field absent or null: its default).
+pub fn read_hello(msgs: &[Map<String, Value>]) -> R<Hello> {
+    let [h] = msgs else {
+        return Err(protocol("hello must print exactly one message"));
+    };
+    if h.get("type").and_then(Value::as_str) != Some("hello") {
+        return Err(protocol("hello must answer a hello message"));
+    }
+    let p = h.get("protocol").and_then(Value::as_str).unwrap_or("");
+    if p != PROTOCOL {
+        return Err(protocol(format!(
+            "the adapter speaks {p:?}; this build speaks {PROTOCOL:?}"
+        )));
+    }
+    let entries: &[Value] = match h.get("sources") {
+        None | Some(Value::Null) => &[],
+        Some(Value::Array(a)) => a,
+        Some(_) => return Err(protocol("hello: \"sources\" must be a list")),
+    };
+    let mut sources = Vec::new();
+    for s in entries {
+        let name = s.get("name").and_then(Value::as_str).unwrap_or("");
+        if !crate::sources::valid_name(name) {
+            return Err(protocol(format!("hello: bad source name {name:?}")));
+        }
+        let kinds = match s.get("kinds") {
+            None | Some(Value::Null) => Vec::new(),
+            Some(Value::Array(a)) if a.iter().all(Value::is_string) => {
+                a.iter().filter_map(Value::as_str).map(str::to_string).collect()
+            }
+            Some(_) => {
+                return Err(protocol(format!(
+                    "hello: {name}: kinds must be a list of strings"
+                )));
+            }
+        };
+        let per_channel = match s.get("marks") {
+            None | Some(Value::Null) => false,
+            Some(Value::String(m)) if m == "window" => false,
+            Some(Value::String(m)) if m == "per_channel" => true,
+            Some(_) => {
+                return Err(protocol(format!(
+                    "hello: {name}: marks must be window or per_channel"
+                )));
+            }
+        };
+        let until = match s.get("until") {
+            None | Some(Value::Null) => false,
+            Some(Value::Bool(b)) => *b,
+            Some(_) => {
+                return Err(protocol(format!("hello: {name}: until must be true or false")));
+            }
+        };
+        let automation = match s.get("automation") {
+            None | Some(Value::Null) => false,
+            Some(Value::String(v)) if v == crate::automation::JUDGE_VALUE => true,
+            Some(_) => {
+                return Err(protocol(format!(
+                    "hello: {name}: automation must be \"{}\"",
+                    crate::automation::JUDGE_VALUE
+                )));
+            }
+        };
+        sources.push(Caps {
+            name: name.to_string(),
+            kinds,
+            per_channel,
+            until,
+            automation_judge: automation,
+        });
+    }
+    Ok(Hello {
+        adapter: h.get("adapter").map_or_else(String::new, py_str),
+        version: h.get("version").map_or_else(String::new, py_str),
+        sources,
+    })
+}
+
+/// `list`'s answer in the shape the daily run keeps (`candidates`, `dropped`, `truncated`, and whatever else the summary carries:
+/// `channels`, `held`, ...): candidates, then exactly one summary. D15: a candidate's `last` is null or what
+/// [`crate::chatkey::to_utc_iso`] reads, the one parser the daily run compares `last` with. D16: a key is listed once; the summary's
+/// `truncated` is true or false, `dropped` an object of non-negative integer counts, `channels` an object of chat message times
+/// (`<seconds>.<microseconds>`, what the per-channel marks apply), `held` a list of strings (each absent or null: its default). Any
+/// other value is a protocol error naming the field, never read leniently.
+pub fn read_listing(msgs: Vec<Map<String, Value>>) -> R<Value> {
+    let mut cands = Vec::new();
+    let mut keys = std::collections::BTreeSet::new();
+    let mut summary: Option<Map<String, Value>> = None;
+    for m in msgs {
+        if summary.is_some() {
+            return Err(protocol("output after the summary"));
+        }
+        match m.get("type").and_then(Value::as_str) {
+            Some("candidate") => {
+                let Some(key) = m
+                    .get("key")
+                    .and_then(Value::as_str)
+                    .filter(|k| !k.is_empty() && !k.contains('\n'))
+                else {
+                    return Err(protocol("a candidate needs a one-line \"key\""));
+                };
+                if !keys.insert(key.to_string()) {
+                    return Err(protocol(format!(
+                        "candidate {key}: duplicate key (a key is listed once)"
+                    )));
+                }
+                // AP-1: `last` is required: an ISO time, or null for an item without a known last activity
+                match m.get("last") {
+                    Some(Value::Null) => {}
+                    Some(Value::String(l)) if crate::chatkey::to_utc_iso(l).is_some() => {}
+                    _ => {
+                        return Err(protocol(format!(
+                            "candidate {key}: \"last\" must be an ISO time or null"
+                        )));
+                    }
+                }
+                let mut c = m;
+                c.remove("type");
+                cands.push(Value::Object(c));
+            }
+            Some("summary") => summary = Some(m),
+            t => return Err(protocol(format!("list: unexpected {t:?}"))),
+        }
+    }
+    let mut out = summary.ok_or_else(|| protocol("list ended without a summary"))?;
+    check_summary(&out)?;
+    out.remove("type");
+    for k in ["dropped", "truncated", "channels", "held"] {
+        if out.get(k) == Some(&Value::Null) {
+            out.remove(k);
+        }
+    }
+    out.insert("candidates".into(), Value::Array(cands));
+    out.entry("dropped").or_insert_with(|| json!({}));
+    out.entry("truncated").or_insert(json!(false));
+    Ok(Value::Object(out))
+}
+
+/// D16: the summary fields the run reads, each of its one type (null: absent).
+fn check_summary(m: &Map<String, Value>) -> R<()> {
+    let present = |k: &str| m.get(k).filter(|v| !v.is_null());
+    if present("truncated").is_some_and(|v| !v.is_boolean()) {
+        return Err(protocol("summary: \"truncated\" must be true or false"));
+    }
+    if present("dropped").is_some_and(|v| {
+        v.as_object()
+            .is_none_or(|o| o.values().any(|n| n.as_u64().is_none()))
+    }) {
+        return Err(protocol(
+            "summary: \"dropped\" must be an object of counts (reason -> non-negative integer)",
+        ));
+    }
+    if present("channels").is_some_and(|v| {
+        v.as_object().is_none_or(|o| {
+            o.values()
+                .any(|t| t.as_str().and_then(crate::chatkey::ts_key).is_none())
+        })
+    }) {
+        return Err(protocol(
+            "summary: \"channels\" must be an object of chat message times (channel -> \"<seconds>.<microseconds>\")",
+        ));
+    }
+    if present("held").is_some_and(|v| v.as_array().is_none_or(|a| a.iter().any(|c| !c.is_string()))) {
+        return Err(protocol(
+            "summary: \"held\" must be a list of channel names (strings)",
+        ));
+    }
+    Ok(())
 }
 
 fn tail(stderr: &str, default: &str) -> String {
@@ -682,6 +782,312 @@ mod tests {
             let e = a.fetch("notes", "k", d).unwrap_err();
             assert!(format!("{e:?}").starts_with(want), "{code}: {e:?}");
         }
+    }
+
+    /// D16, class `class_adapter_protocol_refuses_mistyped_fields`: every protocol field the run reads has one type, and an answer
+    /// with another is a protocol error naming the field, never a lenient reading: a key listed twice (the second take would
+    /// answer the first outcome), a summary `truncated` / `dropped` / `channels` / `held` of another type (a `channels` value that
+    /// is no message time would never move its channel's mark), a hello `marks` / `until` / `kinds` / `sources` of another type,
+    /// and a timeout of the `adapter` object that is not a positive integer (refused when the source is loaded). Near misses:
+    /// each field's good values, `null` for an optional field, keys that differ only in case, unknown extra fields.
+    #[test]
+    #[allow(clippy::too_many_lines)] // one table per message
+    fn class_adapter_protocol_refuses_mistyped_fields() {
+        let t = tempfile::tempdir().unwrap();
+        let d = t.path();
+        let c = |k: &str, last: &str| {
+            format!(r#"{{"type":"candidate","key":"{k}","last":"{last}","title":"Quarrel ledger"}}"#)
+        };
+        let (a1, a2) = (
+            c("q-301", "2029-05-06T08:10:00Z"),
+            c("q-302", "2030-11-21T17:45:00-08:00"),
+        );
+        let sum = |fields: &str| format!(r#"{{"type":"summary"{fields}}}"#);
+        // (name, candidate lines, summary fields, refused with this text or accepted)
+        let lists: Vec<(&str, String, String, Option<&str>)> = vec![
+            (
+                "dup first",
+                format!("{a1}\n{a1}\n{a2}"),
+                sum(""),
+                Some("q-301: duplicate key"),
+            ),
+            (
+                "dup last, other last",
+                format!("{a1}\n{a2}\n{}", c("q-301", "2031-01-02T03:04:05Z")),
+                sum(""),
+                Some("q-301: duplicate key"),
+            ),
+            (
+                "dup chat key",
+                format!(
+                    "{}\n{}",
+                    c("sl-C0TAMSIN01-1900000000.000100", "2030-03-04"),
+                    c("sl-C0TAMSIN01-1900000000.000100", "2030-03-05")
+                ),
+                sum(""),
+                Some("duplicate key"),
+            ),
+            (
+                "truncated string",
+                a1.clone(),
+                sum(r#","truncated":"false""#),
+                Some("\"truncated\" must be true or false"),
+            ),
+            (
+                "truncated number",
+                a1.clone(),
+                sum(r#","truncated":1"#),
+                Some("\"truncated\" must be true or false"),
+            ),
+            (
+                "dropped list",
+                a1.clone(),
+                sum(r#","dropped":["automated"]"#),
+                Some("\"dropped\" must be an object of counts"),
+            ),
+            (
+                "dropped negative",
+                a1.clone(),
+                sum(r#","dropped":{"automated":-2}"#),
+                Some("\"dropped\" must be an object of counts"),
+            ),
+            (
+                "dropped string count",
+                a1.clone(),
+                sum(r#","dropped":{"known_unchanged":"3"}"#),
+                Some("\"dropped\" must be an object of counts"),
+            ),
+            (
+                "dropped fraction",
+                a1.clone(),
+                sum(r#","dropped":{"automated":1.5}"#),
+                Some("\"dropped\" must be an object of counts"),
+            ),
+            (
+                "channels iso",
+                a1.clone(),
+                sum(r#","channels":{"C0TAMSIN01":"2030-02-18T14:02:11Z"}"#),
+                Some("\"channels\" must be an object of chat message times"),
+            ),
+            (
+                "channels number",
+                a1.clone(),
+                sum(r#","channels":{"C0TAMSIN01":1900000000}"#),
+                Some("\"channels\" must be an object of chat message times"),
+            ),
+            (
+                "channels list",
+                a1.clone(),
+                sum(r#","channels":["C0TAMSIN01"]"#),
+                Some("\"channels\" must be an object of chat message times"),
+            ),
+            (
+                "held string",
+                a1.clone(),
+                sum(r#","held":"C0ORRIN002""#),
+                Some("\"held\" must be a list of channel names"),
+            ),
+            (
+                "held number",
+                a1.clone(),
+                sum(r#","held":["C0ORRIN002",7]"#),
+                Some("\"held\" must be a list of channel names"),
+            ),
+            // near misses
+            (
+                "good",
+                format!("{a1}\n{a2}"),
+                sum(r#","dropped":{"automated":2,"known_unchanged":0},"truncated":true"#),
+                None,
+            ),
+            (
+                "keys differ in case",
+                format!("{a1}\n{}", c("Q-301", "2029-05-06T08:10:00Z")),
+                sum(""),
+                None,
+            ),
+            (
+                "nulls",
+                a1.clone(),
+                sum(r#","dropped":null,"truncated":null,"channels":null,"held":null"#),
+                None,
+            ),
+            (
+                "per channel",
+                a1.clone(),
+                sum(
+                    r#","channels":{"C0TAMSIN01":"1900000531.000100","C0ORRIN002":"1900000600"},"held":["C0ORRIN002"],"scanned_pages":4"#,
+                ),
+                None,
+            ),
+            ("no candidates", String::new(), sum(r#","truncated":false"#), None),
+        ];
+        let mut bad: Vec<String> = Vec::new();
+        for (i, (name, cands, summary, want)) in lists.iter().enumerate() {
+            let body = if cands.is_empty() {
+                summary.clone()
+            } else {
+                format!("{cands}\n{summary}")
+            };
+            let a = script(d, &format!("l{i}"), HELLO, &body, DOC);
+            match (list(&a, d), want) {
+                (Ok(_), None) => {}
+                (Err(e), Some(w))
+                    if e.to_string().contains("adapter protocol:") && e.to_string().contains(w) => {}
+                (r, w) => bad.push(format!("list {name}: got {r:?}, want {w:?}")),
+            }
+        }
+        let good = script(
+            d,
+            "lgood",
+            HELLO,
+            &format!("{a1}\n{a2}\n{}", sum(r#","dropped":null,"truncated":null"#)),
+            DOC,
+        );
+        match list(&good, d) {
+            Ok(l) if (&l["dropped"], &l["truncated"]) == (&json!({}), &json!(false)) => {}
+            r => bad.push(format!("list nulls: not read as the defaults: {r:?}")),
+        }
+        let src = |extra: &str| {
+            format!(
+                r#"{{"type":"hello","protocol":"tks-source/1","adapter":"t","version":"1","sources":[{{"name":"notes","kinds":["email"]{extra}}}]}}"#
+            )
+        };
+        let hellos: Vec<(&str, String, Option<&str>)> = vec![
+            (
+                "marks number",
+                src(r#","marks":7"#),
+                Some("notes: marks must be window or per_channel"),
+            ),
+            (
+                "marks boolean",
+                src(r#","marks":true"#),
+                Some("notes: marks must be window or per_channel"),
+            ),
+            (
+                "marks word",
+                src(r#","marks":"daily""#),
+                Some("notes: marks must be window or per_channel"),
+            ),
+            (
+                "until string",
+                src(r#","until":"yes""#),
+                Some("notes: until must be true or false"),
+            ),
+            (
+                "until number",
+                src(r#","until":1"#),
+                Some("notes: until must be true or false"),
+            ),
+            (
+                "kinds string",
+                src(r#","kinds":"email""#).replace(r#""kinds":["email"],"#, ""),
+                Some("notes: kinds must be a list of strings"),
+            ),
+            (
+                "kinds number",
+                src("").replace(r#"["email"]"#, r#"["email",3]"#),
+                Some("notes: kinds must be a list of strings"),
+            ),
+            (
+                "sources object",
+                r#"{"type":"hello","protocol":"tks-source/1","sources":{"name":"notes"}}"#.to_string(),
+                Some("\"sources\" must be a list"),
+            ),
+            // near misses
+            ("window", src(r#","marks":"window","until":true"#), None),
+            (
+                "per channel",
+                src(r#","marks":"per_channel","until":false,"automation":"judge""#),
+                None,
+            ),
+            (
+                "nulls",
+                src(r#","marks":null,"until":null,"automation":null,"extra":{"x":1}"#),
+                None,
+            ),
+            (
+                "no sources",
+                r#"{"type":"hello","protocol":"tks-source/1","sources":null}"#.to_string(),
+                None,
+            ),
+        ];
+        for (i, (name, hello, want)) in hellos.iter().enumerate() {
+            let a = script(d, &format!("h{i}"), hello, SUMMARY, DOC);
+            match (a.hello(d), want) {
+                (Ok(_), None) => {}
+                (Err(e), Some(w))
+                    if e.to_string().contains("adapter protocol:") && e.to_string().contains(w) => {}
+                (r, w) => bad.push(format!("hello {name}: got {r:?}, want {w:?}")),
+            }
+        }
+        match script(
+            d,
+            "hpc",
+            &src(r#","marks":"per_channel","until":true"#),
+            SUMMARY,
+            DOC,
+        )
+        .hello(d)
+        {
+            Ok(h) if h.sources[0].per_channel && h.sources[0].until => {}
+            r => bad.push(format!("hello per_channel until: {r:?}")),
+        }
+        let timeouts: Vec<(&str, Value, bool)> = vec![
+            ("timeout_seconds", json!(0), false),
+            ("timeout_seconds", json!(-30), false),
+            ("timeout_seconds", json!("30"), false),
+            ("timeout_seconds", json!(2.5), false),
+            ("hello_timeout_seconds", json!(true), false),
+            ("list_timeout_seconds", json!([60]), false),
+            ("fetch_timeout_seconds", json!("x"), false),
+            ("timeout_seconds", json!(30), true),
+            ("hello_timeout_seconds", json!(null), true),
+            ("fetch_timeout_seconds", json!(1), true),
+        ];
+        for (k, v, ok) in &timeouts {
+            let mut cfg = json!({"type": "command", "argv": ["/bin/true"]});
+            cfg[*k] = v.clone();
+            let r = Adapter::from_config(&cfg);
+            let named = r
+                .as_ref()
+                .err()
+                .is_some_and(|e| e.to_string().contains(&format!("{k} must be a positive integer")));
+            if r.is_ok() != *ok || (!ok && !named) {
+                bad.push(format!("from_config {k} = {v}: got {r:?}, want ok {ok}"));
+            }
+        }
+        let a = Adapter::from_config(
+            &json!({"type": "command", "argv": ["/bin/true"], "timeout_seconds": 40,
+            "hello_timeout_seconds": 5}),
+        )
+        .unwrap();
+        if (a.hello_timeout, a.list_timeout, a.fetch_timeout)
+            != (
+                Duration::from_secs(5),
+                Duration::from_secs(40),
+                Duration::from_secs(40),
+            )
+        {
+            bad.push(format!("timeouts {a:?}"));
+        }
+        // the source loader refuses it too, naming the source
+        let e = crate::sources::sources(&json!({"sources": [{"name": "notes", "kind": "email",
+            "adapter": {"type": "command", "argv": ["/bin/true"], "timeout_seconds": "30"}}]}))
+        .err()
+        .map(|e| e.to_string());
+        if !e
+            .as_deref()
+            .is_some_and(|e| e.contains("notes") && e.contains("timeout_seconds must be a positive integer"))
+        {
+            bad.push(format!("sources: got {e:?}"));
+        }
+        assert!(
+            bad.is_empty(),
+            "{} mistyped answers read leniently:\n{}",
+            bad.len(),
+            bad.join("\n")
+        );
     }
 
     /// AP-5, class `class_adapter_protocol_versions_timeouts_and_exit_codes`: a hello of another protocol major is refused; a

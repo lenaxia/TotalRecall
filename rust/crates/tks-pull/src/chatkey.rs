@@ -1,7 +1,8 @@
 //! Chat document keys and times. A chat source (an adapter) makes one document per thread (`sl-<channel>-<thread ts>`) or per
 //! channel and local day for messages outside a thread (`sl-<channel>-<YYYYMMDD>`); a message time is a `ts`
 //! (`"1900000000.000100"`, seconds and microseconds). The read side ([`parse_key`]) and the daily run ([`secs_of_iso`]) read
-//! them here; the adapters write them.
+//! them here; the adapters write them. A candidate's `last` is read by one parser, [`to_utc_iso`] (D15), for the adapter client and
+//! the daily run alike.
 
 use regex::Regex;
 use std::sync::LazyLock;
@@ -72,6 +73,81 @@ pub fn pt_day_bounds(day: &str) -> Option<(i64, i64)> {
 #[must_use]
 pub fn secs_of_iso(iso: &str) -> Option<i64> {
     crate::tz::iso_secs(iso)
+}
+
+/// D15: the one reader of a candidate's `last` (`datetime.fromisoformat(s.replace("Z", "+00:00"))` in the daily run) -> UTC
+/// `YYYY-MM-DDTHH:MM:SSZ`; `None` when unreadable. A date, or a date and `T` / space and `HH:MM[:SS[.fraction]]`, then nothing, `Z`
+/// or an offset `+HH:MM` / `+HHMM` (hours below 24, minutes below 60), then the end of the string; the month, day and time in range
+/// (D44). The adapter client refuses a `last` this does not read ([`crate::adapter::read_listing`]), and the daily run compares
+/// `last` values only in this form, so every listed `last` can match an earlier decision and move a cut listing's mark.
+#[must_use]
+pub fn to_utc_iso(s: &str) -> Option<String> {
+    if s.is_empty() {
+        return None;
+    }
+    let s = s.replace('Z', "+00:00");
+    let c: Vec<char> = s.chars().collect();
+    let num = |a: usize, b: usize| -> Option<i64> {
+        let part = c.get(a..b)?;
+        if !part.iter().all(char::is_ascii_digit) {
+            return None;
+        }
+        part.iter().collect::<String>().parse().ok()
+    };
+    let (y, mo, d) = (num(0, 4)?, num(5, 7)?, num(8, 10)?);
+    if c.get(4) != Some(&'-') || c.get(7) != Some(&'-') {
+        return None;
+    }
+    let (mut h, mut mi, mut se) = (0, 0, 0);
+    let mut i = 10;
+    if c.len() > 10 {
+        if !matches!(c[10], 'T' | ' ') {
+            return None;
+        }
+        h = num(11, 13)?;
+        mi = if c.get(13) == Some(&':') {
+            num(14, 16)?
+        } else {
+            return None;
+        };
+        i = 16;
+        if c.get(16) == Some(&':') {
+            se = num(17, 19)?;
+            i = 19;
+            if c.get(19) == Some(&'.') {
+                i = 20;
+                while c.get(i).is_some_and(char::is_ascii_digit) {
+                    i += 1;
+                }
+                if i == 20 {
+                    return None;
+                }
+            }
+        }
+    }
+    let mut off = 0;
+    if i < c.len() {
+        let sign = match c[i] {
+            '+' => -1,
+            '-' => 1,
+            _ => return None,
+        };
+        let oh = num(i + 1, i + 3)?;
+        let (om, end) = if c.get(i + 3) == Some(&':') {
+            (num(i + 4, i + 6)?, i + 6)
+        } else {
+            (num(i + 3, i + 5)?, i + 5)
+        };
+        // nothing may follow the offset, and it is a real one
+        if end != c.len() || oh > 23 || om > 59 {
+            return None;
+        }
+        off = sign * (oh * 3600 + om * 60);
+    }
+    // D44: the one range check (month, day of the month, hour, minute, second)
+    Some(crate::make_doc::iso_of(
+        crate::tz::civil_secs(y, mo, d, h, mi, se)? + off,
+    ))
 }
 
 // ------------------------------------------------------------------------------------------------ keys

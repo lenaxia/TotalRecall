@@ -5,7 +5,7 @@
  "e2e_variant": {
   "name": "dup_key",
   "request": "list",
-  "what": "the first candidate printed twice (ADP-7)"
+  "what": "the first candidate printed twice (ADP-7: a protocol error since D16)"
  },
  "sources": [
   {

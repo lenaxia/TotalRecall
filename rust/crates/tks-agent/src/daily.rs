@@ -71,61 +71,9 @@ fn refused<T>(m: impl Into<String>) -> R<T> {
 
 use tks_backup::now_secs;
 
-/// `datetime.fromisoformat(s.replace("Z", "+00:00"))` -> UTC `YYYY-MM-DDTHH:MM:SSZ`, `None` when unreadable.
-#[must_use]
-pub fn to_utc_iso(s: &str) -> Option<String> {
-    if s.is_empty() {
-        return None;
-    }
-    let s = s.replace('Z', "+00:00");
-    let c: Vec<char> = s.chars().collect();
-    let num = |a: usize, b: usize| -> Option<i64> { c.get(a..b)?.iter().collect::<String>().parse().ok() };
-    let (y, mo, d) = (num(0, 4)?, num(5, 7)?, num(8, 10)?);
-    if c.get(4) != Some(&'-') || c.get(7) != Some(&'-') {
-        return None;
-    }
-    let (mut h, mut mi, mut se) = (0, 0, 0);
-    let mut i = 10;
-    if c.len() > 10 {
-        if !matches!(c[10], 'T' | ' ') {
-            return None;
-        }
-        h = num(11, 13)?;
-        mi = if c.get(13) == Some(&':') {
-            num(14, 16)?
-        } else {
-            return None;
-        };
-        i = 16;
-        if c.get(16) == Some(&':') {
-            se = num(17, 19)?;
-            i = 19;
-            if c.get(19) == Some(&'.') {
-                i = 20;
-                while c.get(i).is_some_and(char::is_ascii_digit) {
-                    i += 1;
-                }
-            }
-        }
-    }
-    let mut off = 0;
-    if i < c.len() {
-        let sign = match c[i] {
-            '+' => -1,
-            '-' => 1,
-            _ => return None,
-        };
-        let oh = num(i + 1, i + 3)?;
-        let om = if c.get(i + 3) == Some(&':') {
-            num(i + 4, i + 6)?
-        } else {
-            num(i + 3, i + 5)?
-        };
-        off = sign * (oh * 3600 + om * 60);
-    }
-    // D44: the one range check (month, day of the month, hour, minute, second)
-    Some(iso_of(tks_pull::tz::civil_secs(y, mo, d, h, mi, se)? + off))
-}
+/// D15: the one reader of a candidate's `last` lives beside the adapter client that checks it (`tks_pull::chatkey::to_utc_iso`);
+/// the daily run compares and orders `last` values only in its form.
+pub use tks_pull::chatkey::to_utc_iso;
 
 fn parse_iso_z(s: &str) -> Option<i64> {
     let c: Vec<char> = s.chars().collect();
@@ -3156,6 +3104,117 @@ mod tests {
         drop_decided(&mut none, &BTreeMap::new(), 15);
         assert_eq!(none["dropped"], json!({}));
         assert_eq!(none["truncated"], json!(false));
+    }
+
+    /// D15, class `class_one_parser_reads_candidate_last`: a candidate's `last` is read by one parser. The adapter client accepts a
+    /// listing exactly when every `last` is null or read by `to_utc_iso` (the reader the run compares decisions with), so an
+    /// accepted item is always recognised as decided by its UTC `last` (never offered again) and moves a cut listing's
+    /// `listed_last`; a `last` the run could not read is a protocol error at once. Variants: separators, a space before the time or
+    /// the offset, `Z` / `+HH:MM` / `+HHMM` offsets, fractions, date only, trailing text, leading space, partial offsets, the
+    /// probed candidate first, in the middle or last among good ones; near misses are the forms the run reads.
+    #[test]
+    #[allow(clippy::too_many_lines)] // one table
+    fn class_one_parser_reads_candidate_last() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let t = tempfile::tempdir().unwrap();
+        let d = t.path();
+        // (last, the UTC the run reads it as; None = refused)
+        let table: [(&str, Option<&str>); 20] = [
+            ("2030-03-04T09:15:00Z", Some("2030-03-04T09:15:00Z")),
+            ("2031-07-19T22:05:11-08:00", Some("2031-07-20T06:05:11Z")),
+            ("2029-11-02T08:00:00+0530", Some("2029-11-02T02:30:00Z")),
+            ("2030-03-04", Some("2030-03-04T00:00:00Z")),
+            ("2030-03-04 09:15", Some("2030-03-04T09:15:00Z")),
+            ("2030-12-31T23:59:59.250Z", Some("2030-12-31T23:59:59Z")),
+            ("2029-06-30T12:00:00+00:00", Some("2029-06-30T12:00:00Z")),
+            ("2030/03/04 09:00", None),
+            ("2030-03-04x09:00", None),
+            ("2030-03-04T09-15-00Z", None),
+            ("2030-03-04T09:15:00 +08:00", None),
+            ("2030-03-04T09:15:00+08", None),
+            ("2030-03-04T09:15:00Zmore", None),
+            ("2031-01-09T10:00:00+05:30 (IST)", None),
+            (" 2030-03-04T09:15:00Z", None),
+            ("2030-03-04T09:15:00.Z", None),
+            ("2030-03-04T09:15:00+24:00", None),
+            ("2029-02-29T10:00:00Z", None),
+            ("2030-03-04T24:00:00Z", None),
+            ("+2030-03-04", None),
+        ];
+        let hello =
+            r#"{"type":"hello","protocol":"tks-source/1","sources":[{"name":"notes","kinds":["email"]}]}"#;
+        let mut bad: Vec<String> = Vec::new();
+        for (i, (last, want)) in table.iter().enumerate() {
+            let got = to_utc_iso(last);
+            if got.as_deref() != *want {
+                bad.push(format!("to_utc_iso({last:?}) = {got:?}, want {want:?}"));
+            }
+            // the probed candidate among two good ones (older than every probe), at position i % 3
+            let mut lines = vec![
+                json!({"type": "candidate", "key": format!("orrin-{i}-a"), "last": "2029-01-02T03:04:05Z"}),
+                json!({"type": "candidate", "key": format!("orrin-{i}-b"), "last": "2029-01-03T03:04:05Z"}),
+            ];
+            let probe = format!("tamsin-{i}");
+            lines.insert(
+                i % 3,
+                json!({"type": "candidate", "key": probe, "last": last, "title": "Quarrel ledger"}),
+            );
+            lines.push(json!({"type": "summary", "dropped": {}, "truncated": true}));
+            let body: Vec<String> = lines.iter().map(tks_core::pyjson::dumps).collect();
+            let p = d.join(format!("adapter-{i}.sh"));
+            std::fs::write(
+                &p,
+                format!("case \"$1\" in\nhello) cat <<'EOF'\n{hello}\nEOF\n;;\nlist) cat <<'EOF'\n{}\nEOF\n;;\nesac\n", body.join("\n")),
+            )
+            .unwrap();
+            // run by the shell, the script only read (mode 0644: never executed itself, so no ETXTBSY while another test forks; D53)
+            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o644)).unwrap();
+            let a = tks_pull::adapter::Adapter::from_config(
+                &json!({"type": "command", "argv": ["/bin/sh", p], "timeout_seconds": 20}),
+            )
+            .unwrap();
+            let r = a.list("notes", "2029-01-01", None, d, &d.join("known.json"), None, None);
+            match (r, want) {
+                (Err(e), None)
+                    if e.to_string().contains(&format!(
+                        "candidate {probe}: \"last\" must be an ISO time or null"
+                    )) => {}
+                (Ok(mut out), Some(utc)) => {
+                    // decided earlier under its UTC `last`: not offered again, and the cut listing's mark may move to it
+                    let decided: BTreeMap<String, String> =
+                        [(probe.clone(), (*utc).to_string())].into_iter().collect();
+                    drop_decided(&mut out, &decided, 0);
+                    let keys: Vec<String> = out["candidates"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|c| str_or_empty(c.get("key")))
+                        .collect();
+                    if keys.contains(&probe) || out["dropped"]["decided_before"] != json!(1) {
+                        bad.push(format!(
+                            "{last:?}: decided but offered again: {keys:?} {}",
+                            out["dropped"]
+                        ));
+                    }
+                    if out["listed_last"] != json!(utc) || out["truncated"] != json!(true) {
+                        bad.push(format!(
+                            "{last:?}: listed_last {} truncated {}, want {utc}",
+                            out["listed_last"], out["truncated"]
+                        ));
+                    }
+                }
+                (r, w) => bad.push(format!(
+                    "{last:?} (position {}): listing {r:?}, want the run's reading {w:?}",
+                    i % 3
+                )),
+            }
+        }
+        assert!(
+            bad.is_empty(),
+            "{} `last` values read two ways:\n{}",
+            bad.len(),
+            bad.join("\n")
+        );
     }
 
     #[test]

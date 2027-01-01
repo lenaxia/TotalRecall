@@ -38,11 +38,12 @@
     },
     "iso_time": {
       "type": "string",
-      "pattern": "^\\s*[0-9]{4}.[0-9]{2}.[0-9]{2}(.{0,8}|.[0-9]{2}.[0-9]{2}.[0-9]{2}.*)\\s*$",
-      "description": "What `chatkey::secs_of_iso` reads: ten leading characters of digits in date positions (the separators are not checked), and when the trimmed value is 19 characters or longer, digits in the hour, minute and second positions; a `+HH:MM` / `-HH:MM` offset after the seconds is applied, anything else after them is ignored. Write RFC 3339 (`2030-03-04T09:15:00Z`) or a date (`2030-03-04`); the run compares `last` values in the stricter form `to_utc_iso` reads (date, optional `T`/space time, optional fraction, `Z` or offset), so a value only `secs_of_iso` reads is never matched against earlier decisions.",
-      "x-source": "rust/crates/tks-pull/src/chatkey.rs:72",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])([T ]([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\\.[0-9]+)?)?(Z|[+-]([01][0-9]|2[0-3]):?[0-5][0-9])?)?$",
+      "description": "What `chatkey::to_utc_iso` reads, the one parser of a candidate's `last` (D15): the whole value is a date `YYYY-MM-DD`, optionally followed by `T` or a space and `HH:MM[:SS[.fraction]]`, then nothing, `Z` or an offset `+HH:MM` / `+HHMM` (hours below 24); the month, the day of that month and the time are in range (02-30 or 02-29 of a common year is refused, which the pattern cannot express). Anything else (other separators, a space before the offset, trailing text, a leading space) is a protocol error. The run converts the value to UTC and compares it with earlier decisions in that form.",
+      "x-source": "rust/crates/tks-pull/src/chatkey.rs:84",
       "examples": [
         "2030-03-04T09:15:00Z",
+        "2030-02-18T14:02:11-08:00",
         "2030-03-04"
       ]
     },

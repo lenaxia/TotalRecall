@@ -41,6 +41,7 @@ import subprocess
 import sys
 import threading
 import time
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -192,11 +193,17 @@ def verdict(req: str, r: dict, source: str, kind: str) -> tuple:
         h = body[0]
         if h.get("protocol") != "tks-source/1":
             return "refused:protocol", msgs
+        if h.get("sources") is not None and not isinstance(h["sources"], list):
+            return "protocol:hello_type", msgs       # D16
         ent = [s for s in h.get("sources") or [] if isinstance(s, dict) and s.get("name") == source]
         if not ent:
             return "refused:no_source", msgs
-        if ent[0].get("marks", "window") not in ("window", "per_channel"):
+        if ent[0].get("marks") is not None and ent[0].get("marks") not in ("window", "per_channel"):
             return "refused:marks", msgs
+        kinds = ent[0].get("kinds")
+        if ent[0].get("until") not in (None, True, False) or (
+                kinds is not None and not (isinstance(kinds, list) and all(isinstance(k, str) for k in kinds))):
+            return "protocol:hello_type", msgs       # D16
         if kind not in (ent[0].get("kinds") or []):
             return "refused:kinds", msgs
         return "ok", msgs
@@ -216,6 +223,8 @@ def verdict(req: str, r: dict, source: str, kind: str) -> tuple:
                 return "protocol:last", msgs
             if c["last"] is not None and not utc_ok(c["last"]):
                 return "protocol:last", msgs             # safe ADP-6: only what to_utc_iso reads
+        if not summary_ok(body[-1]):
+            return "protocol:summary_type", msgs         # D16
         return "ok", msgs
     if len(body) != 1 or body[0]["type"] != "document":
         return "protocol:shape", msgs
@@ -230,9 +239,29 @@ def verdict(req: str, r: dict, source: str, kind: str) -> tuple:
 
 
 def utc_ok(v) -> bool:
+    """What `chatkey::to_utc_iso` reads (D15): the whole value, a real calendar date and time, an offset below 24 h."""
     import re
-    return isinstance(v, str) and re.fullmatch(
-        r"[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(Z|[+-][0-9]{2}:?[0-9]{2})?)?", v.strip()) is not None
+    m = isinstance(v, str) and re.fullmatch(
+        r"([0-9]{4})-([0-9]{2})-([0-9]{2})([T ]([0-9]{2}):([0-9]{2})(:([0-9]{2})(\.[0-9]+)?)?(Z|[+-]([0-9]{2}):?([0-9]{2}))?)?", v)
+    if not m:
+        return False
+    try:
+        datetime(int(m[1]), int(m[2]), int(m[3]), int(m[5] or 0), int(m[6] or 0), int(m[8] or 0))
+    except ValueError:
+        return False
+    return m[11] is None or (int(m[11]) < 24 and int(m[12]) < 60)
+
+
+def summary_ok(s: dict) -> bool:
+    """D16: the summary fields the run reads, each of its one type (null: absent)."""
+    import re
+    def count(n): return isinstance(n, int) and not isinstance(n, bool) and n >= 0
+    def chat_ts(t): return isinstance(t, str) and re.fullmatch(r"[+-]?[0-9]+(\.([0-9]{0,6}|[0-9]{6}.*))?", t) is not None
+    t, d, ch, h = (s.get(k) for k in ("truncated", "dropped", "channels", "held"))
+    return ((t is None or isinstance(t, bool))
+            and (d is None or (isinstance(d, dict) and all(count(n) for n in d.values())))
+            and (ch is None or (isinstance(ch, dict) and all(chat_ts(x) for x in ch.values())))
+            and (h is None or (isinstance(h, list) and all(isinstance(x, str) for x in h))))
 
 
 def line_errors(msgs: list) -> int:
@@ -264,11 +293,12 @@ VARIANT_EXPECT = {
     "grandchild": ("list", "refused:held_stdout", "-"),
     "missing_last": ("list", "protocol:last", "invalid"),
     "null_last": ("list", "ok", "valid"),
-    "bad_last": ("list", "protocol:last", "valid"),
+    "bad_last": ("list", "protocol:last", "invalid"),
     "offset_last": ("list", "ok", "valid"),
     "missing_key": ("list", "protocol:key", "invalid"),
     "multiline_key": ("list", "protocol:key", "invalid"),
     "dup_key": ("list", "protocol:dup_key", "valid"),
+    "summary_bad_types": ("list", "protocol:summary_type", "invalid"),
     "missing_summary": ("list", "protocol:shape", "valid"),
     "two_summaries": ("list", "protocol:shape", "valid"),
     "candidate_after_summary": ("list", "protocol:shape", "valid"),

@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/adapter/candidate.schema.json",
   "title": "candidate message",
   "description": "One item of a listing. `key` and `last` are checked by the client; every other field is passed to the agent deciding what to take and is otherwise unread, except `channel` (a per_channel source). `type` is removed and `handled` is overwritten by the run.",
-  "x-source": "rust/crates/tks-pull/src/adapter.rs:318",
+  "x-source": "rust/crates/tks-pull/src/adapter.rs:478",
   "type": "object",
   "properties": {
     "type": {
@@ -15,7 +15,7 @@
           "$ref": "common.schema.json#/$defs/one_line"
         }
       ],
-      "description": "The item's key: passed back as `fetch --key`. Should be unique in the listing (not checked)."
+      "description": "The item's key: passed back as `fetch --key`. D16: unique in the listing; a key listed twice is a protocol error (`candidate K: duplicate key`)."
     },
     "last": {
       "anyOf": [
@@ -26,7 +26,7 @@
           "$ref": "common.schema.json#/$defs/iso_time"
         }
       ],
-      "description": "The item's last activity, or null when unknown. Required (AP-1)."
+      "description": "The item's last activity, or null when unknown. Required (AP-1). D15: a value the run's one parser reads (`iso_time`); any other is a protocol error (`candidate K: \"last\" must be an ISO time or null`)."
     },
     "title": {
       "type": "string"

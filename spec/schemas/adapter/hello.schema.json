@@ -3,7 +3,7 @@
   "$id": "https://schemas.tks.invalid/v1/adapter/hello.schema.json",
   "title": "hello message",
   "description": "The answer to `hello --config DIR`: exactly one hello message (log lines aside). `protocol` must equal `tks-source/1`. `adapter` and `version` are shown as text and not checked. Unknown keys are ignored.",
-  "x-source": "rust/crates/tks-pull/src/adapter.rs:226",
+  "x-source": "rust/crates/tks-pull/src/adapter.rs:393",
   "type": "object",
   "properties": {
     "type": {
@@ -34,8 +34,8 @@
             "items": {
               "type": "string"
             },
-            "description": "The source kinds it serves this source as; the run refuses the source when its configured `kind` is not listed (non-string entries are dropped).",
-            "x-source": "rust/crates/tks-pull/src/adapter.rs:72"
+            "description": "The source kinds it serves this source as; the run refuses the source when its configured `kind` is not listed. D16: a list of strings (absent or null: none); anything else is a protocol error (`kinds must be a list of strings`).",
+            "x-source": "rust/crates/tks-pull/src/adapter.rs:393"
           },
           "marks": {
             "enum": [
@@ -43,12 +43,12 @@
               "per_channel"
             ],
             "default": "window",
-            "description": "`window`: one mark per source. `per_channel`: the summary carries `channels` and `held`, the run keeps a mark per channel and passes `--marks`. Absent (or not a string): `window`."
+            "description": "`window`: one mark per source. `per_channel`: the summary carries `channels` and `held`, the run keeps a mark per channel and passes `--marks`. Absent or null: `window`. Any other value, of any type, refuses the hello (`marks must be window or per_channel`; D16)."
           },
           "until": {
             "type": "boolean",
             "default": false,
-            "description": "The listing takes `--until`. Read for truthiness."
+            "description": "The listing takes `--until`. D16: true or false (absent or null: false); anything else refuses the hello (`until must be true or false`)."
           },
           "automation": {
             "enum": [
@@ -65,7 +65,7 @@
           "name"
         ]
       },
-      "description": "One entry per source it serves. A value that is not a list is read as an empty list (every source is then refused at `caps_for`)."
+      "description": "One entry per source it serves. D16: a list (absent or null: none, so every source is then refused at `caps_for`); any other value refuses the hello (`\"sources\" must be a list`)."
     }
   },
   "additionalProperties": true,

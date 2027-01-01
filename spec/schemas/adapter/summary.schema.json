@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tks.invalid/v1/adapter/summary.schema.json",
   "title": "summary message",
-  "description": "The last message of a listing (exactly one; nothing but log lines may follow). Every field is kept with the listing. The run sets `candidates`, `listed_last`, and may add to `dropped` (`decided_before`, `over_limit`, `secret_key`), sets `redacted` and set `truncated`, so an adapter's own values of `candidates` and `listed_last` are overwritten.",
-  "x-source": "rust/crates/tks-pull/src/adapter.rs:340",
+  "description": "The last message of a listing (exactly one; nothing but log lines may follow). Every field is kept with the listing. The fields the run reads have one type each (D16): `truncated`, `dropped`, `channels` and `held` of another type are a protocol error (null: absent). The run sets `candidates`, `listed_last`, and may add to `dropped` (`decided_before`, `over_limit`, `secret_key`), sets `redacted` and set `truncated`, so an adapter's own values of `candidates` and `listed_last` are overwritten.",
+  "x-source": "rust/crates/tks-pull/src/adapter.rs:533",
   "type": "object",
   "properties": {
     "type": {
@@ -16,12 +16,12 @@
         "minimum": 0
       },
       "x-extensible": true,
-      "description": "reason -> count of items left out before anyone saw them (default {}). Not checked by the client; a value that is not an object is replaced by {} when the run adds its own counts."
+      "description": "reason -> count of items left out before anyone saw them (default {}). D16: an object whose every value is a non-negative integer; anything else is a protocol error (`summary: \"dropped\" must be an object of counts`)."
     },
     "truncated": {
       "type": "boolean",
       "default": false,
-      "description": "The adapter stopped its listing early; the mark then moves at most to the newest listed `last`. Read for truthiness."
+      "description": "The adapter stopped its listing early; the mark then moves at most to the newest listed `last`. D16: true or false (absent or null: false); anything else is a protocol error (`summary: \"truncated\" must be true or false`)."
     },
     "channels": {
       "type": "object",
@@ -29,14 +29,14 @@
         "$ref": "common.schema.json#/$defs/chat_ts"
       },
       "x-extensible": true,
-      "description": "per_channel: channel -> the newest message time listed, as a chat ts (the run ignores a value that is no ts)."
+      "description": "per_channel: channel -> the newest message time listed, as a chat ts. D16: every value is a chat ts the per-channel marks apply; anything else (an ISO time, a number) is a protocol error (`summary: \"channels\" must be an object of chat message times`), so no channel's mark is silently left behind."
     },
     "held": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "per_channel: channels whose mark must not move this run."
+      "description": "per_channel: channels whose mark must not move this run. D16: a list of strings; anything else is a protocol error (`summary: \"held\" must be a list of channel names`)."
     },
     "candidates": {
       "description": "Reserved: replaced by the run with the candidate messages."

@@ -60,11 +60,12 @@ VARIANTS = {
     "grandchild": ("list", "starts a child that keeps stdout open for 20 s, prints a valid listing, exits 0 (ADP-12)"),
     "missing_last": ("list", "one candidate without `last`"),
     "null_last": ("list", "one candidate with `last: null` (valid)"),
-    "bad_last": ("list", "one candidate with last `2030/03/04 09:00` (ADP-6: read by the client, never matched as decided)"),
+    "bad_last": ("list", "one candidate with last `2030/03/04 09:00` (ADP-6: a protocol error, the one parser `to_utc_iso` does not read it)"),
     "offset_last": ("list", "candidates with `-08:00` offsets instead of Z (valid; must match decided after UTC conversion)"),
     "missing_key": ("list", "one candidate without `key`"),
     "multiline_key": ("list", "one candidate whose key holds a line feed"),
-    "dup_key": ("list", "the first candidate printed twice (ADP-7)"),
+    "dup_key": ("list", "the first candidate printed twice (ADP-7: a protocol error since D16)"),
+    "summary_bad_types": ("list", "a summary whose `truncated` is the string \"false\" and whose `dropped` count is a string (D16)"),
     "missing_summary": ("list", "candidates and no summary"),
     "two_summaries": ("list", "two summary lines"),
     "candidate_after_summary": ("list", "a candidate after the summary"),
@@ -349,6 +350,9 @@ def do_list(variant: str, flags: dict, items: list, now: float) -> int:
         raw("{\"type\": \"candidate\", \"key\": \"broken\"\n") if variant == "malformed_line" else None
         raw("[1, 2, 3]\n") if variant == "non_object_line" else None
         out({"type": "candidates", "key": "x", "last": None}) if variant == "unknown_type" else None
+    if variant == "summary_bad_types":
+        summary["truncated"] = "false"
+        summary["dropped"] = {k: str(n) for k, n in summary.get("dropped", {}).items()} or {"automated_sender": "1"}
     if variant != "missing_summary":
         if variant == "no_trailing_newline":
             raw(json.dumps(summary, sort_keys=True))

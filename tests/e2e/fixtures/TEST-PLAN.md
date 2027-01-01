@@ -134,11 +134,12 @@ next run with the good adapter lists the same window (MUST).
 | `grandchild` | list | finishes within the deadline (process group killed), refused | hangs until the grandchild exits (20 s here; forever in general) (ADP-12) | ADP-12 |
 | `missing_last` | list | protocol error | same | candidate |
 | `null_last` | list | ok; the item is offered every run until decided by key | same | candidate |
-| `bad_last` | list | protocol error (only what `to_utc_iso` reads) | same (since D44: `secs_of_iso` checks the separators and ranges) | ADP-6 |
+| `bad_last` | list | protocol error (only what `to_utc_iso` reads) | same (D15: the client checks `last` with the run's one parser, `chatkey::to_utc_iso`) | ADP-6 |
 | `offset_last` | list | ok; decided matching after UTC conversion (R06 does not offer them again) | same | ADP-6 |
 | `missing_key` | list | protocol error | same | candidate |
 | `multiline_key` | list | protocol error | same | candidate |
-| `dup_key` | list | protocol error | accepted, shown twice, the second take returns the first outcome (ADP-7) | ADP-7 |
+| `dup_key` | list | protocol error | same (D16: `duplicate key`) | ADP-7 |
+| `summary_bad_types` | list | protocol error: the summary's `truncated` is not true or false | same (D16) | ADP-7 |
 | `missing_summary` | list | protocol error | same | shape |
 | `two_summaries` | list | protocol error | same | shape |
 | `candidate_after_summary` | list | protocol error | same | shape |

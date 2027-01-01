@@ -61,6 +61,43 @@ fn spec_adapter_constants_equal_the_schema_enums() {
     assert_eq!(kinds, code, "document kinds");
 }
 
+/// D15, D16: the hello, candidate and summary examples agree with the protocol client (`adapter::read_hello`, `read_listing`):
+/// every valid example is read, every invalid one is a protocol error.
+#[test]
+fn spec_adapter_message_examples_agree_with_the_client() {
+    let obj = |v: &Value| v.as_object().cloned().unwrap_or_default();
+    let summary = serde_json::json!({"type": "summary"});
+    let mut out = Vec::new();
+    check(
+        "adapter/hello",
+        |v| {
+            adapter::read_hello(&[obj(v)])
+                .map(|_| ())
+                .map_err(|e| e.to_string())
+        },
+        &mut out,
+    );
+    check(
+        "adapter/candidate",
+        |v| {
+            adapter::read_listing(vec![obj(v), obj(&summary)])
+                .map(|_| ())
+                .map_err(|e| e.to_string())
+        },
+        &mut out,
+    );
+    check(
+        "adapter/summary",
+        |v| {
+            adapter::read_listing(vec![obj(v)])
+                .map(|_| ())
+                .map_err(|e| e.to_string())
+        },
+        &mut out,
+    );
+    assert!(out.is_empty(), "{out:#?}");
+}
+
 #[test]
 fn spec_document_meta_examples_agree_with_make_doc() {
     let mut out = Vec::new();

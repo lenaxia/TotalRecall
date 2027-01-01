@@ -19,7 +19,7 @@ the scripted daily runs and the expected outcomes. Everything is invented; mail 
 `TKS_FIXED_NOW` (else `E2E_NOW`); a version of an item exists once the clock reached its `last`. Sources: `mail` (email, accepts
 `--until`), `tickets`, `chat` (slack, `per_channel` marks), `meetings` (meeting_summary). It honours `--decided` (counted as
 `dropped.decided_before`), `--known` (`dropped.known_unchanged`) and `--marks`. `fake_adapter.py --variant NAME` changes one thing
-for a conformance test; `VARIANTS` in the file lists all 51, and `config/variants/<NAME>.pull_sources.template.json` is the
+for a conformance test; `VARIANTS` in the file lists all 52, and `config/variants/<NAME>.pull_sources.template.json` is the
 matching source configuration.
 
 ## The fake model

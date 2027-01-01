@@ -5,7 +5,7 @@
  "e2e_variant": {
   "name": "bad_last",
   "request": "list",
-  "what": "one candidate with last `2030/03/04 09:00` (ADP-6: read by the client, never matched as decided)"
+  "what": "one candidate with last `2030/03/04 09:00` (ADP-6: a protocol error, the one parser `to_utc_iso` does not read it)"
  },
  "sources": [
   {

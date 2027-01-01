@@ -1,7 +1,7 @@
 //! Adapter conformance: the protocol client (`tks_pull::adapter::Adapter`) and make-doc against every variant of the fake source
 //! adapter of the e2e fixtures (`tests/e2e/fixtures/adapter/fake_adapter.py --variant NAME`; TEST-PLAN.md section C). Each
-//! variant changes one thing; the table gives today's verdict for it. Where the safe design of TEST-PLAN C differs from today's
-//! code the row says `as_is` with the MISMATCHES row, so the test flips (and the row is edited) when the code is fixed.
+//! variant changes one thing; the table gives today's verdict for it, which is the safe design of TEST-PLAN C for every variant
+//! (the last `as_is` row, ADP-7 `dup_key`, flipped with D16).
 //! Needs `python3`; skipped without it.
 #![allow(
     clippy::unwrap_used,
@@ -96,11 +96,9 @@ fn run(variant: &str, dir: &Path) -> (String, Result<String, String>) {
 }
 
 /// `(variant, stage it stops at, verdict)`: `Ok` with a substring of the summary, or `Err` with a substring of the message.
-/// `as_is` names the MISMATCHES row where the safe verdict of TEST-PLAN C is a refusal and the code still accepts.
 enum V {
     Ok(&'static str),
     Err(&'static str),
-    AsIs(&'static str, &'static str),
 }
 
 const TABLE: &[(&str, &str, V)] = &[
@@ -156,16 +154,22 @@ const TABLE: &[(&str, &str, V)] = &[
         V::Err("\"last\" must be an ISO time or null"),
     ),
     ("null_last", "fetch", V::Ok("6 candidates")),
-    // ADP-6: since D44 `secs_of_iso` reads a date only with `-` separators and in range (the rule `to_utc_iso` applies), so a
-    // `last` of `2030/03/04 09:00` is a protocol error, as the TEST-PLAN expects
+    // ADP-6 (D15): the client checks `last` with the run's one parser, `chatkey::to_utc_iso`, so a `last` of `2030/03/04 09:00`
+    // is a protocol error, as the TEST-PLAN expects
     ("bad_last", "list", V::Err("\"last\" must be an ISO time or null")),
     ("offset_last", "fetch", V::Ok("6 candidates")),
     ("missing_key", "list", V::Err("one-line \"key\"")),
     ("multiline_key", "list", V::Err("one-line \"key\"")),
+    // ADP-7 (D16): a key is listed once
     (
         "dup_key",
-        "fetch",
-        V::AsIs("ADP-7 (D16): a duplicate key is listed twice", "7 candidates"),
+        "list",
+        V::Err("adapter protocol: candidate m-011: duplicate key"),
+    ),
+    (
+        "summary_bad_types",
+        "list",
+        V::Err("adapter protocol: summary: \"truncated\" must be true or false"),
     ),
     ("missing_summary", "list", V::Err("without a summary")),
     ("two_summaries", "list", V::Err("output after the summary")),
@@ -260,7 +264,7 @@ fn adapter_conformance_every_variant() {
         let secs = start.elapsed().as_secs_f64();
         let ok = got_stage == *stage
             && match (want, &r) {
-                (V::Ok(w) | V::AsIs(_, w), Ok(s)) => s.contains(w),
+                (V::Ok(w), Ok(s)) => s.contains(w),
                 (V::Err(w), Err(e)) => e.contains(w),
                 _ => false,
             };
@@ -270,7 +274,6 @@ fn adapter_conformance_every_variant() {
                 match want {
                     V::Ok(w) => format!("Ok({w})"),
                     V::Err(w) => format!("Err({w})"),
-                    V::AsIs(row, w) => format!("as-is Ok({w}) [{row}]"),
                 }
             ));
         }
