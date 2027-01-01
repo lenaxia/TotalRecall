@@ -40,6 +40,13 @@ tks mcp --workspace ~/tks-ws                                    # stdio MCP serv
 tks serve --workspace ~/tks-ws                                  # HTTP API (docs/api.md), bound to 127.0.0.1
 ```
 
+As a container (one writable instance per host, with a host lock; volumes, token, MCP, daily runs, backups):
+[docs/container.md](docs/container.md).
+
+```bash
+docker compose up -d --build                                    # after creating the host lock file and secrets/tks_token
+```
+
 `tks` with no argument lists every command. `tks init ~/tks-ws` is the same as `tks --workspace ~/tks-ws init`. `asks` answers for
 the workspace owner: without `--owner` at init, pass `--person ID` or set `"policies": {"poc": {"owner": "ID"}}` in
 `~/tks-ws/workspace.json` (ID an entity of `seed.json`; docs/workspace-config.md). Example model-transport configurations are in
@@ -66,7 +73,8 @@ your infrastructure identifiers) come from an optional **site profile**, a JSON 
 | `rust/` | the implementation: a Cargo workspace whose `tks` binary is the CLI, the HTTP and MCP servers, the agent and the daily run |
 | `spec/` | the interface: JSON schemas of the protocol, config and tool shapes (tested against the code), the source-adapter protocol, the site profile, OpenAPI, errors, DDL ([spec/README.md](spec/README.md)); `python3 spec/validate.py` checks it |
 | `conformance/` | language-neutral function cases and scenarios the implementation is checked against ([conformance/README.md](conformance/README.md)) |
-| `docs/` | the design overview ([docs/DESIGN.md](docs/DESIGN.md)), the API ([docs/api.md](docs/api.md)), MCP tools, workspace configuration, document format, word lists, design notes, the daily-run procedure, example configurations |
+| `docs/` | the design overview ([docs/DESIGN.md](docs/DESIGN.md)), the API ([docs/api.md](docs/api.md)), MCP tools, workspace configuration, document format, word lists, design notes, the daily-run procedure, the container image ([docs/container.md](docs/container.md)), example configurations |
+| `Dockerfile`, `compose.yaml`, `docker/` | the container image and its compose file ([docs/container.md](docs/container.md)) |
 
 ## Privacy
 

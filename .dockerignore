@@ -1,0 +1,24 @@
+# The build context is an allow-list: only what the Dockerfile copies (rust/, spec/, docker/). Everything else stays out,
+# in particular private data (workspaces, their databases, corpora), build output and conformance scratch (conformance/, tests/).
+# Checked against `git ls-files`: no tracked file under rust/, spec/ or docker/ is excluded by the lines below (docs/container.md).
+*
+!rust/
+!spec/
+!docker/
+
+# build output (CARGO_TARGET_DIR in rust/ or anywhere below)
+**/target/
+# workspace output directories and databases, if a workspace was ever created below rust/ or spec/
+**/out/
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.db-journal
+# tempfile leftovers of crate tests, Python caches
+**/.tmp*/
+**/__pycache__/
+**/*.pyc
+# secrets never go into the context
+**/secrets/
+**/*.token
+**/tks_token*

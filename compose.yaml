@@ -1,0 +1,93 @@
+# TotalRecall (tks) with docker compose. docs/container.md explains every line.
+#
+# Once per host (root):
+#   printf 'f /run/lock/totalrecall.lock 0666 root root -\n' > /etc/tmpfiles.d/totalrecall.conf && systemd-tmpfiles --create
+#   (or: touch /run/lock/totalrecall.lock && chmod 666 /run/lock/totalrecall.lock; /run/lock is tmpfs, so redo it after a reboot)
+# Once per deployment, next to this file (the image's user is uid/gid 10001; the token is read only if it is 0600):
+#   install -d -m 0700 secrets && head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > secrets/tks_token
+#   sudo chown 10001:10001 secrets/tks_token && sudo chmod 0600 secrets/tks_token
+# Then: docker compose up -d --build && docker compose ps   (STATUS shows "healthy" after the first /healthz)
+
+name: totalrecall
+
+services:
+  tks:
+    build: .
+    image: totalrecall:latest
+    # first layer of "one instance per host": a second `up` of this project reuses it, a scale-up or a second
+    # `docker run --name tks` fails. The host lock below is the backstop for everything else (singleton-proposal.md).
+    container_name: tks
+    restart: unless-stopped
+    init: true                     # tini as PID 1: forwards SIGTERM to tks and reaps orphans of `docker exec` sessions
+    environment:
+      TKS_HOST_LOCK: /run/tks/host.lock
+      # TZ: America/Los_Angeles    # the zone of "today" (asks, digest, dates); default America/Los_Angeles (tks-dates)
+    volumes:
+      - type: volume
+        source: tks-ws
+        target: /data/ws
+      - type: volume
+        source: tks-backup
+        target: /backup
+      - type: bind
+        source: /run/lock/totalrecall.lock   # must exist on the host as a FILE (see the top of this file)
+        target: /run/tks/host.lock
+        bind:
+          create_host_path: false
+    secrets:
+      - source: tks_token
+        target: tks_token          # /run/secrets/tks_token, the --token-file of the image's CMD
+    ports:
+      - "127.0.0.1:8765:8765"      # publish on loopback; put a TLS proxy in front for anything else
+    stop_signal: SIGTERM
+    stop_grace_period: 30s         # > tks serve --grace-secs (default 10 s), so docker never SIGKILLs a clean stop
+    read_only: true                # the root filesystem; the volumes stay writable
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Optional read-only side-car on the same volume: takes neither the workspace lock nor the host lock, so it runs beside `tks`.
+  # Start it with: docker compose --profile readonly up -d
+  tks-ro:
+    image: totalrecall:latest
+    profiles: [readonly]
+    container_name: tks-ro
+    restart: unless-stopped
+    init: true
+    depends_on:
+      tks:
+        condition: service_healthy   # the writer created the workspace (first start) before the reader opens it
+    command: ["serve", "--workspace", "/data/ws", "--read-only", "--bind", "0.0.0.0:8766", "--allow-non-loopback",
+              "--token-file", "/run/secrets/tks_token"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8766/healthz"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    volumes:
+      # NOT read_only: SQLite readers of a WAL database beside a live writer need to write its -shm file; the server itself
+      # opens the database read-only (--read-only) and takes no lock
+      - type: volume
+        source: tks-ws
+        target: /data/ws
+    secrets:
+      - source: tks_token
+        target: tks_token
+    ports:
+      - "127.0.0.1:8766:8766"
+    stop_grace_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  tks-ws: {}
+  tks-backup: {}
+
+secrets:
+  tks_token:
+    file: ./secrets/tks_token
