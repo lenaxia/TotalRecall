@@ -1,7 +1,7 @@
 # Workspace configuration
 
-A workspace is a directory with `workspace.json`. Its policies live in that file; a few data files live in `config/`
-directories. Schemas: `config/workspace`, `config/policies`, `config/alias_guard`, `config/entity_anchors`, `config/holidays`,
+A workspace is a directory with `workspace.json`. Its policies live in that file; a few data files live in its configuration
+directory, `config/` (§1.1). Schemas: `config/workspace`, `config/policies`, `config/alias_guard`, `config/entity_anchors`, `config/holidays`,
 `config/seed`, `config/agent`. The pull-side files (`pull_sources`, `excludes`, `site`, `pull_state`) are documented on their own
 page. Paths below are relative to `rust/crates/`.
 
@@ -10,15 +10,42 @@ page. Paths below are relative to `rust/crates/`.
 | file | location | reader | when absent | schema |
 |---|---|---|---|---|
 | `workspace.json` | workspace root | `tks-workspace/src/workspace.rs:220` `Workspace::open`; raw readers listed in §4 | NOT_FOUND (`tks init` creates it) | config/workspace |
-| `seed.json` | `<corpus>/seed.json` | `tks-engine/src/seed.rs:46` | NOT_FOUND (`tks init` writes `{}`) | config/seed |
-| `alias_guard.json` | `<corpus>/config/` | `tks-registry/src/alias_guard.rs:74` | defaults | config/alias_guard |
-| `entity_anchors.json` | `<corpus>/config/` | `tks-anchors/src/lib.rs:77` | no service names | config/entity_anchors |
-| `holidays.json` | `<workspace root>/config/` | `tks-dates/src/anchored.rs:647` (installed by `tks passes`, `tks-passes-cli/src/passes.rs:189`) | built-in calendar | config/holidays |
+| `seed.json` | `<corpus>/seed.json` | `tks-engine/src/seed.rs:102` (`entities` :54) | NOT_FOUND (`tks init` writes `{}`) | config/seed |
+| `alias_guard.json` | configuration directory (§1.1) | `tks-registry/src/alias_guard.rs:157` `load` | defaults | config/alias_guard |
+| `entity_anchors.json` | configuration directory (§1.1) | `tks-anchors/src/lib.rs:106` `policy` | no service names | config/entity_anchors |
+| `holidays.json` | configuration directory (§1.1) | `tks-dates/src/anchored.rs:679` `install_for` (installed by `tks passes`, `tks-passes-cli/src/passes.rs:189`) | built-in calendar | config/holidays |
 | `tks-agent.toml` | workspace root (or `--config`, or env TKS_AGENT_CONFIG) | `tks-agent/src/config.rs:304` | built-in defaults, no transport | config/agent |
-| word list files | named by `alias_guard.json` `word_files` | `tks-registry/src/alias_guard.rs:100` | see docs/word-lists.md | (text) |
+| word list files | named by `alias_guard.json` `word_files` | `tks-registry/src/alias_guard.rs:191` `word_of_line` | see docs/word-lists.md | (text) |
+| `pull_sources.json`, `excludes.toml`, `site.json`, `pull_state.json` | `<workspace root>/config/` only | `spec/pull-config.md` | see there | config/pull_sources, ... |
 
-`<corpus>` is `poc.corpus_dir` of the manifest (default `corpus`). The two `config/` directories are the same only when
-`corpus_dir` is `.` (the corpus is the root).
+`<corpus>` is `poc.corpus_dir` of the manifest (default `corpus`).
+
+### 1.1 The configuration directory (D33)
+
+`alias_guard.json`, `entity_anchors.json` and `holidays.json` are looked up in `<workspace root>/config/` first, then in
+`<corpus>/config/` (`tks-core/src/config_dir.rs` `locate`). A workspace whose files are only in `<corpus>/config/` (where the
+alias guard and the anchors used to read them) keeps working. When both directories hold the same file, the root's is read and a
+warning on stderr names both (`WARNING: alias_guard.json is in <root>/config and in <corpus>/config: the first is read, the second
+is not (move or delete one)`), once per process. The two are one directory when `corpus_dir` is `.` (no warning). An environment
+workspace (`tks passes` without a manifest) has no root: its `<corpus>/config/` only. The pull files are read from
+`<workspace root>/config/` only: they were never read from the corpus, so they have no fallback.
+
+### 1.2 A present file that cannot be used (D32)
+
+A configuration file that is absent takes the defaults. A file that is present but does not parse, or holds a value of the wrong
+type, is refused with a message that names the file and the key, never the value (`config/alias_guard.json min_chars must be a
+positive integer`, `config/holidays.json holidays[2].major must be true or false`), in the wording of the pull configuration
+(`pull_sources.json skip_mail_rules[0].sender ...`). Per file:
+
+| file | a present file that is unusable |
+|---|---|
+| `alias_guard.json` | refused (INVALID_REQUEST) by the commands whose job is the guard: `alias_guard check` / `remove`, `split`; the reads that only use the guard (project matching in `record_project`, the backlog, `tks check`) warn once on stderr and use the default guard, because refusing there would stop every read and projection of the workspace over a dictionary setting |
+| word list files | never refused: a missing or unreadable file gives no words (the guard's `word_sources` list only the files that exist, and `tks check` warns when none does); entries are cut at `/`, TAB or space and `#` lines are skipped (docs/word-lists.md) |
+| `entity_anchors.json` | refused (INVALID_REQUEST) by `anchors plan` / `anchors apply`; the daily post-pass step reports it as its `error` and creates nothing |
+| `holidays.json` | refused: `tks passes` exits with the error and the built-in calendar stays |
+| `seed.json` | refused (INVALID_REQUEST) on every writable open; an entity id in two groups is a warning (§8) |
+| `tks-agent.toml` | refused at load (`tks agent`, `tks daily`) |
+
 
 ## 2. `workspace.json` (the manifest)
 
@@ -140,49 +167,54 @@ backup readers read their own keys:
 * `tks-agent/src/daily.rs` `escalation_lead` `policies.poc.asks`, through `WorkspacePolicies::from_value` (a refused policy: the
   default lead).
 
-## 5. `<corpus>/config/alias_guard.json`
+## 5. `config/alias_guard.json`
 
-`{"word_files": [...], "extra_words": [...], "allow": [...], "min_chars": 3}`, all optional, unknown keys ignored, a file that is
-not a JSON object ignored silently. `word_files` replaces the default list (`/usr/share/hunspell/en_US.dic`,
-`/usr/share/dict/words`); a relative path is relative to this config directory; missing files are skipped; the format is in
-docs/word-lists.md. `extra_words` adds words, `allow` lists aliases that are always allowed (both casefolded). `min_chars`: a
-single plain word shorter than this is unspecific (a value that is not a positive integer gives 3). The built-in common-word list
-is always part of the dictionary.
+`{"word_files": [...], "extra_words": [...], "allow": [...], "min_chars": 3}`, all optional, unknown keys ignored. `word_files`
+replaces the default list (`/usr/share/hunspell/en_US.dic`, `/usr/share/dict/words`); a relative path is relative to the
+configuration directory that holds the file (§1.1); missing files are skipped; the format is in docs/word-lists.md. `extra_words`
+adds words, `allow` lists aliases that are always allowed (both casefolded). `min_chars`: a single plain word shorter than this is
+unspecific (default 3). The built-in common-word list is always part of the dictionary. Refused (§1.2): a file that is not JSON
+or not an object, a `word_files` / `extra_words` / `allow` that is not a list of strings (or a `word_files` entry that is empty), a
+`min_chars` that is not a positive integer (0, negative, fractional, text, boolean).
 
 **Host dependency.** Without `word_files`, the guard reads the dictionaries of the machine it runs on: the same alias can be
 refused on a host with hunspell en_US and allowed on one without (a minimal container often has neither file), and the guard's
 rules record what they found as `word_sources` (also used by project matching, `tks-engine/src/record_project.rs`
 `dictionary_word_of`). `tks check` prints a warning on stderr when no word file exists. For results that are the same on every
-machine, ship the list with the workspace and name it, e.g. copy a `.dic` to `<corpus>/config/words/en_US.dic` and write
+machine, ship the list with the workspace and name it, e.g. copy a `.dic` to `config/words/en_US.dic` and write
 
 ```json
 {"word_files": ["words/en_US.dic"]}
 ```
 
-to `<corpus>/config/alias_guard.json` (relative to `<corpus>/config/`; `~` is expanded). Env `TKS_DICT_ROOT=<dir>` instead
+to `config/alias_guard.json` (relative to the directory holding `alias_guard.json`; `~` is expanded). Env `TKS_DICT_ROOT=<dir>` instead
 reads the DEFAULT files under `<dir>` (`<dir>/usr/share/hunspell/en_US.dic`, ...), still recording the logical paths; the
 conformance runner uses it with the dictionary vendored in `conformance/dict` (see its README). A configured `word_files` is never
 relocated.
 
-## 6. `<corpus>/config/entity_anchors.json`
+## 6. `config/entity_anchors.json`
 
 `{"service_names": ["lantern", "orchard-api"]}`: names the provisional anchor scan finds as whole words, case-sensitively
-(kind `service_name`). Unknown keys are ignored; non-string items are dropped; names shorter than 2 bytes are skipped. The switch
-and the kinds are policies (`poc.entities`).
+(kind `service_name`). Each name is trimmed once when the file is read (`" lantern "` is `lantern`). Unknown keys are ignored.
+Refused (§1.2): a file that is not JSON or not an object, a `service_names` that is not a list, a non-string item, a name shorter
+than 2 characters after trimming. The switch and the kinds are policies (`poc.entities`).
 
-## 7. `<workspace root>/config/holidays.json`
+## 7. `config/holidays.json`
 
 `{"holidays": [{"name": "Founders Day", "aliases": ["founders day"], "date": "03-14", "through": "03-15", "major": false}]}`.
 Replaces the built-in calendar of the anchored date resolver. `date` and `through` are rules: `MM-DD`, or
 `<1st..5th|last> <weekday> of <month>`, optionally followed by `+N` / `-N` days. `major` holidays are what `the holidays` refers
-to. A file that cannot be read, has no `holidays` list, or has a bad rule, name or alias is an error and the built-in calendar
-stays. Unknown keys are ignored.
+to. A file that cannot be read, is not JSON, has no `holidays` list, or has an entry with a value of the wrong type (`name` a
+non-blank string, `aliases` a list of strings, `date` / `through` rule strings, `major` true or false) or a bad rule is an error
+naming the key (`config/holidays.json holidays[1].through is not a holiday rule`) and the built-in calendar stays. Unknown keys are
+ignored.
 
 ## 8. `<corpus>/seed.json`
 
 `{"<group>": {"<entity id>": {"type": "Person", "name": "Ada Brook", "aliases": ["Ada"]}}}`. Applied in file order on every
-writable open, before `registry_log.jsonl`. Each entity needs `type`, `name` (strings) and `aliases` (a list; non-string items
-dropped); other keys are ignored.
+writable open, before `registry_log.jsonl`. Each entity is an object and needs `type`, `name` (strings) and `aliases` (a list of
+strings; a non-string alias is refused); other keys are ignored. An entity id that is in more than one group is applied in file
+order (the later one last) and named in a warning on stderr (`WARNING: seed.json: entity <id> is in group <a> and in group <b>`).
 
 ## 9. `tks-agent.toml`
 
@@ -190,6 +222,7 @@ Top-level keys: `workspace`, `state_dir`, `[client]` (`mode` inprocess|http, `ur
 `[transport]` (`type` = `command` | `fixture` | `queue` | `http`, each with its own keys; `http` also needs
 `allow_network = true`), `[drain]` (workers ≥ 1, lease_seconds 900, max_item_tries 3, backoff_base_seconds 2, backoff_max_seconds
 60, poll_seconds 1, heartbeat true), `[budget]` (max_steps, max_chars, max_tokens, max_wall_seconds), `[passes]` (PassConfig
-overrides), `[safety]` (allow_hr false, blocked_flags [], debug_dir ""), `[defaults]` (fidelity STT_SUMMARY, flags []). Unknown
-keys are refused at the top and in client, drain, budget, safety and defaults. The file must not be readable by group or others.
+overrides: the field names of `poc.passes` in §3, each an integer), `[safety]` (allow_hr false, blocked_flags [], debug_dir ""),
+`[defaults]` (fidelity STT_SUMMARY, flags []). Unknown keys are refused at the top and in client, drain, budget, passes, safety and
+defaults; a section that is not a table (`client = "http"`) is refused, and so is a `[passes]` value that is not an integer. The file must not be readable by group or others.
 `${NAME}` and `${NAME:-default}` are expanded in every string.

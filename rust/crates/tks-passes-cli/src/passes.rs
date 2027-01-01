@@ -184,10 +184,9 @@ fn run_cmd(ws: &Workspace, args: &[String]) -> Result<u8, String> {
     }
     let ws = ws.clone();
     let base = ws.passes_base();
-    if let Some(root) = &ws.root {
-        // RX-1: the workspace's holiday calendar (`config/holidays.json`) for the anchored due phrases
-        tks_owner_rule::due_resolve::install_calendar(root)?;
-    }
+    // RX-1: the workspace's holiday calendar (`holidays.json`) for the anchored due phrases; D33: `<root>/config`, else
+    // `<corpus>/config` (an environment workspace has no root: its corpus only)
+    tks_owner_rule::due_resolve::install_calendar(ws.root.as_deref(), Some(&ws.corpus_dir))?;
     let ctx = Ctx { ws, base, cfg };
     match cmd {
         "guide" => {

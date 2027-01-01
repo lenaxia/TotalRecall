@@ -1006,10 +1006,16 @@ pub fn decide(
     Ok(verdict(true, "resolved", base))
 }
 
-/// RX-1: install `<workspace>/config/holidays.json` as the calendar of the anchored phrases (`Ok(false)`: no file, the default calendar
-/// stays). An unreadable file is an error.
-pub fn install_calendar(workspace_root: &std::path::Path) -> Result<bool, String> {
-    tks_dates::anchored::install_from_dir(workspace_root)
+/// RX-1: install the workspace's `holidays.json` as the calendar of the anchored phrases (`Ok(false)`: no file, the default calendar
+/// stays). D33: `<root>/config`, else `<corpus>/config`. D32: a present file that does not parse or holds a wrong type is an error.
+///
+/// # Errors
+/// A present file that does not parse or holds a wrong type.
+pub fn install_calendar(
+    workspace_root: Option<&std::path::Path>,
+    corpus: Option<&std::path::Path>,
+) -> Result<bool, String> {
+    tks_dates::anchored::install_for(workspace_root, corpus)
 }
 
 /// RX-1: an anchored phrase (`the Monday after the holiday week`, `the week after next`) through the holiday calendar. A day is

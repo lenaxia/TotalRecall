@@ -515,7 +515,7 @@ pub fn classify(store: &dyn Store, ws: &Workspace, st: &State, g: &Group, c: &Ct
     else {
         return Ok(v);
     };
-    let guard = tks_registry::alias_guard::guard_for(Some(&ws.corpus_dir));
+    let guard = tks_registry::alias_guard::guard_for(ws.root.as_deref(), Some(&ws.corpus_dir));
     let name = if *action == "alias" {
         store
             .query(

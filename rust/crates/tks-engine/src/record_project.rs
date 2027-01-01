@@ -529,7 +529,7 @@ pub fn registry_signature(store: &dyn Store) -> Result<String> {
 
 /// The alias guard's dictionary test of a workspace (`guard_for(store)._dictionary_word`).
 pub fn dictionary_word_of(ws: &tks_workspace::Workspace) -> impl Fn(&str) -> bool + use<> {
-    let guard = tks_registry::alias_guard::guard_for(Some(&ws.corpus_dir));
+    let guard = tks_registry::alias_guard::guard_for(ws.root.as_deref(), Some(&ws.corpus_dir));
     move |w: &str| guard.dictionary_word(w)
 }
 

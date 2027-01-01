@@ -14,7 +14,8 @@
 //!
 //! Policy `policies.poc.entities` of `workspace.json`: `anchors` = `provisional` (the default) or `off` (no apply, and the read side
 //! ignores every event); `anchor_kinds` = the kinds to create (default every kind of [`scan::KINDS`]). The service-name list is data of
-//! the workspace (`<corpus>/config/entity_anchors.json`, `{"service_names": [...]}`), never of the code (GQ-9).
+//! the workspace (`entity_anchors.json` in the configuration directory, `<root>/config` else `<corpus>/config` (D33),
+//! `{"service_names": [...]}`), never of the code (GQ-9).
 
 pub mod read;
 pub mod scan;
@@ -58,6 +59,46 @@ pub struct Policy {
     /// `anchors` = `provisional` (default); `off` turns creation and the read side off
     pub on: bool,
     pub cfg: Config,
+    /// D32: the refusal of a present `entity_anchors.json` that does not parse or holds a wrong type; `plan` and `apply` refuse it
+    pub problem: Option<String>,
+}
+
+/// The file name of the service-name list in messages and in the configuration directory.
+pub const CONFIG_FILE: &str = "entity_anchors.json";
+
+/// Check a parsed `entity_anchors.json` (D32) and return its service names, each trimmed once: an object; `service_names` a list of
+/// strings of at least 2 characters after trimming. Unknown keys are ignored. A refusal names the key, never the value.
+///
+/// # Errors
+/// The first value of the wrong type.
+pub fn service_names(v: &Value) -> Result<Vec<String>, String> {
+    let Value::Object(m) = v else {
+        return Err(format!("{CONFIG_FILE} must hold an object"));
+    };
+    let names = tks_core::config_dir::strings(m, CONFIG_FILE, "service_names")?.unwrap_or_default();
+    names
+        .iter()
+        .enumerate()
+        .map(|(i, n)| {
+            let t = n.trim();
+            if t.chars().count() < 2 {
+                Err(format!(
+                    "{CONFIG_FILE} service_names[{i}] must have at least 2 characters"
+                ))
+            } else {
+                Ok(t.to_string())
+            }
+        })
+        .collect()
+}
+
+/// Parse and check the text of an `entity_anchors.json` ([`service_names`]).
+///
+/// # Errors
+/// Not JSON, or a value of the wrong type.
+pub fn parse_service_names(text: &str) -> Result<Vec<String>, String> {
+    let v = tks_core::json::parse_str(text).map_err(|_| format!("{CONFIG_FILE} is not valid JSON"))?;
+    service_names(&v)
 }
 
 /// The policy of a workspace: `workspace.json` under `root`, the service names under `corpus_dir`.
@@ -80,14 +121,25 @@ pub fn policy(root: Option<&Path>, corpus_dir: &Path) -> Policy {
     if let Some(k) = p.get("anchor_kinds").and_then(Value::as_array) {
         cfg.kinds = k.iter().filter_map(Value::as_str).map(str::to_string).collect();
     }
-    let c: Value = std::fs::read_to_string(corpus_dir.join("config").join("entity_anchors.json"))
-        .ok()
-        .and_then(|t| tks_core::json::parse_str(&t).ok())
-        .unwrap_or(Value::Null);
-    if let Some(n) = c.get("service_names").and_then(Value::as_array) {
-        cfg.service_names = n.iter().filter_map(Value::as_str).map(str::to_string).collect();
+    // D33: `<root>/config` first, then `<corpus>/config`; D32: a present file that is unusable is refused by plan / apply
+    let mut problem = None;
+    if let Some(at) = tks_core::config_dir::locate(root, Some(corpus_dir), CONFIG_FILE) {
+        if let Some(w) = &at.warning {
+            tks_core::config_dir::warn_once(w);
+        }
+        match tks_core::config_dir::read_text(&at.path, CONFIG_FILE).and_then(|t| parse_service_names(&t)) {
+            Ok(n) => cfg.service_names = n,
+            Err(e) => problem = Some(format!("config/{e}")),
+        }
     }
-    Policy { on, cfg }
+    Policy { on, cfg, problem }
+}
+
+fn refuse_problem(pol: &Policy) -> R<()> {
+    match &pol.problem {
+        Some(p) => Err(err(ErrorCode::InvalidRequest, p.clone())),
+        None => Ok(()),
+    }
 }
 
 // ------------------------------------------------------------------------------------------------------------------------- inputs
@@ -455,6 +507,7 @@ pub fn load(corpus_dir: &Path) -> Arc<Provisional> {
 /// Storage and file errors.
 pub fn plan(ws: &Workspace, store: &dyn Store) -> R<Value> {
     let pol = policy(ws.root.as_deref(), &ws.corpus_dir);
+    refuse_problem(&pol)?;
     let docs = load_docs(&ws.corpus_dir)?;
     let terms = load_terms(store)?;
     let known = load_known(store)?;
@@ -600,6 +653,7 @@ pub fn apply(ws: &Workspace, store: &dyn Store, plan_v: Option<&Value>) -> R<Val
             "policies.poc.entities.anchors is off: no provisional entity is created",
         ));
     }
+    refuse_problem(&pol)?;
     let owned;
     let p = if let Some(p) = plan_v {
         p

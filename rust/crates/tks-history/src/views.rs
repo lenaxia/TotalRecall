@@ -869,7 +869,7 @@ fn floating_scan(rt: &Retriever<'_>) -> R<Vec<Link>> {
         Vec::new()
     };
     let base = base_links(rt, None)?;
-    let guard = tks_registry::alias_guard::guard_for(None);
+    let guard = tks_registry::alias_guard::guard_for(None, None);
     let said_of = |r: &Row| format!("{} {}", s(r, "quote").unwrap_or(""), s(r, "text").unwrap_or(""));
     let names = |text: &str| -> Vec<String> {
         let mut out = Vec::new();

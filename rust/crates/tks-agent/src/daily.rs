@@ -2950,7 +2950,7 @@ pub const DAILY_KEYS: [&str; 4] = ["run_root", "backup_dest", "review_dir", "kee
 
 /// B1: the `[daily]` table of the workspace's tks-agent.toml (`run_root`, `backup_dest`, `review_dir`: strings; `keep`: a
 /// non-negative integer), or nothing when the file or the table is absent. Another key or type refuses the run.
-fn daily_section(config: &Path) -> Result<serde_json::Map<String, Value>, String> {
+pub fn daily_section(config: &Path) -> Result<serde_json::Map<String, Value>, String> {
     let Ok(text) = std::fs::read_to_string(config) else {
         return Ok(serde_json::Map::new());
     };

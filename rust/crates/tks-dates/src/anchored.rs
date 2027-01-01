@@ -3,7 +3,7 @@
 //!
 //! The day is computed from the anchor (the day the phrase was written) and a holiday [`Calendar`] of RULES, never of years:
 //! `MM-DD`, `<1st..5th|last> <weekday> of <month>`, either shifted by `+N` / `-N` days. The default calendar is
-//! `data/holidays.json`; a workspace replaces it with `config/holidays.json` ([`install_from_dir`]). Pure apart from that one
+//! `data/holidays.json`; a workspace replaces it with `config/holidays.json` ([`install_for`]). Pure apart from that one
 //! process-wide calendar ([`calendar`] / [`set_calendar`]).
 //!
 //! Shapes ([`Calendar::find`] gives their spans, [`Calendar::resolve`] the day):
@@ -28,8 +28,10 @@ use tks_core::SortDyn;
 
 /// The default calendar (`data/holidays.json`).
 pub const DEFAULT_CALENDAR_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/holidays.json"));
-/// The workspace file that replaces the default calendar.
+/// The workspace file that replaces the default calendar, under the workspace root.
 pub const WORKSPACE_FILE: &str = "config/holidays.json";
+/// Its name in the configuration directory ([`tks_core::config_dir`]).
+pub const CONFIG_FILE: &str = "holidays.json";
 
 /// A day rule of a holiday.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -300,43 +302,59 @@ impl Calendar {
         Self::from_json(DEFAULT_CALENDAR_JSON).unwrap_or_else(|_| Self::new(Vec::new()))
     }
 
-    /// Parse a calendar file: `{"holidays": [{"name", "aliases"?, "date", "through"?, "major"?}]}`.
+    /// Parse a calendar file: `{"holidays": [{"name", "aliases"?, "date", "through"?, "major"?}]}`. D32: every value of the wrong
+    /// type is refused the same way (`aliases` a list of strings, `through` a rule, `major` a boolean), naming the file and the key,
+    /// never the value (`holidays.json holidays[2].through is not a holiday rule`).
     pub fn from_json(text: &str) -> Result<Self, String> {
-        let v: Value = tks_core::json::parse_str(text).map_err(|e| format!("holiday calendar: {e}"))?;
-        let list = v
-            .get("holidays")
-            .and_then(Value::as_array)
-            .ok_or("holiday calendar: no `holidays` list")?;
+        const F: &str = "holidays.json";
+        let v: Value = tks_core::json::parse_str(text).map_err(|_| format!("{F} is not valid JSON"))?;
+        let Some(top) = v.as_object() else {
+            return Err(format!("{F} must hold an object"));
+        };
+        let list = match top.get("holidays") {
+            Some(Value::Array(a)) => a,
+            Some(_) => return Err(format!("{F} holidays must be a list")),
+            None => return Err(format!("{F} needs a holidays list")),
+        };
         let mut out = Vec::new();
-        for h in list {
-            let name = h
-                .get("name")
-                .and_then(Value::as_str)
-                .filter(|n| !n.trim().is_empty())
-                .ok_or("holiday without a name")?;
+        for (i, h) in list.iter().enumerate() {
+            let key = format!("holidays[{i}]");
+            let Some(h) = h.as_object() else {
+                return Err(format!("{F} {key} must be an object"));
+            };
+            let name = match h.get("name") {
+                Some(Value::String(n)) if !n.trim().is_empty() => n,
+                Some(Value::String(_)) => return Err(format!("{F} {key}.name must not be blank")),
+                Some(_) => return Err(format!("{F} {key}.name must be a string")),
+                None => return Err(format!("{F} {key} needs a name")),
+            };
             let mut names = vec![name.to_lowercase()];
-            for a in h.get("aliases").and_then(Value::as_array).into_iter().flatten() {
-                let a = a
-                    .as_str()
-                    .ok_or("holiday alias must be a string")?
-                    .trim()
-                    .to_lowercase();
+            let aliases = tks_core::config_dir::strings(h, F, "aliases")
+                .map_err(|e| e.replacen(&format!("{F} "), &format!("{F} {key}."), 1))?;
+            for a in aliases.unwrap_or_default() {
+                let a = a.trim().to_lowercase();
                 if !a.is_empty() && !names.contains(&a) {
                     names.push(a);
                 }
             }
-            let date = parse_day_of(
-                h.get("date")
-                    .and_then(Value::as_str)
-                    .ok_or("holiday without a date rule")?,
-            )?;
-            let through = match h.get("through").and_then(Value::as_str) {
-                Some(t) => Some(parse_day_of(t)?),
-                None => None,
+            let rule = |k: &str| -> Result<Option<DayOf>, String> {
+                match h.get(k) {
+                    None => Ok(None),
+                    Some(Value::String(r)) => parse_day_of(r)
+                        .map(Some)
+                        .map_err(|_| format!("{F} {key}.{k} is not a holiday rule")),
+                    Some(_) => Err(format!("{F} {key}.{k} must be a string")),
+                }
             };
-            let major = h.get("major").and_then(Value::as_bool).unwrap_or(false);
+            let date = rule("date")?.ok_or_else(|| format!("{F} {key} needs a date"))?;
+            let through = rule("through")?;
+            let major = match h.get("major") {
+                None => false,
+                Some(Value::Bool(b)) => *b,
+                Some(_) => return Err(format!("{F} {key}.major must be true or false")),
+            };
             out.push(Holiday {
-                name: name.to_string(),
+                name: name.clone(),
                 names,
                 date,
                 through,
@@ -643,14 +661,29 @@ pub fn set_calendar(c: Calendar) {
     *g = Arc::new(c);
 }
 
-/// Install `<dir>/config/holidays.json` when it exists (`Ok(true)`); the default calendar stays otherwise. An unreadable file is an
-/// error and changes nothing.
+/// Install `<dir>/config/holidays.json` when it exists (`Ok(true)`); the default calendar stays otherwise ([`install_for`] with the
+/// root only).
+///
+/// # Errors
+/// A present file that does not parse or holds a wrong type.
 pub fn install_from_dir(dir: &Path) -> Result<bool, String> {
-    let p = dir.join(WORKSPACE_FILE);
-    if !p.is_file() {
+    install_for(Some(dir), None)
+}
+
+/// Install the workspace's `holidays.json` when it exists (`Ok(true)`); the default calendar stays otherwise. D33: it is read from
+/// `<root>/config`, else `<corpus>/config`; both holding it is a warning on stderr. D32: a present file that does not parse or holds
+/// a wrong type is an error (`config/holidays.json <key> ...`) and changes nothing.
+///
+/// # Errors
+/// A present file that does not parse or holds a wrong type.
+pub fn install_for(root: Option<&Path>, corpus: Option<&Path>) -> Result<bool, String> {
+    let Some(at) = tks_core::config_dir::locate(root, corpus, CONFIG_FILE) else {
         return Ok(false);
+    };
+    if let Some(w) = &at.warning {
+        tks_core::config_dir::warn_once(w);
     }
-    let text = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
-    set_calendar(Calendar::from_json(&text).map_err(|e| format!("{}: {e}", p.display()))?);
+    let text = tks_core::config_dir::read_text(&at.path, CONFIG_FILE).map_err(|e| format!("config/{e}"))?;
+    set_calendar(Calendar::from_json(&text).map_err(|e| format!("config/{e}"))?);
     Ok(true)
 }

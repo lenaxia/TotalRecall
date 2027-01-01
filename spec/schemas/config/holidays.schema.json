@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tks.invalid/v1/config/holidays.schema.json",
-  "title": "Holiday calendar (`<workspace root>/config/holidays.json`)",
-  "description": "Replaces the built-in holiday calendar of the anchored relative-date resolver (`the Monday after the holiday week`). Optional; installed by `tks passes` for the workspace root. A file that does not parse, has no `holidays` list, or has a bad entry is an error and the built-in calendar stays. Unknown keys (`version`, `note`, ...) are ignored. Rules, never years.",
-  "x-source": "rust/crates/tks-dates/src/anchored.rs:303",
+  "title": "Holiday calendar (`config/holidays.json`)",
+  "description": "Replaces the built-in holiday calendar of the anchored relative-date resolver (`the Monday after the holiday week`). Optional; installed by `tks passes` for the workspace. The configuration directory (D33): `<root>/config` first, else `<corpus>/config` (a workspace whose files are only in the corpus keeps working); when both hold the file the root's is read and a warning names both. A file that does not parse, has no `holidays` list, or has an entry with a value of the wrong type or a bad rule is an error naming the key (D32) and the built-in calendar stays. Unknown keys (`version`, `note`, ...) are ignored. Rules, never years.",
+  "x-source": "rust/crates/tks-dates/src/anchored.rs:308",
   "type": "object",
   "additionalProperties": true,
   "x-extensible": true,
@@ -40,19 +40,19 @@
             "items": {
               "type": "string"
             },
-            "description": "other spellings (trimmed, lower-cased); a non-string item is an error; a non-list value is ignored"
+            "description": "other spellings (trimmed, lower-cased); a non-list value or a non-string item is an error"
           },
           "date": {
             "$ref": "#/$defs/rule"
           },
           "through": {
             "$ref": "#/$defs/rule",
-            "description": "last day of a multi-day period (first such day on or after date); a non-string value is ignored"
+            "description": "last day of a multi-day period (first such day on or after date); a non-string value is an error"
           },
           "major": {
             "type": "boolean",
             "default": false,
-            "description": "what `the holidays` / `the holiday week` refer to; a non-boolean reads as false"
+            "description": "what `the holidays` / `the holiday week` refer to; a non-boolean value is an error"
           }
         }
       }

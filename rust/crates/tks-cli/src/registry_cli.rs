@@ -435,11 +435,16 @@ pub fn alias_guard(args: &[String]) -> ExitCode {
             }
             "check" => {
                 let st = ws.open_store_raw(true)?;
-                let rows = tks_registry::alias_guard::unspecific(&st, Some(&ws.corpus_dir), entity)?;
+                let rows = tks_registry::alias_guard::unspecific(
+                    &st,
+                    ws.root.as_deref(),
+                    Some(&ws.corpus_dir),
+                    entity,
+                )?;
                 for (eid, t, a, why) in &rows {
                     say(&format!("{eid:40} {t:8} {:28} {why}", py_repr_str(a)));
                 }
-                let g = tks_registry::alias_guard::guard_for(Some(&ws.corpus_dir));
+                let g = tks_registry::alias_guard::guard_for(ws.root.as_deref(), Some(&ws.corpus_dir));
                 let src = if g.sources.is_empty() {
                     "built-in list only".to_string()
                 } else {

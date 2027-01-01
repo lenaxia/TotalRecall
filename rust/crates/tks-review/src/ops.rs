@@ -263,6 +263,7 @@ pub fn entities_split(store: &dyn Store, ws: &Workspace, a: &Map<String, Value>)
     };
     let t = Target {
         log_path: &log,
+        root: ws.root.as_deref(),
         corpus_dir: Some(&ws.corpus_dir),
     };
     let refresh = |st: &dyn Store, docs: Option<&[String]>, only_null: bool| -> Result<usize> {
@@ -281,6 +282,7 @@ pub fn entities_alias_remove(store: &dyn Store, ws: &Workspace, a: &Map<String, 
     let log = ws.registry_log();
     let t = Target {
         log_path: &log,
+        root: ws.root.as_deref(),
         corpus_dir: Some(&ws.corpus_dir),
     };
     alias_guard::remove(

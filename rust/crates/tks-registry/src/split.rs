@@ -4,7 +4,7 @@
 //! other confirmed facts keep the source until the stored answers are replayed. `undo` gives the aliases back, deletes the new entity
 //! and appends a `revert`.
 
-use crate::alias_guard::{Target, guard_for};
+use crate::alias_guard::{Target, guard_checked};
 use crate::apply::{TYPES, apply_split};
 use crate::events::{find, live};
 use crate::log::read;
@@ -104,7 +104,7 @@ pub fn apply_with(
         ));
     }
     if !r.allow_unspecific {
-        let g = guard_for(t.corpus_dir);
+        let g = guard_checked(t.root, t.corpus_dir)?;
         let mut weak: std::collections::BTreeMap<&str, String> = std::collections::BTreeMap::new();
         let mut order: Vec<&str> = Vec::new();
         for a in r.aliases {

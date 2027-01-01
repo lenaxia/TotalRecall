@@ -12,6 +12,7 @@
 //! No clock, no environment; no I/O outside [`fsio`] and [`jsonl`] (which reads the system clock only to name a side file).
 
 pub mod cli;
+pub mod config_dir;
 pub mod error;
 pub mod failpoint;
 pub mod fault;

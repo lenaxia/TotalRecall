@@ -303,6 +303,7 @@ fn check_split(grow: usize) {
     let log = dir.path().join("registry_log.jsonl");
     let t = Target {
         log_path: &log,
+        root: None,
         corpus_dir: None,
     };
     let aliases = vec!["Brightwell".to_string(), "Brightwell Crew".to_string()];
@@ -405,6 +406,7 @@ fn class_alias_removal_rebinds_confirmed_facts_to_the_entity_that_takes_the_surf
     let log = dir.path().join("registry_log.jsonl");
     let t = Target {
         log_path: &log,
+        root: None,
         corpus_dir: None,
     };
     let aliases = vec!["Brightwell".to_string(), "Brightwell Crew".to_string()];
@@ -451,6 +453,7 @@ fn class_alias_removal_with_no_other_entity_leaves_confirmed_facts() {
     let log = dir.path().join("registry_log.jsonl");
     let t = Target {
         log_path: &log,
+        root: None,
         corpus_dir: None,
     };
     let out = alias_guard::remove(
@@ -490,6 +493,7 @@ fn class_undo_waits_for_the_catch_up_it_would_strand() {
         let log = dir.path().join("registry_log.jsonl");
         let t = Target {
             log_path: &log,
+            root: None,
             corpus_dir: None,
         };
         let out = alias_guard::remove(
@@ -564,6 +568,7 @@ fn class_undo_waits_for_the_catch_up_it_would_strand() {
     let log = dir.path().join("registry_log.jsonl");
     let t = Target {
         log_path: &log,
+        root: None,
         corpus_dir: None,
     };
     let out = alias_guard::remove(&s, t, "hlg-1", &aliases, "x", "agent_suggestion", false).unwrap();
@@ -579,6 +584,7 @@ fn class_undo_waits_for_the_catch_up_it_would_strand() {
     let log = dir.path().join("registry_log.jsonl");
     let t = Target {
         log_path: &log,
+        root: None,
         corpus_dir: None,
     };
     let out = split::apply(&s, t, &req(&aliases)).unwrap();

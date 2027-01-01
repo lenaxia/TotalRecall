@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tks.invalid/v1/config/agent.schema.json",
   "title": "Agent configuration (`tks-agent.toml`)",
-  "description": "The Level-2 agent's one config file: `--config`, else env TKS_AGENT_CONFIG, else `<workspace>/tks-agent.toml`. TOML (or JSON when the name ends in .json), mode 0600 or stricter (refused otherwise). `${NAME}` / `${NAME:-default}` are expanded in every string after the key check; an unset name without a default is refused. Unknown top-level keys are refused, as are unknown keys in client, drain, budget, safety and defaults; a section that is not a table is ignored. Relative paths are relative to the config file's directory.",
+  "description": "The Level-2 agent's one config file: `--config`, else env TKS_AGENT_CONFIG, else `<workspace>/tks-agent.toml`. TOML (or JSON when the name ends in .json), mode 0600 or stricter (refused otherwise). `${NAME}` / `${NAME:-default}` are expanded in every string after the key check; an unset name without a default is refused. Unknown top-level keys are refused, as are unknown keys in client, drain, budget, safety and defaults; a section (`client`, `transport`, `drain`, `budget`, `passes`, `safety`, `defaults`, `daily`) that is not a table is refused (D32). Relative paths are relative to the config file's directory.",
   "x-source": "rust/crates/tks-agent/src/config.rs:304",
   "type": "object",
   "additionalProperties": false,
@@ -279,9 +279,91 @@
     },
     "passes": {
       "type": "object",
-      "additionalProperties": true,
-      "x-extensible": true,
-      "description": "PassConfig overrides for the in-process client (e.g. `review = 1`); keys are not checked at load"
+      "additionalProperties": false,
+      "properties": {
+        "chunk_target": {
+          "type": "integer"
+        },
+        "chunk_hard_max": {
+          "type": "integer"
+        },
+        "table_row_group": {
+          "type": "integer"
+        },
+        "overlap_max_chars": {
+          "type": "integer"
+        },
+        "min_chunk": {
+          "type": "integer"
+        },
+        "min_adopted_piece": {
+          "type": "integer"
+        },
+        "lead_in_max": {
+          "type": "integer"
+        },
+        "pass1_fulltext_max": {
+          "type": "integer"
+        },
+        "pass1_head_chars": {
+          "type": "integer"
+        },
+        "pass1_tail_chars": {
+          "type": "integer"
+        },
+        "pass1_sample_budget": {
+          "type": "integer"
+        },
+        "rolling_terms_cap": {
+          "type": "integer"
+        },
+        "rolling_records_cap": {
+          "type": "integer"
+        },
+        "rolling_records_chars": {
+          "type": "integer"
+        },
+        "entity_lines_cap": {
+          "type": "integer"
+        },
+        "prompt_budget_chars": {
+          "type": "integer"
+        },
+        "meta_text_max": {
+          "type": "integer"
+        },
+        "compact": {
+          "type": "integer"
+        },
+        "compact_budget_chars": {
+          "type": "integer"
+        },
+        "compact_terms_cap": {
+          "type": "integer"
+        },
+        "compact_records_cap": {
+          "type": "integer"
+        },
+        "compact_records_chars": {
+          "type": "integer"
+        },
+        "compact_entity_cap": {
+          "type": "integer"
+        },
+        "compact_notes_max": {
+          "type": "integer"
+        },
+        "relations": {
+          "type": "integer"
+        },
+        "recategorize_revisions": {
+          "type": "integer"
+        },
+        "review": {
+          "type": "integer"
+        }
+      },
+      "description": "PassConfig overrides for the in-process client (e.g. `review = 1`): each key a PassConfig field name (the names of the workspace policy `poc.passes`), each value an integer; anything else is refused at load (D32)"
     },
     "safety": {
       "type": "object",

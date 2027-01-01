@@ -27,6 +27,8 @@ pub const ADAPTERS: &[(&str, Adapter)] = &[
     ("pull.known_decision", known_decision),
     ("pull.build_document", build_document),
     ("pull.sources", pull_sources),
+    ("config.load", config_load),
+    ("config.word_line", config_word_line),
     ("html_to_text.convert", html_convert),
     ("pull_state.advance", state_advance),
     ("cli.session", cli_session),
@@ -160,6 +162,74 @@ fn pull_sources(i: &Value) -> Result<Value, Fault> {
         }
         Err(_) => json!({"refused": true}),
     })
+}
+
+/// WP17 (D32): one workspace configuration file read by its loader: `{"file": <name>, "text": <contents>}` -> what the loader keeps,
+/// or `{"refused": true}` for a file it refuses. `tks-agent.toml` (or `tks-agent.json`) is written to a private temporary file and
+/// loaded by `load_config` with the variables of the optional `env` object; its `[daily]` table is read and its transport built, as
+/// `tks agent` and `tks daily` do (`transport_refused`).
+fn config_load(i: &Value) -> Result<Value, Fault> {
+    let file = text(i, "file")?;
+    let body = text(i, "text")?;
+    let refused = |_| json!({"refused": true});
+    Ok(match file.as_str() {
+        "alias_guard.json" => tks_registry::alias_guard::parse_config(&body)
+            .map_or_else(refused, |m| json!({"config": Value::Object(m)})),
+        "entity_anchors.json" => {
+            tks_anchors::parse_service_names(&body).map_or_else(refused, |n| json!({"service_names": n}))
+        }
+        "holidays.json" => tks_dates::anchored::Calendar::from_json(&body).map_or_else(refused, |c| {
+            json!({"holidays": c.holidays.iter().map(|h| json!({"name": h.name, "names": h.names, "major": h.major,
+                "through": h.through.is_some()})).collect::<Vec<_>>()})
+        }),
+        "seed.json" => match tks_engine::seed::entities(&body) {
+            Ok((e, w)) => json!({"entities": e.iter().map(|(id, t, n, a)| json!([id, t, n, a])).collect::<Vec<_>>(),
+                                  "warnings": w.len()}),
+            Err(_) => json!({"refused": true}),
+        },
+        "tks-agent.toml" | "tks-agent.json" => {
+            let dir = tempfile::tempdir().map_err(|e| Fault::invalid_value(e.to_string()))?;
+            let p = dir.path().join(&file);
+            std::fs::write(&p, &body).map_err(|e| Fault::invalid_value(e.to_string()))?;
+            let mut perm = std::fs::metadata(&p).map_err(|e| Fault::invalid_value(e.to_string()))?.permissions();
+            std::os::unix::fs::PermissionsExt::set_mode(&mut perm, 0o600);
+            std::fs::set_permissions(&p, perm).map_err(|e| Fault::invalid_value(e.to_string()))?;
+            // `env`: the variables `${NAME}` expands from (none by default)
+            let env: tks_agent::config::Env = i
+                .get("env")
+                .and_then(Value::as_object)
+                .into_iter()
+                .flatten()
+                .map(|(k, v)| (k.clone(), tks_pull::pyjson::py_str(v)))
+                .collect();
+            // what `tks agent` / `tks daily` do with the file: load it (a refusal there is `refused`), read its `[daily]` table (a
+            // TOML file only: the daily reads `tks-agent.toml`), and build its transport: `transport_refused` says whether that step
+            // refuses it (an unknown type or key, a fixture file that is absent, an http transport without `allow_network`)
+            let daily = |p: &std::path::Path| {
+                if std::path::Path::new(&file).extension().is_some_and(|e| e.eq_ignore_ascii_case("toml")) {
+                    tks_agent::daily::daily_section(p)
+                } else {
+                    Ok(serde_json::Map::new())
+                }
+            };
+            match tks_agent::config::load_config(Some(p.to_string_lossy().as_ref()), env, None, &[]) {
+                Ok(c) => match daily(&p) {
+                    Ok(d) => json!({"passes": Value::Object(c.passes.clone()),
+                        "transport": c.transport.as_ref().and_then(|t| t.get("type")).cloned().unwrap_or(Value::Null),
+                        "transport_refused": c.has_transport() && c.make_transport().is_err(),
+                        "daily": Value::Object(d)}),
+                    Err(_) => json!({"refused": true}),
+                },
+                Err(_) => json!({"refused": true}),
+            }
+        }
+        other => return Err(Fault::invalid_value(format!("config.load: no loader for {other}"))),
+    })
+}
+
+/// WP17 (D32): the entry of one word-file line (`null`: no entry).
+fn config_word_line(i: &Value) -> Result<Value, Fault> {
+    Ok(json!(tks_registry::alias_guard::word_of_line(&text(i, "line")?)))
 }
 
 fn html_convert(i: &Value) -> Result<Value, Fault> {

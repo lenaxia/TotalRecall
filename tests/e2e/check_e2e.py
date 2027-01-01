@@ -21,7 +21,8 @@ last run, `e2e_fix_undo_keeps_later_write` (MUST, D06), `e2e_concurrent_puts_man
 `e2e_two_drains_one_answer` (D08) and
 `e2e_redo_one_accepted_answer` (D34), `e2e_finish_postpass_with_unanswerable_steps` (MUST, D55/D56) and
 `e2e_registry_torn_tail` (MUST, D04) run on copies of the workspace, and `e2e_policy_write_keeps_every_key`
-(MUST, D07/D31), `e2e_ingest_symlink_loop` (MUST, D22) and `e2e_mcp_answers_every_request_line` (MUST, D28; `--only-mcp-lines`
+(MUST, D07/D31), `e2e_ingest_symlink_loop` (MUST, D22), `e2e_config_dir_with_corpus_subdir` (MUST, D33; `--only-config-dir` runs
+only it) and `e2e_mcp_answers_every_request_line` (MUST, D28; `--only-mcp-lines`
 runs only it) on a fresh one, and the run-lock checks (MUST, D09-D11:
 `e2e_lock_stale_takeover_single_holder`, `e2e_begin_same_second_releases_lock`, `e2e_resume_or_new_after_lock`,
 `e2e_long_extraction_keeps_lock`) each on a fresh workspace of their own (`--only-run-lock` runs only those). Before the first run's first `candidates --since`, `e2e_daily_since_out_of_range_refused`
@@ -569,6 +570,77 @@ def c_mcp_answers_every_request_line(tks: str, env: dict, tmp: Path) -> tuple:
     if bad:
         return "fail", f"{len(bad)} of {len(want)} answers wrong: " + "; ".join(bad[:6])
     return "pass", f"{len(want)} answers in order for {len(lines)} bad or edge lines, each ping and the tools/list"
+
+
+def c_config_dir_with_corpus_subdir(tks: str, env: dict, tmp: Path) -> tuple:
+    """e2e_config_dir_with_corpus_subdir (D33): a fresh `tks init` workspace (`corpus_dir` = `corpus`, the default) with a seeded
+    service whose aliases are invented one-word names. MUST: (1) an `alias_guard.json` only in `<root>/config` is read
+    (`alias_guard check` calls its `extra_words` alias unspecific); (2) one only in `<corpus>/config`, the fallback, is read; (3) with
+    one in each place the root's is read and stderr has the warning naming the file; (4) an `entity_anchors.json` only in
+    `<corpus>/config` is read (`anchors plan` finds its service name, trimmed, in a document). The holiday calendar's directory is
+    checked by `class_workspace_config_has_one_directory` (only the daily's in-process `passes` opens a workspace with a root)."""
+    d = tmp / "config-dir"
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    seedf = d / "seed.json"
+    seedf.write_text(json.dumps({"services": {"service:quarnel": {"type": "Service", "name": "Quarnel Works",
+                                                                   "aliases": ["ferrisk", "quillet", "marrowind"]}}}))
+    w = d / "ws"
+    p = subprocess.run([tks, "init", str(w), "--seed", str(seedf)], env=env, capture_output=True, text=True, timeout=300,
+                       stdin=subprocess.DEVNULL)
+    if p.returncode != 0:
+        return "fail", f"tks init: exit {p.returncode}: {p.stderr.strip()[-200:]}"
+    corpus = w / json.loads((w / "workspace.json").read_text()).get("poc", {}).get("corpus_dir", "corpus")
+    if corpus == w:
+        return "fail", "the fresh workspace's corpus_dir is '.', not a subdirectory"
+    rc, cc = w / "config", corpus / "config"
+    rc.mkdir(exist_ok=True)
+    cc.mkdir(exist_ok=True)
+
+    def guard(words_root, words_corpus):
+        for c, words in ((rc, words_root), (cc, words_corpus)):
+            f_ = c / "alias_guard.json"
+            if words is None:
+                f_.unlink(missing_ok=True)
+            else:
+                f_.write_text(json.dumps({"word_files": [], "extra_words": words}))
+        q = subprocess.run([tks, "alias_guard", "--workspace", str(w), "check"], env=env, capture_output=True, text=True,
+                           timeout=300, stdin=subprocess.DEVNULL)
+        flagged = sorted(a for a in ("ferrisk", "quillet", "marrowind")
+                         if any(f"'{a}'" in ln and "common_word" in ln for ln in q.stdout.splitlines()))
+        warned = any(ln.startswith("WARNING: alias_guard.json is in ") for ln in q.stderr.splitlines())
+        return q.returncode, flagged, warned, q.stderr.strip()[-200:]
+
+    bad = []
+    for what, r_, c_, want, want_warn in (("root only", ["ferrisk"], None, ["ferrisk"], False),
+                                           ("corpus only (fallback)", None, ["quillet"], ["quillet"], False),
+                                           ("both places", ["ferrisk"], ["quillet"], ["ferrisk"], True)):
+        code, got, warned, err = guard(r_, c_)
+        if code != 0 or got != want or warned != want_warn:
+            bad.append(f"alias_guard.json {what}: exit {code}, unspecific {got} (want {want}), warning {warned} "
+                       f"(want {want_warn}) {err}")
+    guard(None, None)
+    # entity_anchors.json in the corpus only: the scan finds its name in an added document
+    (cc / "entity_anchors.json").write_text(json.dumps({"service_names": [" Quarnel Relay "]}))
+    doc = d / "relay.md"
+    doc.write_text("---\ntitle: Relay cutover\ndate: 2030-04-02\nkind: meeting\nfidelity: STT_SUMMARY\n---\n\n"
+                   "The Quarnel Relay cutover moves to the north rack on 2030-04-09.\n")
+    a = subprocess.run([tks, "--workspace", str(w), "add", str(doc)], env=env, capture_output=True, text=True, timeout=300,
+                       stdin=subprocess.DEVNULL)
+    if a.returncode != 0:
+        bad.append(f"tks add: exit {a.returncode}: {a.stderr.strip()[-200:]}")
+    planf = d / "plan.json"
+    pl = subprocess.run([tks, "--workspace", str(w), "anchors", "plan", "--out", str(planf)], env=env, capture_output=True,
+                        text=True, timeout=300, stdin=subprocess.DEVNULL)
+    names = [a.get("name") for a in json.loads(planf.read_text()).get("entities", [])] if planf.is_file() else []
+    if pl.returncode != 0 or "Quarnel Relay" not in names:
+        bad.append(f"entity_anchors.json in the corpus only: anchors plan exit {pl.returncode}, provisional names {names[:5]}: "
+                   f"{pl.stderr.strip()[-200:]}")
+    shutil.rmtree(d, ignore_errors=True)
+    if bad:
+        return "fail", "; ".join(bad)
+    return "pass", "root first, the corpus as the fallback, a warning when both hold the file (alias guard, anchors)"
 
 
 def c_policy_write_keeps_every_key(tks: str, env: dict, tmp: Path) -> tuple:
@@ -1791,12 +1863,19 @@ def main() -> int:
     ap.add_argument("--json")
     ap.add_argument("--only-run-lock", action="store_true", help="run only the run-lock checks (WP12) on fresh workspaces")
     ap.add_argument("--only-mcp-lines", action="store_true", help="run only e2e_mcp_answers_every_request_line (WP16)")
+    ap.add_argument("--only-config-dir", action="store_true", help="run only e2e_config_dir_with_corpus_subdir (WP17)")
     a = ap.parse_args()
     tmp = Path(tempfile.mkdtemp(prefix="tks-e2e-"))
     if a.only_mcp_lines:
         print(f"e2e temp dir {tmp}")
         v, det = c_mcp_answers_every_request_line(a.tks, dict(os.environ), tmp)
         print(f"MUST {v.upper()} e2e_mcp_answers_every_request_line: {det}")
+        shutil.rmtree(tmp, ignore_errors=True)
+        return 1 if v == "fail" else 0
+    if a.only_config_dir:
+        print(f"e2e temp dir {tmp}")
+        v, det = c_config_dir_with_corpus_subdir(a.tks, dict(os.environ), tmp)
+        print(f"MUST {v.upper()} e2e_config_dir_with_corpus_subdir: {det}")
         shutil.rmtree(tmp, ignore_errors=True)
         return 1 if v == "fail" else 0
     if a.only_run_lock:
@@ -1948,6 +2027,12 @@ def main() -> int:
         v, det = "fail", f"harness error {e!r}"
     results.append({"run": runs[-1]["run"] if runs else "R00", "id": "e2e_policy_write_keeps_every_key", "level": "MUST",
                     "verdict": v, "detail": det, "note": "a policy write keeps every key; a wrong type is refused (D07, D31)"})
+    try:
+        v, det = c_config_dir_with_corpus_subdir(a.tks, env or dict(os.environ), tmp)
+    except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness
+        v, det = "fail", f"harness error {e!r}"
+    results.append({"run": runs[-1]["run"] if runs else "R00", "id": "e2e_config_dir_with_corpus_subdir", "level": "MUST",
+                    "verdict": v, "detail": det, "note": "config is read from <root>/config, else <corpus>/config (D33)"})
     try:
         v, det = c_mcp_answers_every_request_line(a.tks, env or dict(os.environ), tmp)
     except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness

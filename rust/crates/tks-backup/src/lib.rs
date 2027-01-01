@@ -1010,19 +1010,26 @@ pub fn check(root: &Path) -> R<(String, u8)> {
 /// PE-1: the alias guard judges one-word aliases against dictionary files; when none of its word files exists (a host without
 /// `/usr/share/hunspell/en_US.dic` or `/usr/share/dict/words`, or a `word_files` list naming no file) only the built-in common
 /// words are known and the guard lets more aliases through than on a host with a dictionary. A warning on stderr (`tks check`),
-/// never a failure, never part of the report.
+/// never a failure, never part of the report. The file it names is the one the guard reads (D33: `<root>/config`, else
+/// `<corpus>/config`), or `<root>/config/alias_guard.json` when there is none.
 #[must_use]
-pub fn no_dictionary_warning(corpus_dir: &Path) -> Option<String> {
-    let g = tks_registry::alias_guard::guard_for(Some(corpus_dir));
+pub fn no_dictionary_warning(root: Option<&Path>, corpus_dir: &Path) -> Option<String> {
+    let g = tks_registry::alias_guard::guard_for(root, Some(corpus_dir));
     g.sources.is_empty().then(|| {
+        let file = tks_core::config_dir::locate(root, Some(corpus_dir), tks_registry::alias_guard::CONFIG_FILE)
+            .map_or_else(
+                || {
+                    root.unwrap_or(corpus_dir)
+                        .join(tks_core::config_dir::DIR)
+                        .join(tks_registry::alias_guard::CONFIG_FILE)
+                },
+                |l| l.path,
+            );
         format!(
             "WARNING: the alias guard found no dictionary file (default {}); only its built-in common words are known. Install \
              hunspell-en-us, or set word_files in {}.",
             tks_registry::alias_guard::DEFAULT_WORD_FILES.join(", "),
-            corpus_dir
-                .join("config")
-                .join(tks_registry::alias_guard::CONFIG_FILE)
-                .display()
+            file.display()
         )
     })
 }
@@ -1204,7 +1211,7 @@ pub fn check_main(args: &[String]) -> u8 {
         Ok((text, code)) => {
             println!("{text}");
             if let Ok(ws) = tks_workspace::Workspace::open(&root, true, None)
-                && let Some(w) = no_dictionary_warning(&ws.corpus_dir)
+                && let Some(w) = no_dictionary_warning(ws.root.as_deref(), &ws.corpus_dir)
             {
                 eprintln!("{w}");
             }
@@ -1260,11 +1267,11 @@ mod tests {
         let d = dic.to_string_lossy().to_string();
         // a configured existing file: no warning
         let ok = corpus("ok", Some(&format!("{{\"word_files\": [\"{d}\"]}}")));
-        assert_eq!(no_dictionary_warning(&ok), None);
+        assert_eq!(no_dictionary_warning(None, &ok), None);
         // a relative configured file that exists under config/: no warning
         let rel = corpus("rel", Some("{\"word_files\": [\"team.dic\"]}"));
         std::fs::write(rel.join("config").join("team.dic"), "lanternix\n").ok();
-        assert_eq!(no_dictionary_warning(&rel), None);
+        assert_eq!(no_dictionary_warning(None, &rel), None);
         // configured files that do not exist, an empty list: a warning naming the config file
         for (n, cfg) in [
             (
@@ -1274,7 +1281,7 @@ mod tests {
             ("empty", "{\"word_files\": []}"),
         ] {
             let c = corpus(n, Some(cfg));
-            let w = no_dictionary_warning(&c).unwrap_or_default();
+            let w = no_dictionary_warning(None, &c).unwrap_or_default();
             assert!(
                 w.starts_with("WARNING: the alias guard found no dictionary file"),
                 "{n}: {w}"

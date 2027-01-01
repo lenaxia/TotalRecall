@@ -442,3 +442,27 @@ A few rules shape the public interfaces and are worth knowing before changing th
   to 48,000 bytes. docs/mcp-tools.md "Request lines", `mcp/jsonrpc/error.schema.json`. Class test
   `class_mcp_answers_every_request_line`; conformance `mcp.session` cases fed as raw lines (`lines`); e2e
   `e2e_mcp_answers_every_request_line`.
+- **Workspace configuration files are read from one directory, and a present file that cannot be used is refused (D32, D33).**
+  D33: the alias guard and the entity anchors read `<corpus>/config/`, the holiday calendar and the pull files `<root>/config/`; the
+  two differ whenever `corpus_dir` is not `.` (the default is `corpus`), so a file put in the documented place could be silently
+  unused. Now one locator (`tks-core` `config_dir::locate`) reads `alias_guard.json`, `entity_anchors.json` and `holidays.json` from
+  `<root>/config/` first and from `<corpus>/config/` as a fallback, so a workspace whose files are only in the corpus keeps working;
+  when both directories hold the file the root's is read and a warning on stderr names both (once per process). A relative word file
+  is relative to the directory that holds `alias_guard.json`. An environment workspace (no root) reads its corpus only. The pull
+  files stay `<root>/config/` only: they were never read from the corpus. D32: a present file that did not parse, or held a value of
+  the wrong type, was ignored (alias guard, anchors: all defaults), dropped item by item (anchor names, seed aliases) or read three
+  ways (holidays: a non-string alias an error, a non-string `through` ignored, a non-boolean `major` false); an agent section that
+  was not a table was ignored and `[passes]` keys were never checked. Every reader now refuses such a file in the wording of the pull
+  configuration (D19), naming the file and the key, never the value: `alias_guard.json` (`word_files`, `extra_words`, `allow` lists
+  of strings, `min_chars` a positive integer), `entity_anchors.json` (names trimmed once; a name under 2 characters after trimming
+  refused), `holidays.json` (every entry key typed), `seed.json` (a non-string alias refused; an entity id in two groups is a named
+  warning, the later one still applied last), `tks-agent.toml` (a non-table section refused; `[passes]` keys are the PassConfig field
+  names of `poc.passes`, values integers). Where a refusal would stop reads it is a warning: the alias guard refuses in the commands
+  whose job it is (`alias_guard check` / `remove`, `split`) and warns once in the reads that only use it (project matching, the
+  backlog, `tks check`), which keep the default guard. Word files: an entry is cut at the first `/`, TAB or space (hunspell
+  morphological fields after a TAB were part of the entry) and a `#` line is a comment. docs/workspace-config.md §1.1, §1.2, §5-§9,
+  docs/word-lists.md, the `config/alias_guard`, `entity_anchors`, `holidays`, `seed` and `agent` schemas (`[passes]` names its
+  keys) and their examples (`entity_anchors/invalid/name-with-spaces-around.json` moved to `valid/`: it is trimmed). Conformance:
+  new functions `config.load` (every `config/{alias_guard,entity_anchors,holidays,seed,agent}` example, one refusal per key type,
+  near misses) and `config.word_line`. Class tests `class_present_config_files_are_read_or_refused` and
+  `class_workspace_config_has_one_directory` (tks-cli); e2e `e2e_config_dir_with_corpus_subdir`.

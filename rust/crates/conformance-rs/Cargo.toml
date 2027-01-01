@@ -43,6 +43,8 @@ tks-autopromote = { workspace = true }
 tks-search = { workspace = true }
 tks-passes = { workspace = true }
 tks-pull = { workspace = true }
+tks-anchors = { workspace = true }
+tks-agent = { workspace = true }
 tks-review = { workspace = true }
 tks-passes-cli = { workspace = true }
 regex = { workspace = true }

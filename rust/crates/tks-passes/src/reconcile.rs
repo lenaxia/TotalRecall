@@ -946,7 +946,7 @@ fn latest_entry_status(text: &str, meta: Option<&Value>, records: &mut [Value], 
     if blocks.len() < 2 {
         return;
     }
-    let guard = tks_registry::alias_guard::guard_for(None); // the dictionary of the default configuration
+    let guard = tks_registry::alias_guard::guard_for(None, None); // the dictionary of the default configuration
     let mut date_words: BTreeSet<String> = MONTH_KEYS.iter().map(|s| (*s).to_string()).collect();
     date_words.extend(WEEKDAY_KEYS.iter().map(|w| tks_textnorm::casefold(w)));
     date_words.extend(LATEST_ENTRY_TIME_WORDS.iter().map(|s| (*s).to_string()));

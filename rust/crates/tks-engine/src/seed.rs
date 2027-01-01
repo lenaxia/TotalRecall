@@ -42,33 +42,73 @@ fn bad(msg: impl Into<String>) -> Error {
     Error::new(ErrorCode::InvalidRequest, msg)
 }
 
+/// One entity of `seed.json`: (entity id, type, name, aliases).
+pub type SeedEntity = (String, String, String, Vec<String>);
+
+/// The entities of a parsed `seed.json` in file order, checked (D32): a two-level object; each entity an object with `type` and
+/// `name` strings and `aliases` a list of strings (a non-string alias is refused, no longer dropped). Returns them with the warnings:
+/// an entity id that appears in more than one group is applied in file order, the later one last, and named in a warning.
+///
+/// # Errors
+/// `INVALID_REQUEST` naming the entity and the key, never the value.
+pub fn entities(text: &str) -> Result<(Vec<SeedEntity>, Vec<String>)> {
+    let groups: Ordered<Ordered<Value>> =
+        serde_json::from_str(text).map_err(|e| bad(format!("seed.json is not a two-level object: {e}")))?;
+    let mut out = Vec::new();
+    let mut seen: std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
+    let mut warnings = Vec::new();
+    for (group, ents) in &groups.0 {
+        for (eid, e) in &ents.0 {
+            if !e.is_object() {
+                return Err(bad(format!("seed.json: entity {eid} must be an object")));
+            }
+            let aliases = match e.get("aliases") {
+                Some(Value::Array(a)) => a
+                    .iter()
+                    .enumerate()
+                    .map(|(i, x)| {
+                        x.as_str().map(str::to_string).ok_or_else(|| {
+                            bad(format!("seed.json: entity {eid} aliases[{i}] must be a string"))
+                        })
+                    })
+                    .collect::<Result<Vec<_>>>()?,
+                Some(_) => {
+                    return Err(bad(format!(
+                        "seed.json: entity {eid} aliases must be a list of strings"
+                    )));
+                }
+                None => return Err(bad(format!("seed.json: entity {eid} has no aliases"))),
+            };
+            let text_of = |k: &str| -> Result<String> {
+                match e.get(k) {
+                    Some(Value::String(v)) => Ok(v.clone()),
+                    Some(_) => Err(bad(format!("seed.json: entity {eid} {k} must be a string"))),
+                    None => Err(bad(format!("seed.json: entity {eid} has no {k}"))),
+                }
+            };
+            let (t, n) = (text_of("type")?, text_of("name")?);
+            if let Some(first) = seen.insert(eid.clone(), group.clone()) {
+                warnings.push(format!(
+                    "WARNING: seed.json: entity {eid} is in group {first} and in group {group}; the later one is applied last"
+                ));
+            }
+            out.push((eid.clone(), t, n, aliases));
+        }
+    }
+    Ok((out, warnings))
+}
+
 /// Replay the registry of `corpus` into `store`: seed.json, then the log.
 pub fn seed(store: &dyn Store, corpus: &Path) -> Result<()> {
     let seed_text = std::fs::read_to_string(corpus.join("seed.json"))
         .map_err(|e| Error::new(ErrorCode::NotFound, format!("seed.json: {}", e.kind())))?;
-    let groups: Ordered<Ordered<Value>> = serde_json::from_str(&seed_text)
-        .map_err(|e| bad(format!("seed.json is not a two-level object: {e}")))?;
+    let (ents, warnings) = entities(&seed_text)?;
+    for w in &warnings {
+        tks_core::config_dir::warn_once(w);
+    }
     in_transaction(store, || {
-        for (_group, entities) in &groups.0 {
-            for (eid, e) in &entities.0 {
-                let aliases: Vec<String> = e
-                    .get("aliases")
-                    .and_then(Value::as_array)
-                    .ok_or_else(|| bad(format!("seed.json: entity {eid} has no aliases")))?
-                    .iter()
-                    .filter_map(|a| a.as_str().map(str::to_string))
-                    .collect();
-                store.add_entity(
-                    eid,
-                    e.get("type")
-                        .and_then(Value::as_str)
-                        .ok_or_else(|| bad(format!("seed.json: entity {eid} has no type")))?,
-                    e.get("name")
-                        .and_then(Value::as_str)
-                        .ok_or_else(|| bad(format!("seed.json: entity {eid} has no name")))?,
-                    &aliases,
-                )?;
-            }
+        for (eid, t, n, aliases) in &ents {
+            store.add_entity(eid, t, n, aliases)?;
         }
         // the registry events in log order, the reverted ones left out (tks.registry_events, RE-1..RE-6)
         let events = tks_registry::read(&corpus.join("registry_log.jsonl"), true)?;

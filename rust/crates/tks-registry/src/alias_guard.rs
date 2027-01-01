@@ -5,7 +5,7 @@
 //! inner capital / one of `-_@.`, is a capitalised alias of a Person, or is listed in the configuration's `allow`. Otherwise it is
 //! UNSPECIFIC when shorter than `min_chars` (3) or when it, or its stem after one ending, is a dictionary word.
 //!
-//! Configuration `<corpus>/config/alias_guard.json`: `{"word_files", "extra_words", "allow", "min_chars"}`; default word files
+//! Configuration `alias_guard.json` in the workspace's configuration directory (D33: `<root>/config`, else `<corpus>/config`): `{"word_files", "extra_words", "allow", "min_chars"}`; default word files
 //! `/usr/share/hunspell/en_US.dic`, `/usr/share/dict/words` (whichever exist), always joined with [`BUILTIN_COMMON`].
 //!
 //! The default word files are HOST files: two machines can judge the same alias differently. A dictionary root ([`pin_dict_root`]
@@ -34,7 +34,7 @@ use tks_textnorm::casefold;
 pub const DEFAULT_WORD_FILES: [&str; 2] = ["/usr/share/hunspell/en_US.dic", "/usr/share/dict/words"];
 /// The environment variable naming a dictionary root for the default word files (see [`pin_dict_root`]).
 pub const DICT_ROOT_ENV: &str = "TKS_DICT_ROOT";
-/// The configuration file under `<corpus>/config/`.
+/// The configuration file in the workspace's configuration directory ([`tks_core::config_dir`]).
 pub const CONFIG_FILE: &str = "alias_guard.json";
 /// The default minimum length of a single plain word.
 pub const MIN_CHARS: usize = 3;
@@ -103,31 +103,98 @@ fn resolve_word_file(f: &str, is_default: bool, root: Option<&Path>) -> PathBuf 
     }
 }
 
-/// The workspace configuration; a relative `word_files` entry is relative to the configuration directory.
-fn config(corpus_dir: Option<&Path>) -> Map<String, Value> {
-    let Some(corpus) = corpus_dir else {
-        return Map::new();
+/// The file name in messages (`alias_guard.json word_files must be ...`).
+const NAME: &str = CONFIG_FILE;
+
+/// The workspace configuration as found (D32, D33): `cfg` with a relative `word_files` entry made relative to the directory that
+/// holds the file; `problem` is the refusal of a present file that does not parse or holds a wrong type (then `cfg` is empty: the
+/// defaults); `warning` is set when both configuration directories hold the file ([`tks_core::config_dir::locate`]).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Loaded {
+    pub cfg: Map<String, Value>,
+    pub path: Option<PathBuf>,
+    pub problem: Option<String>,
+    pub warning: Option<String>,
+}
+
+/// Check a parsed `alias_guard.json` (D32): an object; `word_files` a list of non-empty strings; `extra_words` and `allow` lists of
+/// strings; `min_chars` a positive integer. Unknown keys are kept. A refusal names the key, never the value.
+///
+/// # Errors
+/// The first value of the wrong type.
+pub fn check_config(v: &Value) -> std::result::Result<Map<String, Value>, String> {
+    use tks_core::config_dir::strings;
+    let Value::Object(m) = v else {
+        return Err(format!("{NAME} must hold an object"));
     };
-    let d = corpus.join("config");
-    let Ok(text) = std::fs::read_to_string(d.join(CONFIG_FILE)) else {
-        return Map::new();
-    };
-    let Ok(Value::Object(mut cfg)) = tks_core::json::parse_str(&text) else {
-        return Map::new();
-    };
-    if let Some(Value::Array(files)) = cfg.get("word_files").cloned() {
-        let fixed: Vec<Value> = files
-            .into_iter()
-            .map(|f| match f {
-                Value::String(s) if !expanduser(&s).is_absolute() && !s.starts_with('~') => {
-                    json!(d.join(&s).to_string_lossy())
-                }
-                other => other,
-            })
-            .collect();
-        cfg.insert("word_files".into(), Value::Array(fixed));
+    if let Some(files) = strings(m, NAME, "word_files")?
+        && let Some(i) = files.iter().position(String::is_empty)
+    {
+        return Err(format!("{NAME} word_files[{i}] must not be empty"));
     }
-    cfg
+    strings(m, NAME, "extra_words")?;
+    strings(m, NAME, "allow")?;
+    if let Some(n) = m.get("min_chars")
+        && n.as_u64().is_none_or(|n| n < 1)
+    {
+        return Err(format!("{NAME} min_chars must be a positive integer"));
+    }
+    Ok(m.clone())
+}
+
+/// Parse and check the text of an `alias_guard.json` ([`check_config`]).
+///
+/// # Errors
+/// Not JSON, or a value of the wrong type.
+pub fn parse_config(text: &str) -> std::result::Result<Map<String, Value>, String> {
+    let v = tks_core::json::parse_str(text).map_err(|_| format!("{NAME} is not valid JSON"))?;
+    check_config(&v)
+}
+
+/// The configuration of the workspace with root `root` and corpus `corpus_dir` (D33: `<root>/config` first, then
+/// `<corpus>/config`).
+#[must_use]
+pub fn load(root: Option<&Path>, corpus_dir: Option<&Path>) -> Loaded {
+    let Some(at) = tks_core::config_dir::locate(root, corpus_dir, CONFIG_FILE) else {
+        return Loaded::default();
+    };
+    let mut out = Loaded {
+        path: Some(at.path.clone()),
+        warning: at.warning.clone(),
+        ..Loaded::default()
+    };
+    match tks_core::config_dir::read_text(&at.path, NAME).and_then(|t| parse_config(&t)) {
+        Ok(mut cfg) => {
+            if let Some(Value::Array(files)) = cfg.get("word_files").cloned() {
+                let fixed: Vec<Value> = files
+                    .into_iter()
+                    .map(|f| match f {
+                        Value::String(s) if !expanduser(&s).is_absolute() && !s.starts_with('~') => {
+                            json!(at.dir.join(&s).to_string_lossy())
+                        }
+                        other => other,
+                    })
+                    .collect();
+                cfg.insert("word_files".into(), Value::Array(fixed));
+            }
+            out.cfg = cfg;
+        }
+        Err(e) => out.problem = Some(e),
+    }
+    out
+}
+
+/// One entry of a word file line (D32): the line without surrounding whitespace; `None` for a `#` comment line; else the text before
+/// the first `/` (a hunspell affix field), TAB (hunspell morphological fields) or space; an empty or all-numeric entry (the count on
+/// the first line of a `.dic` file) is none.
+#[must_use]
+pub fn word_of_line(ln: &str) -> Option<&str> {
+    let t = py_strip(ln);
+    if t.starts_with('#') {
+        return None;
+    }
+    let w = t.split(['/', '\t', ' ']).next().unwrap_or("");
+    (!w.is_empty() && !w.chars().all(char::is_numeric)).then_some(w)
 }
 
 fn read_words(path: &str) -> Arc<HashSet<String>> {
@@ -141,8 +208,7 @@ fn read_words(path: &str) -> Arc<HashSet<String>> {
     let mut words = HashSet::new();
     if let Ok(bytes) = std::fs::read(path) {
         for ln in String::from_utf8_lossy(&bytes).lines() {
-            let w = py_strip(ln.split('/').next().unwrap_or(""));
-            if !w.is_empty() && !w.chars().all(char::is_numeric) {
+            if let Some(w) = word_of_line(ln) {
                 words.insert(casefold(w));
             }
         }
@@ -162,6 +228,9 @@ pub struct Guard {
     min_chars: usize,
     /// the word files that exist (what a rule records as its `word_sources`)
     pub sources: Vec<String>,
+    /// D32: the refusal of the workspace's present but unusable `alias_guard.json` (the guard then has the defaults); an operation
+    /// that changes aliases refuses it ([`guard_checked`]), a read reports it once ([`guard_for`])
+    pub problem: Option<String>,
 }
 
 fn str_list(v: Option<&Value>) -> Vec<String> {
@@ -201,8 +270,8 @@ impl Guard {
         let allow = str_list(cfg.get("allow")).iter().map(|w| casefold(w)).collect();
         let min_chars = cfg
             .get("min_chars")
-            .filter(|v| tks_core::pyval::truthy(v))
             .and_then(Value::as_u64)
+            .filter(|n| *n >= 1)
             .and_then(|n| usize::try_from(n).ok())
             .unwrap_or(MIN_CHARS);
         let sources = files
@@ -214,6 +283,7 @@ impl Guard {
             allow,
             min_chars,
             sources,
+            problem: None,
         }
     }
 
@@ -286,22 +356,57 @@ impl Guard {
     }
 }
 
-/// The guard of the workspace whose corpus is `corpus_dir` (cached per corpus, as `guard_for`); `None` = the default configuration.
+/// The guard of the workspace with root `root` and corpus `corpus_dir` (cached per pair, as `guard_for`); both `None` = the default
+/// configuration. D33: `alias_guard.json` is read from `<root>/config`, else `<corpus>/config`; both holding it is a warning. D32: a
+/// present file that does not parse or has a wrong type gives the default guard with [`Guard::problem`] set, reported once on
+/// stderr, so the reads that use the guard go on; [`guard_checked`] refuses it.
 #[must_use]
-pub fn guard_for(corpus_dir: Option<&Path>) -> Arc<Guard> {
-    static CACHE: OnceLock<Mutex<HashMap<Option<PathBuf>, Arc<Guard>>>> = OnceLock::new();
-    let key = corpus_dir.map(Path::to_path_buf);
+pub fn guard_for(root: Option<&Path>, corpus_dir: Option<&Path>) -> Arc<Guard> {
+    type Key = (Option<PathBuf>, Option<PathBuf>);
+    static CACHE: OnceLock<Mutex<HashMap<Key, Arc<Guard>>>> = OnceLock::new();
+    let key = (root.map(Path::to_path_buf), corpus_dir.map(Path::to_path_buf));
     let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
     if let Ok(c) = cache.lock()
         && let Some(g) = c.get(&key)
     {
         return Arc::clone(g);
     }
-    let g = Arc::new(Guard::from_config(&config(corpus_dir)));
+    let l = load(root, corpus_dir);
+    if let Some(w) = &l.warning {
+        tks_core::config_dir::warn_once(w);
+    }
+    let mut g = Guard::from_config(&l.cfg);
+    if let Some(p) = &l.problem {
+        tks_core::config_dir::warn_once(&format!(
+            "WARNING: {p} ({}); the alias guard uses its defaults until it is fixed",
+            l.path
+                .as_deref()
+                .map_or_else(String::new, |p| p.display().to_string())
+        ));
+        g.problem = Some(p.clone());
+    }
+    let g = Arc::new(g);
     if let Ok(mut c) = cache.lock() {
         c.insert(key, Arc::clone(&g));
     }
     g
+}
+
+/// [`guard_for`] for an operation that changes aliases: a present `alias_guard.json` that is unusable is refused (`INVALID_REQUEST`,
+/// naming the file and the key), never replaced by the defaults.
+///
+/// # Errors
+/// The workspace's `alias_guard.json` is unusable.
+pub fn guard_checked(root: Option<&Path>, corpus_dir: Option<&Path>) -> Result<Arc<Guard>> {
+    let g = guard_for(root, corpus_dir);
+    match &g.problem {
+        Some(p) => Err(err(
+            ErrorCode::InvalidRequest,
+            format!("config/{p}"),
+            json!({"field": CONFIG_FILE}),
+        )),
+        None => Ok(g),
+    }
 }
 
 fn entity_name(store: &dyn Store, eid: &str) -> Result<Option<String>> {
@@ -315,9 +420,12 @@ fn entity_name(store: &dyn Store, eid: &str) -> Result<Option<String>> {
 }
 
 /// The guard's reason for refusing `alias` of `entity_id` in this store (`None` = allowed).
+///
+/// # Errors
+/// A store error, or an unusable `alias_guard.json` ([`guard_checked`]).
 pub fn check_alias(
     store: &dyn Store,
-    corpus_dir: Option<&Path>,
+    t: Target<'_>,
     alias: &str,
     entity_id: Option<&str>,
 ) -> Result<Option<String>> {
@@ -325,13 +433,15 @@ pub fn check_alias(
         Some(e) => (store.entity_type(e)?, entity_name(store, e)?),
         None => (None, None),
     };
-    Ok(guard_for(corpus_dir).check(alias, etype.as_deref(), entity_id, name.as_deref()))
+    Ok(guard_checked(t.root, t.corpus_dir)?.check(alias, etype.as_deref(), entity_id, name.as_deref()))
 }
 
-/// Where a registry decision is written and who makes it: the log file, the corpus (for the guard configuration).
+/// Where a registry decision is written and who makes it: the log file, the workspace root and the corpus (for the guard
+/// configuration, D33).
 #[derive(Debug, Clone, Copy)]
 pub struct Target<'a> {
     pub log_path: &'a Path,
+    pub root: Option<&'a Path>,
     pub corpus_dir: Option<&'a Path>,
 }
 
@@ -434,13 +544,10 @@ pub fn remove(
             json!({"missing": missing}),
         ));
     }
-    let g = guard_for(t.corpus_dir);
+    let g = guard_checked(t.root, t.corpus_dir)?;
     let mut reasons = Map::new();
     for a in aliases {
-        reasons.insert(
-            a.clone(),
-            json!(check_alias(store, t.corpus_dir, a, Some(entity_id))?),
-        );
+        reasons.insert(a.clone(), json!(check_alias(store, t, a, Some(entity_id))?));
     }
     let rule = json!({"guard": "alias_guard", "reasons": reasons, "word_sources": g.sources});
     let mut sorted = aliases.to_vec();
@@ -613,9 +720,14 @@ pub fn undo(store: &dyn Store, log_path: &Path, removal_id: &str) -> Result<Valu
               "restored": ev.get("aliases").cloned().unwrap_or_else(|| json!([])), "entity_id": eid}))
 }
 
-/// `[(entity_id, type, alias, reason)]` of the existing aliases the guard would refuse (read-only).
+/// `[(entity_id, type, alias, reason)]` of the existing aliases the guard would refuse (read-only). An unusable `alias_guard.json`
+/// is refused ([`guard_checked`]): the listing is the guard's own check.
+///
+/// # Errors
+/// A store error, or an unusable `alias_guard.json`.
 pub fn unspecific(
     store: &dyn Store,
+    root: Option<&Path>,
     corpus_dir: Option<&Path>,
     entity_id: Option<&str>,
 ) -> Result<Vec<(String, String, String, String)>> {
@@ -627,7 +739,7 @@ pub fn unspecific(
         )?,
         None => store.query(&format!("{q} ORDER BY a.entity_id, a.alias"), &[])?,
     };
-    let g = guard_for(corpus_dir);
+    let g = guard_checked(root, corpus_dir)?;
     let mut out = Vec::new();
     for r in rows {
         let get = |k: &str| row_str(&r, k).unwrap_or_default().to_string();

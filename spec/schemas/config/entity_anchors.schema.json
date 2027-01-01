@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tks.invalid/v1/config/entity_anchors.schema.json",
-  "title": "Entity anchors configuration (`<corpus>/config/entity_anchors.json`)",
-  "description": "The workspace's service names for the provisional anchor scan (kind `service_name`). Optional file; unreadable or non-JSON = no names. Unknown keys are ignored. The on/off switch and the kinds are policies (`policies.poc.entities.anchors`, `anchor_kinds`), not this file.",
-  "x-source": "rust/crates/tks-anchors/src/lib.rs:77",
+  "title": "Entity anchors configuration (`config/entity_anchors.json`)",
+  "description": "The workspace's service names for the provisional anchor scan (kind `service_name`). Optional file. The configuration directory (D33): `<root>/config` first, else `<corpus>/config` (a workspace whose files are only in the corpus keeps working); when both hold the file the root's is read and a warning names both. A present file that is not JSON, not an object, or whose `service_names` is not a list of names is refused by `anchors plan` / `anchors apply` (and so by the daily post-pass step) naming the key (D32). Unknown keys are ignored. The on/off switch and the kinds are policies (`policies.poc.entities.anchors`, `anchor_kinds`), not this file.",
+  "x-source": "rust/crates/tks-anchors/src/lib.rs:106",
   "type": "object",
   "additionalProperties": true,
   "x-extensible": true,
@@ -12,12 +12,11 @@
       "type": "array",
       "items": {
         "type": "string",
-        "minLength": 2,
-        "pattern": "^\\S(.*\\S)?$"
+        "pattern": "^\\s*\\S.*\\S\\s*$"
       },
       "default": [],
-      "description": "names matched case-sensitively as whole words (first occurrence per document); a name shorter than 2 bytes after trimming is skipped; a name with surrounding spaces is searched as written; non-string items are dropped",
-      "x-source": "rust/crates/tks-anchors/src/scan.rs:508"
+      "description": "names matched case-sensitively as whole words (first occurrence per document); each name is trimmed once when the file is read; a non-string item, or a name shorter than 2 characters after trimming, is refused",
+      "x-source": "rust/crates/tks-anchors/src/lib.rs:74"
     }
   }
 }

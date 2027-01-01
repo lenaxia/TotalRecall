@@ -384,6 +384,7 @@ enum Later {
 fn later(s: &dyn Store, log: &std::path::Path, how: &str, surface: &str) -> Later {
     let t = crate::alias_guard::Target {
         log_path: log,
+        root: None,
         corpus_dir: None,
     };
     match how {

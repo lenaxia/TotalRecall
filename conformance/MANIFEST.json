@@ -54,6 +54,8 @@
   "commitments.valid_date": 27,
   "commitments.validate_entities": 50,
   "commitments.validate_record": 169,
+  "config.load": 79,
+  "config.word_line": 12,
   "date_clause.other_clause": 12,
   "dates.display": 16,
   "dates.doc_anchor": 34,

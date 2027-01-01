@@ -385,6 +385,22 @@ pub fn load_config(
         .get("state_dir")
         .filter(|v| truthy(v))
         .map(|v| rel(&base, &py_str(v)));
+    // D32: a section that is not a table is refused, as an unknown key is (it was ignored: `client = "http"` meant in-process)
+    let mut sections: Vec<&str> = TOP_KEYS
+        .iter()
+        .copied()
+        .filter(|k| !matches!(*k, "workspace" | "state_dir"))
+        .filter(|k| raw.get(*k).is_some_and(|v| !v.is_object()))
+        .collect();
+    sections.sort_unstable();
+    if let Some(k) = sections.first() {
+        return Err(ConfigError(format!(
+            "{}: [{k}] must be a table",
+            cfg.path
+                .as_ref()
+                .map_or_else(|| "None".to_string(), |p| p.display().to_string())
+        )));
+    }
     let section = |k: &str| raw.get(k).and_then(Value::as_object).cloned();
     if let Some(c) = section("client") {
         unknown("client", &c, &CLIENT_KEYS, false)?;
@@ -409,6 +425,13 @@ pub fn load_config(
         cfg.budget = b;
     }
     if let Some(p) = section("passes") {
+        // D32: the PassConfig field names, each an integer (the workspace policy `poc.passes` takes the same names)
+        unknown("passes", &p, &tks_workspace::policies::PASS_CONFIG_NAMES, true)?;
+        let mut keys: Vec<&String> = p.keys().collect();
+        keys.sort_unstable();
+        if let Some(k) = keys.into_iter().find(|k| !p[k.as_str()].is_i64()) {
+            return Err(ConfigError(format!("passes: {k} must be an integer")));
+        }
         cfg.passes = p;
     }
     if let Some(s) = section("safety") {
