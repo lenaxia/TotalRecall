@@ -1,0 +1,17 @@
+{
+  "jsonrpc": "2.0",
+  "id": null,
+  "error": {
+    "code": -32000,
+    "message": "TOO_LARGE: a request line is limited to 2097152 bytes (2 MiB); this line has 2097153",
+    "data": {
+      "code": "TOO_LARGE",
+      "message": "a request line is limited to 2097152 bytes (2 MiB); this line has 2097153",
+      "retryable": false,
+      "retry_after_seconds": null,
+      "issues": [],
+      "docs": null,
+      "details": null
+    }
+  }
+}

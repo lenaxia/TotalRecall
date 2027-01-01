@@ -73,8 +73,22 @@ and `all` (names `tks_ask`, `tks_history`, `tks_timeline`). Each text names only
 | `tools/call` | see below |
 | anything else | error -32601 `unknown method '<name>'` |
 
-A line that is not a JSON object (including a batch array, or text that does not parse) is skipped without an answer. Without
-`initialize` the newest protocol applies.
+Without `initialize` the newest protocol applies.
+
+### Request lines
+Every line gets exactly one answer, in order, except a blank line and a notification (`notifications/...`), which get none (D28):
+
+| line | answer |
+|---|---|
+| not UTF-8, or not one JSON value (`{"id": 1`, prose, single quotes, trailing text) | error -32700 `parse error: ...`, `id` null |
+| a JSON value that is not an object (a number, a string, `true`, `null`, an array) | error -32600 `invalid request: ...`, `id` null |
+| a batch (a JSON array, empty or not) | error -32600 `invalid request: batches are not supported; ...`, `id` null: send one object per line |
+| an object without a string `method` (missing, null, a number, an array) | error -32600 `invalid request: ...`, the object's `id` (null when it has none) |
+| more than 2 MiB (2,097,152 bytes, without the newline) | error -32000 `TOO_LARGE: a request line is limited to 2097152 bytes (2 MiB); this line has <n>`, `data` the Error envelope with `code: "TOO_LARGE"`, `id` null |
+
+The 2 MiB limit is the L1 `limits.request_bytes` (`workspace.describe`) and the HTTP request body limit (docs/api.md), as
+`tks_mcp::MAX_LINE_BYTES`. The server reads an oversized line through to its newline without keeping it (memory stays bounded by the
+limit) and then serves the next line. -32700 and -32600 carry no `data`. A line may end in `\r\n`; the last line needs no newline.
 
 ### `tools/call`
 `params.name` is the tool, `params.arguments` its arguments (missing, null or empty: `{}`).
@@ -84,7 +98,8 @@ At protocol `2025-06-18` the result is `{"content": [{"type": "text", "text": ..
   the daily-family `tks_search` (lean rows unless `full: true`) and the legacy `tks_ingest` (`prompt` replaced by `prompt_chars`). It is
   left out when the result is not a JSON object.
 - the text block is a short rendering of the result, at most 2000 characters; for a writing tool the compact JSON of the result, cut to
-  2000; for `tks_recall` its own rendering, cut at 12000 characters; for a lean `tks_search` its rendering, cut at 8000. A cut text ends
+  2000; for `tks_recall` its own rendering, cut at 12,000 bytes (the recall page's byte budget, `tks_recall::PAGE_BYTES`; the cut is at a
+  character boundary and the `…` is inside the 12,000); for a lean `tks_search` its rendering, cut at 8000 characters. A cut text ends
   with `…`.
 
 A client that negotiated `2025-03-26` or `2024-11-05` gets `{"content": [{"type": "text", "text": <the whole result as JSON, indent
@@ -105,6 +120,9 @@ A writing tool of the daily family or of legacy (`tks_add_document`, `tks_review
 | -32602 | unknown tool; `arguments` not an object; arguments the input schema refuses; an operation refusing the request as `INVALID_REQUEST` | `INVALID_REQUEST: <message>` | the Error envelope, `code: "INVALID_REQUEST"` |
 | -32000 | any other operation error (`NOT_FOUND`, `READ_ONLY`, `IDEMPOTENCY_MISMATCH`, `UNDO_BLOCKED`, ...) | `<CODE>: <message>` | the Error envelope |
 | -32601 | unknown method | `unknown method '<name>'` | none |
+| -32700 | a line that is not UTF-8 or does not parse (see Request lines) | `parse error: ...` | none |
+| -32600 | a JSON value that is not an object (a batch array included); an object without a string `method` | `invalid request: ...` | none |
+| -32000 | a request line over 2 MiB | `TOO_LARGE: ...` | the Error envelope, `code: "TOO_LARGE"` |
 
 The Error envelope always has the seven keys `code`, `message` (at most 500 characters), `retryable`, `retry_after_seconds`, `issues`,
 `docs`, `details` (null when empty). A schema refusal:

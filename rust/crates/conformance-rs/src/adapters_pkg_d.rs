@@ -720,6 +720,41 @@ impl tks_sdk::Api for WithReadSources {
     }
 }
 
+/// D28: `lines` are raw request lines fed to `serve` as `tks mcp` reads stdin (a string, or `{"prefix"?, "repeat": s, "times": n,
+/// "suffix"?}` for s repeated n times between the two, e.g. a line at or over the input limit); the answers are the lines `serve`
+/// writes
+fn serve_lines(server: &tks_mcp::McpServer, lines: &[Value], s: &Session) -> Result<Value, Fault> {
+    let mut input = Vec::new();
+    for l in lines {
+        let part = |k: &str| l.get(k).and_then(Value::as_str).unwrap_or_default();
+        match (
+            l.as_str(),
+            l.get("repeat").and_then(Value::as_str),
+            l.get("times").and_then(Value::as_u64),
+        ) {
+            (Some(t), _, _) => input.extend_from_slice(t.as_bytes()),
+            (None, Some(r), Some(n)) => {
+                input.extend_from_slice(part("prefix").as_bytes());
+                input.extend_from_slice(
+                    r.repeat(usize::try_from(n).map_err(|_| other("times"))?)
+                        .as_bytes(),
+                );
+                input.extend_from_slice(part("suffix").as_bytes());
+            }
+            _ => return Err(Fault::invalid_value(format!("bad line {l}"))),
+        }
+        input.push(b'\n');
+    }
+    let mut written = Vec::new();
+    server.serve(input.as_slice(), &mut written).map_err(other)?;
+    let text = String::from_utf8(written).map_err(other)?;
+    let out: Result<Vec<Value>, Fault> = text
+        .lines()
+        .map(|l| tks_core::json::parse_str(l).map(|v| s.scrub(v)).map_err(other))
+        .collect();
+    Ok(json!({"responses": out?}))
+}
+
 fn mcp_session(i: &Value) -> Result<Value, Fault> {
     let s = open(i, false)?;
     let setup = run_calls(
@@ -750,6 +785,9 @@ fn mcp_session(i: &Value) -> Result<Value, Fault> {
     let server = tks_mcp::McpServer::new(api, which)
         .ok_or_else(|| other("unknown catalogue"))?
         .with_renderers(renderers());
+    if let Some(lines) = i.get("lines").and_then(Value::as_array) {
+        return serve_lines(&server, lines, &s);
+    }
     let sess = tks_mcp::Session::default();
     let mut out = Vec::new();
     let mut seen: HashMap<String, Value> = HashMap::new();

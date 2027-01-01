@@ -21,7 +21,8 @@ last run, `e2e_fix_undo_keeps_later_write` (MUST, D06), `e2e_concurrent_puts_man
 `e2e_two_drains_one_answer` (D08) and
 `e2e_redo_one_accepted_answer` (D34), `e2e_finish_postpass_with_unanswerable_steps` (MUST, D55/D56) and
 `e2e_registry_torn_tail` (MUST, D04) run on copies of the workspace, and `e2e_policy_write_keeps_every_key`
-(MUST, D07/D31) and `e2e_ingest_symlink_loop` (MUST, D22) on a fresh one, and the run-lock checks (MUST, D09-D11:
+(MUST, D07/D31), `e2e_ingest_symlink_loop` (MUST, D22) and `e2e_mcp_answers_every_request_line` (MUST, D28; `--only-mcp-lines`
+runs only it) on a fresh one, and the run-lock checks (MUST, D09-D11:
 `e2e_lock_stale_takeover_single_holder`, `e2e_begin_same_second_releases_lock`, `e2e_resume_or_new_after_lock`,
 `e2e_long_extraction_keeps_lock`) each on a fresh workspace of their own (`--only-run-lock` runs only those). Before the first run's first `candidates --since`, `e2e_daily_since_out_of_range_refused`
 (MUST, D44) sends that command out-of-range `--since` values: each exits 2 with the D17 refusal (never 101, a panic). Any
@@ -495,6 +496,79 @@ def c_ingest_symlink_loop(tks: str, env: dict, tmp: Path) -> tuple:
         return ("fail", f"{detail}; {bad[:4]}") if bad else ("pass", detail)
     finally:
         shutil.rmtree(d, ignore_errors=True)
+
+
+def c_mcp_answers_every_request_line(tks: str, env: dict, tmp: Path) -> tuple:
+    """e2e_mcp_answers_every_request_line (D28, MCP-16/17/23): a real `tks mcp` on a fresh workspace is fed, one line each, text that
+    does not parse, a line that is not UTF-8, a number, a string, a batch array, an object without `method`, a line one byte over the
+    2 MiB input limit and one of 6 MiB, and a notification, each followed by a `ping`; then a `tools/list`. MUST: every line but the
+    notification gets its answer in order (-32700, -32600 with id null, -32600 with the request's id, TOO_LARGE as -32000), every
+    ping and the tools/list are answered, all within 60 s (a server that skips a line leaves the client waiting: timed out)."""
+    d = tmp / "mcp-lines"
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    w = d / "ws"
+    p = subprocess.run([tks, "agent", "init", str(w)], env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+    if p.returncode != 0:
+        return "fail", f"tks agent init: exit {p.returncode}: {p.stderr.strip()[-200:]}"
+    limit = 2 * 1024 * 1024
+    pad_head = '{"jsonrpc":"2.0","id":"big","method":"ping","params":{"pad":"'
+    lines = [  # (bytes, want: None = no answer, else (id, code or "result"))
+        (b'{"jsonrpc": "2.0", "id": 1, "method": "ping"', (None, -32700)),
+        (b"\xff\xfe not text", (None, -32700)),
+        (b"2030", (None, -32600)),
+        (b'"tools/list"', (None, -32600)),
+        (b'[{"jsonrpc": "2.0", "id": 2, "method": "ping"}]', (None, -32600)),
+        (b'{"jsonrpc": "2.0", "id": 3}', (3, -32600)),
+        ((pad_head + "x" * (limit + 1 - len(pad_head) - 3) + '"}}').encode(), (None, -32000)),
+        (b"[" * (3 * limit), (None, -32000)),
+        (b'{"jsonrpc": "2.0", "method": "notifications/initialized"}', None),
+    ]
+    feed = bytearray()
+    want = []
+    for n, (line, w_) in enumerate(lines):
+        feed += line + b"\n"
+        if w_ is not None:
+            want.append(w_)
+        feed += json.dumps({"jsonrpc": "2.0", "id": f"p{n}", "method": "ping"}).encode() + b"\n"
+        want.append((f"p{n}", "result"))
+    feed += json.dumps({"jsonrpc": "2.0", "id": "list", "method": "tools/list"}).encode() + b"\n"
+    want.append(("list", "result"))
+    try:
+        p = subprocess.run([tks, "mcp", "--workspace", str(w), "--tools", "daily"], input=bytes(feed), env=env, capture_output=True,
+                           timeout=60)
+    except subprocess.TimeoutExpired as e:
+        out = (e.stdout or b"").decode(errors="replace").splitlines()
+        shutil.rmtree(d, ignore_errors=True)
+        return "fail", f"tks mcp did not answer every line within 60 s ({len(out)} answers of {len(want)})"
+    shutil.rmtree(d, ignore_errors=True)
+    got = []
+    for ln in p.stdout.decode(errors="replace").splitlines():
+        try:
+            got.append(json.loads(ln))
+        except ValueError:
+            return "fail", f"an answer line is not JSON: {ln[:200]!r}"
+    bad = []
+    for i, (wid, code) in enumerate(want):
+        g = got[i] if i < len(got) else None
+        if g is None:
+            bad.append(f"#{i} no answer (want id {wid!r} {code})")
+            continue
+        ok = g.get("id") == wid and ("result" in g if code == "result" else g.get("error", {}).get("code") == code)
+        if code == -32000:
+            ok = ok and g["error"].get("data", {}).get("code") == "TOO_LARGE"
+        if ok and wid == "list":
+            ok = len(g["result"].get("tools", [])) > 0
+        if not ok:
+            bad.append(f"#{i} got {json.dumps(g)[:160]} want id {wid!r} {code}")
+    if len(got) > len(want):
+        bad.append(f"{len(got) - len(want)} answers too many (a notification was answered?)")
+    if p.returncode != 0:
+        bad.append(f"exit {p.returncode}: {p.stderr.decode(errors='replace').strip()[-200:]}")
+    if bad:
+        return "fail", f"{len(bad)} of {len(want)} answers wrong: " + "; ".join(bad[:6])
+    return "pass", f"{len(want)} answers in order for {len(lines)} bad or edge lines, each ping and the tools/list"
 
 
 def c_policy_write_keeps_every_key(tks: str, env: dict, tmp: Path) -> tuple:
@@ -1716,8 +1790,15 @@ def main() -> int:
     ap.add_argument("--runs", default="R01-R15")
     ap.add_argument("--json")
     ap.add_argument("--only-run-lock", action="store_true", help="run only the run-lock checks (WP12) on fresh workspaces")
+    ap.add_argument("--only-mcp-lines", action="store_true", help="run only e2e_mcp_answers_every_request_line (WP16)")
     a = ap.parse_args()
     tmp = Path(tempfile.mkdtemp(prefix="tks-e2e-"))
+    if a.only_mcp_lines:
+        print(f"e2e temp dir {tmp}")
+        v, det = c_mcp_answers_every_request_line(a.tks, dict(os.environ), tmp)
+        print(f"MUST {v.upper()} e2e_mcp_answers_every_request_line: {det}")
+        shutil.rmtree(tmp, ignore_errors=True)
+        return 1 if v == "fail" else 0
     if a.only_run_lock:
         print(f"e2e temp dir {tmp}")
         res = run_lock_checks(a.tks, dict(os.environ), tmp, "R00")
@@ -1867,6 +1948,12 @@ def main() -> int:
         v, det = "fail", f"harness error {e!r}"
     results.append({"run": runs[-1]["run"] if runs else "R00", "id": "e2e_policy_write_keeps_every_key", "level": "MUST",
                     "verdict": v, "detail": det, "note": "a policy write keeps every key; a wrong type is refused (D07, D31)"})
+    try:
+        v, det = c_mcp_answers_every_request_line(a.tks, env or dict(os.environ), tmp)
+    except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness
+        v, det = "fail", f"harness error {e!r}"
+    results.append({"run": runs[-1]["run"] if runs else "R00", "id": "e2e_mcp_answers_every_request_line", "level": "MUST",
+                    "verdict": v, "detail": det, "note": "tks mcp answers every request line; an oversized one is TOO_LARGE (D28)"})
     results += run_lock_checks(a.tks, env or dict(os.environ), tmp, runs[-1]["run"] if runs else "R00")
     known = json.loads((HERE / "known_failures.json").read_text())["known"]
     for r in results:

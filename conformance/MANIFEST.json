@@ -131,7 +131,7 @@
   "layouts.correspondence_blocks": 19,
   "layouts.parse_trailing_sections": 6,
   "mcp.catalogue": 5,
-  "mcp.session": 8,
+  "mcp.session": 10,
   "my_asks.band_of": 9,
   "my_asks.is_stale": 6,
   "numeric.q3": 16,
@@ -343,6 +343,6 @@
   "store": "fa458734fed57e19442cf9094c506bc62b61690700e8e907c2395a761bf3f61f",
   "textnorm": "e529d8ffd65612fba11f171ce0ddfb93824a4bebc27396b9089b8ca78eda17cf"
  },
- "total_cases": 6061,
+ "total_cases": 6063,
  "unicode_version": "13.0.0"
 }

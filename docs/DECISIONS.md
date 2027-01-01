@@ -430,3 +430,15 @@ A few rules shape the public interfaces and are worth knowing before changing th
   (the bundled build's default). No crate opens a shared cache or sets a progress handler, and rusqlite's `hooks`, `trace`,
   `column_decltype` and `column_metadata` features, the only callers of those functions, are off; a reference to a removed
   function would fail the link. SQL, the planner (STAT4 stays) and the settings TKS uses are unchanged. Dist: -13,344 B.
+- **The MCP server answers every request line (D28).** `tks mcp` used to skip a line that was not a JSON object (the client then
+  waited for ever), answered an object without `method` with `unknown method None`, read a line of any size into memory and stopped
+  at the first line that was not UTF-8. Now (`tks-mcp` `serve`, `handle_line`, `handle`): a line that is not UTF-8 or does not parse
+  is -32700, a JSON value that is not an object is -32600 with id null, and so is a batch array (batches are not supported: MCP
+  2025-06-18 has none, and one object per line keeps one answer per line), an object without a string `method` is -32600 with its
+  id; a notification and a blank line still get no answer. A line over 2 MiB (`MAX_LINE_BYTES`, the L1 `limits.request_bytes` and
+  the HTTP body limit) is -32000 `TOO_LARGE`: the reader keeps at most 2 MiB of a line, reads the rest through to its newline
+  without keeping it, and serves the next line. The recall text block is cut by bytes against `tks_recall::PAGE_BYTES` (a byte
+  budget: the page is built by bytes) at a character boundary, the `…` inside the budget; before it was cut at 12,000 characters, up
+  to 48,000 bytes. docs/mcp-tools.md "Request lines", `mcp/jsonrpc/error.schema.json`. Class test
+  `class_mcp_answers_every_request_line`; conformance `mcp.session` cases fed as raw lines (`lines`); e2e
+  `e2e_mcp_answers_every_request_line`.

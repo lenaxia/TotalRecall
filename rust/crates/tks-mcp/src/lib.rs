@@ -25,4 +25,4 @@ pub use catalogue::{
 };
 pub use minischema::{Issues, validate};
 pub use render::{External, Renderers, TEXT_CAP, render};
-pub use server::{McpServer, PROTOCOL_VERSIONS, Session, instructions};
+pub use server::{MAX_LINE_BYTES, McpServer, PROTOCOL_VERSIONS, Session, instructions};

@@ -125,6 +125,78 @@ fn lean_cap_at(text: &str, n: usize) -> String {
     tks_textnorm::clip_ellipsis(text, n)
 }
 
+/// D28: `text` cut to at most `n` bytes at a character boundary, ending with `…` (3 of the `n` bytes) when it is cut. The recall text
+/// block is held to `tks_recall::PAGE_BYTES`, a byte budget (the page is sized by bytes when it is built), so it is cut by bytes too.
+fn clip_bytes(text: &str, n: usize) -> String {
+    if text.len() <= n {
+        return text.to_string();
+    }
+    let mut end = n.saturating_sub('\u{2026}'.len_utf8());
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!("{}\u{2026}", &text[..end])
+}
+
+/// D28: the longest request line `serve` reads, in bytes, without its newline: 2 MiB, the same limit as the L1 `limits.request_bytes`
+/// and the HTTP request body (docs/api.md, docs/mcp-tools.md "Request lines"). A longer line is answered `TOO_LARGE` and skipped
+/// without being held in memory.
+pub const MAX_LINE_BYTES: usize = 2 * 1024 * 1024;
+
+/// A JSON-RPC error without `data` (the framing refusals -32700 / -32600, and -32601).
+fn rpc_error(id: &Value, code: i64, message: &str) -> Value {
+    json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}})
+}
+
+/// D28: the answer to a line of more than [`MAX_LINE_BYTES`] bytes (`n` bytes): -32000 with the `TOO_LARGE` envelope, id null (the line
+/// is not read, so its id is unknown).
+fn too_large(n: usize) -> Value {
+    let e = TksError::new(
+        ErrorCode::TooLarge,
+        format!("a request line is limited to {MAX_LINE_BYTES} bytes (2 MiB); this line has {n}"),
+    );
+    json!({"jsonrpc": "2.0", "id": null, "error": {"code": -32000, "message": format!("{}: {}", e.code, e.message), "data": envelope(&e)}})
+}
+
+/// D28: the next line of `input` into `buf` (without its newline), reading at most `max` bytes of it into memory. `None` at the end of
+/// the input; `Some(Err(n))` for a line of `n > max` bytes, which was read through to its newline and dropped (`buf` empty).
+fn read_bounded(
+    input: &mut impl BufRead,
+    buf: &mut Vec<u8>,
+    max: usize,
+) -> std::io::Result<Option<Result<(), usize>>> {
+    buf.clear();
+    let mut seen = 0usize;
+    let mut any = false;
+    loop {
+        let chunk = match input.fill_buf() {
+            Ok(c) => c,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(e) => return Err(e),
+        };
+        if chunk.is_empty() {
+            break;
+        }
+        any = true;
+        let newline = chunk.iter().position(|b| *b == b'\n');
+        let take = newline.unwrap_or(chunk.len());
+        if seen.saturating_add(take) <= max {
+            buf.extend_from_slice(&chunk[..take]);
+        } else {
+            buf.clear();
+        }
+        seen = seen.saturating_add(take);
+        input.consume(take + usize::from(newline.is_some()));
+        if newline.is_some() {
+            break;
+        }
+    }
+    if !any {
+        return Ok(None);
+    }
+    Ok(Some(if seen > max { Err(seen) } else { Ok(()) }))
+}
+
 /// An MCP server over one backend and one catalogue.
 pub struct McpServer {
     api: Arc<dyn Api>,
@@ -337,7 +409,7 @@ impl McpServer {
         let recall = op == tks_recall::OPERATION || op == RECALL_FULL;
         let text = if recall {
             // RC-13: the page is sized by bytes when it is built; this only guards the text block
-            lean_cap_at(&tks_recall::render(&result), tks_recall::PAGE_BYTES)
+            clip_bytes(&tks_recall::render(&result), tks_recall::PAGE_BYTES)
         } else if op == SEARCH_LEAN {
             lean_cap(&tks_recall::render_search(&result))
         } else if tks_l1::op_def(op).is_some_and(|d| d.mutating) {
@@ -354,26 +426,32 @@ impl McpServer {
         out
     }
 
-    /// One JSON-RPC message -> its answer (`None` for a notification).
+    /// One JSON-RPC message -> its answer (`None` for a notification). D28: a message without a string `method` is -32600.
     pub fn handle(&self, msg: &Value, session: &Session) -> Option<Value> {
-        let method = msg.get("method");
         let id = msg.get("id").cloned().unwrap_or(Value::Null);
+        let Some(method) = msg.get("method").and_then(Value::as_str) else {
+            return Some(rpc_error(
+                &id,
+                -32600,
+                "invalid request: `method` must be a string",
+            ));
+        };
         let params = msg.get("params").filter(|p| tks_core::pyval::truthy(p));
-        match method.and_then(Value::as_str) {
-            Some("initialize") => {
+        match method {
+            "initialize" => {
                 let v = session.negotiate(params.and_then(|p| p.get("protocolVersion")));
                 return Some(json!({"jsonrpc": "2.0", "id": id, "result": {
                     "protocolVersion": v, "capabilities": {"tools": {"listChanged": false}}, "serverInfo": server_info(),
                     "instructions": instructions(self.which)}}));
             }
-            Some("ping") => return Some(json!({"jsonrpc": "2.0", "id": id, "result": {}})),
-            Some(m) if m.starts_with("notifications/") => return None,
-            Some("tools/list") => {
+            "ping" => return Some(json!({"jsonrpc": "2.0", "id": id, "result": {}})),
+            m if m.starts_with("notifications/") => return None,
+            "tools/list" => {
                 return Some(
                     json!({"jsonrpc": "2.0", "id": id, "result": {"tools": self.catalogue().listing()}}),
                 );
             }
-            Some("tools/call") => {
+            "tools/call" => {
                 let empty = Value::Object(Map::new());
                 let p = params.unwrap_or(&empty);
                 let name = p.get("name").cloned().unwrap_or(Value::Null);
@@ -397,26 +475,57 @@ impl McpServer {
             }
             _ => {}
         }
-        let shown = method.map_or_else(|| "None".into(), tks_core::pyval::py_repr);
-        Some(
-            json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32601, "message": format!("unknown method {shown}")}}),
-        )
+        let shown = tks_core::pyval::py_repr(&Value::String(method.to_string()));
+        Some(rpc_error(&id, -32601, &format!("unknown method {shown}")))
     }
 
-    /// Serve newline-delimited JSON-RPC until the input ends: one answer line per request, written as `json.dumps(response)`. A line
-    /// that is not a JSON object is skipped (the reference skips what does not parse).
-    pub fn serve(&self, input: impl BufRead, mut output: impl Write) -> std::io::Result<()> {
+    /// D28: one request line (its bytes, without the newline) -> its answer. A blank line and a notification get none; a line that is
+    /// not UTF-8 JSON is -32700, a JSON value that is not an object (a batch array included: batches are not supported) is -32600, both
+    /// with id null.
+    pub fn handle_line(&self, line: &[u8], session: &Session) -> Option<Value> {
+        let Ok(text) = std::str::from_utf8(line) else {
+            return Some(rpc_error(
+                &Value::Null,
+                -32700,
+                "parse error: the line is not UTF-8",
+            ));
+        };
+        let text = text.trim();
+        if text.is_empty() {
+            return None;
+        }
+        match tks_core::json::parse_str(text) {
+            Ok(msg @ Value::Object(_)) => self.handle(&msg, session),
+            Ok(Value::Array(_)) => Some(rpc_error(
+                &Value::Null,
+                -32600,
+                "invalid request: batches are not supported; send one JSON object per line",
+            )),
+            Ok(_) => Some(rpc_error(
+                &Value::Null,
+                -32600,
+                "invalid request: a request is a JSON object",
+            )),
+            Err(_) => Some(rpc_error(
+                &Value::Null,
+                -32700,
+                "parse error: the line is not JSON",
+            )),
+        }
+    }
+
+    /// Serve newline-delimited JSON-RPC until the input ends: one answer line per request, written as `json.dumps(response)`. D28:
+    /// every line but a blank one and a notification is answered ([`Self::handle_line`]); a line over [`MAX_LINE_BYTES`] is answered
+    /// `TOO_LARGE` without being held in memory, and the next line is served.
+    pub fn serve(&self, mut input: impl BufRead, mut output: impl Write) -> std::io::Result<()> {
         let session = Session::default();
-        for line in input.lines() {
-            let line = line?;
-            let line = line.trim();
-            if line.is_empty() {
-                continue;
-            }
-            let Ok(msg @ Value::Object(_)) = tks_core::json::parse_str(line) else {
-                continue;
+        let mut buf = Vec::new();
+        while let Some(line) = read_bounded(&mut input, &mut buf, MAX_LINE_BYTES)? {
+            let answer = match line {
+                Ok(()) => self.handle_line(&buf, &session),
+                Err(n) => Some(too_large(n)),
             };
-            if let Some(r) = self.handle(&msg, &session) {
+            if let Some(r) = answer {
                 let mut text = tks_core::pyjson::dumps(&r);
                 text.push('\n');
                 output.write_all(text.as_bytes())?;

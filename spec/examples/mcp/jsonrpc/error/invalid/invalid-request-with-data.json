@@ -1,0 +1,17 @@
+{
+  "jsonrpc": "2.0",
+  "id": null,
+  "error": {
+    "code": -32600,
+    "message": "invalid request: a request is a JSON object",
+    "data": {
+      "code": "INVALID_REQUEST",
+      "message": "a request is a JSON object",
+      "retryable": false,
+      "retry_after_seconds": null,
+      "issues": [],
+      "docs": null,
+      "details": null
+    }
+  }
+}
