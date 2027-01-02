@@ -5,14 +5,17 @@ stops at a violation vary a little between runs (the workers interleave). `state
 that stops at a violation: up to the counterexample). `verdict`: PASS when TLC's outcome matches the expectation in
 `models.tsv` (no error for `ok`; the named property violated for `violate:`).
 
-**90 of 90 models meet their expectation.** Full run of `run_tlc.sh --all`, 2027-01-01 (WP19), JDK 21, TLC_MAX_LOAD=16, one
+**92 of 92 models meet their expectation.** Full run of `run_tlc.sh --all`, 2027-01-01 (WP19), JDK 21, TLC_MAX_LOAD=16, one
 model at a time. WP19 renamed the rows whose gap the build has closed from `asis_*` to `m_*` (PullWatermarks `m_adapterskip`,
 `m_adaptertrunc`, `m_alllisted`, `m_reoffer`, `m_reofferwindow`; CacheCoherence `m_st1`, `m_mw1`, `m_lv1`; WalOpen `m_rc38`;
 UndoComposition `m_fr2`), kept `UndoComposition_asis_sg3` (the post-pass commitment fixes still had no sticky undo), and added
 `WorkQueue_m_nolock_accepted` and a `v_deep` variant for RunStateFile, PullWatermarks, CacheCoherence, WalOpen and
 UndoComposition. D58 closed that gap (a person's undo of the commitment fixes is kept while the row's evidence is unchanged) and
 renamed the row `UndoComposition_m_sg3`; the UndoComposition section below is from `run_tlc.sh --all --only UndoComposition`
-on 2027-01-01 (D58, 9 of 9 PASS), the other sections are WP19's full run.
+on 2027-01-01 (D58, 9 of 9 PASS), the other sections are WP19's full run. D43 added the reconcile-versus-hide composition to
+UndoComposition (guard `HideOnEvidence`, mutants `m_reconcilehide`, `m_reconcilestale`); its section below is from
+`run_tlc.sh --all --only UndoComposition` on 2027-01-02 (D43, 11 of 11 PASS; the state counts of the older rows grew with the
+two new actions).
 
 ## DailyRun
 
@@ -139,12 +142,14 @@ on 2027-01-01 (D58, 9 of 9 PASS), the other sections are WP19's full run.
 
 | config | changes | expect | verdict | states | time | TLC says |
 |---|---|---|---|---|---|---|
-| `UndoComposition.cfg` | (base: every guard on) | ok | PASS | 4531 | 01s | no error |
-| `UndoComposition_m_fr2.cfg` | DropNoOp=FALSE,CancelRows={r2} | violate:Converges | PASS | 9284 | 00s | Temporal properties were violated. |
-| `UndoComposition_v_cancel.cfg` | CancelRows={r2} | ok | PASS | 1817 | 00s | no error |
-| `UndoComposition_assume_fixpoint.cfg` | Toggle=TRUE | violate:Converges | PASS | 12265 | 01s | Temporal properties were violated. |
-| `UndoComposition_m_newestfirst.cfg` | NewestFirst=FALSE | violate:UndoRestores | PASS | 1965 | 00s | Invariant UndoRestores is violated. |
-| `UndoComposition_m_undofilefirst.cfg` | UndoFileFirst=FALSE | violate:UndoRestores | PASS | 644 | 00s | Invariant UndoRestores is violated. |
-| `UndoComposition_m_sg3.cfg` | StickyUndo=FALSE | violate:PersonUndoSticks | PASS | 812 | 00s | Invariant PersonUndoSticks is violated. |
-| `UndoComposition_m_undocheck.cfg` | UndoChecksCurrent=FALSE | violate:LaterWriteKept | PASS | 158 | 00s | Invariant LaterWriteKept is violated. |
-| `UndoComposition_v_deep.cfg` | MaxDisrupt=4 | ok | PASS | 22988 | 01s | no error |
+| `UndoComposition.cfg` | (base: every guard on) | ok | PASS | 31508 | 03s | no error |
+| `UndoComposition_m_fr2.cfg` | DropNoOp=FALSE,CancelRows={r2} | violate:Converges | PASS | 64559 | 02s | Temporal properties were violated. |
+| `UndoComposition_v_cancel.cfg` | CancelRows={r2} | ok | PASS | 12554 | 01s | no error |
+| `UndoComposition_assume_fixpoint.cfg` | Toggle=TRUE | violate:Converges | PASS | 81487 | 03s | Temporal properties were violated. |
+| `UndoComposition_m_newestfirst.cfg` | NewestFirst=FALSE | violate:UndoRestores | PASS | 8769 | 00s | Invariant UndoRestores is violated. |
+| `UndoComposition_m_undofilefirst.cfg` | UndoFileFirst=FALSE | violate:UndoRestores | PASS | 2464 | 00s | Invariant UndoRestores is violated. |
+| `UndoComposition_m_sg3.cfg` | StickyUndo=FALSE | violate:PersonUndoSticks | PASS | 3061 | 00s | Invariant PersonUndoSticks is violated. |
+| `UndoComposition_m_undocheck.cfg` | UndoChecksCurrent=FALSE | violate:LaterWriteKept | PASS | 419 | 00s | Invariant LaterWriteKept is violated. |
+| `UndoComposition_m_reconcilehide.cfg` | HideOnEvidence=FALSE | violate:HideSurvivesReconcile | PASS | 80 | 00s | Invariant HideSurvivesReconcile is violated. |
+| `UndoComposition_m_reconcilestale.cfg` | HideOnEvidence=FALSE | violate:StaleHideDropped | PASS | 321 | 00s | Invariant StaleHideDropped is violated. |
+| `UndoComposition_v_deep.cfg` | MaxDisrupt=4 | ok | PASS | 193383 | 07s | no error |

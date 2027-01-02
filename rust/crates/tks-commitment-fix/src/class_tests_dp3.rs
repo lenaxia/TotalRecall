@@ -369,7 +369,7 @@ fn class_dp_correction_survives_its_own_effect() {
             json!({"version": crate::VERSION, "corrections": {"c1": e}}).to_string(),
         )
         .unwrap();
-        let (r, c, _) = tks_engine::commitments::reapply_corrections(&st, &ws.corpus_out()).unwrap();
+        let (r, c, _) = tks_engine::commitments::reapply_corrections(&st, &ws).unwrap();
         assert_eq!((r, c), (re, ch), "{name}");
         assert_eq!(col(&st, "c1", "due"), json!(want_due), "{name}");
         assert_eq!(col(&st, "c1", "flags"), json!(want_flags), "{name}");

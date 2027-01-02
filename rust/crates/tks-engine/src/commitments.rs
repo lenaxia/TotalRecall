@@ -477,25 +477,206 @@ fn remark(now: &Value, old: &Value, set: &Value) -> Value {
     }
 }
 
+/// D43: the key of a corrections sidecar entry (`commitment_fixes.json`) that holds the evidence the correction was applied on
+/// ([`RowEvidence::of`] of the row as the apply left it). `reapply_corrections` keeps the correction's hide while the row's evidence
+/// is still this one, and drops the hide once it changed (the row is then planned again). An entry written before D43 has none.
+pub const APPLIED_ON: &str = "applied_on";
+
+/// D43: the flags of a correction that hide its row or name the hiding rule (`tks_commitment_fix::hidden_reason` reads the first
+/// four; rule `template` sets `template` beside `noise`).
+pub const HIDE_MARKS: [&str; 5] = ["duplicate", "superseded_duplicate", "stale", "noise", "template"];
+
+fn doc_key(source_doc: &str) -> String {
+    source_doc.strip_suffix(".md").unwrap_or(source_doc).to_string()
+}
+
+/// D58 / D43: the evidence a rule correction of a row is planned and applied on: each document its rules read (the row's own
+/// document and, for a copy, its canonical's), as `[doc, current revision or null, sha256 of the document file (16 hex) or null]`,
+/// and the row's extracted words (`kind`, `text`, `quote`, `source_doc`). A new revision, an edited document file or a re-extracted
+/// row changes it; the day a plan runs does not, nor does a column a reconcile derives again (flags, writer, status).
+pub struct RowEvidence<'a> {
+    store: &'a dyn Store,
+    ws: &'a Workspace,
+    man: serde_json::Map<String, Value>,
+    revisions: bool,
+    docs: std::collections::HashMap<String, Value>,
+}
+
+impl std::fmt::Debug for RowEvidence<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RowEvidence")
+            .field("revisions", &self.revisions)
+            .field("docs", &self.docs.len())
+            .finish_non_exhaustive()
+    }
+}
+
+impl<'a> RowEvidence<'a> {
+    #[must_use]
+    pub fn new(store: &'a dyn Store, ws: &'a Workspace) -> Self {
+        let man = std::fs::read_to_string(ws.corpus_dir.join("manifest.json"))
+            .ok()
+            .and_then(|t| tks_core::json::parse_str(&t).ok())
+            .and_then(|v: Value| v.as_object().cloned())
+            .unwrap_or_default();
+        let revisions = store.has_table("documents").unwrap_or(false);
+        RowEvidence {
+            store,
+            ws,
+            man,
+            revisions,
+            docs: std::collections::HashMap::new(),
+        }
+    }
+
+    fn doc(&mut self, d: &str) -> Value {
+        if let Some(v) = self.docs.get(d) {
+            return v.clone();
+        }
+        let rev = if self.revisions {
+            self.store
+                .query(
+                    "SELECT current_revision FROM documents WHERE doc_id=?",
+                    &[json!(d)],
+                )
+                .ok()
+                .and_then(|r| r.into_iter().next())
+                .and_then(|r| r.get("current_revision").cloned())
+                .unwrap_or(Value::Null)
+        } else {
+            Value::Null
+        };
+        let sha = self
+            .man
+            .get(d)
+            .and_then(|m| m.get("file"))
+            .and_then(Value::as_str)
+            .and_then(|f| std::fs::read(self.ws.corpus_dir.join("docs").join(f)).ok())
+            .map_or(Value::Null, |b| {
+                json!(tks_store::sha256_hex(&b).chars().take(16).collect::<String>())
+            });
+        let v = json!([d, rev, sha]);
+        self.docs.insert(d.to_string(), v.clone());
+        v
+    }
+
+    /// The evidence of `row`; `canonical`: the row it is a copy of (a duplicate hide), whose document is read too.
+    pub fn of(&mut self, row: &tks_store::Row, canonical: Option<&str>) -> Value {
+        let d = doc_key(row_str(row, "source_doc").unwrap_or(""));
+        let mut texts = vec![self.doc(&d)];
+        if let Some(c) = canonical.filter(|c| !c.is_empty()) {
+            let cd = self
+                .store
+                .query("SELECT source_doc FROM commitments WHERE rec_id=?", &[json!(c)])
+                .ok()
+                .and_then(|r| r.into_iter().next())
+                .and_then(|r| row_str(&r, "source_doc").map(doc_key));
+            if let Some(cd) = cd.filter(|cd| *cd != d) {
+                texts.push(self.doc(&cd));
+            }
+        }
+        let col = |k: &str| row.get(k).cloned().unwrap_or(Value::Null);
+        json!({"texts": texts, "row": {"kind": col("kind"), "text": col("text"), "quote": col("quote"),
+                                       "source_doc": col("source_doc")}})
+    }
+}
+
+/// D43: the hide marks a correction adds (those `set` has and `old` had not).
+fn hide_marks(set: &Value, old: &Value) -> Vec<String> {
+    let split = |v: &Value| -> Vec<String> {
+        v.as_str()
+            .unwrap_or("")
+            .split(',')
+            .map(str::trim)
+            .filter(|f| !f.is_empty())
+            .map(str::to_string)
+            .collect()
+    };
+    let o = split(old);
+    split(set)
+        .into_iter()
+        .filter(|f| HIDE_MARKS.contains(&f.as_str()) && !o.contains(f))
+        .collect()
+}
+
+/// The flags `now` with `add` added (in order) and `drop` removed; NULL when none is left.
+fn with_marks(now: &Value, add: &[String], drop: &[String]) -> Value {
+    let mut out: Vec<String> = now
+        .as_str()
+        .unwrap_or("")
+        .split(',')
+        .map(str::trim)
+        .filter(|f| !f.is_empty() && !drop.iter().any(|d| d == f))
+        .map(str::to_string)
+        .collect();
+    for f in add {
+        if !out.contains(f) {
+            out.push(f.clone());
+        }
+    }
+    if out.is_empty() {
+        Value::Null
+    } else {
+        json!(out.join(","))
+    }
+}
+
+/// Write each `(rec_id, {column: value})` of `todo` in one transaction ([`FIX_COLUMNS`] only).
+fn write_fix_rows(store: &dyn Store, todo: &[(String, serde_json::Map<String, Value>)]) -> Result<()> {
+    if todo.is_empty() {
+        return Ok(());
+    }
+    in_transaction(store, || {
+        for (rid, vals) in todo {
+            let cols: Vec<&str> = FIX_COLUMNS
+                .iter()
+                .copied()
+                .filter(|c| vals.contains_key(*c))
+                .collect();
+            if cols.is_empty() {
+                continue;
+            }
+            let mut params: Vec<Value> = cols.iter().map(|c| vals[*c].clone()).collect();
+            params.push(json!(rid));
+            let sets: Vec<String> = cols.iter().map(|c| format!("{c}=?")).collect();
+            store.execute(
+                &format!("UPDATE commitments SET {} WHERE rec_id=?", sets.join(", ")),
+                &params,
+            )?;
+        }
+        Ok(())
+    })
+}
+
+/// The commitment columns a correction sets, in the order an update writes them.
+const FIX_COLUMNS: [&str; 13] = [
+    "owner_surface",
+    "owner_entity_id",
+    "due",
+    "due_raw",
+    "due_basis",
+    "due_confidence",
+    "due_end",
+    "status",
+    "stated_by",
+    "stated_at",
+    "flags",
+    "kind",
+    "text",
+];
+
 /// `commitment_fix.reapply(store, ws)`: after `commitments apply`, every stored correction whose row still holds the values it
 /// replaced (or already the values it sets, DP-4) is applied again; a row that changed since is left alone and counted. ->
 /// `(reapplied, changed, missing)`.
-pub fn reapply_corrections(store: &dyn Store, corpus_out: &std::path::Path) -> Result<(usize, usize, usize)> {
-    const COLUMNS: [&str; 13] = [
-        "owner_surface",
-        "owner_entity_id",
-        "due",
-        "due_raw",
-        "due_basis",
-        "due_confidence",
-        "due_end",
-        "status",
-        "stated_by",
-        "stated_at",
-        "flags",
-        "kind",
-        "text",
-    ];
+///
+/// D43: `commitments apply` derives a row's flags again, which drops a fix's hide (`duplicate`, `template,noise`, `stale`). The
+/// hide is a decision on the row's evidence, not on the other columns of the correction: while the row's evidence is the one the
+/// correction was applied on ([`APPLIED_ON`]; an entry without it counts as unchanged), the hide is put back even when another
+/// column moved (a reconcile wrote another writer or day). When the evidence changed (an edited document, a new revision, the
+/// canonical's document for a copy, a re-extracted row), the correction is not applied again and its hide is taken off the row, so
+/// the next fix plan weighs the row again (as a person's undo mark in D58).
+pub fn reapply_corrections(store: &dyn Store, ws: &Workspace) -> Result<(usize, usize, usize)> {
+    let corpus_out = ws.corpus_out();
     let side = std::fs::read_to_string(corpus_out.join("commitment_fixes.json"))
         .ok()
         .and_then(|t| tks_core::json::parse_str(&t).ok());
@@ -512,6 +693,7 @@ pub fn reapply_corrections(store: &dyn Store, corpus_out: &std::path::Path) -> R
         .into_iter()
         .map(|r| (row_str(&r, "rec_id").unwrap_or("").to_string(), r))
         .collect_btree();
+    let mut ev = RowEvidence::new(store, ws);
     let mut todo: Vec<(String, serde_json::Map<String, Value>)> = Vec::new();
     let (mut changed, mut missing) = (0usize, 0usize);
     for (rid, e) in corr {
@@ -530,6 +712,25 @@ pub fn reapply_corrections(store: &dyn Store, corpus_out: &std::path::Path) -> R
             .and_then(Value::as_object)
             .cloned()
             .unwrap_or_default();
+        let hides = hide_marks(
+            set.get("flags").unwrap_or(&Value::Null),
+            old.get("flags").unwrap_or(&Value::Null),
+        );
+        // D43: the evidence moved under the correction: not applied again, and its hide comes off so the plan sees the row
+        if let Some(then) = e.get(APPLIED_ON).filter(|v| !v.is_null()) {
+            let canon = e.get("canonical").and_then(Value::as_str);
+            if *then != ev.of(r, canon) {
+                changed += 1;
+                let now = get("flags");
+                let want = with_marks(&now, &[], &hides);
+                if want != now {
+                    let mut vals = serde_json::Map::new();
+                    vals.insert("flags".into(), want);
+                    todo.push((rid.clone(), vals));
+                }
+                continue;
+            }
+        }
         // DP-4 (rederive-drift D4): a correction does not go stale through its own effect. A column that already holds the value
         // the correction sets is done (`apply` inserts or ignores, so a value a fix wrote stays while the flags are derived again);
         // a column still at `old` takes `set`; a column moved to a third value stops the correction (the row changed since). The
@@ -553,32 +754,19 @@ pub fn reapply_corrections(store: &dyn Store, corpus_out: &std::path::Path) -> R
         }
         if moved {
             changed += 1;
+            // D43: the hide stays on unchanged evidence whatever else moved
+            let now = get("flags");
+            let want = with_marks(&now, &hides, &[]);
+            if want != now {
+                let mut vals = serde_json::Map::new();
+                vals.insert("flags".into(), want);
+                todo.push((rid.clone(), vals));
+            }
         } else if !vals.is_empty() {
             todo.push((rid.clone(), vals));
         }
     }
-    if !todo.is_empty() {
-        in_transaction(store, || {
-            for (rid, vals) in &todo {
-                let cols: Vec<&str> = COLUMNS
-                    .iter()
-                    .copied()
-                    .filter(|c| vals.contains_key(*c))
-                    .collect();
-                if cols.is_empty() {
-                    continue;
-                }
-                let mut params: Vec<Value> = cols.iter().map(|c| vals[*c].clone()).collect();
-                params.push(json!(rid));
-                let sets: Vec<String> = cols.iter().map(|c| format!("{c}=?")).collect();
-                store.execute(
-                    &format!("UPDATE commitments SET {} WHERE rec_id=?", sets.join(", ")),
-                    &params,
-                )?;
-            }
-            Ok(())
-        })?;
-    }
+    write_fix_rows(store, &todo)?;
     Ok((todo.len(), changed, missing))
 }
 
@@ -808,7 +996,7 @@ pub fn apply_selected(
     out.stated = stated_count(store, Some(&applied_docs))?;
     out.stats = stats;
     write_json(&ws.corpus_out().join("c_errors.json"), &Value::Array(errors))?;
-    let (re, ch, _missing) = reapply_corrections(store, &ws.corpus_out())?;
+    let (re, ch, _missing) = reapply_corrections(store, ws)?;
     out.reapplied = re;
     out.reapply_changed = ch;
     if auto {

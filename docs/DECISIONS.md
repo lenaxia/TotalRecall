@@ -539,3 +539,27 @@ A few rules shape the public interfaces and are worth knowing before changing th
   (tks-agent: 6 worlds x 0 / 5 / 20 unrelated documents, two runs undone newest first, the evidence changed by an edited document
   file and by a new revision, the near miss of a later restatement hidden by rule `duplicate`, the undo of the undo); e2e
   `e2e_undone_fix_stays_undone` (MUST).
+- **A reconcile keeps a commitment fix's hide while the row's evidence is unchanged (D43).** `commitments apply` (the store write
+  of `passes reconcile`, `tasks.reconcile` and the daily finish) derives a row's flags again from its record
+  (`set_commitment_flags` replaces them whenever the record yields a flag such as `owner_unverified`), which drops a fix's hide
+  (`duplicate`, `template,noise`, `stale`); `reapply_corrections` then put the hide back only when no other column of the same
+  sidecar correction had moved to a third value. A correction that also set the writer (`stated_by` + `duplicate`, the common
+  case) lost its hide whenever a reconcile wrote another writer or day; before DP-4 (12-26) even the correction's own values
+  counted as moved, which is what live showed on 4 rows (12-19 to 12-25, re-hidden by the next daily). The reapply also put a hide
+  back on a row whose document had changed. Now `ops::apply` records in each applied row's sidecar entry the evidence it was
+  applied on (new optional key `applied_on`: D58's evidence, `[doc, revision, sha256-16]` of the row's document and, for a copy,
+  its canonical's, and the row's `kind`, `text`, `quote`, `source_doc`, as the apply leaves the row; `RowEvidence` moved from
+  `tks-commitment-fix` to `tks_engine::commitments` so the reapply reads the same definition). `reapply_corrections(store, ws)`:
+  while the row's evidence equals `applied_on` (or the entry has none: written before D43), the correction's hide marks
+  (`HIDE_MARKS`: those `set` adds over `old`) go back on the row even when another column moved (that column keeps the
+  reconcile's value and the correction is counted `changed`, as before); when the evidence changed, the correction is not applied
+  again and its hide marks are taken off the row, so the next fix plan weighs it again (the rule of D58's undo marks). The read
+  side is unchanged (a row is hidden by its flags; `also_in` still reads the sidecar). Storage: no table, no migration; the sidecar
+  keeps `version` 1 and gains an optional per-entry key that older binaries ignore and keep (their apply merges a new correction
+  into the stored entry, so an entry an older binary re-applied after its evidence changed keeps the older `applied_on`: the next
+  reconcile then takes that hide off and the next plan hides the row again). TLA+: UndoComposition gains `HideApply` / `Reconcile`, the
+  guard `HideOnEvidence`, invariants `HideSurvivesReconcile` and `StaleHideDropped`, and the as-is mutants `m_reconcilehide` /
+  `m_reconcilestale`. Class test `class_reconcile_keeps_fix_hides` (tks-commitment-fix: duplicate through the real rule, template
+  and stale corrections x same answers, another `stated_at`, another writer, the row's document edited, the canonical's document
+  edited, near misses: another row of the document rewritten, an unrelated document edited x mail / ticket / chat x 0 / 20
+  unrelated documents; 126 worlds, 60 fail on aea46ac9).

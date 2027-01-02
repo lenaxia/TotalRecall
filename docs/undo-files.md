@@ -26,6 +26,10 @@ Rules:
   corrections sidecar with the evidence it was planned on, and no plan (`fix plan`, the daily's post-pass) plans it again until
   that evidence changes (the document is edited or revised, the row is re-extracted). `fix plan` counts what it left out;
   `fix apply --include-undone` (or `--plan FILE`) re-applies by hand and drops the marks.
+* A commitment fix's hide survives a reconcile (D43): each corrected row's sidecar entry records the evidence it was applied on
+  (`applied_on`), and `commitments apply` (the store write of every reconcile) puts the hide back while that evidence is
+  unchanged, whatever other column the reconcile wrote; once the evidence changed, the hide comes off and the next fix plan
+  weighs the row again. An undo of the apply restores the sidecar entry as before.
 * Exit codes: 0 ok, 1 a refusal or a runtime error, 2 a usage error (an unknown flag is one).
 
 `precheck undo RUN` drops the run's pre-fills and the judged marks of its items; with `--restore` each item's judged mark goes back

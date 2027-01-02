@@ -94,83 +94,8 @@ fn planner_rule(r: &str) -> bool {
     ALL_RULES.contains(&r) || r == "owner_name"
 }
 
-/// D58: the evidence a rule correction of a row is planned on: each document its rules read (the row's own document and, for a
-/// copy, its canonical's), as `[doc, current revision or null, sha256 of the document file (16 hex) or null]`, and the row's
-/// extracted words (`kind`, `text`, `quote`, `source_doc`). A new revision, an edited document file or a re-extracted row
-/// changes it; the day a plan runs does not.
-struct Evidence<'a> {
-    store: &'a dyn Store,
-    ws: &'a Workspace,
-    man: Map<String, Value>,
-    revisions: bool,
-    docs: HashMap<String, Value>,
-}
-
-impl<'a> Evidence<'a> {
-    fn new(store: &'a dyn Store, ws: &'a Workspace) -> Self {
-        let man = read_json(&ws.corpus_dir.join("manifest.json"))
-            .and_then(|v| v.as_object().cloned())
-            .unwrap_or_default();
-        let revisions = store.has_table("documents").unwrap_or(false);
-        Evidence {
-            store,
-            ws,
-            man,
-            revisions,
-            docs: HashMap::new(),
-        }
-    }
-
-    fn doc(&mut self, d: &str) -> Value {
-        if let Some(v) = self.docs.get(d) {
-            return v.clone();
-        }
-        let rev = if self.revisions {
-            self.store
-                .query(
-                    "SELECT current_revision FROM documents WHERE doc_id=?",
-                    &[json!(d)],
-                )
-                .ok()
-                .and_then(|r| r.into_iter().next())
-                .and_then(|r| r.get("current_revision").cloned())
-                .unwrap_or(Value::Null)
-        } else {
-            Value::Null
-        };
-        let sha = self
-            .man
-            .get(d)
-            .and_then(|m| m.get("file"))
-            .and_then(Value::as_str)
-            .and_then(|f| std::fs::read(self.ws.corpus_dir.join("docs").join(f)).ok())
-            .map_or(Value::Null, |b| {
-                json!(tks_store::sha256_hex(&b).chars().take(16).collect::<String>())
-            });
-        let v = json!([d, rev, sha]);
-        self.docs.insert(d.to_string(), v.clone());
-        v
-    }
-
-    fn of(&mut self, row: &Row, canonical: Option<&str>) -> Value {
-        let d = doc_key(s(row, "source_doc").unwrap_or(""));
-        let mut texts = vec![self.doc(&d)];
-        if let Some(c) = canonical.filter(|c| !c.is_empty()) {
-            let cd = self
-                .store
-                .query("SELECT source_doc FROM commitments WHERE rec_id=?", &[json!(c)])
-                .ok()
-                .and_then(|r| r.into_iter().next())
-                .and_then(|r| s(&r, "source_doc").map(doc_key));
-            if let Some(cd) = cd.filter(|cd| *cd != d) {
-                texts.push(self.doc(&cd));
-            }
-        }
-        let col = |k: &str| row.get(k).cloned().unwrap_or(Value::Null);
-        json!({"texts": texts, "row": {"kind": col("kind"), "text": col("text"), "quote": col("quote"),
-                                       "source_doc": col("source_doc")}})
-    }
-}
+/// D58: the evidence a rule correction of a row is planned on (D43: and applied on), [`tks_engine::commitments::RowEvidence`].
+type Evidence<'a> = tks_engine::commitments::RowEvidence<'a>;
 
 /// D58: the canonical a mark of `rule` is kept for: a copy's hide is undone for the row it was a copy of (a hide under another
 /// canonical is another correction); other rules have none.
@@ -247,6 +172,35 @@ fn planned_on(
         out.insert(rid.clone(), p);
     }
     out
+}
+
+/// D43: each applied row's sidecar entry records the evidence it was applied on ([`tks_engine::commitments::APPLIED_ON`]): the row
+/// as this apply leaves it (its stored values with the correction's `set`), and for a copy its canonical's document. A reconcile
+/// keeps the entry's hide while the row's evidence is still this one.
+fn applied_on(
+    store: &dyn Store,
+    ws: &Workspace,
+    side: &mut Value,
+    changes: &[(String, Map<String, Value>)],
+    rows: &BTreeMap<String, Row>,
+) {
+    let mut ev = Evidence::new(store, ws);
+    for (rid, vals) in changes {
+        let Some(mut row) = rows.get(rid).cloned() else {
+            continue;
+        };
+        for (k, v) in vals {
+            row.insert(k.clone(), v.clone());
+        }
+        let Some(e) = side["corrections"].get_mut(rid).and_then(Value::as_object_mut) else {
+            continue;
+        };
+        let canon = e.get("canonical").and_then(Value::as_str).map(str::to_string);
+        e.insert(
+            tks_engine::commitments::APPLIED_ON.into(),
+            ev.of(&row, canon.as_deref()),
+        );
+    }
 }
 
 /// D58: drop the marks of `side` for the rules of the corrections `corr` applies (an apply re-does what a person undid).
@@ -967,6 +921,7 @@ pub fn apply(
     // D58: what each rule correction was planned on, for the undo; this apply re-does what a person undid, so those marks go
     let planned_on = planned_on(store, ws, &corr, &rows);
     clear_marks(&mut side, &corr);
+    applied_on(store, ws, &mut side, &changes, &rows);
     let side_after: Map<String, Value> = corr
         .keys()
         .map(|k| {
@@ -1268,7 +1223,7 @@ pub fn undo_run(
 
 /// `reapply(store, ws)` -> `{reapplied, changed, missing}`.
 pub fn reapply(store: &dyn Store, ws: &Workspace) -> Res<Value> {
-    let (a, b, c) = tks_engine::commitments::reapply_corrections(store, &ws.corpus_out())?;
+    let (a, b, c) = tks_engine::commitments::reapply_corrections(store, ws)?;
     Ok(json!({"reapplied": a, "changed": b, "missing": c}))
 }
 

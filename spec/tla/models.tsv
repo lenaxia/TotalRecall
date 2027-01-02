@@ -80,6 +80,8 @@ UndoComposition	cfg/UndoComposition_m_newestfirst.cfg	violate:UndoRestores
 UndoComposition	cfg/UndoComposition_m_undofilefirst.cfg	violate:UndoRestores
 UndoComposition	cfg/UndoComposition_m_sg3.cfg	violate:PersonUndoSticks
 UndoComposition	cfg/UndoComposition_m_undocheck.cfg	violate:LaterWriteKept
+UndoComposition	cfg/UndoComposition_m_reconcilehide.cfg	violate:HideSurvivesReconcile
+UndoComposition	cfg/UndoComposition_m_reconcilestale.cfg	violate:StaleHideDropped
 DailyRun	cfg/DailyRun_v_deep.cfg	ok
 Registry	cfg/Registry_v_deep.cfg	ok
 WorkQueue	cfg/WorkQueue_v_deep.cfg	ok

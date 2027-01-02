@@ -304,7 +304,8 @@ the next automatic pass re-closed what a person had undone). Other writers and n
 
 Properties: `UndoRestores` (apply then undo gives back the rows before the run, when nobody else wrote them), `LaterWriteKept`
 (an undo never throws away a later write by someone else), `PersonUndoSticks`, `Converges` (liveness: re-planning reaches an
-empty plan; WF of the automatic steps).
+empty plan; WF of the automatic steps), and (D43) `HideSurvivesReconcile` (after a reconcile, a hide the sidecar holds on the row's
+current evidence is on the row) and `StaleHideDropped` (after a reconcile on new evidence, no hide decided on the old evidence).
 
 Model: 2 rows, 2 evidence states, 3 passes per run, 3 disruptions.
 
@@ -317,6 +318,8 @@ Model: 2 rows, 2 evidence states, 3 passes per run, 3 disruptions.
 | the next automatic pass after a person's undo | `PassStart` after `PersonUndo` | `PersonUndoSticks` (mutant `m_sg3`, `asis_sg3` until D58: SG3-1 kept a person's undo only for the review rows `finish` closes, and `commitments fix undo` recorded nothing, so the next plan of the same documents (`tks daily postpass --run RUN`, or a later run's DP-5 plan) applied the same corrections again; an undo now marks each undone rule correction in the sidecar with the evidence it was planned on (the undo file's `planned_on`), and every plan (`ops::plan_opts`, used by `plan_scoped`, `fix plan` and the post-pass) leaves a marked correction out while the row's evidence is unchanged; an apply of it drops the mark) |
 | a reconcile or a person writes a row between apply and undo | `OtherWrite` | `LaterWriteKept` (`m_undocheck`: an undo that restores blindly, the code before D06) |
 | new evidence after an undo | `NewEvidence` | `PersonUndoSticks` (a new decision is allowed), `Converges` |
+| a reconcile rewrites a hidden row (D43) | `Reconcile` after `HideApply` | `HideSurvivesReconcile` (mutant `m_reconcilehide`: `commitments apply` derives the flags again and the reapply put a fix's hide back only when no other column of the correction had moved; now the hide is kept while the evidence it was applied on, the sidecar's `applied_on`, is the row's evidence) |
+| a reconcile after new evidence (D43) | `NewEvidence`, then `Reconcile` | `StaleHideDropped` (mutant `m_reconcilestale`: the reapply put the hide back on changed evidence too; now it comes off, so the plan weighs the row again) |
 
 DP-5 (the fix step missing earlier restatements) is a question of which rows a plan covers, not of ordering; it is not modelled.
 
