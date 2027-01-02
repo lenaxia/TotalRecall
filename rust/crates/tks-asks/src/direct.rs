@@ -111,6 +111,86 @@ pub fn one_to_one(body: &str) -> bool {
         || head(body).any(|l| ONE_TO_ONE.full(l.trim_end()))
 }
 
+/// D45: a group direct message whose header names one other person (`Channel: Group DM with <Name>`): the reader and that person
+/// are the only people the conversation names.
+static GROUP_DM_ONE: Rx = Rx::new(r"^Channel:[ \t]*Group DM with [^,\n]+$", false);
+
+/// D45: is the document a conversation of the reader and one other named person: a direct message ([`one_to_one`]), or a group
+/// direct message whose header names one other person?
+#[must_use]
+pub fn two_named(body: &str) -> bool {
+    one_to_one(body) || head(body).any(|l| GROUP_DM_ONE.full(l.trim_end()))
+}
+
+/// D45: the people a group direct message's header names (`Channel: Group DM with <A>, <B>`), as written.
+fn header_people(body: &str) -> Vec<String> {
+    head(body)
+        .find_map(|l| l.strip_prefix("Channel:"))
+        .and_then(|h| h.trim().strip_prefix("Group DM with "))
+        .map(|h| {
+            h.split(',')
+                .map(|x| strip(x).to_string())
+                .filter(|x| !x.is_empty())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// D45: the name a message opens with, said to someone (`Caspian, could you ...`, `Hi Caspian Rook: ...`).
+static OPENS_WITH_NAME: Rx = Rx::new(
+    r"^\W*(?:(?:hi|hey|hello|thanks|thank\s+you|ok|okay)\s+)?(?P<who>[A-Z][\w'’-]+(?:\s+[A-Z][\w'’-]+)?)\s*[,:]",
+    false,
+);
+
+/// D45: a participant's names: `Last, First <login@host>` and `First Last` both give `first last` and `first`.
+fn forms_of(name: &str) -> Vec<String> {
+    let bare = name.split('<').next().unwrap_or("").trim();
+    let full = bare
+        .split_once(',')
+        .map_or_else(|| bare.to_string(), |(l, f)| format!("{} {}", f.trim(), l.trim()));
+    let full = full.to_lowercase();
+    let first = full.split_whitespace().next().unwrap_or("").to_string();
+    [full, first].into_iter().filter(|x| !x.is_empty()).collect()
+}
+
+/// D45: does `quote` (written by `author`) open by naming a participant of the conversation other than the reader and the author (a
+/// speaker of `blocks` or a person its header names)? Such a message is spoken to that person, whoever wrote before it.
+#[must_use]
+pub fn names_other_participant(
+    body: &str,
+    blocks: &[Block],
+    quote: &str,
+    author: &str,
+    owner: &Owner,
+) -> bool {
+    let t = chars(quote);
+    let re = OPENS_WITH_NAME.get();
+    let Some(m) = re.match_start(&t) else {
+        return false;
+    };
+    let Some(who) = re.named(&t, &m, "who") else {
+        return false;
+    };
+    if owner.names(Some(&who)) || owner.names_in(&who) {
+        return false;
+    }
+    let who = who.to_lowercase();
+    if forms_of(author).contains(&who) {
+        return false;
+    }
+    let mut people: Vec<String> = header_people(body);
+    people.extend(
+        blocks
+            .iter()
+            .filter(|b| !b.quoted && b.parent.is_none() && b.author_kind == "person")
+            .filter_map(|b| b.author.clone()),
+    );
+    people
+        .iter()
+        .filter(|p| !owner.names(Some(strip(p))))
+        .any(|p| forms_of(p).contains(&who))
+}
+
 /// OA-1: the quote asks the person spoken to to do something (and not a group, and nobody it @-mentions).
 #[must_use]
 pub fn request_to_you(quote: &str) -> bool {
@@ -145,13 +225,14 @@ pub fn direct_to_reader(
     if !b.own.iter().any(|(s, e)| *s <= at && at + qlen <= *e) {
         return None; // the quote is not in the author's own words (a quoted region)
     }
-    let own_lines: usize = b
+    let own_text: Vec<String> = b
         .own
         .iter()
-        .map(|(s, e)| {
-            let seg: String = text[(*s).min(text.len())..(*e).min(text.len())].iter().collect();
-            seg.split('\n').filter(|l| !strip(l).is_empty()).count()
-        })
+        .map(|(s, e)| text[(*s).min(text.len())..(*e).min(text.len())].iter().collect())
+        .collect();
+    let own_lines: usize = own_text
+        .iter()
+        .map(|seg| seg.split('\n').filter(|l| !strip(l).is_empty()).count())
         .sum();
     if own_lines > MAX_LINES {
         return None;
@@ -167,7 +248,14 @@ pub fn direct_to_reader(
     let reader_speaks = speakers.iter().any(|a| owner.names(Some(a)));
     let two_party = reader_speaks && speakers.iter().all(|a| *a == author || owner.names(Some(a)));
     let answers_reader = replying_to(blocks, bi).is_some_and(|p| owner.names(Some(&p)));
-    (one_to_one(body) || two_party || answers_reader).then(|| author.to_string())
+    if names_other_participant(body, blocks, quote, author, owner) {
+        return None; // D45: `Caspian, could you ...` is spoken to Caspian, even after the reader's message
+    }
+    // D45: a group direct message whose header names one other person is a conversation of two, as a direct message is, unless
+    // the message itself speaks to more people (`Hey team`, `cc @Name`: the header does not list every member)
+    let two_named_here = one_to_one(body)
+        || (two_named(body) && !own_text.iter().any(|t| GROUP.found(t) || AT_OTHER.found(t)));
+    (two_named_here || two_party || answers_reader).then(|| author.to_string())
 }
 
 /// A6b-3: a promise of the speaker to have another person do something (`I will have Dana prioritize X`, `I'll get Ivo to look at
@@ -399,6 +487,8 @@ pub(crate) fn constants() -> Vec<&'static Rx> {
         &CONSENT,
         &WITH_YOU,
         &ONE_TO_ONE,
+        &GROUP_DM_ONE,
+        &OPENS_WITH_NAME,
         &CONDITIONAL,
         &DM_QUESTION,
         &FOR_REVIEW,

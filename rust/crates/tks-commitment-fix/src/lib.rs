@@ -19,6 +19,8 @@ mod class_tests_a9f;
 #[cfg(test)]
 mod class_tests_d43;
 #[cfg(test)]
+mod class_tests_d45;
+#[cfg(test)]
 mod class_tests_dp;
 #[cfg(test)]
 mod class_tests_dp3;

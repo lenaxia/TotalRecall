@@ -563,3 +563,23 @@ A few rules shape the public interfaces and are worth knowing before changing th
   and stale corrections x same answers, another `stated_at`, another writer, the row's document edited, the canonical's document
   edited, near misses: another row of the document rewritten, an unrelated document edited x mail / ticket / chat x 0 / 20
   unrelated documents; 126 worlds, 60 fail on aea46ac9).
+- **An ask in a group direct message is the reader's when it is spoken to them (D45).** A group DM (`Channel: Group DM with ...`,
+  several people, no channel name) was read as a conversation of many: `direct::direct_to_reader` took a message as spoken to the
+  reader only in a direct message, a conversation the reader and the author alone speak in, or an answer to the reader's message.
+  Measured on a synthetic group-DM world (class test below) and on the DEV sets: an ask by name or by @-mention is read as the
+  reader's (the addressee rules' vocative and mention), and so is `you` in an answer to the reader's message or post (OA-1); two
+  forms were wrong. (1) A group DM whose header names one other person (`Group DM with <Name>`: the reader and that person are the
+  only people it names; 64 of 173 group DMs of a DEV copy, each with one speaker besides the reader) is a conversation of two, as a
+  direct message is (`direct::two_named`), unless the message itself speaks to more people (a group word such as `Hey team`, or an
+  @-mention: the header does not list every member then). (2) A message that opens with the name of another participant
+  (`Caspian, could you ...`; a speaker of the conversation or a person its header names) is spoken to that person, even right after
+  the reader's message (`direct::names_other_participant`); OA-1 bound such an ask to the reader. A question worded for everyone
+  (`can you all ...`) stays no one person's to do, as `request_to_you` reads it. DEV (a4-a9, holdout; audit #10's copy no longer
+  exists): 2 new default-view items on every set (a one-name group DM ask to add a department to an access rule, a review request),
+  both judged asks and open by 2 blind judges, the first the gold-open ask W6-A18 of audit #6 (a6 R .707 -> .724); no item left the
+  default view, P and P_status unchanged on every set (both items lie outside the audits' scope documents); rule (2) moves no
+  stored row on any DEV copy or the live copy. Class test `class_group_dm_ask_spoken_to_the_reader` (tks-commitment-fix: by name,
+  `you` after the reader's message, @-mention, a reply to the reader's post, one other person named x2; near misses: a question to
+  everyone, an ask of another member by name or by @ after the reader's message, a one-name group DM message that greets a team and
+  copies others, worded for a group, the reader's own message, an unnamed ask in a three-person conversation; x 0 / 20 unrelated
+  documents; through the real fix plan and `commitments.asks`).
