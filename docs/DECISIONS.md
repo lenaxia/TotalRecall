@@ -504,3 +504,15 @@ A few rules shape the public interfaces and are worth knowing before changing th
   2030-03-21.`. E-MA-11 now expects `rollback runbook by 2030-03-21: due_soon (2030-03-21)` (that row, in the due-soon band; the
   harness reads a phrase of more than 7 words as prose) and E-MA-13 `draft of the Quarry rollback runbook: done`. No code changed;
   `tests/e2e/known_failures.json` is empty.
+- **Concurrent adds of one kind and date get distinct ids; every one is stored (D48).** `tks agent add` (and the daily's add) reads
+  the first free `<prefix>-<date>-NN` with `documents.get`, then puts the document under it. Another add of the same kind and date
+  that stored its document in between took that id; the put refuses an id that holds another external key (checked under the
+  database write lock of its unit, D05), but `add` read every `DOCUMENT_KEY_CONFLICT` as a re-add of its own key, put again under
+  the same id and failed: the document was not stored (on the as-is build 32 to 38 of the 56 adds failed in each of 7 runs of the
+  e2e). Now a conflict that names the id the add tried takes the next free number and puts again; a conflict naming another id is
+  still a re-add (the key's own document gets the revision). The id is still chosen outside the put's unit, because a Level-1 client
+  cannot hold the database lock across calls and the lock order (the workspace `flock`, then the unit) has no layer for it; the
+  put's own check is the single point where an id is taken, and each retry moves past a number another document now holds, so the
+  loop ends. No TLA+ model covers it: IncrementalIngest's documents are a fixed set (a put names its document), and its `PutLock`
+  guard already models the check under the lock. Class test `class_concurrent_adds_of_one_kind_and_date_get_distinct_ids`
+  (tks-agent); e2e `e2e_concurrent_adds_distinct_ids`.

@@ -263,13 +263,14 @@ pub(crate) fn rfc2822_day(v: &str) -> Option<String> {
     Some(format!("{yv:04}-{m:02}-{d:02}"))
 }
 
-fn free_id(client: &L1, prefix: &str, date: &str) -> PResult<String> {
+/// The first `<prefix>-<date>-NN` with `NN >= from` that names no document: `(NN, id)`.
+fn free_id(client: &L1, prefix: &str, date: &str, from: u32) -> PResult<(u32, String)> {
     let base = format!("{prefix}-{}", date.replace('-', ""));
-    for n in 1..1000 {
+    for n in from..1000 {
         let cand = format!("{base}-{n:02}");
         match client.call("documents.get", &json!({"doc_id": cand})) {
             Ok(_) => {}
-            Err(e) if e.code == "NOT_FOUND" => return Ok(cand),
+            Err(e) if e.code == "NOT_FOUND" => return Ok((n, cand)),
             Err(e) => return Err(e.into()),
         }
     }
@@ -386,22 +387,34 @@ pub fn add(client: &L1, a: &AddArgs) -> PResult<Value> {
         req.insert("idempotency_key".into(), json!(k));
         client.call("documents.put", &Value::Object(req))
     };
-    let r = match put(&free_id(client, prefix, &date)?, 0) {
-        Ok(r) => r,
-        Err(e) => {
-            let known = detail(&e, "doc_id").filter(|v| truthy(v)).map(py_str);
-            let Some(known) = known.filter(|_| e.code == "DOCUMENT_KEY_CONFLICT") else {
-                return Err(PipeError::L1(e));
-            };
-            let cur = client
-                .call("documents.get", &json!({"doc_id": known}))?
-                .get("document")
-                .and_then(|d| d.get("revision"))
-                .and_then(Value::as_i64)
-                .filter(|x| *x != 0)
-                .unwrap_or(1);
-            put(&known, cur)?
+    // D48: the free id is read before the put, so another `add` of the same kind and date may store a document under it first.
+    // The put checks the id under the database write lock of its unit (D05) and refuses an id another external key holds
+    // (DOCUMENT_KEY_CONFLICT naming that same id): the add then takes the next free number and puts again. A conflict naming
+    // ANOTHER id says the key itself is stored there (a re-add): that document gets the revision, as before. Each retry moves past
+    // a number that another document now holds, so the loop ends (at most the 999 numbers of `free_id`).
+    let mut from = 1;
+    let r = loop {
+        let (n, cand) = free_id(client, prefix, &date, from)?;
+        let e = match put(&cand, 0) {
+            Ok(r) => break r,
+            Err(e) => e,
+        };
+        let known = detail(&e, "doc_id").filter(|v| truthy(v)).map(py_str);
+        let Some(known) = known.filter(|_| e.code == "DOCUMENT_KEY_CONFLICT") else {
+            return Err(PipeError::L1(e));
+        };
+        if known == cand {
+            from = n + 1;
+            continue;
         }
+        let cur = client
+            .call("documents.get", &json!({"doc_id": known}))?
+            .get("document")
+            .and_then(|d| d.get("revision"))
+            .and_then(Value::as_i64)
+            .filter(|x| *x != 0)
+            .unwrap_or(1);
+        break put(&known, cur)?;
     };
     let doc = r.get("document").cloned().unwrap_or_else(|| json!({}));
     let did = str_or_empty(doc.get("doc_id"));

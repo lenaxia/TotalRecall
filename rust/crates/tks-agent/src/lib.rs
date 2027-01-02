@@ -37,6 +37,8 @@ pub mod statefile;
 pub mod transports;
 
 #[cfg(test)]
+mod class_add_id_race;
+#[cfg(test)]
 mod class_add_ingest;
 #[cfg(test)]
 mod class_answer_after_write;

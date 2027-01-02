@@ -23,7 +23,7 @@ last run, `e2e_fix_undo_keeps_later_write` (MUST, D06), `e2e_concurrent_puts_man
 `e2e_registry_torn_tail` (MUST, D04) run on copies of the workspace, and `e2e_policy_write_keeps_every_key`
 (MUST, D07/D31), `e2e_ingest_symlink_loop` (MUST, D22), `e2e_config_dir_with_corpus_subdir` (MUST, D33; `--only-config-dir` runs
 only it) and `e2e_mcp_answers_every_request_line` (MUST, D28; `--only-mcp-lines`
-runs only it) on a fresh one, and the run-lock checks (MUST, D09-D11:
+runs only it) and `e2e_concurrent_adds_distinct_ids` (MUST, D48; `--only-add-ids` runs only it) on a fresh one, and the run-lock checks (MUST, D09-D11:
 `e2e_lock_stale_takeover_single_holder`, `e2e_begin_same_second_releases_lock`, `e2e_resume_or_new_after_lock`,
 `e2e_long_extraction_keeps_lock`) each on a fresh workspace of their own (`--only-run-lock` runs only those). Before the first run's first `candidates --since`, `e2e_daily_since_out_of_range_refused`
 (MUST, D44) sends that command out-of-range `--since` values: each exits 2 with the D17 refusal (never 101, a panic). Any
@@ -934,7 +934,7 @@ def c_concurrent_puts_manifest(ws: Path, tks: str, env: dict, tmp: Path, rounds:
             f.write_text(f"# Hollin batch {r}-{i}\n\n{who} will send the Hollin {kind} notes to {other} by 2030-05-{10 + r:02d}.\n"
                          f"Revision {r}: the Hollin {i} queue moves to stage {r + 2}.\n")
             # one date per add of a round: `add` numbers a new document id per kind and date (`<prefix>-<date>-NN`), and two adds
-            # of one kind and date at once can pick the same number (a separate race, reported as D48; not the manifest's)
+            # of one kind and date at once race for the same number (D48, fixed: e2e_concurrent_adds_distinct_ids; not the manifest's)
             argv = [tks, "agent", "--workspace", str(w), "add", str(f), "--kind", kind, "--date", f"2030-{4 + i:02d}-{10 + r:02d}",
                     "--external-key", key, "--json"]
             procs.append((key, subprocess.Popen(argv, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
@@ -957,6 +957,70 @@ def c_concurrent_puts_manifest(ws: Path, tks: str, env: dict, tmp: Path, rounds:
         return "fail", f"{detail}; failed adds {failed[:3]}; {len(bad)} disagreements: {bad[:4]}; ahead: {ahead[:4]}"
     return "pass", detail
 
+
+
+ADD_KINDS = ("mail", "ticket", "meeting", "design", "note", "slack", "transcript")
+ADD_PREFIX = {"meeting": "ms", "transcript": "tr", "mail": "em", "ticket": "tk", "design": "dd", "note": "nt", "slack": "sl"}
+
+
+def c_concurrent_adds_distinct_ids(tks: str, env: dict, tmp: Path, trials: int = 7, width: int = 8) -> tuple:
+    """e2e_concurrent_adds_distinct_ids (D48): a fresh `tks init` workspace; `trials` rounds of `width` `tks agent add` processes
+    started at once, every one a new document (its own external key and text) of ONE kind and ONE date per round (each round
+    another kind and date). `add` numbers a new document `<prefix>-<date>-NN`; MUST: every add exits 0, the ids the adds answer are
+    distinct, and afterwards the database holds every document under the id its add answered, with its key (and nothing else)
+    and every manifest entry agrees with the database. The ids of a round are then exactly NN 01..width. Counts and ids only."""
+    d = tmp / "add-ids"
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    w = d / "ws"
+    p = subprocess.run([tks, "init", str(w)], env=env, capture_output=True, text=True, timeout=300, stdin=subprocess.DEVNULL)
+    if p.returncode != 0:
+        return "fail", f"tks init: exit {p.returncode}: {p.stderr.strip()[-200:]}"
+    env = {k: v for k, v in env.items() if k not in ("E2E_WORKSPACE", "TKS_WORKSPACE")}
+    src = d / "src"
+    src.mkdir()
+    failed, dup, wrong, want = [], [], [], {}
+    names = ("Ilsa Brenwick", "Tomas Orrery", "Kaveh Lindqvist", "Perrin Sallow", "Odile Marchetti", "Yusuf Tarrant")
+    for t in range(trials):
+        kind, date = ADD_KINDS[t % len(ADD_KINDS)], f"{2029 + t % 3}-{t % 12 + 1:02d}-{10 + t:02d}"
+        procs = []
+        for i in range(width):
+            key = f"e2e-add-ids/t{t}-{i}"
+            f = src / f"t{t}-{i}.md"
+            f.write_text(f"# Veldt intake {t}-{i}\n\n{names[(t + i) % len(names)]} sends the Veldt {kind} notes {i} by {date}.\n")
+            argv = [tks, "agent", "--workspace", str(w), "add", str(f), "--kind", kind, "--date", date, "--external-key", key,
+                    "--json"]
+            procs.append((key, subprocess.Popen(argv, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                                stdin=subprocess.DEVNULL)))
+        got = {}
+        for key, pr in procs:
+            out, err = pr.communicate(timeout=600)
+            if pr.returncode:
+                failed.append(f"{key}: exit {pr.returncode} {err.strip()[-160:]}")
+                continue
+            try:
+                got[key] = json.loads(out)["doc_id"]
+            except (ValueError, KeyError, TypeError):
+                failed.append(f"{key}: no doc_id in {out.strip()[-120:]!r}")
+        ids = sorted(got.values())
+        if len(set(ids)) != len(ids):
+            dup.append(f"round {t}: {ids}")
+        base = f"{ADD_PREFIX[kind]}-{date.replace('-', '')}"
+        if not failed and ids != [f"{base}-{n:02d}" for n in range(1, width + 1)]:
+            wrong.append(f"round {t}: {ids}")
+        want.update(got)
+    db = ws_db(w)
+    stored = {k: dd for dd, k in db.execute("SELECT doc_id, external_key FROM documents")}
+    db.close()
+    lost = [f"{k} (answered {v}, stored {stored.get(k)})" for k, v in want.items() if stored.get(k) != v]
+    n, bad = manifest_db_disagreements(w)
+    shutil.rmtree(d, ignore_errors=True)
+    detail = (f"{trials} rounds of {width} adds of one kind and date; {len(want)} answered ids, {n} documents stored; "
+              f"{len(failed)} failed adds, {len(dup)} rounds with a repeated id, {len(lost)} not stored as answered")
+    if failed or dup or wrong or lost or bad or n != trials * width:
+        return "fail", f"{detail}; failed {failed[:3]}; repeated {dup[:2]}; ids {wrong[:2]}; lost {lost[:3]}; manifest {bad[:3]}"
+    return "pass", detail
 
 
 def c_search_index_aba(ws: Path, tks: str, env: dict, tmp: Path, trials: int = 4, cycles: int = 8, secs: float = 0.6) -> tuple:
@@ -1864,6 +1928,7 @@ def main() -> int:
     ap.add_argument("--only-run-lock", action="store_true", help="run only the run-lock checks (WP12) on fresh workspaces")
     ap.add_argument("--only-mcp-lines", action="store_true", help="run only e2e_mcp_answers_every_request_line (WP16)")
     ap.add_argument("--only-config-dir", action="store_true", help="run only e2e_config_dir_with_corpus_subdir (WP17)")
+    ap.add_argument("--only-add-ids", action="store_true", help="run only e2e_concurrent_adds_distinct_ids (WP20)")
     a = ap.parse_args()
     tmp = Path(tempfile.mkdtemp(prefix="tks-e2e-"))
     if a.only_mcp_lines:
@@ -1876,6 +1941,12 @@ def main() -> int:
         print(f"e2e temp dir {tmp}")
         v, det = c_config_dir_with_corpus_subdir(a.tks, dict(os.environ), tmp)
         print(f"MUST {v.upper()} e2e_config_dir_with_corpus_subdir: {det}")
+        shutil.rmtree(tmp, ignore_errors=True)
+        return 1 if v == "fail" else 0
+    if a.only_add_ids:
+        print(f"e2e temp dir {tmp}")
+        v, det = c_concurrent_adds_distinct_ids(a.tks, dict(os.environ), tmp)
+        print(f"MUST {v.upper()} e2e_concurrent_adds_distinct_ids: {det}")
         shutil.rmtree(tmp, ignore_errors=True)
         return 1 if v == "fail" else 0
     if a.only_run_lock:
@@ -2033,6 +2104,12 @@ def main() -> int:
         v, det = "fail", f"harness error {e!r}"
     results.append({"run": runs[-1]["run"] if runs else "R00", "id": "e2e_config_dir_with_corpus_subdir", "level": "MUST",
                     "verdict": v, "detail": det, "note": "config is read from <root>/config, else <corpus>/config (D33)"})
+    try:
+        v, det = c_concurrent_adds_distinct_ids(a.tks, env or dict(os.environ), tmp)
+    except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness
+        v, det = "fail", f"harness error {e!r}"
+    results.append({"run": runs[-1]["run"] if runs else "R00", "id": "e2e_concurrent_adds_distinct_ids", "level": "MUST",
+                    "verdict": v, "detail": det, "note": "concurrent adds of one kind and date get distinct ids; each is stored (D48)"})
     try:
         v, det = c_mcp_answers_every_request_line(a.tks, env or dict(os.environ), tmp)
     except Exception as e:  # noqa: BLE001 - a broken check is a failure of the harness
