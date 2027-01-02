@@ -136,10 +136,13 @@ a("E-MA-3", "R03", B, W, expect=["capacity numbers: done or answered", "load tes
   never=["staging build is green"], covers=["ask:answered", "my_asks:waiting"])
 a("E-MA-4", "R04", B, W, expect=["orchard-api schema change: upcoming (2030-03-20)"], covers=["my_asks:upcoming"])
 a("E-MA-5", "R05", B, W, expect=["staging TLS certificate: done", "Quarry rollback runbook: due_soon (2030-03-13)",
-                                 "3pm sync: lapsed", "Pellworth vendor contract (Otto Reyes): waiting"],
+                                 "3pm sync: overdue (2030-03-05)", "Pellworth vendor contract (Otto Reyes): waiting"],
   never=["load test results: waiting"], covers=["ask:done", "ask:lapsed", "ask:delegated", "waiting:closed"],
   note="the reader's contract row is withdrawn by m-002 rev 2 (the ask moved to Otto); the load-test ask Rowan made is closed by "
-       "mtg-0308")
+       "mtg-0308; the 3pm-sync chat promise (window 2030-03-05) is 3 days past on 03-08, inside the 3-day lapse grace: still "
+       "overdue, lapsed from the next run (E-MA-16)")
+a("E-MA-16", "R06", B, W, expect=["3pm sync: lapsed (2030-03-05)"], covers=["ask:lapsed"],
+  note="the first run after the lapse grace (the window ended 2030-03-05, grace 3 days): the chat promise has lapsed")
 a("E-MA-6", "R07", B, W, expect=["audit evidence list: undated"], covers=["my_asks:undated"])
 a("E-MA-7", "R08", B, {}, expect=["Quarry rollback runbook: due_soon (2030-03-13)"], never=["two rows for the runbook due 2030-03-13"],
   covers=["duplicate:copies-collapse", "followup"], note="the chat follow-up (dm-ada-rowan/t2) is a copy of the mtg-0308 ask: copies collapsed")
@@ -147,12 +150,12 @@ a("E-MA-8", "R09", B, {}, expect=["Quarry rollback runbook: overdue (2030-03-13)
 a("E-MA-9", "R10", B, {}, expect=["April freeze dates: undated"], covers=["ask:answered"])
 a("E-MA-10", "R11", B, W, expect=["April freeze dates: answered or done", "Q2 capacity plan: upcoming (2030-04-15)"],
   never=["Pellworth vendor contract (Otto Reyes): waiting"], covers=["my_asks:answered", "waiting:closed"])
-a("E-MA-11", "R12", B, {}, expect=["rollback runbook draft: due_soon (2030-03-21)"], level="SHOULD", covers=["followup"],
+a("E-MA-11", "R12", B, {}, expect=["rollback runbook by 2030-03-21: due_soon (2030-03-21)"], level="SHOULD", covers=["followup"],
   note="m-009 restates the overdue runbook with a new due date; the preferred answer is one row due 2030-03-21; listing the "
        "2030-03-13 row as overdue beside it is accepted, three rows are not")
 a("E-MA-12", "R13", B, W, expect=["orchard-api schema change: done"], covers=["ask:done-by-other"],
   note="closed by mtg-0320 (Tess approved it herself)")
-a("E-MA-13", "R14", B, W, expect=["rollback runbook draft: done"], covers=["ask:done"])
+a("E-MA-13", "R14", B, W, expect=["draft of the Quarry rollback runbook: done"], covers=["ask:done"])
 a("E-MA-14", "final", B, W, expect=["audit evidence list: undated", "Q2 capacity plan: upcoming", "3pm sync: lapsed"],
   never=["staging TLS certificate: open", "capacity numbers: open"], covers=["my_asks"])
 a("E-MA-15", "final", B, {"include_lapsed": False}, never=["3pm sync"], covers=["my_asks:lapsed"],

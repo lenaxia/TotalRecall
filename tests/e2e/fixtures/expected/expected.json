@@ -782,7 +782,7 @@
    "expect": [
     "staging TLS certificate: done",
     "Quarry rollback runbook: due_soon (2030-03-13)",
-    "3pm sync: lapsed",
+    "3pm sync: overdue (2030-03-05)",
     "Pellworth vendor contract (Otto Reyes): waiting"
    ],
    "id": "E-MA-5",
@@ -791,7 +791,27 @@
    "never": [
     "load test results: waiting"
    ],
-   "note": "the reader's contract row is withdrawn by m-002 rev 2 (the ask moved to Otto); the load-test ask Rowan made is closed by mtg-0308",
+   "note": "the reader's contract row is withdrawn by m-002 rev 2 (the ask moved to Otto); the load-test ask Rowan made is closed by mtg-0308; the 3pm-sync chat promise (window 2030-03-05) is 3 days past on 03-08, inside the 3-day lapse grace: still overdue, lapsed from the next run (E-MA-16)",
+   "tool": "tks_my_asks"
+  },
+  {
+   "after": "R06",
+   "ask": {
+    "include_done": true,
+    "include_lapsed": true,
+    "include_waiting": true
+   },
+   "covers": [
+    "ask:lapsed"
+   ],
+   "expect": [
+    "3pm sync: lapsed (2030-03-05)"
+   ],
+   "id": "E-MA-16",
+   "invariant": false,
+   "level": "MUST",
+   "never": [],
+   "note": "the first run after the lapse grace (the window ended 2030-03-05, grace 3 days): the chat promise has lapsed",
    "tool": "tks_my_asks"
   },
   {
@@ -896,7 +916,7 @@
     "followup"
    ],
    "expect": [
-    "rollback runbook draft: due_soon (2030-03-21)"
+    "rollback runbook by 2030-03-21: due_soon (2030-03-21)"
    ],
    "id": "E-MA-11",
    "invariant": false,
@@ -936,7 +956,7 @@
     "ask:done"
    ],
    "expect": [
-    "rollback runbook draft: done"
+    "draft of the Quarry rollback runbook: done"
    ],
    "id": "E-MA-13",
    "invariant": false,

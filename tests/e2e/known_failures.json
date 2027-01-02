@@ -1,20 +1,4 @@
 {
   "_doc": "e2e assertions that fail on today's code. Each names its defect; check_e2e.py reports them as `known`, and FAILS when one passes (remove it from this list in the commit that fixes the defect). Never weaken or delete the assertion instead.",
-  "known": {
-    "E-MA-5": {
-      "defect": "D36 (proposed)",
-      "what": "the expectation, not the code (asks-defects): the 3pm-sync chat promise (window ended 2030-03-05) lapses on 03-09, after AC-6's LAPSE_GRACE_DAYS = 3; the assertion reads it on 03-08 (R05), inside the grace, where the class tests pin `overdue`",
-      "suspect": "owner decision: move E-MA-5's `3pm sync: lapsed` to R06 or later, or shrink AC-6's grace (tks-asks chat.rs LAPSE_GRACE_DAYS, which also sets APP-1's)"
-    },
-    "E-MA-13": {
-      "defect": "D40 (proposed)",
-      "what": "the expectation, not the code (asks-defects): on 03-21 the row `Rowan Vale sends a draft of the Quarry rollback runbook by 2030-03-21.` is [done]; the phrase `rollback runbook draft` is not a substring of that row text (from the fixture's canned extraction)",
-      "suspect": "tests/e2e/fixtures/tools/expectations_def.py E-MA-13 phrase (for example `draft of the Quarry rollback runbook: done`)"
-    },
-    "E-MA-11": {
-      "defect": "D40 (proposed)",
-      "what": "SHOULD; the expectation, not the code (asks-defects): on 03-19 the row `... sends a draft of the Quarry rollback runbook by 2030-03-21.` is [due_soon] 2030-03-21, next to the 03-13 row overdue (the shape the note accepts); the phrase `rollback runbook draft` is not a substring of the row text",
-      "suspect": "tests/e2e/fixtures/tools/expectations_def.py E-MA-11 phrase (for example `Quarry rollback runbook: due_soon (2030-03-21)`)"
-    }
-  }
+  "known": {}
 }

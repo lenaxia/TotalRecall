@@ -494,3 +494,13 @@ A few rules shape the public interfaces and are worth knowing before changing th
   `class_unknown_catalogue_message_lists_every_catalogue` (tks-cli), `class_a_decomposed_ask_names_its_members_and_slots`
   (tks-engine), `class_history_answers_the_requested_view` (tks-history); re-recorded `mcp.catalogue` goldens and `mcp.session`
   deviations (`d29`).
+- **The e2e my_asks expectations follow the fixture's words and the lapse grace (D36, D40).** E-MA-5 (R05, 2030-03-08) asked
+  for the 3pm-sync chat promise as `lapsed`, but its window ended 2030-03-05 and a short-horizon promise lapses only once the
+  window is more than `LAPSE_GRACE_DAYS` (3) days past (`tks-asks` `chat.rs`, pinned by the class tests of `class_chat.rs`): on
+  03-08 it is 3 days past, so the reader still sees it `overdue`. E-MA-5 now expects `3pm sync: overdue (2030-03-05)`, and the new
+  E-MA-16 (R06, 2030-03-11, the first run after the grace) expects `3pm sync: lapsed (2030-03-05)`; E-MA-14 keeps it lapsed at the
+  end. E-MA-11 (R12, SHOULD) and E-MA-13 (R14) named the row `rollback runbook draft`, a phrase the fixture never says: m-009 asks
+  "can you send a draft by Thursday 2030-03-21?" and its canned row is `Rowan Vale sends a draft of the Quarry rollback runbook by
+  2030-03-21.`. E-MA-11 now expects `rollback runbook by 2030-03-21: due_soon (2030-03-21)` (that row, in the due-soon band; the
+  harness reads a phrase of more than 7 words as prose) and E-MA-13 `draft of the Quarry rollback runbook: done`. No code changed;
+  `tests/e2e/known_failures.json` is empty.

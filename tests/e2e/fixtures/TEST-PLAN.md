@@ -57,7 +57,7 @@ notes, and the findings `E2E-F*` of this fixture set (listed at the end).
 | decision reversed | R01, R07 | `mtg-0304`, `mtg-0312` | E-RC-9, E-RC-10 | `decision:reversed` |
 | design doc revised | R06 | `quarry-cutover.md` r1, r2 | E-RC-11, E-DD-1 | `design:rev1`, `design:rev2`, `docdiff`, `decision:superseded` |
 | as_of / history | final | `m-001`, `quarry/t2` | E-AO-1..4 | `as_of` |
-| my_asks bands | each run | lt-101, quarry/t1, m-002, dm-ada-rowan/t1, m-003, lt-103, mtg-0308, m-006, dm-ada-rowan/t2, quarry/t3, lt-106, m-009, mtg-0320, m-008 | E-MA-1..15 | `my_asks`, `my_asks:due_soon`, `my_asks:upcoming`, `my_asks:undated`, `my_asks:waiting`, `my_asks:lapsed`, `my_asks:answered`, `ask:answered`, `ask:done`, `ask:done-by-other`, `ask:lapsed`, `ask:delegated`, `ask:overdue`, `waiting:closed`, `followup`, `duplicate:copies-collapse` |
+| my_asks bands | each run | lt-101, quarry/t1, m-002, dm-ada-rowan/t1, m-003, lt-103, mtg-0308, m-006, dm-ada-rowan/t2, quarry/t3, lt-106, m-009, mtg-0320, m-008 | E-MA-1..16 | `my_asks`, `my_asks:due_soon`, `my_asks:upcoming`, `my_asks:undated`, `my_asks:waiting`, `my_asks:lapsed`, `my_asks:answered`, `ask:answered`, `ask:done`, `ask:done-by-other`, `ask:lapsed`, `ask:delegated`, `ask:overdue`, `waiting:closed`, `followup`, `duplicate:copies-collapse` |
 | review pack | R10 | `mtg-0312` (TQ), `m-002` (Pellworth), `mtg-0315` (orchard api) | E-RV-1..5 | `review:unknown-name`, `review:wrong-type`, `review:alias`, `review:answer`, `review:undo`, `review:seeded` |
 | model refusal | R08, R09, R15 | `lt-105` (invalid, then valid), `m-007` (always invalid), `random/t1` (nothing_missing) | E-MD-1..6 | `refusal`, `refusal:terminal`, `model:invalid-then-valid`, `model:always-invalid`, `model:nothing-missing`, `model:determinism` |
 | digest | R05, R09, R14, R15, every | the reader's rows | E-DG-1..6 | `digest`, `digest:changed` |
@@ -229,7 +229,7 @@ in the Python test suite as `test_e2e_fixtures_valid`.
 | `ask:delegated` | m-002@r1, m-002@r2, m-008@r1 | E-MA-5, E-DG-2 |
 | `ask:done` | lt-101@r1, lt-101@r2, m-009@r2 | E-MA-5, E-MA-13, E-DG-4 |
 | `ask:done-by-other` | lt-103@r1, mtg-0320@r1 | E-MA-12 |
-| `ask:lapsed` | dm-ada-rowan/t1@r1 | E-MA-5 |
+| `ask:lapsed` | dm-ada-rowan/t1@r1 | E-MA-5, E-MA-16 |
 | `ask:overdue` | mtg-0308@r1, m-009@r1 | E-MA-8, E-DG-3 |
 | `chat` | quarry/t1@r1 | - |
 | `decided` | - | E-TK-5 |
