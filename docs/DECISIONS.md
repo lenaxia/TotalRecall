@@ -516,3 +516,26 @@ A few rules shape the public interfaces and are worth knowing before changing th
   loop ends. No TLA+ model covers it: IncrementalIngest's documents are a fixed set (a put names its document), and its `PutLock`
   guard already models the check under the lock. Class test `class_concurrent_adds_of_one_kind_and_date_get_distinct_ids`
   (tks-agent); e2e `e2e_concurrent_adds_distinct_ids`.
+- **A person's undo of the commitment fixes sticks until the row's evidence changes (D58).** `commitments fix undo` (one file or
+  `--run RUN`) restored the rows and took the corrections out of the sidecar, but recorded nothing, so the next `finish` post-pass
+  or `tks daily postpass` planned and applied the same corrections again (WP19 finding F1; TLA+ UndoComposition `StickyUndo`).
+  `ops::apply` now writes, in the undo file, `planned_on`: per corrected row the planner rules of its correction and the evidence
+  they were planned on (the row before the apply: each document its rules read, the row's own and a copy's canonical's, as
+  `[doc, current revision, sha256 of the document file]`, and the row's `kind`, `text`, `quote`, `source_doc`; the same role as
+  SG3-1's `before_json.evidence`). `ops::undo` records each rule correction of a row it restored in the corrections sidecar
+  (`commitment_fixes.json`, new key `undone`: `{rec_id: [{rule, canonical?, evidence, at, undo_file}]}`; an undo file written
+  before D58 gives the rules `sidecar_after` added and the restored row's evidence now). Every plan (`ops::plan_opts`; `plan`,
+  `plan_scoped`, `fix plan` / `fix apply`, the post-pass's DP-5 plan) leaves out a correction of a marked rule (for `duplicate`, of
+  the same canonical) while the row's evidence equals the mark's, and lists it in `undone_kept`; another correction of the same row
+  is planned. A changed document, a new revision or a re-extracted row makes it plannable again, and an apply of the correction
+  (the post-pass after the change, or a person re-applying by hand: `fix apply --plan FILE`, or `fix plan` / `fix apply
+  --include-undone`) drops its mark. `fix plan` prints how many rows it left out (`--json`: `undone_kept`, `undone_kept_ids`,
+  `undone_kept_by_rule`); `tks daily postpass` / `finish` report `fixes.undone_kept`. Storage: no table and no migration (the
+  numbered, forward-only migrations of `tks-store/sql/poc_migrations.{json,sql}` are unchanged); the sidecar keeps `version` 1
+  and gains an optional key, which an older binary ignores when it reads the sidecar (`load_sidecar` reads `corrections`) and
+  keeps when it rewrites it (every writer loads the whole object and changes `corrections` only); the undo file keeps version 2
+  with an optional key (`spec/schemas/state/commitment_fix_undo.schema.json`), which an older binary's undo ignores. TLA+:
+  `UndoComposition_asis_sg3` is now `m_sg3`. Class test `class_undone_fix_is_not_reapplied_until_its_evidence_changes`
+  (tks-agent: 6 worlds x 0 / 5 / 20 unrelated documents, two runs undone newest first, the evidence changed by an edited document
+  file and by a new revision, the near miss of a later restatement hidden by rule `duplicate`, the undo of the undo); e2e
+  `e2e_undone_fix_stays_undone` (MUST).

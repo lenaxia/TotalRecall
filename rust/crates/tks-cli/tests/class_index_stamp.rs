@@ -546,6 +546,9 @@ fn round(f: &mut Fixture, mcp: &mut Mcp, r: usize, bad: &mut Vec<String>) {
                         "plan",
                         "--rules",
                         "stated_by",
+                        // D58: the second round re-applies what the first round's undo took back; a person's undo sticks, so
+                        // that is a re-apply by hand
+                        "--include-undone",
                         "--out",
                         p.to_str().unwrap(),
                     ],

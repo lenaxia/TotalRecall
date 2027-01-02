@@ -125,6 +125,11 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "undone_kept": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "D58: the rows whose corrections a person undid (`commitments fix undo`) that the first plan left out, their evidence unchanged; absent when there are none"
         }
       }
     }

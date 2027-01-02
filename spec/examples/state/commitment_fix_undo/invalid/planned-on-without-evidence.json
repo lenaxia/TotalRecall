@@ -1,0 +1,54 @@
+{
+ "version": 2,
+ "workspace": "/data/ws-quarn",
+ "rows": {
+  "cq00": {
+   "owner_surface": "Orla Venn",
+   "owner_entity_id": null,
+   "due": "2030-05-10",
+   "due_raw": null,
+   "due_basis": null,
+   "due_confidence": null,
+   "due_end": null,
+   "status": "open",
+   "stated_by": null,
+   "stated_at": null,
+   "flags": "",
+   "kind": "action",
+   "text": null
+  }
+ },
+ "after": {
+  "cq00": {
+   "due": "2031-07-01",
+   "status": "done"
+  }
+ },
+ "sidecar_before": {},
+ "sidecar_after": {
+  "cq00": {
+   "old": {
+    "due": "2030-05-10",
+    "status": "open"
+   },
+   "set": {
+    "due": "2031-07-01",
+    "status": "done"
+   },
+   "rules": [
+    "status"
+   ],
+   "evidence": [
+    "doc-quarn-11"
+   ],
+   "source": "rule"
+  }
+ },
+ "planned_on": {
+  "cq00": {
+   "rules": [
+    "status"
+   ]
+  }
+ }
+}

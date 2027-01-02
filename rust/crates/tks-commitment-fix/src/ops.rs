@@ -77,6 +77,212 @@ fn manifest_texts(ws: &Workspace, man: &Map<String, Value>) -> Vec<crate::templa
 /// DP-3: rounds a plan runs at most (each round plans against the rows and sidecar the earlier rounds leave).
 pub const PLAN_ROUNDS: usize = 6;
 
+// --------------------------------------------------------------------------------------------- D58: a person's undo sticks
+
+/// D58: the key of the corrections sidecar (`commitment_fixes.json`) that holds the rule corrections a person undid:
+/// `{rec_id: [{rule, canonical?, evidence, at, undo_file}]}`. A plan leaves such a correction out while the row's evidence is
+/// still `evidence` (the evidence the correction was planned on, as SG3-1's `before_json.evidence`); an apply of the correction
+/// (a person re-applying it by hand, or a plan after the evidence changed) drops the mark. An older binary loads the sidecar by
+/// its `corrections` and rewrites it from the loaded object, so it keeps this key (and plans the undone corrections again).
+pub const UNDONE: &str = "undone";
+
+/// D58: the key of an undo file that records, per corrected row, the rules of the correction and the evidence it was planned on.
+pub const PLANNED_ON: &str = "planned_on";
+
+/// D58: a rule of the planner (a correction the daily's post-pass or `fix plan` would plan again), not a review answer.
+fn planner_rule(r: &str) -> bool {
+    ALL_RULES.contains(&r) || r == "owner_name"
+}
+
+/// D58: the evidence a rule correction of a row is planned on: each document its rules read (the row's own document and, for a
+/// copy, its canonical's), as `[doc, current revision or null, sha256 of the document file (16 hex) or null]`, and the row's
+/// extracted words (`kind`, `text`, `quote`, `source_doc`). A new revision, an edited document file or a re-extracted row
+/// changes it; the day a plan runs does not.
+struct Evidence<'a> {
+    store: &'a dyn Store,
+    ws: &'a Workspace,
+    man: Map<String, Value>,
+    revisions: bool,
+    docs: HashMap<String, Value>,
+}
+
+impl<'a> Evidence<'a> {
+    fn new(store: &'a dyn Store, ws: &'a Workspace) -> Self {
+        let man = read_json(&ws.corpus_dir.join("manifest.json"))
+            .and_then(|v| v.as_object().cloned())
+            .unwrap_or_default();
+        let revisions = store.has_table("documents").unwrap_or(false);
+        Evidence {
+            store,
+            ws,
+            man,
+            revisions,
+            docs: HashMap::new(),
+        }
+    }
+
+    fn doc(&mut self, d: &str) -> Value {
+        if let Some(v) = self.docs.get(d) {
+            return v.clone();
+        }
+        let rev = if self.revisions {
+            self.store
+                .query(
+                    "SELECT current_revision FROM documents WHERE doc_id=?",
+                    &[json!(d)],
+                )
+                .ok()
+                .and_then(|r| r.into_iter().next())
+                .and_then(|r| r.get("current_revision").cloned())
+                .unwrap_or(Value::Null)
+        } else {
+            Value::Null
+        };
+        let sha = self
+            .man
+            .get(d)
+            .and_then(|m| m.get("file"))
+            .and_then(Value::as_str)
+            .and_then(|f| std::fs::read(self.ws.corpus_dir.join("docs").join(f)).ok())
+            .map_or(Value::Null, |b| {
+                json!(tks_store::sha256_hex(&b).chars().take(16).collect::<String>())
+            });
+        let v = json!([d, rev, sha]);
+        self.docs.insert(d.to_string(), v.clone());
+        v
+    }
+
+    fn of(&mut self, row: &Row, canonical: Option<&str>) -> Value {
+        let d = doc_key(s(row, "source_doc").unwrap_or(""));
+        let mut texts = vec![self.doc(&d)];
+        if let Some(c) = canonical.filter(|c| !c.is_empty()) {
+            let cd = self
+                .store
+                .query("SELECT source_doc FROM commitments WHERE rec_id=?", &[json!(c)])
+                .ok()
+                .and_then(|r| r.into_iter().next())
+                .and_then(|r| s(&r, "source_doc").map(doc_key));
+            if let Some(cd) = cd.filter(|cd| *cd != d) {
+                texts.push(self.doc(&cd));
+            }
+        }
+        let col = |k: &str| row.get(k).cloned().unwrap_or(Value::Null);
+        json!({"texts": texts, "row": {"kind": col("kind"), "text": col("text"), "quote": col("quote"),
+                                       "source_doc": col("source_doc")}})
+    }
+}
+
+/// D58: the canonical a mark of `rule` is kept for: a copy's hide is undone for the row it was a copy of (a hide under another
+/// canonical is another correction); other rules have none.
+fn mark_canonical(rule: &str, canonical: Option<&str>) -> Value {
+    match canonical.filter(|c| rule == "duplicate" && !c.is_empty()) {
+        Some(c) => json!(c),
+        None => Value::Null,
+    }
+}
+
+/// D58: the corrections a person undid whose row's evidence is unchanged: `{rec_id: {rule: [canonical]}}`.
+type Held = BTreeMap<String, BTreeMap<String, Vec<Value>>>;
+
+fn held_marks(store: &dyn Store, ws: &Workspace, side: &Value) -> Res<Held> {
+    let mut held = Held::new();
+    let Some(marks) = side.get(UNDONE).and_then(Value::as_object) else {
+        return Ok(held);
+    };
+    if marks.is_empty() {
+        return Ok(held);
+    }
+    let mut ev = Evidence::new(store, ws);
+    for (rid, ms) in marks {
+        let Some(row) = store
+            .query("SELECT * FROM commitments WHERE rec_id=?", &[json!(rid)])?
+            .into_iter()
+            .next()
+        else {
+            continue;
+        };
+        for m in ms.as_array().into_iter().flatten() {
+            let Some(rule) = m.get("rule").and_then(Value::as_str) else {
+                continue;
+            };
+            let canon = m.get("canonical").and_then(Value::as_str);
+            if m.get("evidence") == Some(&ev.of(&row, canon)) {
+                held.entry(rid.clone())
+                    .or_default()
+                    .entry(rule.to_string())
+                    .or_default()
+                    .push(m.get("canonical").cloned().unwrap_or(Value::Null));
+            }
+        }
+    }
+    Ok(held)
+}
+
+/// D58: the undo file's [`PLANNED_ON`]: per rule correction of `corr` whose row is stored (`rows`, before the apply), its planner
+/// rules, its canonical and the evidence they were planned on (the row before the apply).
+fn planned_on(
+    store: &dyn Store,
+    ws: &Workspace,
+    corr: &Map<String, Value>,
+    rows: &BTreeMap<String, Row>,
+) -> Map<String, Value> {
+    let mut out = Map::new();
+    let mut ev = Evidence::new(store, ws);
+    for (rid, e) in corr {
+        let rl: Vec<Value> = e["rules"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|r| r.as_str().is_some_and(planner_rule))
+            .cloned()
+            .collect();
+        let Some(row) = rows.get(rid).filter(|_| !rl.is_empty()) else {
+            continue;
+        };
+        let canon = e.get("canonical").and_then(Value::as_str);
+        let mut p = json!({"rules": rl, "evidence": ev.of(row, canon)});
+        if let Some(c) = canon {
+            p["canonical"] = json!(c);
+        }
+        out.insert(rid.clone(), p);
+    }
+    out
+}
+
+/// D58: drop the marks of `side` for the rules of the corrections `corr` applies (an apply re-does what a person undid).
+fn clear_marks(side: &mut Value, corr: &Map<String, Value>) {
+    let Some(marks) = side.get_mut(UNDONE).and_then(Value::as_object_mut) else {
+        return;
+    };
+    for (rid, e) in corr {
+        let rules: Vec<&str> = e["rules"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .collect();
+        if let Some(a) = marks.get_mut(rid).and_then(Value::as_array_mut) {
+            a.retain(|m| {
+                !m.get("rule")
+                    .and_then(Value::as_str)
+                    .is_some_and(|r| rules.contains(&r))
+            });
+        }
+        if marks
+            .get(rid)
+            .and_then(Value::as_array)
+            .is_some_and(Vec::is_empty)
+        {
+            marks.shift_remove(rid);
+        }
+    }
+    if marks.is_empty()
+        && let Some(o) = side.as_object_mut()
+    {
+        o.shift_remove(UNDONE);
+    }
+}
+
 /// `plan(store, ws, rules, docs, today)`: `{corrections: {rec_id: correction}, counts, rows, today}`; nothing is written.
 ///
 /// DP-3 (rederive-drift D1): the plan is a fixed point. A rule's answer depends on the other rows (a copy hidden by rule
@@ -107,13 +313,46 @@ pub fn plan_scoped(
     today: Option<chrono::NaiveDate>,
     cross_all: bool,
 ) -> Res<Value> {
+    plan_opts(store, ws, rules_on, docs, today, cross_all, false)
+}
+
+/// [`plan_scoped`]; D58: a rule correction a person undid (`commitments fix undo`, the sidecar's [`UNDONE`] marks) is left out while
+/// its row's evidence is the evidence it was planned on, and listed in `undone_kept` (`[{rec_id, rule}]`, only when not empty); a
+/// different correction of the same row is planned as usual. `include_undone`: plan them anyway (a person re-applying by hand; the
+/// apply drops their marks).
+pub fn plan_opts(
+    store: &dyn Store,
+    ws: &Workspace,
+    rules_on: &[&str],
+    docs: Option<&[String]>,
+    today: Option<chrono::NaiveDate>,
+    cross_all: bool,
+    include_undone: bool,
+) -> Res<Value> {
     crate::check_sidecar(store, ws)?;
     let mut all = rows(store)?;
     let mut side = load_sidecar(&ws.corpus_out());
+    let held = if include_undone {
+        Held::new()
+    } else {
+        held_marks(store, ws, &side)?
+    };
+    let mut kept: BTreeSet<(String, String)> = BTreeSet::new();
     let mut total = Map::new();
     let mut last = Value::Null;
     for _ in 0..PLAN_ROUNDS {
-        let p = plan_round(store, ws, rules_on, docs, today, all.clone(), &side, cross_all)?;
+        let p = plan_round(
+            store,
+            ws,
+            rules_on,
+            docs,
+            today,
+            all.clone(),
+            &side,
+            cross_all,
+            &held,
+            &mut kept,
+        )?;
         let corr = p["corrections"].as_object().cloned().unwrap_or_default();
         last = p;
         if corr.is_empty() {
@@ -144,7 +383,15 @@ pub fn plan_scoped(
             *counts.entry(r.as_str().unwrap_or("").to_string()).or_default() += 1;
         }
     }
-    Ok(json!({"corrections": total, "counts": counts, "rows": last["rows"], "today": last["today"]}))
+    let mut out =
+        json!({"corrections": total, "counts": counts, "rows": last["rows"], "today": last["today"]});
+    if !kept.is_empty() {
+        out["undone_kept"] = kept
+            .iter()
+            .map(|(rid, rule)| json!({"rec_id": rid, "rule": rule}))
+            .collect();
+    }
+    Ok(out)
 }
 
 /// `apply`'s sidecar merge: each correction of `corr` into `side["corrections"]`; a later correction of the same row keeps the
@@ -198,6 +445,8 @@ fn plan_round(
     all: Vec<Row>,
     side: &Value,
     cross_all: bool,
+    held: &Held,
+    kept: &mut BTreeSet<(String, String)>,
 ) -> Res<Value> {
     let today = today
         .unwrap_or_else(|| tks_dates::parse_date_value(&json!(ws.today())).unwrap_or(chrono::NaiveDate::MIN));
@@ -213,6 +462,15 @@ fn plan_round(
         for (rid, c) in got {
             let Some(row) = cur.get_mut(&rid) else { continue };
             if c.set.iter().all(|(k, v)| row.get(k).unwrap_or(&Value::Null) == v) {
+                continue;
+            }
+            // D58: a person undid this correction and the row's evidence is unchanged
+            if held
+                .get(&rid)
+                .and_then(|m| m.get(rule))
+                .is_some_and(|canon| canon.contains(&mark_canonical(rule, c.canonical.as_deref())))
+            {
+                kept.insert((rid.clone(), rule.to_string()));
                 continue;
             }
             let e = corr.entry(rid.clone()).or_insert_with(|| {
@@ -706,6 +964,9 @@ pub fn apply(
     let before = side["corrections"].clone();
     // a later correction of the same row: the first `old` is kept, rules accumulate
     merge_corrections(&mut side, &corr);
+    // D58: what each rule correction was planned on, for the undo; this apply re-does what a person undid, so those marks go
+    let planned_on = planned_on(store, ws, &corr, &rows);
+    clear_marks(&mut side, &corr);
     let side_after: Map<String, Value> = corr
         .keys()
         .map(|k| {
@@ -715,11 +976,12 @@ pub fn apply(
             )
         })
         .collect();
-    write_json(
-        undo_file,
-        &json!({"version": UNDO_VERSION, "workspace": root, "rows": pre, "after": after, "sidecar_before": before,
-                "sidecar_after": side_after}),
-    )?;
+    let mut undo_doc = json!({"version": UNDO_VERSION, "workspace": root, "rows": pre, "after": after, "sidecar_before": before,
+                              "sidecar_after": side_after});
+    if !planned_on.is_empty() {
+        undo_doc[PLANNED_ON] = Value::Object(planned_on);
+    }
+    write_json(undo_file, &undo_doc)?;
     side["version"] = json!(VERSION);
     write_json(&sidecar_path(&out), &side)?;
     let n = in_transaction(store, || write_rows(store, &changes))?;
@@ -792,7 +1054,9 @@ pub fn undo(store: &dyn Store, ws: &Workspace, undo_file: &Path, take_lock: bool
     };
     let mut skipped: Vec<Value> = Vec::new();
     let mut kept: BTreeSet<String> = BTreeSet::new();
+    let mut restored: Vec<String> = Vec::new();
     let n = in_transaction(store, || {
+        restored.clear();
         let mut changes: Vec<(String, Map<String, Value>)> = Vec::new();
         for (rid, set) in &after {
             let Some(set) = set.as_object() else { continue };
@@ -810,6 +1074,7 @@ pub fn undo(store: &dyn Store, ws: &Workspace, undo_file: &Path, take_lock: bool
                     .map(|c| (c.clone(), old.get(c).cloned().unwrap_or(Value::Null)))
                     .collect();
                 changes.push((rid.clone(), back));
+                restored.push(rid.clone());
             } else {
                 kept.insert(rid.clone());
                 skipped.extend(diff);
@@ -839,6 +1104,7 @@ pub fn undo(store: &dyn Store, ws: &Workspace, undo_file: &Path, take_lock: bool
             }
         }
     }
+    mark_undone(store, ws, &data, undo_file, &restored, &mut side);
     write_json(&sidecar_path(&out), &side)?;
     let mut res = json!({"restored": n});
     if !skipped.is_empty() {
@@ -848,6 +1114,88 @@ pub fn undo(store: &dyn Store, ws: &Workspace, undo_file: &Path, take_lock: bool
         res["sidecar_kept"] = json!(sidecar_kept);
     }
     Ok(res)
+}
+
+/// D58: record in `side` each rule correction of `data` (an undo file) whose row [`undo`] restored: `side[UNDONE][rec_id]` gets
+/// `{rule, canonical?, evidence, at, undo_file}` per rule (a mark of the same rule, canonical and evidence is replaced). The rules and the evidence are the
+/// undo file's [`PLANNED_ON`] entry; an undo file written before D58 has none, so its rules are those the apply added to the row's
+/// sidecar entry (`sidecar_after` less `sidecar_before`, else all of `sidecar_after`) and its evidence is the restored row's now.
+fn mark_undone(
+    store: &dyn Store,
+    ws: &Workspace,
+    data: &Value,
+    undo_file: &Path,
+    restored: &[String],
+    side: &mut Value,
+) {
+    if restored.is_empty() {
+        return;
+    }
+    let mut ev = Evidence::new(store, ws);
+    let at = store.now_iso();
+    let strs = |v: &Value| -> Vec<String> {
+        v.as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|x| x.as_str().map(str::to_string))
+            .collect()
+    };
+    for rid in restored {
+        let (rules, canon, evidence) = if let Some(p) = data.get(PLANNED_ON).and_then(|p| p.get(rid)) {
+            (
+                strs(&p["rules"]),
+                p.get("canonical").and_then(Value::as_str).map(str::to_string),
+                p.get("evidence").cloned().unwrap_or(Value::Null),
+            )
+        } else {
+            let left = &data["sidecar_after"][rid.as_str()];
+            let was = strs(&data["sidecar_before"][rid.as_str()]["rules"]);
+            let mut rl: Vec<String> = strs(&left["rules"])
+                .into_iter()
+                .filter(|r| !was.contains(r))
+                .collect();
+            if rl.is_empty() {
+                rl = strs(&left["rules"]);
+            }
+            let canon = left.get("canonical").and_then(Value::as_str).map(str::to_string);
+            let Some(row) = store
+                .query("SELECT * FROM commitments WHERE rec_id=?", &[json!(rid)])
+                .ok()
+                .and_then(|r| r.into_iter().next())
+            else {
+                continue;
+            };
+            let e = ev.of(&row, canon.as_deref());
+            (rl, canon, e)
+        };
+        let rules: Vec<String> = rules.into_iter().filter(|r| planner_rule(r)).collect();
+        if rules.is_empty() || evidence.is_null() {
+            continue;
+        }
+        if !side.get(UNDONE).is_some_and(Value::is_object) {
+            side[UNDONE] = json!({});
+        }
+        let list = &mut side[UNDONE][rid.as_str()];
+        if !list.is_array() {
+            *list = json!([]);
+        }
+        let Some(a) = list.as_array_mut() else { continue };
+        // one mark per rule, canonical and evidence: undoing a run newest first can undo the same rule of a row twice, each
+        // planned on its own evidence, and either is the one a later plan would plan again
+        for rule in rules {
+            let c = mark_canonical(&rule, canon.as_deref());
+            a.retain(|m| {
+                m.get("rule").and_then(Value::as_str) != Some(rule.as_str())
+                    || m.get("canonical").unwrap_or(&Value::Null) != &c
+                    || m.get("evidence") != Some(&evidence)
+            });
+            let mut m = json!({"rule": rule, "evidence": evidence, "at": at, "undo_file": undo_file.display().to_string()});
+            if !c.is_null() {
+                m["canonical"] = c;
+            }
+            a.push(m);
+        }
+    }
 }
 
 /// debt7-fix UNDO-1: is `f` a prune undo file of a run (`prune-undo[-N].json`)?

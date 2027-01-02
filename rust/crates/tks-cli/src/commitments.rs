@@ -256,8 +256,16 @@ fn fix(ws: &Workspace, store: &tks_store::SqliteStore, ns: &Map<String, Value>) 
                     .and_then(Value::as_array)
                     .filter(|d| !d.is_empty())
                     .map(|d| d.iter().filter_map(Value::as_str).map(str::to_string).collect());
-                ops::plan(store, ws, &rr, docs.as_deref(), None).map_err(e)?
+                let include = ns.get("include_undone").is_some_and(tks_core::pyval::truthy);
+                ops::plan_opts(store, ws, &rr, docs.as_deref(), None, false, include).map_err(e)?
             };
+            // D58: the corrections a person undid that the plan left out (their evidence is unchanged)
+            let kept: Vec<Value> = plan["undone_kept"].as_array().cloned().unwrap_or_default();
+            let mut kept_ids: Vec<String> = kept
+                .iter()
+                .filter_map(|k| k["rec_id"].as_str().map(str::to_string))
+                .collect();
+            kept_ids.dedup();
             let corr = plan["corrections"].as_object().cloned().unwrap_or_default();
             let counts: Vec<String> = plan["counts"]
                 .as_object()
@@ -272,11 +280,31 @@ fn fix(ws: &Workspace, store: &tks_store::SqliteStore, ns: &Map<String, Value>) 
                 .get("rows")
                 .filter(|v| !v.is_null())
                 .map_or_else(|| "?".into(), tks_core::pyval::py_str);
-            out(&[format!(
-                "{} correction(s) over {rows} rows: {}",
-                corr.len(),
-                counts.join(", ")
-            )]);
+            if fc == "plan" && ns.get("json").is_some_and(tks_core::pyval::truthy) {
+                let mut by_rule = Map::new();
+                for k in &kept {
+                    let r = k["rule"].as_str().unwrap_or_default().to_string();
+                    let n = by_rule.get(&r).and_then(Value::as_u64).unwrap_or(0) + 1;
+                    by_rule.insert(r, json!(n));
+                }
+                out(&[tks_core::pyjson::dumps(&json!({
+                    "corrections": corr.len(), "rows": plan.get("rows").cloned().unwrap_or(Value::Null),
+                    "counts": plan["counts"], "undone_kept": kept_ids.len(), "undone_kept_ids": kept_ids,
+                    "undone_kept_by_rule": by_rule}))]);
+            } else {
+                out(&[format!(
+                    "{} correction(s) over {rows} rows: {}",
+                    corr.len(),
+                    counts.join(", ")
+                )]);
+                if !kept_ids.is_empty() {
+                    out(&[format!(
+                        "{} row(s) with corrections a person undid left out: their evidence is unchanged (--json lists them, \
+                         --include-undone plans them)",
+                        kept_ids.len()
+                    )]);
+                }
+            }
             if fc == "plan" {
                 if let Some(o) = s(ns, "out") {
                     std::fs::write(o, tks_core::pyjson::dumps_indent(&plan, 1)).map_err(|x| x.to_string())?;

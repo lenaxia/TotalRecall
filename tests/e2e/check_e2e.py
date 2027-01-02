@@ -19,7 +19,8 @@ Assertions whose expectation is a rule rather than a phrase (marks, decided item
 review answer and its undo, front matter, a second finish, the undecided-mark variant) have a scripted check (CUSTOM). After the
 last run, `e2e_fix_undo_keeps_later_write` (MUST, D06), `e2e_concurrent_puts_manifest` (D05, D12), `e2e_search_index_aba` (MUST, D13),
 `e2e_two_drains_one_answer` (D08) and
-`e2e_redo_one_accepted_answer` (D34), `e2e_finish_postpass_with_unanswerable_steps` (MUST, D55/D56) and
+`e2e_redo_one_accepted_answer` (D34), `e2e_finish_postpass_with_unanswerable_steps` (MUST, D55/D56),
+`e2e_undone_fix_stays_undone` (MUST, D58) and
 `e2e_registry_torn_tail` (MUST, D04) run on copies of the workspace, and `e2e_policy_write_keeps_every_key`
 (MUST, D07/D31), `e2e_ingest_symlink_loop` (MUST, D22), `e2e_config_dir_with_corpus_subdir` (MUST, D33; `--only-config-dir` runs
 only it) and `e2e_mcp_answers_every_request_line` (MUST, D28; `--only-mcp-lines`
@@ -1340,7 +1341,9 @@ def c_finish_postpass_with_unanswerable_steps(ws: Path, tks: str, env: dict, tmp
     its reconcile exits 3 only because of X. MUST: Y's work items are back in the queue after its redo (`requeued`); the finish runs
     the post-pass for Y (the fix rules apply corrections again, the anchors), leaves X out (`postpass.left_out`) and names it in its failure line; then
     `tks daily postpass` on the finished run answers with its schema, runs for Y, leaves X out, and its second call plans 0
-    corrections. The fix corrections the finish applied are undone before the first catch-up, so that call applies them again."""
+    corrections. The fix corrections the finish applied are undone before the first catch-up; since D58 a person's undo sticks, so
+    that call plans 0 of them too and reports them in `fixes.undone_kept`. (The earlier run's corrections on Y are undone first and
+    their D58 marks dropped, as an undo before D58 left the sidecar, so the finish has corrections to apply.)"""
     w = tmp / "postpass-ws"
     if w.exists():
         shutil.rmtree(w)
@@ -1366,6 +1369,13 @@ def c_finish_postpass_with_unanswerable_steps(ws: Path, tks: str, env: dict, tmp
                                capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=600)
             if q.returncode:
                 return "fail", f"commitments fix undo {f.name} of {y}'s run: exit {q.returncode}: {(q.stdout + q.stderr)[-160:]}"
+        # D58: a person's undo now sticks (the sidecar's `undone` marks); drop the marks, as an undo by a binary before D58 left the
+        # sidecar, so the finish has corrections to apply
+        sp = next((w / "out").glob("*/commitment_fixes.json"), None)
+        if sp is not None:
+            sc = json.loads(sp.read_text())
+            if sc.pop("undone", None) is not None:
+                sp.write_text(json.dumps(sc, indent=1))
         cfg, nocfg = w / "tks-agent.toml", no_transport_config(w)
         d = tmp / "postpass-run"
         if d.exists():
@@ -1441,15 +1451,84 @@ def c_finish_postpass_with_unanswerable_steps(ws: Path, tks: str, env: dict, tmp
             if pp.get("docs") != 1 or pp.get("left_out") != [x]:
                 bad.append(f"postpass call {i}: docs {pp.get('docs')!r}, left_out {pp.get('left_out')!r}; expected 1 and [{x!r}]")
         got = [((a.get("fixes") or {}).get("corrections") if isinstance(a.get("fixes"), dict) else None) for a in answers]
-        if len(got) == 2 and (got[1] != 0 or (undone and got[0] != fixed)):
-            bad.append(f"postpass corrections {got}, expected [{fixed if undone else 0}, 0] (the finish applied {fixed}, "
-                       f"{undone} undo file(s) undone)")
+        # D58: the person's undo of the finish's corrections sticks, so neither call applies them again
+        if len(got) == 2 and (got[0] != 0 or got[1] != 0):
+            bad.append(f"postpass corrections {got}, expected [0, 0] (the finish applied {fixed}, {undone} undo file(s) undone; "
+                       f"D58: an undone correction is not applied again)")
+        kept = (answers[0].get("fixes") or {}).get("undone_kept") if answers and isinstance(answers[0].get("fixes"), dict) else None
+        if undone and fixed and not (kept or 0) > 0:
+            bad.append(f"postpass call 1 does not report the rows a person undid: fixes {json.dumps(answers[0].get('fixes'))[:160]}")
         detail = (f"X {x}, Y {y}: Y's redo requeued {ry.get('requeued')}; finish exit {cf}, fixes {fixed}, left out "
                   f"{post.get('left_out')}; postpass corrections {got}")
         return ("fail", f"{detail}; {bad[:4]}") if bad else ("pass", detail)
     finally:
         shutil.rmtree(w, ignore_errors=True)
         shutil.rmtree(tmp / "postpass-run", ignore_errors=True)
+
+
+def c_undone_fix_stays_undone(ws: Path, tks: str, env: dict, tmp: Path, now: str) -> tuple:
+    """e2e_undone_fix_stays_undone (D58; TLA UndoComposition StickyUndo, `m_sg3`): on a copy of the workspace after the last run, a
+    person undoes the commitment fixes of the newest finished run that applied some (`commitments fix undo --run RUN`). MUST: the
+    next `tks daily postpass --run RUN` plans and applies 0 corrections and leaves the rows as the undo left them (the `fix status`
+    digest is unchanged), reports the rows it left out (`fixes.undone_kept`), and `commitments fix plan --json` counts them in
+    `undone_kept`. Before D58 the post-pass applied the undone corrections again."""
+    w = tmp / "undone-fix-ws"
+    if w.exists():
+        shutil.rmtree(w)
+    shutil.copytree(ws, w, symlinks=True)
+    d = tmp / "undone-fix-run"
+    try:
+        env = {**env, "E2E_WORKSPACE": str(w), "TKS_WORKSPACE": str(w), "E2E_STATE": str(w / "e2e-state")}
+        run = None
+        for st in sorted((w / "out" / "daily-runs").glob("*/state.json"), reverse=True):
+            done = (json.loads(st.read_text()).get("finish") or {}).get("complete") or []
+            if sorted(st.parent.glob("postpass/cfix-undo*.json")) and done:
+                run = st.parent
+                break
+        if run is None:
+            return "fail", "no finished run applied fix corrections"
+
+        def tks_ws(*args: str) -> subprocess.CompletedProcess:
+            return subprocess.run([tks, "--workspace", str(w), "commitments", "fix", *args], env=env, cwd=w,
+                                  capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=600)
+
+        def digest() -> object:
+            q = tks_ws("status")
+            return R_json(q.stdout).get("digest") if q.returncode == 0 else f"exit {q.returncode}"
+
+        q = tks_ws("undo", "--run", str(run))
+        if q.returncode:
+            return "fail", f"fix undo --run {run.name}: exit {q.returncode}: {(q.stdout + q.stderr)[-200:]}"
+        restored = sum((x.get("result") or {}).get("restored") or 0 for x in R_json(q.stdout).get("undone") or [])
+        if restored == 0:
+            return "fail", f"fix undo --run {run.name} restored no row: {q.stdout[-200:]}"
+        undone = digest()
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir(parents=True)
+        g = [tks, "daily", "--workspace", str(w), "--config", str(no_transport_config(w)), "--backup-dest", str(d / "bk"),
+             "--review-dir", str(d / "review"), "--keep", "2"]
+        c, pp = daily_run(g, ["postpass", "--run", run.name], {**env, "TKS_FIXED_NOW": later(now, 5400)}, timeout=1800)
+        bad: list = []
+        fx = pp.get("fixes")
+        if c != 0:
+            bad.append(f"postpass: exit {c}: {json.dumps(pp)[:200]}")
+        elif not isinstance(fx, dict) or "error" in fx or fx.get("corrections") != 0:
+            bad.append(f"postpass re-applied what the person undid: fixes {json.dumps(fx)[:200]}")
+        elif not (fx.get("undone_kept") or 0) > 0:
+            bad.append(f"postpass does not report the rows it left out: fixes {json.dumps(fx)[:200]}")
+        if digest() != undone:
+            bad.append("the rows changed after the undo (the post-pass wrote them again)")
+        p = tks_ws("plan", "--json")
+        pj = R_json(p.stdout)
+        if p.returncode or not (pj.get("undone_kept") or 0) > 0 or pj.get("corrections") != 0:
+            bad.append(f"fix plan --json: exit {p.returncode}: {p.stdout[-200:]}")
+        detail = (f"run {run.name}: undo restored {restored} row(s); postpass exit {c}, fixes {json.dumps(fx)[:120]}; "
+                  f"fix plan undone_kept {pj.get('undone_kept')}")
+        return ("fail", f"{detail}; {bad[:3]}") if bad else ("pass", detail)
+    finally:
+        shutil.rmtree(w, ignore_errors=True)
+        shutil.rmtree(d, ignore_errors=True)
 
 
 def R_json(text: str) -> dict:
@@ -2079,6 +2158,8 @@ def main() -> int:
                                "a redo answered again leaves one accepted answer and nothing of the old one applied (D34)"),
                               ("e2e_finish_postpass_with_unanswerable_steps", c_finish_postpass_with_unanswerable_steps,
                                "a finish with only unanswerable steps left still post-passes the rest; postpass catches up (D55, D56)"),
+                              ("e2e_undone_fix_stays_undone", c_undone_fix_stays_undone,
+                               "a person's undo of the post-pass fixes is not re-applied while the evidence is unchanged (D58)"),
                               ("e2e_registry_torn_tail", c_registry_torn_tail,
                                "an append after a torn registry log tail keeps every committed line (D04)")):
             try:

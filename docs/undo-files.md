@@ -22,6 +22,10 @@ Rules:
   (written before the header existed) is accepted.
 * After an apply, one stderr line names the undo command.
 * Several applies are undone newest first.
+* A person's undo of commitment corrections sticks (D58): `commitments fix undo` marks each undone rule correction in the
+  corrections sidecar with the evidence it was planned on, and no plan (`fix plan`, the daily's post-pass) plans it again until
+  that evidence changes (the document is edited or revised, the row is re-extracted). `fix plan` counts what it left out;
+  `fix apply --include-undone` (or `--plan FILE`) re-applies by hand and drops the marks.
 * Exit codes: 0 ok, 1 a refusal or a runtime error, 2 a usage error (an unknown flag is one).
 
 `precheck undo RUN` drops the run's pre-fills and the judged marks of its items; with `--restore` each item's judged mark goes back

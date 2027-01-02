@@ -206,6 +206,9 @@ pub const FIX_PASSES: usize = 3;
 /// of the workspace and keeps the pairs that touch a run document (`plan_scoped` with `cross_all`), so an earlier document restated
 /// by a run document is found though it was never in a run with it; plan and apply repeat until a plan plans nothing
 /// ([`FIX_PASSES`] at most).
+///
+/// D58: a correction a person undid (`tks commitments fix undo`) is not planned again while its row's evidence is unchanged
+/// (`ops::plan_scoped`); `undone_kept` (only when not 0) counts the ones the first plan left out.
 #[must_use]
 pub fn fixes(ws_root: &Path, docs: &[String], run_dir: &Path) -> Value {
     let go = || -> Result<Value, String> {
@@ -218,11 +221,22 @@ pub fn fixes(ws_root: &Path, docs: &[String], run_dir: &Path) -> Value {
         let mut counts: serde_json::Map<String, Value> = serde_json::Map::new();
         let mut undos: Vec<String> = Vec::new();
         let mut passes = 0usize;
+        // D58: the corrections a person undid that the first plan left out (their evidence is unchanged)
+        let mut undone_kept = 0usize;
         for _ in 0..FIX_PASSES {
             passes += 1;
             let plan =
                 tks_commitment_fix::ops::plan_scoped(&store, &ws, &auto_rules(), Some(docs), None, true)
                     .map_err(e)?;
+            if passes == 1 {
+                let rows: std::collections::BTreeSet<&str> = plan["undone_kept"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|k| k["rec_id"].as_str())
+                    .collect();
+                undone_kept = rows.len();
+            }
             let n = plan["corrections"].as_object().map_or(0, serde_json::Map::len);
             if n == 0 {
                 break;
@@ -244,13 +258,16 @@ pub fn fixes(ws_root: &Path, docs: &[String], run_dir: &Path) -> Value {
             applied += a.get("applied").and_then(Value::as_i64).unwrap_or(0);
             undos.push(undo.to_string_lossy().into_owned());
         }
-        if total == 0 {
-            return Ok(json!({"corrections": 0, "counts": counts, "passes": passes}));
-        }
-        Ok(
+        let mut out = if total == 0 {
+            json!({"corrections": 0, "counts": counts, "passes": passes})
+        } else {
             json!({"corrections": total, "counts": counts, "applied": applied, "undo_file": undos[0],
-                  "undo_files": undos, "passes": passes}),
-        )
+                  "undo_files": undos, "passes": passes})
+        };
+        if undone_kept > 0 {
+            out["undone_kept"] = json!(undone_kept);
+        }
+        Ok(out)
     };
     go().unwrap_or_else(|e| json!({"error": e}))
 }

@@ -74,3 +74,5 @@ mod class_run_lock;
 mod class_secrets_store;
 #[cfg(test)]
 mod class_sg3_finish;
+#[cfg(test)]
+mod class_undone_fix;

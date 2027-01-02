@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tks.invalid/v1/state/commitment_fix_undo.schema.json",
   "title": "Commitment-fix undo file (`commitments fix apply --undo-file FILE`, `cfix-undo[-N].json` of a daily run)",
-  "description": "Written by `ops::apply` before the sidecar and the rows. Version 2 (D06) adds `after` and `sidecar_after`: `commitments fix undo FILE` restores a row only when every column of its `after` still holds that value, and then only those columns; a row changed since (a reconcile, a review answer, a person's edit) is kept and reported `skipped`, and keeps its sidecar entry. A restored row's sidecar entry goes back to `sidecar_before` when it is still `sidecar_after`. A version 1 file (no `after`) is accepted by undo but cannot be checked: nothing is written and its rows are reported `unchecked`.",
+  "description": "Written by `ops::apply` before the sidecar and the rows. Version 2 (D06) adds `after` and `sidecar_after`: `commitments fix undo FILE` restores a row only when every column of its `after` still holds that value, and then only those columns; a row changed since (a reconcile, a review answer, a person's edit) is kept and reported `skipped`, and keeps its sidecar entry. A restored row's sidecar entry goes back to `sidecar_before` when it is still `sidecar_after`. A version 1 file (no `after`) is accepted by undo but cannot be checked: nothing is written and its rows are reported `unchecked`. D58 adds the optional `planned_on` (the rules and evidence of each rule correction); an undo records them as the sidecar's `undone` marks.",
   "x-source": "rust/crates/tks-commitment-fix/src/ops.rs (apply, undo)",
   "type": "object",
   "additionalProperties": false,
@@ -193,6 +193,58 @@
             "type": "null"
           }
         ]
+      }
+    },
+    "planned_on": {
+      "type": "object",
+      "description": "D58: rec_id -> the rule correction's rules and the evidence it was planned on (the row before the apply): `commitments fix undo` records them in the sidecar's `undone` marks, so a later plan leaves the correction out while the row's evidence is unchanged. Only rows with a planner rule; absent when there is none (and in files written before D58, whose undo reads the rules from `sidecar_after` and the evidence from the restored row)",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rules",
+          "evidence"
+        ],
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "canonical": {
+            "type": "string",
+            "description": "the row the correction made this row a copy of"
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "texts",
+              "row"
+            ],
+            "properties": {
+              "texts": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "[doc, current revision or null, sha256 of the document file (16 hex) or null]"
+                }
+              },
+              "row": {
+                "type": "object",
+                "description": "the row's extracted words: kind, text, quote, source_doc",
+                "additionalProperties": true,
+                "x-extensible": true
+              }
+            }
+          }
+        }
       }
     }
   },

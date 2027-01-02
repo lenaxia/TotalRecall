@@ -266,8 +266,8 @@
        "parsers": {
         "plan": {
          "prog": "tks.cli.commitments fix plan",
-         "usage": "usage: tks.cli.commitments fix plan [-h] [--rules RULES] [--doc DOC]\n                                    [--out OUT]\n",
-         "help": "usage: tks.cli.commitments fix plan [-h] [--rules RULES] [--doc DOC]\n                                    [--out OUT]\n\noptional arguments:\n  -h, --help     show this help message and exit\n  --rules RULES\n  --doc DOC\n  --out OUT\n",
+         "usage": "usage: tks.cli.commitments fix plan [-h] [--rules RULES] [--doc DOC]\n                                    [--out OUT] [--include-undone] [--json]\n",
+         "help": "usage: tks.cli.commitments fix plan [-h] [--rules RULES] [--doc DOC]\n                                    [--out OUT] [--include-undone] [--json]\n\noptional arguments:\n  -h, --help        show this help message and exit\n  --rules RULES\n  --doc DOC\n  --out OUT\n  --include-undone  also plan the corrections a person undid (commitments fix\n                    undo) while their evidence is unchanged; applying them\n                    redoes them\n  --json            print the plan's counts as one JSON object, with the rows\n                    whose undone corrections were left out (undone_kept_ids)\n",
          "allow_abbrev": true,
          "actions": [
           {
@@ -322,13 +322,39 @@
            "default": null,
            "required": false,
            "metavar": null
+          },
+          {
+           "flags": [
+            "--include-undone"
+           ],
+           "dest": "include_undone",
+           "kind": "store_true",
+           "nargs": 0,
+           "type": null,
+           "choices": null,
+           "default": false,
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--json"
+           ],
+           "dest": "json",
+           "kind": "store_true",
+           "nargs": 0,
+           "type": null,
+           "choices": null,
+           "default": false,
+           "required": false,
+           "metavar": null
           }
          ]
         },
         "apply": {
          "prog": "tks.cli.commitments fix apply",
-         "usage": "usage: tks.cli.commitments fix apply [-h] --undo-file UNDO_FILE [--plan PLAN]\n                                     [--rules RULES] [--doc DOC]\n                                     [--changed-ids CHANGED_IDS]\n",
-         "help": "usage: tks.cli.commitments fix apply [-h] --undo-file UNDO_FILE [--plan PLAN]\n                                     [--rules RULES] [--doc DOC]\n                                     [--changed-ids CHANGED_IDS]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --undo-file UNDO_FILE\n  --plan PLAN\n  --rules RULES\n  --doc DOC\n  --changed-ids CHANGED_IDS\n",
+         "usage": "usage: tks.cli.commitments fix apply [-h] --undo-file UNDO_FILE [--plan PLAN]\n                                     [--rules RULES] [--doc DOC]\n                                     [--changed-ids CHANGED_IDS]\n                                     [--include-undone]\n",
+         "help": "usage: tks.cli.commitments fix apply [-h] --undo-file UNDO_FILE [--plan PLAN]\n                                     [--rules RULES] [--doc DOC]\n                                     [--changed-ids CHANGED_IDS]\n                                     [--include-undone]\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --undo-file UNDO_FILE\n  --plan PLAN\n  --rules RULES\n  --doc DOC\n  --changed-ids CHANGED_IDS\n  --include-undone      also plan the corrections a person undid (commitments\n                        fix undo) while their evidence is unchanged; applying\n                        them redoes them\n",
          "allow_abbrev": true,
          "actions": [
           {
@@ -407,6 +433,19 @@
            "type": null,
            "choices": null,
            "default": null,
+           "required": false,
+           "metavar": null
+          },
+          {
+           "flags": [
+            "--include-undone"
+           ],
+           "dest": "include_undone",
+           "kind": "store_true",
+           "nargs": 0,
+           "type": null,
+           "choices": null,
+           "default": false,
            "required": false,
            "metavar": null
           }
