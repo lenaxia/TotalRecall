@@ -1019,9 +1019,9 @@
    "args": {
     "args": {
      "date": "2026-11-06",
-     "external_key": "mtg/coral",
+     "external_key": "mtg/ulvara",
      "fidelity": "STT_SUMMARY",
-     "text": "Source: meeting-summary\nSubject: Coral sync\nDate: 2026-11-06\n\nCoral Nursery work is blocked on the Drip Controller.\n\nHana Ito will lead the Coral Nursery from 2026-11-10.\n\nHana Ito now owns the Reef Survey.\n\nHana Ito will ask Mira Kahn for the reef permits by 2026-11-28.\n\nThe Kelp Frm launch target is 2026-12-20.\n"
+     "text": "Source: meeting-summary\nSubject: Ulvara sync\nDate: 2026-11-06\n\nUlvara Nursery work is blocked on the Drip Controller.\n\nHana Ito will lead the Ulvara Nursery from 2026-11-10.\n\nHana Ito now owns the Reef Survey.\n\nHana Ito will ask Mira Kahn for the reef permits by 2026-11-28.\n\nThe Kelp Frm launch target is 2026-12-20.\n"
     },
     "operation": "documents.put"
    },
@@ -1031,8 +1031,8 @@
      "created": true,
      "document": {
       "date": "2026-11-06",
-      "doc_id": "doc_dd9476504aa68f3f0accc22c",
-      "external_key": "mtg/coral",
+      "doc_id": "doc_864d6e05c1fe2bb83fb89f6f",
+      "external_key": "mtg/ulvara",
       "fidelity": "STT_SUMMARY",
       "flags": [],
       "possible_hr": false,
@@ -1158,12 +1158,12 @@
       "replayed": false
      },
      "work_item_ids": [
-      "wi_64fa56428d2d0323"
+      "wi_767db4dc3e96bcfe"
      ]
     }
    },
    "n": 8,
-   "notes": "plan the coral sync",
+   "notes": "plan the ulvara sync",
    "op": "plan",
    "semantic": [
     [
@@ -1272,10 +1272,10 @@
        "attempts": 0,
        "created_at": "2026-12-09T09:00:00Z",
        "depends_on": [],
-       "doc_id": "doc_dd9476504aa68f3f0accc22c",
+       "doc_id": "doc_864d6e05c1fe2bb83fb89f6f",
        "inputs": {
         "chunk": null,
-        "doc_id": "doc_dd9476504aa68f3f0accc22c",
+        "doc_id": "doc_864d6e05c1fe2bb83fb89f6f",
         "kind": "categorize_document",
         "scope": "12",
         "stage": "pass1",
@@ -1287,8 +1287,8 @@
         "expires_at": "2026-12-09T09:30:00Z",
         "extensions": 0,
         "heartbeat_at": null,
-        "lease_id": "lse_046f1ff8feb1257d",
-        "work_item_id": "wi_64fa56428d2d0323",
+        "lease_id": "lse_50673f2151b59738",
+        "work_item_id": "wi_767db4dc3e96bcfe",
         "worker_id": "w1"
        },
        "max_attempts": 3,
@@ -1299,11 +1299,11 @@
         "version": 1
        },
        "state": "leased",
-       "state_digest": "7d9996fefce2893e229d40382c1651d2be3858466a7d6372fc55b4fbf5f00158",
-       "step_token": "e1700e6a",
+       "state_digest": "a6ddcbc0e7ee7c1392370b8857bbdb483c169056a9d76e52cec9588da5043b58",
+       "step_token": "f61ca46a",
        "template_id": "categorize_document",
        "template_version": 1,
-       "work_item_id": "wi_64fa56428d2d0323"
+       "work_item_id": "wi_767db4dc3e96bcfe"
       }
      ],
      "receipt": {
@@ -1440,16 +1440,16 @@
      },
      "issues": [],
      "next_work_item_ids": [
-      "wi_f0ec34de12a54e3e"
+      "wi_7b512fb002b0b6b0"
      ],
      "receipt": {
       "at": "2026-12-09T09:00:00Z",
-      "idempotency_key": "none-4198c367f71b",
+      "idempotency_key": "none-39fc989bdafc",
       "replayed": false
      },
      "state": "submitted",
      "warnings": [],
-     "work_item_id": "wi_64fa56428d2d0323"
+     "work_item_id": "wi_767db4dc3e96bcfe"
     }
    },
    "n": 10,
@@ -1562,10 +1562,10 @@
        "attempts": 0,
        "created_at": "2026-12-09T09:00:00Z",
        "depends_on": [],
-       "doc_id": "doc_dd9476504aa68f3f0accc22c",
+       "doc_id": "doc_864d6e05c1fe2bb83fb89f6f",
        "inputs": {
         "chunk": "c001",
-        "doc_id": "doc_dd9476504aa68f3f0accc22c",
+        "doc_id": "doc_864d6e05c1fe2bb83fb89f6f",
         "kind": "extract_chunk",
         "scope": "12",
         "stage": "pass2",
@@ -1577,8 +1577,8 @@
         "expires_at": "2026-12-09T09:30:00Z",
         "extensions": 0,
         "heartbeat_at": null,
-        "lease_id": "lse_bdf7c5683bad64e0",
-        "work_item_id": "wi_f0ec34de12a54e3e",
+        "lease_id": "lse_0064110c98d3ffd8",
+        "work_item_id": "wi_7b512fb002b0b6b0",
         "worker_id": "w1"
        },
        "max_attempts": 3,
@@ -1589,11 +1589,11 @@
         "version": 1
        },
        "state": "leased",
-       "state_digest": "3e93dbf8be152f92332ec926d3066a9e0144606640d7bd0da33b6d0cbf6de0b0",
-       "step_token": "fe61155a",
+       "state_digest": "174718b3e95c301fd46d7c4a6118af1f71e43671038142c2525870a3605ae838",
+       "step_token": "3279b189",
        "template_id": "extract_chunk",
        "template_version": 1,
-       "work_item_id": "wi_f0ec34de12a54e3e"
+       "work_item_id": "wi_7b512fb002b0b6b0"
       }
      ],
      "receipt": {
@@ -1711,12 +1711,12 @@
     "response": {
      "entities": [
       {
-       "quote": "Coral Nursery work is blocked on the Drip Controller.",
-       "surface": "Coral Nursery",
+       "quote": "Ulvara Nursery work is blocked on the Drip Controller.",
+       "surface": "Ulvara Nursery",
        "type_guess": "Project"
       },
       {
-       "quote": "Hana Ito will lead the Coral Nursery from 2026-11-10.",
+       "quote": "Hana Ito will lead the Ulvara Nursery from 2026-11-10.",
        "surface": "Hana Ito",
        "type_guess": "Person"
       }
@@ -1724,10 +1724,10 @@
      "facts": [
       {
        "assertion_mode": "OBSERVATION",
-       "object": "Coral Nursery",
+       "object": "Ulvara Nursery",
        "predicate": "owns",
        "qualifiers": {},
-       "quote": "Hana Ito will lead the Coral Nursery from 2026-11-10.",
+       "quote": "Hana Ito will lead the Ulvara Nursery from 2026-11-10.",
        "retracts": false,
        "subject": "Hana Ito",
        "supersedes_slot": false,
@@ -1765,10 +1765,10 @@
        "due": null,
        "kind": "risk",
        "owner": null,
-       "quote": "Coral Nursery work is blocked on the Drip Controller.",
+       "quote": "Ulvara Nursery work is blocked on the Drip Controller.",
        "status": "open",
-       "subject": "Coral Nursery",
-       "text": "Coral Nursery blocked on the Drip Controller"
+       "subject": "Ulvara Nursery",
+       "text": "Ulvara Nursery blocked on the Drip Controller"
       },
       {
        "due": "2026-11-28",
@@ -1781,7 +1781,7 @@
       }
      ],
      "unresolved_mentions": [
-      "Coral Nursery",
+      "Ulvara Nursery",
       "Hana Ito",
       "Kelp Frm"
      ]
@@ -1804,12 +1804,12 @@
      "next_work_item_ids": [],
      "receipt": {
       "at": "2026-12-09T09:00:00Z",
-      "idempotency_key": "none-530d8ecac584",
+      "idempotency_key": "none-c04134ca37c4",
       "replayed": false
      },
      "state": "submitted",
      "warnings": [],
-     "work_item_id": "wi_f0ec34de12a54e3e"
+     "work_item_id": "wi_7b512fb002b0b6b0"
     }
    },
    "n": 12,
@@ -1943,19 +1943,19 @@
        "action": "alias",
        "audit_id": "a2-fe7223922f1a5b17e0137ea1",
        "confidence": 900,
-       "decision_id": "d2-00000004-f9037160d765f95c8e7dddd1",
+       "decision_id": "d2-00000004-245ee37a7f268f03f7c05651",
        "detail": "{\"members\": [\"Reef Survey\"]}",
        "entity_id": "reef",
        "evidence_json": [
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c.md",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito now owns the Reef Survey.",
          "term": "Reef Survey"
         },
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito will ask Mira Kahn for the reef permits by 2026-11-28.",
@@ -1977,7 +1977,7 @@
         "entity": null,
         "facts": [],
         "records": [
-         "9ae1d2fe7746c3a4"
+         "cb7348ded945bf6f"
         ]
        }
       },
@@ -2289,19 +2289,19 @@
        "action": "alias",
        "audit_id": "a2-fe7223922f1a5b17e0137ea1",
        "confidence": 900,
-       "decision_id": "d2-00000004-f9037160d765f95c8e7dddd1",
+       "decision_id": "d2-00000004-245ee37a7f268f03f7c05651",
        "detail": "{\"members\": [\"Reef Survey\"]}",
        "entity_id": "reef",
        "evidence_json": [
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c.md",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito now owns the Reef Survey.",
          "term": "Reef Survey"
         },
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito will ask Mira Kahn for the reef permits by 2026-11-28.",
@@ -2323,7 +2323,7 @@
         "entity": null,
         "facts": [],
         "records": [
-         "9ae1d2fe7746c3a4"
+         "cb7348ded945bf6f"
         ]
        }
       },
@@ -2568,19 +2568,19 @@
        "action": "alias",
        "audit_id": "a2-fe7223922f1a5b17e0137ea1",
        "confidence": 900,
-       "decision_id": "d2-00000004-f9037160d765f95c8e7dddd1",
+       "decision_id": "d2-00000004-245ee37a7f268f03f7c05651",
        "detail": "{\"members\": [\"Reef Survey\"]}",
        "entity_id": "reef",
        "evidence_json": [
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c.md",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito now owns the Reef Survey.",
          "term": "Reef Survey"
         },
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito will ask Mira Kahn for the reef permits by 2026-11-28.",
@@ -2602,7 +2602,7 @@
         "entity": null,
         "facts": [],
         "records": [
-         "9ae1d2fe7746c3a4"
+         "cb7348ded945bf6f"
         ]
        }
       },
@@ -2841,8 +2841,8 @@
       {
        "confirmed": true,
        "doc_date": "2026-11-06",
-       "doc_title": "Coral sync",
-       "fact_id": "ee0720292d3ce70b74acbace",
+       "doc_title": "Ulvara sync",
+       "fact_id": "96aa4c373b9b55ba0f1f20fa",
        "fidelity": "STT_SUMMARY",
        "flags": [],
        "mode": "OBSERVATION",
@@ -2850,7 +2850,7 @@
        "quote": "The Kelp Frm launch target is 2026-12-20.",
        "quote_truncated": false,
        "role": "current",
-       "source_doc": "doc_dd9476504aa68f3f0accc22c.md",
+       "source_doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
        "valid_from": "2026-11-06",
        "value": "2026-12-20"
       },
@@ -2882,7 +2882,7 @@
         "until": "2026-10-01"
        }
       ],
-      "source": "doc_dd9476504aa68f3f0accc22c.md"
+      "source": "doc_864d6e05c1fe2bb83fb89f6f.md"
      }
     }
    },
@@ -2907,19 +2907,19 @@
        "action": "alias",
        "audit_id": "a2-fe7223922f1a5b17e0137ea1",
        "confidence": 900,
-       "decision_id": "d2-00000004-f9037160d765f95c8e7dddd1",
+       "decision_id": "d2-00000004-245ee37a7f268f03f7c05651",
        "detail": "{\"members\": [\"Reef Survey\"]}",
        "entity_id": "reef",
        "evidence_json": [
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c.md",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito now owns the Reef Survey.",
          "term": "Reef Survey"
         },
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito will ask Mira Kahn for the reef permits by 2026-11-28.",
@@ -2941,7 +2941,7 @@
         "entity": null,
         "facts": [],
         "records": [
-         "9ae1d2fe7746c3a4"
+         "cb7348ded945bf6f"
         ]
        }
       },
@@ -3314,19 +3314,19 @@
         "actor": "auto",
         "confidence": 0.9,
         "decided_at": "2026-12-09T09:00:00Z",
-        "decision_id": "d2-00000004-f9037160d765f95c8e7dddd1",
+        "decision_id": "d2-00000004-245ee37a7f268f03f7c05651",
         "entity_id": "reef",
-        "event_id": "rev-574cc5fef8d9f1319a2c69e5",
+        "event_id": "rev-a79ebb3c6c03ec5e0fb92d42",
         "evidence": [
          {
-          "doc": "doc_dd9476504aa68f3f0accc22c.md",
+          "doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
           "origin": "document",
           "pattern": "form_variant_alias",
           "quote": "Hana Ito now owns the Reef Survey.",
           "term": "Reef Survey"
          },
          {
-          "doc": "doc_dd9476504aa68f3f0accc22c",
+          "doc": "doc_864d6e05c1fe2bb83fb89f6f",
           "origin": "document",
           "pattern": "form_variant_alias",
           "quote": "Hana Ito will ask Mira Kahn for the reef permits by 2026-11-28.",
@@ -3354,12 +3354,12 @@
          "entity": null,
          "facts": [],
          "records": [
-          "9ae1d2fe7746c3a4"
+          "cb7348ded945bf6f"
          ]
         },
         "type": null
        },
-       "event_id": "rev-574cc5fef8d9f1319a2c69e5",
+       "event_id": "rev-a79ebb3c6c03ec5e0fb92d42",
        "line": 4,
        "reverted": false,
        "status": "auto_decision",
@@ -3442,19 +3442,19 @@
        "action": "alias",
        "audit_id": "a2-fe7223922f1a5b17e0137ea1",
        "confidence": 900,
-       "decision_id": "d2-00000004-f9037160d765f95c8e7dddd1",
+       "decision_id": "d2-00000004-245ee37a7f268f03f7c05651",
        "detail": "{\"members\": [\"Reef Survey\"]}",
        "entity_id": "reef",
        "evidence_json": [
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c.md",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito now owns the Reef Survey.",
          "term": "Reef Survey"
         },
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito will ask Mira Kahn for the reef permits by 2026-11-28.",
@@ -3476,7 +3476,7 @@
         "entity": null,
         "facts": [],
         "records": [
-         "9ae1d2fe7746c3a4"
+         "cb7348ded945bf6f"
         ]
        }
       },
@@ -3716,19 +3716,19 @@
        "action": "alias",
        "audit_id": "a2-fe7223922f1a5b17e0137ea1",
        "confidence": 900,
-       "decision_id": "d2-00000004-f9037160d765f95c8e7dddd1",
+       "decision_id": "d2-00000004-245ee37a7f268f03f7c05651",
        "detail": "{\"members\": [\"Reef Survey\"]}",
        "entity_id": "reef",
        "evidence_json": [
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c.md",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito now owns the Reef Survey.",
          "term": "Reef Survey"
         },
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito will ask Mira Kahn for the reef permits by 2026-11-28.",
@@ -3750,7 +3750,7 @@
         "entity": null,
         "facts": [],
         "records": [
-         "9ae1d2fe7746c3a4"
+         "cb7348ded945bf6f"
         ]
        }
       },
@@ -3950,7 +3950,7 @@
    "expected": {
     "result": {
      "confirmed": false,
-     "headline": "2 target_date values, newest 2026-12-20 (doc_dd9476504aa68f3f0accc22c 2026-11-06, unconfirmed)",
+     "headline": "2 target_date values, newest 2026-12-20 (doc_864d6e05c1fe2bb83fb89f6f 2026-11-06, unconfirmed)",
      "note": "no confirmed evidence; unconfirmed (staged) facts exist, see `unconfirmed`",
      "slot": "kelp|target_date",
      "status": "NO_EVIDENCE",
@@ -3969,8 +3969,8 @@
        "date_confidence": null,
        "doc_date": "2026-11-06",
        "doc_kind": "STT_SUMMARY",
-       "doc_title": "Coral sync",
-       "fact_id": "3fab2de598c15c28b519be5c",
+       "doc_title": "Ulvara sync",
+       "fact_id": "76974feae782d5397c6c2ad1",
        "flags": [],
        "match": "likely_variant",
        "match_reasons": [
@@ -3998,7 +3998,7 @@
         "The Kelp Frm launch target is 2026-12-20."
        ],
        "reason": "unresolved_endpoint",
-       "source_doc": "doc_dd9476504aa68f3f0accc22c.md",
+       "source_doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
        "source_fidelity": "STT_SUMMARY",
        "staged_status": "open",
        "subject": "Kelp Frm",
@@ -4067,8 +4067,8 @@
       {
        "confirmed": false,
        "doc_date": "2026-11-06",
-       "doc_title": "Coral sync",
-       "fact_id": "3fab2de598c15c28b519be5c",
+       "doc_title": "Ulvara sync",
+       "fact_id": "76974feae782d5397c6c2ad1",
        "fidelity": "STT_SUMMARY",
        "flags": [
         "unconfirmed"
@@ -4078,7 +4078,7 @@
        "quote": "The Kelp Frm launch target is 2026-12-20.",
        "quote_truncated": false,
        "role": "unconfirmed",
-       "source_doc": "doc_dd9476504aa68f3f0accc22c.md",
+       "source_doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
        "valid_from": "2026-11-06",
        "value": "2026-12-20"
       },
@@ -4120,19 +4120,19 @@
        "action": "alias",
        "audit_id": "a2-fe7223922f1a5b17e0137ea1",
        "confidence": 900,
-       "decision_id": "d2-00000004-f9037160d765f95c8e7dddd1",
+       "decision_id": "d2-00000004-245ee37a7f268f03f7c05651",
        "detail": "{\"members\": [\"Reef Survey\"]}",
        "entity_id": "reef",
        "evidence_json": [
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c.md",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito now owns the Reef Survey.",
          "term": "Reef Survey"
         },
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito will ask Mira Kahn for the reef permits by 2026-11-28.",
@@ -4154,7 +4154,7 @@
         "entity": null,
         "facts": [],
         "records": [
-         "9ae1d2fe7746c3a4"
+         "cb7348ded945bf6f"
         ]
        }
       },
@@ -4462,19 +4462,19 @@
        "action": "alias",
        "audit_id": "a2-fe7223922f1a5b17e0137ea1",
        "confidence": 900,
-       "decision_id": "d2-00000004-f9037160d765f95c8e7dddd1",
+       "decision_id": "d2-00000004-245ee37a7f268f03f7c05651",
        "detail": "{\"members\": [\"Reef Survey\"]}",
        "entity_id": "reef",
        "evidence_json": [
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c.md",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito now owns the Reef Survey.",
          "term": "Reef Survey"
         },
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito will ask Mira Kahn for the reef permits by 2026-11-28.",
@@ -4496,7 +4496,7 @@
         "entity": null,
         "facts": [],
         "records": [
-         "9ae1d2fe7746c3a4"
+         "cb7348ded945bf6f"
         ]
        }
       },
@@ -4712,19 +4712,19 @@
        "action": "alias",
        "audit_id": "a2-fe7223922f1a5b17e0137ea1",
        "confidence": 900,
-       "decision_id": "d2-00000004-f9037160d765f95c8e7dddd1",
+       "decision_id": "d2-00000004-245ee37a7f268f03f7c05651",
        "detail": "{\"members\": [\"Reef Survey\"]}",
        "entity_id": "reef",
        "evidence_json": [
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c.md",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito now owns the Reef Survey.",
          "term": "Reef Survey"
         },
         {
-         "doc": "doc_dd9476504aa68f3f0accc22c",
+         "doc": "doc_864d6e05c1fe2bb83fb89f6f",
          "origin": "document",
          "pattern": "form_variant_alias",
          "quote": "Hana Ito will ask Mira Kahn for the reef permits by 2026-11-28.",
@@ -4746,7 +4746,7 @@
         "entity": null,
         "facts": [],
         "records": [
-         "9ae1d2fe7746c3a4"
+         "cb7348ded945bf6f"
         ]
        }
       },

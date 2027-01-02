@@ -35,10 +35,10 @@ EX = ROOT / "examples" / "api"
 NAMES = [("Iris Moll", "Ada Brook"), ("Moll, Iris", "Brook, Ada"), ("Mira Kahn", "Tess Quill"), ("Kahn, Mira", "Quill, Tess"),
          ("Tobi Rask", "Ivo Marsh"), ("Rask, Tobi", "Marsh, Ivo"), ("Hana Ito", "Lena Voss"), ("Kelp Farm", "Lantern"),
          ("Kelp", "Lantern"), ("Reef Survey", "Orchard Api"), ("Reef", "Orchard"), ("Drip Controller", "Beacon Relay"),
-         ("Drip", "Beacon"), ("Coral Nursery", "Fern Garden"), ("Coral", "Fern"), ("mkahn", "tquill"),
+         ("Drip", "Beacon"), ("Ulvara Nursery", "Fern Garden"), ("Ulvara", "Fern"), ("mkahn", "tquill"),
          ("example.invalid", "example.com"), ("Iris", "Ada"), ("Mira", "Tess"), ("Tobi", "Ivo"), ("Hana", "Lena"),
          ("KF", "LT"), ("DRC", "BRL")]
-IDS = [("kelp", "lantern"), ("reef", "orchard"), ("drip", "beacon"), ("coral", "fern"), ("iris", "ada"), ("mira", "tess"),
+IDS = [("kelp", "lantern"), ("reef", "orchard"), ("drip", "beacon"), ("ulvara", "fern"), ("iris", "ada"), ("mira", "tess"),
        ("tobi", "ivo"), ("hana", "lena")]
 
 

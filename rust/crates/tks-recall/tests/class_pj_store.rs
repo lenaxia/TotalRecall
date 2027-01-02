@@ -593,8 +593,8 @@ fn class_newer_state_closed_blocker_gives_way() {
             // two ids sharing a prefix and one word: the other promotion was re-enabled
             (
                 "v",
-                "Promotions 7731594 and 7731595 of the coral wave remain disabled.",
-                "Promotion 7731537 of the coral wave was re-enabled.",
+                "Promotions 7731594 and 7731595 of the ulvara wave remain disabled.",
+                "Promotion 7731537 of the ulvara wave was re-enabled.",
                 "same",
                 "2030-08-17",
             ),

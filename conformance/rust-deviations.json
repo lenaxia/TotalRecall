@@ -288,7 +288,7 @@
    }
   },
   {
-   "case": "l1.session-2dfba192",
+   "case": "l1.session-d4df86e3",
    "set": [
     {
      "pointer": "/result/calls/16",
@@ -1140,7 +1140,7 @@
    }
   },
   {
-   "case": "cli.session-9a3a0719",
+   "case": "cli.session-67593fdc",
    "set": [
     {
      "pointer": "/result/commands/28/stderr",
@@ -1174,7 +1174,7 @@
     },
     {
      "pointer": "/result/commands/3/stdout",
-     "value": "3 group(s) of 4 surface(s) open; showing 1-3, highest payoff first\n  1. Kelp Farm / Kelp Frm   [?]   impact 17   5 doc(s)\n       answering unblocks: 7 fact(s) (7 promote on this answer alone), 0 owner(s), 5 subject(s), 5 doc(s)\n       suggest 1: kelp (Project) 1.00 likely_variant because exact after normalisation (case/punctuation/plural) [Kelp Farm]\n       \"Iris Moll owns Kelp Farm.\"  [doc_cec3faa3fca94cfcaa7b3fdd.md]\n       \"Tobi Rask now owns Kelp Farm.\"  [doc_dd39dcb6b1c5bdfab7a6fea2.md]\n  2. Hana Ito   [?]   impact 4   1 doc(s)\n       answering unblocks: 2 fact(s) (1 promote on this answer alone), 1 owner(s), 0 subject(s), 1 doc(s)\n       suggest: none (new concept?)\n       \"Hana Ito now owns the Reef Survey.\"  [doc_dd9476504aa68f3f0accc22c.md]\n       \"Hana Ito will ask Mira Kahn for the reef permits by 2026-11-28.\"  [doc_dd9476504aa68f3f0accc22c]\n  3. Coral Nursery   [?]   impact 3   1 doc(s)\n       answering unblocks: 1 fact(s) (0 promote on this answer alone), 0 owner(s), 1 subject(s), 1 doc(s)\n       suggest: none (new concept?)\n       \"Coral Nursery work is blocked on the Drip Controller.\"  [doc_dd9476504aa68f3f0accc22c]\n       \"Hana Ito will lead the Coral Nursery from 2026-11-10.\"  [doc_dd9476504aa68f3f0accc22c.md]\n\nrespond: tks clarify review | export > review.md | pack > pack.json\n",
+     "value": "3 group(s) of 4 surface(s) open; showing 1-3, highest payoff first\n  1. Kelp Farm / Kelp Frm   [?]   impact 17   5 doc(s)\n       answering unblocks: 7 fact(s) (7 promote on this answer alone), 0 owner(s), 5 subject(s), 5 doc(s)\n       suggest 1: kelp (Project) 1.00 likely_variant because exact after normalisation (case/punctuation/plural) [Kelp Farm]\n       \"Iris Moll owns Kelp Farm.\"  [doc_cec3faa3fca94cfcaa7b3fdd.md]\n       \"Tobi Rask now owns Kelp Farm.\"  [doc_dd39dcb6b1c5bdfab7a6fea2.md]\n  2. Hana Ito   [?]   impact 4   1 doc(s)\n       answering unblocks: 2 fact(s) (1 promote on this answer alone), 1 owner(s), 0 subject(s), 1 doc(s)\n       suggest: none (new concept?)\n       \"Hana Ito now owns the Reef Survey.\"  [doc_864d6e05c1fe2bb83fb89f6f.md]\n       \"Hana Ito will ask Mira Kahn for the reef permits by 2026-11-28.\"  [doc_864d6e05c1fe2bb83fb89f6f]\n  3. Ulvara Nursery   [?]   impact 3   1 doc(s)\n       answering unblocks: 1 fact(s) (0 promote on this answer alone), 0 owner(s), 1 subject(s), 1 doc(s)\n       suggest: none (new concept?)\n       \"Hana Ito will lead the Ulvara Nursery from 2026-11-10.\"  [doc_864d6e05c1fe2bb83fb89f6f.md]\n       \"Ulvara Nursery work is blocked on the Drip Controller.\"  [doc_864d6e05c1fe2bb83fb89f6f]\n\nrespond: tks clarify review | export > review.md | pack > pack.json\n",
      "decision": "CX-3"
     },
     {
@@ -3388,7 +3388,7 @@
    }
   },
   {
-   "case": "cli.session-f5d47065",
+   "case": "cli.session-bfcc24ad",
    "set": [
     {
      "pointer": "/result/commands/18/stderr",
@@ -10690,7 +10690,7 @@
    }
   },
   {
-   "case": "l1.session-f2d9a05c",
+   "case": "l1.session-35e6a59c",
    "set": [
     {
      "pointer": "/result/calls/7/result",
@@ -10699,17 +10699,17 @@
       "subject": {
        "entity_id": null,
        "name": null,
-       "surface": "Coral Nursery"
+       "surface": "Ulvara Nursery"
       },
       "predicate": "owner",
       "as_of": null,
       "current": {
        "value": "Hana Ito",
        "since": "2026-11-10",
-       "doc_id": "doc_dd9476504aa68f3f0accc22c",
-       "quote": "Hana Ito will lead the Coral Nursery from 2026-11-10.",
+       "doc_id": "doc_864d6e05c1fe2bb83fb89f6f",
+       "quote": "Hana Ito will lead the Ulvara Nursery from 2026-11-10.",
        "last_stated": "2026-11-06",
-       "last_doc_id": "doc_dd9476504aa68f3f0accc22c",
+       "last_doc_id": "doc_864d6e05c1fe2bb83fb89f6f",
        "state": "settled"
       },
       "episodes": [
@@ -10720,12 +10720,12 @@
          "value": "Hana Ito",
          "valid_from": "2026-11-10",
          "stated_on": "2026-11-06",
-         "doc_id": "doc_dd9476504aa68f3f0accc22c",
-         "doc_title": "Coral sync",
+         "doc_id": "doc_864d6e05c1fe2bb83fb89f6f",
+         "doc_title": "Ulvara sync",
          "role": "initial",
-         "fact_id": "7ffbe86f36424b03f445ed16",
+         "fact_id": "b4d2561d59b3db3b34efaa95",
          "confirmed": false,
-         "quote": "Hana Ito will lead the Coral Nursery from 2026-11-10."
+         "quote": "Hana Ito will lead the Ulvara Nursery from 2026-11-10."
         },
         "restated": 0,
         "restated_in": []

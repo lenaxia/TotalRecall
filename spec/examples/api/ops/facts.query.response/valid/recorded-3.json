@@ -296,7 +296,7 @@
       "doc_date": "2030-11-06",
       "doc_kind": "STT_SUMMARY",
       "doc_title": "Fern sync",
-      "fact_id": "3fab2de598c15c28b519be5c",
+      "fact_id": "76974feae782d5397c6c2ad1",
       "flags": [],
       "match": "likely_variant",
       "match_reasons": [
@@ -319,7 +319,7 @@
         "score": 1.0
       },
       "reason": "unresolved_endpoint",
-      "source_doc": "doc_dd9476504aa68f3f0accc22c.md",
+      "source_doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
       "source_fidelity": "STT_SUMMARY",
       "staged_status": "open",
       "subject": "Lantern Frm",
@@ -622,7 +622,7 @@
           "confirmed": false,
           "doc_date": "2030-11-06",
           "doc_title": "Fern sync",
-          "fact_id": "3fab2de598c15c28b519be5c",
+          "fact_id": "76974feae782d5397c6c2ad1",
           "fidelity": "STT_SUMMARY",
           "flags": [
             "unconfirmed"
@@ -630,7 +630,7 @@
           "mode": "OBSERVATION",
           "object": "2030-12-20",
           "role": "unconfirmed",
-          "source_doc": "doc_dd9476504aa68f3f0accc22c.md",
+          "source_doc": "doc_864d6e05c1fe2bb83fb89f6f.md",
           "valid_from": "2030-11-06",
           "value": "2030-12-20"
         }
