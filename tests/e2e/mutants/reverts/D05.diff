@@ -1,0 +1,23 @@
+--- a/rust/crates/tks-engine/src/revisions/put.rs
++++ b/rust/crates/tks-engine/src/revisions/put.rs
+@@ -136,6 +136,9 @@
+ /// read before this one changed it, and a failing put's undo (its [`FileUndo`] snapshot, taken under the lock) restores only its
+ /// own change. What the backfill of the start recorded is kept when the put itself is refused (it was its own unit before).
+ pub fn put_document(store: &dyn Store, ws: &Workspace, a: &PutArgs<'_>) -> Result<PutResult> {
++    if true {
++        return put_locked(store, ws, a);
++    }
+     store.begin()?;
+     let r = put_locked(store, ws, a);
+     match r {
+--- a/rust/crates/tks-l1/src/ops.rs
++++ b/rust/crates/tks-l1/src/ops.rs
+@@ -1794,7 +1794,7 @@
+     let req = req_without_key(c.a);
+     // D05: one unit of work from the first read (backfill, the prior manifest entry) to the merged manifest entry and the stored key:
+     // under the database write lock ([`tks_store::Store::begin`]), so a put in another process cannot interleave
+-    let r = keyed_core_atomic(c.tks, "documents.put", key.as_deref(), &req, true, |me| {
++    let r = keyed_core_atomic(c.tks, "documents.put", key.as_deref(), &req, false, |me| {
+         let store: &dyn tks_store::Store = &me.store;
+         tks_engine::revisions::backfill(store, &me.ws)?;
+         let prior_row = match tks_engine::revisions::doc_by_key(store, &ek)? {

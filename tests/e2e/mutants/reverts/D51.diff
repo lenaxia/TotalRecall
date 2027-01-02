@@ -1,0 +1,12 @@
+--- a/rust/crates/tks-asks/src/evidence.rs
++++ b/rust/crates/tks-asks/src/evidence.rs
+@@ -1868,7 +1868,8 @@
+         let ask = &cx.ev;
+         self.withdrawn(cx)
+             .or_else(|| self.handed_off(ask))
+-            .or_else(|| self.item_resolved(ask))
++            // VACUITY REVERT D51: a resolved item (its Status: header) no longer closes its asks
++            .or_else(|| self.item_resolved(ask).filter(|_| false))
+             .or_else(|| self.ticket_resolved(ask))
+             .or_else(|| self.contacted(ask))
+             .or_else(|| self.outcome_reported(cx))

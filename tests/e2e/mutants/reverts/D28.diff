@@ -1,0 +1,16 @@
+--- a/rust/crates/tks-mcp/src/server.rs
++++ b/rust/crates/tks-mcp/src/server.rs
+@@ -506,11 +506,8 @@
+                 -32600,
+                 "invalid request: a request is a JSON object",
+             )),
+-            Err(_) => Some(rpc_error(
+-                &Value::Null,
+-                -32700,
+-                "parse error: the line is not JSON",
+-            )),
++            // vacuity revert (D28): a line that does not parse is skipped, as the reference did
++            Err(_) => None,
+         }
+     }
+ 

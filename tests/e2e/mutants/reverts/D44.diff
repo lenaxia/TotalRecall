@@ -1,0 +1,12 @@
+--- a/rust/crates/tks-pull/src/fetched.rs
++++ b/rust/crates/tks-pull/src/fetched.rs
+@@ -17,6 +17,9 @@ pub fn check_since(since: &str) -> Result<(), String> {
+         && digits(8..10)
+         && (b.len() == 10
+             || (b.len() >= 19 && matches!(b[10], b'T' | b' ') && digits(11..13) && b[13] == b':'));
++    // vacuity revert of D44: an out-of-range month indexes past the month table (month 13 / month 00 panic, exit 101)
++    let mo = since.get(5..7).and_then(|m| m.parse::<usize>().ok()).unwrap_or(1);
++    let _ = [31u8; 12][mo.wrapping_sub(1)];
+     if shape && crate::chatkey::secs_of_iso(since).is_some() {
+         Ok(())
+     } else {

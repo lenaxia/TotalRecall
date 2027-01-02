@@ -1,0 +1,11 @@
+--- a/rust/crates/tks-asks/src/view.rs
++++ b/rust/crates/tks-asks/src/view.rs
+@@ -1538,7 +1538,7 @@
+                 // queue as written); D49: else the ticket's group or queue (never its assignee: a person it was routed to)
+                 crate::requester::readable([
+                     adr.ticket_fields(&key).and_then(|t| t.requester),
+-                    adr.sender(&key),
++                    // VACUITY REVERT D46: a ticket a system opened without a requester no longer names its sender (`From:`)
+                     adr.header_field(&key, "Group"),
+                 ])
+             } else if crate::chat::is_chat(st.as_deref()) {

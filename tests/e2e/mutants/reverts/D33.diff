@@ -1,0 +1,13 @@
+--- a/rust/crates/tks-registry/src/alias_guard.rs
++++ b/rust/crates/tks-registry/src/alias_guard.rs
+@@ -155,7 +155,9 @@
+ /// `<corpus>/config`).
+ #[must_use]
+ pub fn load(root: Option<&Path>, corpus_dir: Option<&Path>) -> Loaded {
+-    let Some(at) = tks_core::config_dir::locate(root, corpus_dir, CONFIG_FILE) else {
++    // vacuity revert (D33): only `<corpus>/config` is searched, as before the fix
++    let _ = root;
++    let Some(at) = tks_core::config_dir::locate(None, corpus_dir, CONFIG_FILE) else {
+         return Loaded::default();
+     };
+     let mut out = Loaded {

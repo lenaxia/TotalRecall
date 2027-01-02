@@ -148,7 +148,7 @@
   {
    "after": "every",
    "ask": {
-    "question": "Quarry target date"
+    "question": "What is the Quarry target date?"
    },
    "covers": [
     "history",
@@ -159,11 +159,8 @@
    "id": "E-INV-8",
    "invariant": true,
    "level": "MUST",
-   "never": [
-    "2030-03-15 (current)",
-    "two current values"
-   ],
-   "note": "exactly one current value of Quarry target_date at any time: the checker reads the `answer` slot and asserts one value",
+   "never": [],
+   "note": "exactly one current value of Quarry target_date at any time: the checker reads the `answer` slot's `[current]` rows and asserts exactly one value, the newest target date the run knows (2030-03-15, from R04 2030-03-29, from R08 2030-04-12)",
    "tool": "tks_recall"
   },
   {
@@ -624,9 +621,9 @@
    "invariant": false,
    "level": "MUST",
    "never": [
-    "Tess Quill owns"
+    "owned_by Tess Quill"
    ],
-   "note": "",
+   "note": "the entity page as of 2030-03-08 lists the relation `owned_by Ivo Marsh` and not the later `owned_by Tess Quill`",
    "tool": "tks_entity"
   },
   {
@@ -847,10 +844,8 @@
    "id": "E-MA-7",
    "invariant": false,
    "level": "MUST",
-   "never": [
-    "two rows for the runbook due 2030-03-13"
-   ],
-   "note": "the chat follow-up (dm-ada-rowan/t2) is a copy of the mtg-0308 ask: copies collapsed",
+   "never": [],
+   "note": "the chat follow-up (dm-ada-rowan/t2) is a copy of the mtg-0308 ask: copies collapsed; the checker counts the rows naming the rollback runbook due 2030-03-13: exactly one",
    "tool": "tks_my_asks"
   },
   {

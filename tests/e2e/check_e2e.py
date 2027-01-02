@@ -8,7 +8,8 @@ Steps per run: fixtures/tools/run_e2e.py (clock pinned with TKS_FIXED_NOW, fake 
 transport). After each run the assertions whose `after` is that run or `every` are checked; `final` ones after the last run.
 
 Matching rule (fixtures/TEST-PLAN.md "How a test runs"): each `expect` phrase must occur, case-insensitively, in the tool's text
-answer or its JSON; each `never` phrase must not. Tools:
+answer or its JSON; each `never` phrase must not, read the same way (an item key names the documents made from it, a band phrase
+one row of that band). Tools:
   tks_*      an MCP call (`tks mcp --tools full`, the assertion's `ask` as arguments)
   store      `grep_workspace` / `grep_run_dir`: the phrase must not occur in any file of the workspace / of the runs' directories and
              the candidate listings printed so far
@@ -261,7 +262,11 @@ def c_rv2(a, ctx):
         return "fail", f"pack has {[e.get('head') for e in r.get('index', [])]}"
     text = ctx["mcp"].tool("tks_review_answer", {"index": index, "answers": answers, "idempotency_key": "e2e-rv2-0001"})
     ok = "error" not in text[:6].lower() and all(x not in text for x in ("refused", "INVALID"))
-    return ("pass", "") if ok else ("fail", text[:300])
+    if not ok:
+        return "fail", text[:300]
+    if {e["head"] for e in index} != set(want):     # each question of the pack answered with its wanted choice
+        return "fail", f"pack has {[e.get('head') for e in r.get('index', [])]}; answered {sorted(e['head'] for e in index)}"
+    return "pass", ""
 
 
 def c_rv5(a, ctx):
@@ -372,6 +377,36 @@ def c_mk2(a, ctx):
     return ("pass", "") if after == before else ("fail", ctx["mk2_detail"])
 
 
+# the newest Quarry target date each run knows (m-001 r1 in R01, its r2 slip in R04, its r3 slip in R08)
+QUARRY_NEWEST = (("R01", "2030-03-15"), ("R04", "2030-03-29"), ("R08", "2030-04-12"))
+CURRENT_VALUE = re.compile(r"(?m)^\s*value (\d{4}-\d{2}-\d{2}) stated \S+ \[current\]")
+
+
+def current_values(text: str) -> set:
+    """the values a recall answer slot marks `[current]` (`value D stated S [current] ...` rows)"""
+    return set(CURRENT_VALUE.findall(text))
+
+
+def c_ma7(a, ctx):
+    """E-MA-7: the runbook ask and its chat copy are one row (copies collapse): exactly one row names the runbook due 2030-03-13"""
+    text = ctx["mcp"].tool(a["tool"], a["ask"])
+    res = phrase_check(a, text, ctx)
+    if res[0] != "pass":
+        return res
+    rows = [ln for ln in text.lower().splitlines() if ln.startswith("- [") and "rollback runbook" in ln and "2030-03-13" in ln]
+    return ("pass", "") if len(rows) == 1 else ("fail", f"{len(rows)} rows name the runbook due 2030-03-13: {rows[:3]}")
+
+
+def c_inv8(a, ctx):
+    """E-INV-8: the answer slot of the Quarry target date names exactly one current value, the newest one the run knows"""
+    want = [d for rid, d in QUARRY_NEWEST if rid <= ctx["run"]][-1]
+    text = ctx["mcp"].tool("tks_recall", a["ask"])
+    cur = current_values(text)
+    if cur != {want}:
+        return "fail", f"current values {sorted(cur)}, want [{want!r}]: {text[:300]!r}"
+    return "pass", ""
+
+
 # e2e_ingest_redacts_credentials (fix-plan D03, WSC-15): a synthetic meeting invite whose bridge URL, label and one-tap dial string
 # carry passcodes, ingested with corpus/manual/ into a fresh workspace and also sent through MCP tks_add_document
 SEC1_TEXT = ("Subject: Quarry cutover bridge\n\nJoin: https://meet.example.com/j/88120034?pwd=Qy7Hb2VvPq9Ze\n"
@@ -420,7 +455,7 @@ CUSTOM = {"E-TK-5": c_tk5, "E-MK-1": c_mk1, "E-MD-6": c_misses, "E-DG-5": c_dg5,
           "E-MD-1": c_md1, "E-MD-2": c_commitments_of("lt-105"), "E-MD-3": c_md3, "E-MD-4": c_commitments_of("m-007"),
           "E-MD-5": c_md5, "E-RV-2": c_rv2, "E-RV-5": c_rv5, "E-FM-1": c_fm("offsite-notes.md"),
           "E-FM-2": c_fm("offsite-notes.md"), "E-FM-3": c_fm("vendor-notes.md"), "E-DG-6": c_dg6, "E-MK-2": c_mk2,
-          "E-SEC-1": c_sec1}
+          "E-SEC-1": c_sec1, "E-INV-8": c_inv8, "E-MA-7": c_ma7}
 
 
 BAD_SINCE = ["2026-13-45", "2026-02-30T00:00:00Z", "2030-00-10", "2029-02-29", "2031-04-31T08:00:00Z",
@@ -798,7 +833,7 @@ class ReaderDuringWrites(threading.Thread):
 
     @staticmethod
     def ask(mcp: Mcp) -> str:
-        m = mcp.call_raw("tools/call", {"name": "tks_recall", "arguments": {"question": "Quarry target date"}})
+        m = mcp.call_raw("tools/call", {"name": "tks_recall", "arguments": {"question": "What is the Quarry target date?"}})
         r = m.get("result") or {}
         text = "\n".join(c.get("text", "") for c in r.get("content", []))
         if "error" in m or r.get("isError"):
@@ -839,8 +874,8 @@ class ReaderDuringWrites(threading.Thread):
                 bad.append(f"{rid}: error {text[:160]!r}")
                 continue
             n_ok += 1
-            if text.lower().count("(current)") > 1:
-                bad.append(f"{rid}: two current values")
+            if len(current_values(text)) > 1:     # the answer slot's `[current]` rows (E-INV-8)
+                bad.append(f"{rid}: two current values {sorted(current_values(text))}")
             seen = [d for d in QUARRY_DATES if d in text]
             if seen:
                 top = max(seen)
@@ -1939,24 +1974,26 @@ def check(a: dict, ctx: dict) -> tuple:
             return "manual", "store check without a grep"
         return ("fail", f"found in {hits[:5]}") if hits else ("pass", "")
     elif tool == "take":
-        rows = []
+        rows, files, items = [], [], []
         for f in sorted((ctx["out"] / ctx["run"]).glob("*-take-*.out")):
             try:
                 doc = json.loads(f.read_text() or "{}")
             except ValueError:
                 continue
-            for r in doc.get("results", doc.get("taken", [])) if isinstance(doc, dict) else []:
+            for r in doc.get("results", doc.get("taken", doc.get("items", []))) if isinstance(doc, dict) else []:
                 rows.append(json.dumps(r, ensure_ascii=False))
-            rows.append(f.read_text())
-        text = "\n".join(rows)
+                if isinstance(r, dict):
+                    items.append(r)
+            files.append(f.read_text())
         keys = doc_ids_by_key(ctx["ws"]).keys() | {k for r in rows for k in re.findall(r'"key": "([^"]+)"', r)}
         for p in a["expect"]:
             key, _, outcome = p.partition(" ")
             if key not in keys:      # not `<key> <outcome>`: a phrase of a take answer (a reason)
-                if not any(p.lower() in r.lower() for r in rows):
+                if not any(p.lower() in r.lower() for r in rows + files):
                     return "fail", f"no take answer with {p!r}"
-            elif not any(f'"key": "{key}"'.lower() in r.lower() and outcome.lower() in r.lower() for r in rows):
-                return "fail", f"no take row with {p!r}"
+            # the key and the outcome in ONE result row (a whole take answer holds every row's key and outcome)
+            elif not any(r.get("key") == key and str(r.get("outcome", "")).lower() == outcome.lower() for r in items):
+                return "fail", f"no take row with {p!r}: {[(r.get('key'), r.get('outcome')) for r in items][:12]}"
         return "pass", ""
     elif tool == "digest":
         parts = [f.read_text() for f in sorted((ctx["out"] / ctx["run"]).glob("*-finish.out"))]
@@ -1992,7 +2029,8 @@ def phrase_check(a: dict, text: str, ctx: dict) -> tuple:
         return False
 
     missing = [p for p in a["expect"] if not found(p)]
-    present = [p for p in a["never"] if p.lower() in low]
+    # a never phrase is read like an expect phrase: an item key names its documents, a band phrase one row of that band
+    present = [p for p in a["never"] if found(p)]
     if missing or present:
         return "fail", f"missing {missing} present {present}: {text[:300]!r}"
     return "pass", ""
@@ -2088,7 +2126,11 @@ def main() -> int:
                 if not keys:
                     continue
                 argv = [a.tks, "daily", "--workspace", str(ws), "take", "--source", argv[1], *[x for k in keys for x in ("--key", k)]]
-            p = subprocess.run(argv, env=env, capture_output=True, text=True, timeout=1800, stdin=subprocess.DEVNULL)
+            try:
+                p = subprocess.run(argv, env=env, capture_output=True, text=True, timeout=1800, stdin=subprocess.DEVNULL)
+            except subprocess.TimeoutExpired as e:  # a hung step is reported and the run goes on (its checks then fail)
+                p = subprocess.CompletedProcess(argv, 124, (e.stdout or b"").decode(errors="replace") if isinstance(e.stdout, bytes)
+                                                else (e.stdout or ""), "timed out after 1800 s")
             (d / f"{n:03d}-{name}.out").write_text(p.stdout)
             (d / f"{n:03d}-{name}.err").write_text(p.stderr)
             if name.startswith("candidates-"):

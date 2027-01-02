@@ -1,0 +1,12 @@
+--- a/rust/crates/tks-workspace/src/policies.rs
++++ b/rust/crates/tks-workspace/src/policies.rs
+@@ -374,7 +374,8 @@
+         if !self.read.is_empty()
+             && let (Value::Object(out), Value::Object(full)) = (&mut v, self.full_value())
+         {
+-            keep_read(out, &self.read, &full, "");
++            // vacuity revert (D07): the keys the type does not model are dropped again
++            let _ = (out, full);
+         }
+         v
+     }

@@ -1,0 +1,12 @@
+--- a/rust/crates/tks-agent/src/daily.rs
++++ b/rust/crates/tks-agent/src/daily.rs
+@@ -439,7 +439,8 @@
+         .ok()
+         .and_then(|t| tks_core::json::parse_str(&t).ok())
+         .is_some_and(|v: Value| v.get("run_id").and_then(Value::as_str) == Some(run_id));
+-    names && touch_lock(ws)
++    let _ = names;
++    false
+ }
+ 
+ /// D11: the daily run an answerer id works for: `daily-<run_id>-x` (the extractor) or `daily-<run_id>-r` (the reviewer), the ids

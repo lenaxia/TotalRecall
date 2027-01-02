@@ -1,0 +1,12 @@
+--- a/rust/crates/tks-agent/src/redo.rs
++++ b/rust/crates/tks-agent/src/redo.rs
+@@ -202,7 +202,8 @@
+         // D56: the work items of the reopened steps go back into the pool, so `tasks.status` counts them pending and the daily's
+         // `pending` offers the document to its extractors (their items stayed `submitted`, or `needs_attention` after a drain without a
+         // transport released them, and the document showed `left 0`)
+-        let back = if f.is_empty() {
++        // VACUITY REVERT D56: `agent redo` requeues nothing (its reopened steps' items stay submitted / needs_attention)
++        let back = if false && f.is_empty() {
+             let st = ws
+                 .open_store_raw(false)
+                 .map_err(|e| format!("{}: {}", e.code, e.message))?;

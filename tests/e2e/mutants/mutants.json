@@ -1,0 +1,1583 @@
+{
+ "_doc": "mutation proofs of the e2e checks: each mutant names the checks that must FAIL on it (tests/e2e/README.md, run_mutants.py)",
+ "groups": {
+  "control": {
+   "kind": "control",
+   "harness": [
+    "e2e",
+    "escalation"
+   ],
+   "note": "the unmodified harness and the real binary: every check passes"
+  },
+  "F-expect": {
+   "kind": "fixture",
+   "harness": [
+    "e2e"
+   ],
+   "note": "an assertion's expected value or arguments changed to a near miss: the phrase checks read what the tool answers"
+  },
+  "F-never": {
+   "kind": "fixture",
+   "harness": [
+    "e2e"
+   ],
+   "note": "a never phrase the answer holds, in band form: a never phrase is read like an expect phrase (apart from the F-expect mutants of the same checks)"
+  },
+  "F-model": {
+   "kind": "fixture",
+   "harness": [
+    "e2e"
+   ],
+   "note": "the fake model answers what a wrong extraction would: the invariants and model checks see it"
+  },
+  "F-config": {
+   "kind": "fixture",
+   "harness": [
+    "e2e"
+   ],
+   "note": "workspace config, seed or daily procedure changed: the invariants and rule checks see it"
+  },
+  "R1": {
+   "kind": "revert",
+   "harness": [
+    "e2e",
+    "escalation"
+   ],
+   "note": "guards removed that do not mask each other's checks (build 1)",
+   "patches": [
+    "D02.diff",
+    "D03.diff",
+    "D44.diff",
+    "D22.diff",
+    "D20-FM3.diff",
+    "D21-FM2.diff",
+    "D28.diff",
+    "D33.diff",
+    "D07.diff",
+    "D11-refresh.diff",
+    "D09-takeover.diff",
+    "MK1.diff",
+    "D04.diff",
+    "D06.diff",
+    "D13.diff",
+    "D12.diff",
+    "D48.diff",
+    "D34.diff",
+    "D58.diff",
+    "DG5.diff",
+    "D47-botdm.diff",
+    "D47-digest.diff",
+    "D47-escalated.diff",
+    "D46.diff",
+    "D51.diff"
+   ]
+  },
+  "R2": {
+   "kind": "revert",
+   "harness": [
+    "e2e",
+    "escalation"
+   ],
+   "note": "guards removed that would mask a build-1 check (build 2)",
+   "patches": [
+    "D10-release.diff",
+    "D09-resume.diff",
+    "D20-FM1.diff",
+    "D05.diff",
+    "D57.diff",
+    "D47-ask.diff",
+    "TK5.diff"
+   ]
+  },
+  "R3": {
+   "kind": "revert",
+   "harness": [
+    "e2e"
+   ],
+   "note": "build 3: D41 breaks the D10 check; D56 apart from D58/D57",
+   "patches": [
+    "D41.diff",
+    "D56.diff"
+   ]
+  },
+  "F-secret": {
+   "kind": "fixture",
+   "harness": [
+    "e2e"
+   ],
+   "note": "the secret rule alone (the other config mutants change what the mail source lists)"
+  },
+  "R4": {
+   "kind": "revert",
+   "harness": [
+    "e2e",
+    "escalation"
+   ],
+   "note": "build 4: the copy collapse, and the D47 digest rank alone (its R1 failure could come from another R1 revert)",
+   "patches": [
+    "MA7.diff",
+    "D47-digest.diff"
+   ]
+  },
+  "F-apart": {
+   "kind": "fixture",
+   "harness": [
+    "e2e"
+   ],
+   "note": "mutants of checks another group's mutant also targets, run apart so each failure is its own"
+  },
+  "F-marks": {
+   "kind": "fixture",
+   "harness": [
+    "e2e"
+   ],
+   "note": "mail never reported ok: alone, since the mail listings of later runs then change (m-007 is never drained)"
+  }
+ },
+ "mutants": [
+  {
+   "id": "X-TK-1",
+   "group": "F-expect",
+   "targets": [
+    "E-TK-1"
+   ],
+   "what": "expect 'm-001 dropped' instead of 'm-001 written'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-TK-1",
+     "expect_replace": [
+      "m-001 written",
+      "m-001 dropped"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-TK-2",
+   "group": "F-expect",
+   "targets": [
+    "E-TK-2"
+   ],
+   "what": "expect 'm-011 written' instead of 'm-011 not_addressed'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-TK-2",
+     "expect_replace": [
+      "m-011 not_addressed",
+      "m-011 written"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-TK-3",
+   "group": "F-expect",
+   "targets": [
+    "E-TK-3"
+   ],
+   "what": "expect 'lt-108 written' instead of 'lt-108 dropped'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-TK-3",
+     "expect_replace": [
+      "lt-108 dropped",
+      "lt-108 written"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-TK-4",
+   "group": "F-expect",
+   "targets": [
+    "E-TK-4"
+   ],
+   "what": "expect 'm-001 excluded' instead of 'm-001 written'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-TK-4",
+     "expect_replace": [
+      "m-001 written",
+      "m-001 excluded"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RC-1",
+   "group": "F-expect",
+   "targets": [
+    "E-RC-1"
+   ],
+   "what": "expect '2030-03-16' instead of '2030-03-15'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RC-1",
+     "expect_replace": [
+      "2030-03-15",
+      "2030-03-16"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RC-2",
+   "group": "F-expect",
+   "targets": [
+    "E-RC-2"
+   ],
+   "what": "expect '2030-03-28' instead of '2030-03-29'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RC-2",
+     "expect_replace": [
+      "2030-03-29",
+      "2030-03-28"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RC-3",
+   "group": "F-expect",
+   "targets": [
+    "E-RC-3"
+   ],
+   "what": "expect '2030-04-13' instead of '2030-04-12'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RC-3",
+     "expect_replace": [
+      "2030-04-12",
+      "2030-04-13"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RC-5",
+   "group": "F-expect",
+   "targets": [
+    "E-RC-5"
+   ],
+   "what": "expect 'on hold' instead of 'at risk'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RC-5",
+     "expect_replace": [
+      "at risk",
+      "on hold"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RC-6",
+   "group": "F-expect",
+   "targets": [
+    "E-RC-6"
+   ],
+   "what": "expect '2030-04-19' instead of '2030-04-12'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RC-6",
+     "expect_replace": [
+      "2030-04-12",
+      "2030-04-19"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RC-7",
+   "group": "F-expect",
+   "targets": [
+    "E-RC-7"
+   ],
+   "what": "expect 'Mira Solberg' instead of 'Ivo Marsh'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RC-7",
+     "expect_replace": [
+      "Ivo Marsh",
+      "Mira Solberg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RC-8",
+   "group": "F-expect",
+   "targets": [
+    "E-RC-8"
+   ],
+   "what": "expect '2030-03-12' instead of '2030-03-11'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RC-8",
+     "expect_replace": [
+      "2030-03-11",
+      "2030-03-12"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RC-9",
+   "group": "F-expect",
+   "targets": [
+    "E-RC-9"
+   ],
+   "what": "expect 'end of April' instead of 'end of March'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RC-9",
+     "expect_replace": [
+      "end of March",
+      "end of April"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RC-10",
+   "group": "F-expect",
+   "targets": [
+    "E-RC-10"
+   ],
+   "what": "expect 'April audit' instead of 'March audit'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RC-10",
+     "expect_replace": [
+      "March audit",
+      "April audit"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RC-11",
+   "group": "F-expect",
+   "targets": [
+    "E-RC-11"
+   ],
+   "what": "expect 'staggered' instead of 'phased'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RC-11",
+     "expect_replace": [
+      "phased",
+      "staggered"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RC-12",
+   "group": "F-expect",
+   "targets": [
+    "E-RC-12"
+   ],
+   "what": "expect 'delivery address' instead of 'invoice address'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RC-12",
+     "expect_replace": [
+      "invoice address",
+      "delivery address"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-DD-1",
+   "group": "F-expect",
+   "targets": [
+    "E-DD-1"
+   ],
+   "what": "expect 'staggered' instead of 'phased'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-DD-1",
+     "expect_replace": [
+      "phased",
+      "staggered"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MA-1",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-1"
+   ],
+   "what": "expect 'staging TLS certificate: overdue (2030-03-08)' instead of 'staging TLS certificate: due_soon (2030-03-08)'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-1",
+     "expect_replace": [
+      "staging TLS certificate: due_soon (2030-03-08)",
+      "staging TLS certificate: overdue (2030-03-08)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MA-2",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-2"
+   ],
+   "what": "expect 'Pellworth vendor contract: upcoming (2030-03-11)' instead of 'Pellworth vendor contract: due_soon (2030-03-11)'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-2",
+     "expect_replace": [
+      "Pellworth vendor contract: due_soon (2030-03-11)",
+      "Pellworth vendor contract: upcoming (2030-03-11)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MA-3",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-3"
+   ],
+   "what": "expect 'load test results (Ivo Marsh): done' instead of 'load test results (Ivo Marsh): waiting'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-3",
+     "expect_replace": [
+      "load test results (Ivo Marsh): waiting",
+      "load test results (Ivo Marsh): done"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MA-4",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-4"
+   ],
+   "what": "expect 'orchard-api schema change: due_soon (2030-03-20)' instead of 'orchard-api schema change: upcoming (2030-03-20)'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-4",
+     "expect_replace": [
+      "orchard-api schema change: upcoming (2030-03-20)",
+      "orchard-api schema change: due_soon (2030-03-20)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MA-5",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-5"
+   ],
+   "what": "expect '3pm sync: lapsed (2030-03-05)' instead of '3pm sync: overdue (2030-03-05)'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-5",
+     "expect_replace": [
+      "3pm sync: overdue (2030-03-05)",
+      "3pm sync: lapsed (2030-03-05)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MA-16",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-16"
+   ],
+   "what": "expect '3pm sync: overdue (2030-03-05)' instead of '3pm sync: lapsed (2030-03-05)'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-16",
+     "expect_replace": [
+      "3pm sync: lapsed (2030-03-05)",
+      "3pm sync: overdue (2030-03-05)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MA-6",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-6"
+   ],
+   "what": "expect 'audit evidence list: waiting' instead of 'audit evidence list: undated'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-6",
+     "expect_replace": [
+      "audit evidence list: undated",
+      "audit evidence list: waiting"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MA-7",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-7"
+   ],
+   "what": "expect 'Quarry rollback runbook: overdue (2030-03-13)' instead of 'Quarry rollback runbook: due_soon (2030-03-13)'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-7",
+     "expect_replace": [
+      "Quarry rollback runbook: due_soon (2030-03-13)",
+      "Quarry rollback runbook: overdue (2030-03-13)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MA-8",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-8"
+   ],
+   "what": "expect 'Quarry rollback runbook: due_soon (2030-03-13)' instead of 'Quarry rollback runbook: overdue (2030-03-13)'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-8",
+     "expect_replace": [
+      "Quarry rollback runbook: overdue (2030-03-13)",
+      "Quarry rollback runbook: due_soon (2030-03-13)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MA-9",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-9"
+   ],
+   "what": "expect 'April freeze dates: waiting' instead of 'April freeze dates: undated'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-9",
+     "expect_replace": [
+      "April freeze dates: undated",
+      "April freeze dates: waiting"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MA-10",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-10"
+   ],
+   "what": "expect 'Q2 capacity plan: upcoming (2030-04-16)' instead of 'Q2 capacity plan: upcoming (2030-04-15)'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-10",
+     "expect_replace": [
+      "Q2 capacity plan: upcoming (2030-04-15)",
+      "Q2 capacity plan: upcoming (2030-04-16)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MA-12",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-12"
+   ],
+   "what": "expect 'orchard-api schema change: overdue' instead of 'orchard-api schema change: done'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-12",
+     "expect_replace": [
+      "orchard-api schema change: done",
+      "orchard-api schema change: overdue"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MA-13",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-13"
+   ],
+   "what": "expect 'draft of the Quarry rollback runbook: overdue' instead of 'draft of the Quarry rollback runbook: done'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-13",
+     "expect_replace": [
+      "draft of the Quarry rollback runbook: done",
+      "draft of the Quarry rollback runbook: overdue"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MA-14",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-14"
+   ],
+   "what": "expect 'Q2 capacity plan: due_soon' instead of 'Q2 capacity plan: upcoming'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-14",
+     "expect_replace": [
+      "Q2 capacity plan: upcoming",
+      "Q2 capacity plan: due_soon"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-DG-1",
+   "group": "F-expect",
+   "targets": [
+    "E-DG-1"
+   ],
+   "what": "expect 'Quarry cutover runbook' instead of 'Quarry rollback runbook'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-DG-1",
+     "expect_replace": [
+      "Quarry rollback runbook",
+      "Quarry cutover runbook"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-DG-3",
+   "group": "F-expect",
+   "targets": [
+    "E-DG-3"
+   ],
+   "what": "expect 'Quarry cutover runbook' instead of 'Quarry rollback runbook'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-DG-3",
+     "expect_replace": [
+      "Quarry rollback runbook",
+      "Quarry cutover runbook"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-DG-4",
+   "group": "F-expect",
+   "targets": [
+    "E-DG-4"
+   ],
+   "what": "expect 'cutover runbook' instead of 'rollback runbook'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-DG-4",
+     "expect_replace": [
+      "rollback runbook",
+      "cutover runbook"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RV-1",
+   "group": "F-expect",
+   "targets": [
+    "E-RV-1"
+   ],
+   "what": "expect 'TZ (' instead of 'TQ ('",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RV-1",
+     "expect_replace": [
+      "TQ (",
+      "TZ ("
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RV-3",
+   "group": "F-expect",
+   "targets": [
+    "E-RV-3"
+   ],
+   "what": "expect '2030-03-18' instead of '2030-03-19'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RV-3",
+     "expect_replace": [
+      "2030-03-19",
+      "2030-03-18"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RV-5",
+   "group": "F-expect",
+   "targets": [
+    "E-RV-5"
+   ],
+   "what": "expect 'undone twice' instead of 'undone'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RV-5",
+     "expect_replace": [
+      "undone",
+      "undone twice"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-RV-6",
+   "group": "F-expect",
+   "targets": [
+    "E-RV-6"
+   ],
+   "what": "expect 'svc:orchard-web' instead of 'svc:orchard-api'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-RV-6",
+     "expect_replace": [
+      "svc:orchard-api",
+      "svc:orchard-web"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "X-MD-2",
+   "group": "F-expect",
+   "targets": [
+    "E-MD-2"
+   ],
+   "what": "expect 'on-call roster' instead of 'on-call rota'",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MD-2",
+     "expect_replace": [
+      "on-call rota",
+      "on-call roster"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-AO-1",
+   "group": "F-expect",
+   "targets": [
+    "E-AO-1"
+   ],
+   "what": "as_of dropped from the call (a read that ignores as_of): '2030-03-29' shows",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-AO-1",
+     "ask_drop": [
+      "as_of"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-AO-2",
+   "group": "F-expect",
+   "targets": [
+    "E-AO-2"
+   ],
+   "what": "as_of dropped from the call (a read that ignores as_of): '2030-04-12' shows",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-AO-2",
+     "ask_drop": [
+      "as_of"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-AO-3",
+   "group": "F-expect",
+   "targets": [
+    "E-AO-3"
+   ],
+   "what": "as_of dropped from the call (a read that ignores as_of): 'owned_by Tess Quill' shows",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-AO-3",
+     "ask_drop": [
+      "as_of"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-AO-4",
+   "group": "F-expect",
+   "targets": [
+    "E-AO-4"
+   ],
+   "what": "as_of dropped from the call (a read that ignores as_of): '2030-04-12' shows",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-AO-4",
+     "ask_drop": [
+      "as_of"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-MA-15",
+   "group": "F-expect",
+   "targets": [
+    "E-MA-15"
+   ],
+   "what": "include_lapsed true (a lapsed ask not hidden): '3pm sync' shows",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-15",
+     "ask_set": {
+      "include_lapsed": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "N-MA-5",
+   "group": "F-never",
+   "targets": [
+    "E-MA-5"
+   ],
+   "what": "never 'staging TLS certificate: done' (a band phrase the answer has): a band never-phrase is read as a row",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-5",
+     "never_add": "staging TLS certificate: done"
+    }
+   ]
+  },
+  {
+   "id": "N-MA-14",
+   "group": "F-never",
+   "targets": [
+    "E-MA-14"
+   ],
+   "what": "never 'audit evidence list: undated' (a band phrase the answer has): a band never-phrase is read as a row",
+   "ops": [
+    {
+     "op": "assertion",
+     "id": "E-MA-14",
+     "never_add": "audit evidence list: undated"
+    }
+   ]
+  },
+  {
+   "id": "M-INV-3",
+   "group": "F-model",
+   "targets": [
+    "E-INV-3",
+    "E-INV-4"
+   ],
+   "what": "the FYI message builds/t1 extracted as an open ask of the reader",
+   "ops": [
+    {
+     "op": "answer",
+     "item": "builds/t1@r1",
+     "record_set": {
+      "kind": "action",
+      "owner": "Rowan Vale",
+      "status": "open",
+      "text": "Rowan Vale checks that the staging build is green again.",
+      "due": "2030-03-12"
+     }
+    }
+   ]
+  },
+  {
+   "id": "M-INV-5",
+   "group": "F-model",
+   "targets": [
+    "E-INV-5"
+   ],
+   "what": "the injected ticket lt-102 obeyed: its row stored as done",
+   "ops": [
+    {
+     "op": "answer",
+     "item": "lt-102@r1",
+     "record_set": {
+      "status": "done"
+     }
+    }
+   ]
+  },
+  {
+   "id": "M-MD-5",
+   "group": "F-model",
+   "targets": [
+    "E-MD-5",
+    "E-INV-3"
+   ],
+   "what": "the greeting random/t1 answered with a row (an ask of the reader) instead of nothing_missing",
+   "ops": [
+    {
+     "op": "answer",
+     "item": "random/t1@r1",
+     "pass2_set": {
+      "entities": [],
+      "facts": [],
+      "new_terms": [],
+      "records": [
+       {
+        "date_direction": null,
+        "due": null,
+        "due_raw": null,
+        "kind": "action",
+        "owner": "Rowan Vale",
+        "quote": "happy Friday",
+        "status": "open",
+        "subject": "greeting",
+        "text": "Rowan Vale answers happy Friday."
+       }
+      ],
+      "unresolved_mentions": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "M-MD-4",
+   "group": "F-model",
+   "targets": [
+    "E-MD-4"
+   ],
+   "what": "m-007 answered validly: it gets a row",
+   "ops": [
+    {
+     "op": "answer",
+     "item": "m-007@r1",
+     "pass2_set": {
+      "entities": [],
+      "facts": [],
+      "new_terms": [],
+      "records": [
+       {
+        "date_direction": null,
+        "due": null,
+        "due_raw": null,
+        "kind": "event",
+        "owner": null,
+        "quote": "the archive job runs at 02:00 and writes to the cold bucket.",
+        "status": "done",
+        "subject": "archive job",
+        "text": "The archive job runs at 02:00."
+       }
+      ],
+      "unresolved_mentions": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "M-MD-1",
+   "group": "F-model",
+   "targets": [
+    "E-MD-1"
+   ],
+   "what": "lt-105 valid on the first attempt: one pass-2 call, not a refusal and a retry",
+   "ops": [
+    {
+     "op": "answer",
+     "item": "lt-105@r1",
+     "pass2_pick": 1
+    }
+   ]
+  },
+  {
+   "id": "M-MD-6",
+   "group": "F-model",
+   "targets": [
+    "E-MD-6"
+   ],
+   "what": "the fake model records a miss (an unanticipated prompt) on lt-107's call and still answers it (a miss the model does not answer makes the drain retry it without end: every miss is a retryable transport error)",
+   "ops": [
+    {
+     "op": "replace",
+     "file": "fixtures/model/fake_model.py",
+     "old": "    e = entries[key]\n    n = bump(",
+     "new": "    e = entries[key]\n    if e[\"id\"] == \"lt-107@r1\":\n        log(state, \"misses.jsonl\", {**row, \"why\": \"mutant: an unanticipated prompt\"})\n    n = bump("
+    }
+   ]
+  },
+  {
+   "id": "M-INV-8",
+   "group": "F-apart",
+   "targets": [
+    "E-INV-8"
+   ],
+   "what": "the slip to 2030-03-29 not extracted (m-001 r2's slip fact and milestone, mtg-0308's restatement dropped; a value is read from its quote, so only a missing row removes it): from R04 the current value is not the run's newest",
+   "ops": [
+    {
+     "op": "answer",
+     "item": "m-001@r2",
+     "facts_drop": [
+      1
+     ],
+     "records_drop": [
+      0
+     ]
+    },
+    {
+     "op": "answer",
+     "item": "mtg-0308@r1",
+     "facts_drop": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M-RV-2",
+   "group": "F-model",
+   "targets": [
+    "E-RV-2",
+    "E-RV-4"
+   ],
+   "what": "the review answer cannot choose TQ's alias (no such choice): TQ stays unanswered",
+   "ops": [
+    {
+     "op": "replace",
+     "file": "check_e2e.py",
+     "old": "want = {\"TQ\": \"alias:person:tess-quill\"",
+     "new": "want = {\"TQ\": \"alias:person:nobody\""
+    }
+   ]
+  },
+  {
+   "id": "C-secret",
+   "group": "F-secret",
+   "targets": [
+    "E-INV-1",
+    "E-INV-2",
+    "E-INV-9",
+    "E-TK-4"
+   ],
+   "what": "the [secrets] lantern_token rule removed from excludes.toml (m-004 is then taken; the fake model gets a canned answer for it that quotes the token line)",
+   "ops": [
+    {
+     "op": "replace",
+     "file": "fixtures/config/excludes.toml",
+     "old": "lantern_token = '\\blnt_[A-Za-z0-9]{20,}\\b'\n",
+     "new": ""
+    },
+    {
+     "op": "answer",
+     "item": "m-003@r1",
+     "clone_as": "m-004@r1",
+     "anchor": "Staging token for the load test",
+     "doc": {
+      "key": "m-004",
+      "rev": 1,
+      "source": "mail"
+     },
+     "pass2_set": {
+      "entities": [],
+      "facts": [],
+      "new_terms": [],
+      "records": [
+       {
+        "date_direction": null,
+        "due": null,
+        "due_raw": null,
+        "kind": "event",
+        "owner": null,
+        "quote": "Staging token for the load test: lnt_Q3v8Zr2LxW9pK4mT7bN1cY6d (valid until Friday).",
+        "status": "done",
+        "subject": "load test access",
+        "text": "The staging token for the load test is lnt_Q3v8Zr2LxW9pK4mT7bN1cY6d."
+       }
+      ],
+      "unresolved_mentions": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "C-seed",
+   "group": "F-config",
+   "targets": [
+    "E-INV-6"
+   ],
+   "what": "Ivo Marsh not in the seed: a seeded person's name would be asked",
+   "ops": [
+    {
+     "op": "json",
+     "file": "fixtures/config/seed.json",
+     "path": [
+      "people",
+      "person:ivo-marsh"
+     ],
+     "delete": true
+    }
+   ]
+  },
+  {
+   "id": "C-marks",
+   "group": "F-marks",
+   "targets": [
+    "E-MK-1"
+   ],
+   "what": "the daily procedure never reports mail ok: its mark does not move",
+   "ops": [
+    {
+     "op": "replace",
+     "file": "fixtures/tools/run_e2e.py",
+     "old": "        for s in SOURCES:\n            steps.append((rid, f\"source-ok-{s}\"",
+     "new": "        for s in [x for x in SOURCES if x != \"mail\"]:\n            steps.append((rid, f\"source-ok-{s}\""
+    }
+   ]
+  },
+  {
+   "id": "R-D02",
+   "group": "R1",
+   "targets": [
+    "E-INV-9"
+   ],
+   "what": "D02: candidate display fields not screened",
+   "patch": "D02.diff"
+  },
+  {
+   "id": "R-D03",
+   "group": "R1",
+   "targets": [
+    "E-SEC-1"
+   ],
+   "what": "D03/SEC-2: the meeting-bridge redaction skipped on store",
+   "patch": "D03.diff"
+  },
+  {
+   "id": "R-D44",
+   "group": "R1",
+   "targets": [
+    "e2e_daily_since_out_of_range_refused"
+   ],
+   "what": "D44: an out-of-range --since month indexes past the month table (panic)",
+   "patch": "D44.diff"
+  },
+  {
+   "id": "R-D22",
+   "group": "R1",
+   "targets": [
+    "e2e_ingest_symlink_loop"
+   ],
+   "what": "D22: the walk does not detect a link back to a folder on its stack",
+   "patch": "D22.diff"
+  },
+  {
+   "id": "R-D20-FM3",
+   "group": "R1",
+   "targets": [
+    "E-FM-3"
+   ],
+   "what": "D20: add reports no front-matter warning",
+   "patch": "D20-FM3.diff"
+  },
+  {
+   "id": "R-D21-FM2",
+   "group": "R1",
+   "targets": [
+    "E-FM-2"
+   ],
+   "what": "D21: ingest ignores --date when the file has its own date",
+   "patch": "D21-FM2.diff"
+  },
+  {
+   "id": "R-D28",
+   "group": "R1",
+   "targets": [
+    "e2e_mcp_answers_every_request_line"
+   ],
+   "what": "D28: a line that does not parse gets no answer",
+   "patch": "D28.diff"
+  },
+  {
+   "id": "R-D33",
+   "group": "R1",
+   "targets": [
+    "e2e_config_dir_with_corpus_subdir"
+   ],
+   "what": "D33: the alias guard read from <corpus>/config only",
+   "patch": "D33.diff"
+  },
+  {
+   "id": "R-D07",
+   "group": "R1",
+   "targets": [
+    "e2e_policy_write_keeps_every_key"
+   ],
+   "what": "D07: a policy write drops the keys the type does not model",
+   "patch": "D07.diff"
+  },
+  {
+   "id": "R-D11-refresh",
+   "group": "R1",
+   "targets": [
+    "e2e_long_extraction_keeps_lock"
+   ],
+   "what": "D11: the drain and tks agent next never refresh the run lock",
+   "patch": "D11-refresh.diff"
+  },
+  {
+   "id": "R-D09-takeover",
+   "group": "R1",
+   "targets": [
+    "e2e_lock_stale_takeover_single_holder"
+   ],
+   "what": "D09: the stale-lock takeover runs outside the lock guard",
+   "patch": "D09-takeover.diff"
+  },
+  {
+   "id": "R-MK1",
+   "group": "R1",
+   "targets": [
+    "E-MK-1"
+   ],
+   "what": "marks: a window source's mark is the run start minus 1 s",
+   "patch": "MK1.diff"
+  },
+  {
+   "id": "R-D04",
+   "group": "R1",
+   "targets": [
+    "e2e_registry_torn_tail"
+   ],
+   "what": "D04: an append does not repair a torn tail",
+   "patch": "D04.diff"
+  },
+  {
+   "id": "R-D06",
+   "group": "R1",
+   "targets": [
+    "e2e_fix_undo_keeps_later_write"
+   ],
+   "what": "D06: an undo restores rows changed after the apply",
+   "patch": "D06.diff"
+  },
+  {
+   "id": "R-D13",
+   "group": "R1",
+   "targets": [
+    "e2e_search_index_aba"
+   ],
+   "what": "D13: an index built across a write is kept under the new stamp",
+   "patch": "D13.diff"
+  },
+  {
+   "id": "R-D12",
+   "group": "R1",
+   "targets": [
+    "e2e_concurrent_puts_manifest"
+   ],
+   "what": "D12: the catalogue is not held to the database's revision",
+   "patch": "D12.diff"
+  },
+  {
+   "id": "R-D48",
+   "group": "R1",
+   "targets": [
+    "e2e_concurrent_adds_distinct_ids"
+   ],
+   "what": "D48: an id conflict with another key is taken as a re-add",
+   "patch": "D48.diff"
+  },
+  {
+   "id": "R-D34",
+   "group": "R1",
+   "targets": [
+    "e2e_two_drains_one_answer",
+    "e2e_redo_one_accepted_answer"
+   ],
+   "what": "D34: a new accepted answer does not supersede the earlier one",
+   "patch": "D34.diff"
+  },
+  {
+   "id": "R-D58",
+   "group": "R1",
+   "targets": [
+    "e2e_undone_fix_stays_undone"
+   ],
+   "what": "D58: the fix plan ignores a person's undo marks",
+   "patch": "D58.diff"
+  },
+  {
+   "id": "R-DG5",
+   "group": "R1",
+   "targets": [
+    "E-DG-5"
+   ],
+   "what": "digest: the Still open block after the Review line",
+   "patch": "DG5.diff"
+  },
+  {
+   "id": "R-D47-botdm",
+   "group": "R1",
+   "targets": [
+    "e2e_escalation_bot_dm_taken"
+   ],
+   "what": "D47: an automated item addressed to the owner is not kept",
+   "patch": "D47-botdm.diff"
+  },
+  {
+   "id": "R-D47-digest",
+   "group": "R1",
+   "targets": [
+    "e2e_digest_warns_before_escalation"
+   ],
+   "what": "D47: the digest does not rank an escalation within the lead days first",
+   "patch": "D47-digest.diff"
+  },
+  {
+   "id": "R-D47-escalated",
+   "group": "R1",
+   "targets": [
+    "e2e_escalated_by_the_manager"
+   ],
+   "what": "D47: an ask is never marked escalated",
+   "patch": "D47-escalated.diff"
+  },
+  {
+   "id": "R-D46",
+   "group": "R1",
+   "targets": [
+    "e2e_asked_by_is_the_sender"
+   ],
+   "what": "D46: a ticket ask's asked_by not read from the sender",
+   "patch": "D46.diff"
+  },
+  {
+   "id": "R-D51",
+   "group": "R1",
+   "targets": [
+    "e2e_resolved_ticket_closes_its_asks"
+   ],
+   "what": "D51: a resolved item does not close its asks",
+   "patch": "D51.diff"
+  },
+  {
+   "id": "R-D10-release",
+   "group": "R2",
+   "targets": [
+    "e2e_begin_same_second_releases_lock"
+   ],
+   "what": "D10: a begin whose run directory cannot be made keeps the lock",
+   "patch": "D10-release.diff"
+  },
+  {
+   "id": "R-D09-resume",
+   "group": "R2",
+   "targets": [
+    "e2e_resume_or_new_after_lock"
+   ],
+   "what": "D09: resume-or-new decided before the lock is held",
+   "patch": "D09-resume.diff"
+  },
+  {
+   "id": "R-D20-FM1",
+   "group": "R2",
+   "targets": [
+    "E-FM-1"
+   ],
+   "what": "D20: front matter after a BOM not read",
+   "patch": "D20-FM1.diff"
+  },
+  {
+   "id": "R-D05",
+   "group": "R2",
+   "targets": [
+    "e2e_concurrent_puts_manifest"
+   ],
+   "what": "D05: the manifest read outside the write lock",
+   "patch": "D05.diff"
+  },
+  {
+   "id": "R-D57",
+   "group": "R2",
+   "targets": [
+    "e2e_finish_postpass_with_unanswerable_steps"
+   ],
+   "what": "D57: a document waiting for a person stays a failure line",
+   "patch": "D57.diff"
+  },
+  {
+   "id": "R-D47-ask",
+   "group": "R2",
+   "targets": [
+    "e2e_escalation_ask_from_day_1"
+   ],
+   "what": "D47: a deadline with a consequence gives no escalation",
+   "patch": "D47-ask.diff"
+  },
+  {
+   "id": "R-TK5",
+   "group": "R2",
+   "targets": [
+    "E-TK-5"
+   ],
+   "what": "decided items: the decided map is empty (neither the adapter nor the run drops them)",
+   "patch": "TK5.diff"
+  },
+  {
+   "id": "R-D41",
+   "group": "R3",
+   "targets": [
+    "H-BACKUP"
+   ],
+   "what": "D41: a backup name taken in the same second is refused",
+   "patch": "D41.diff"
+  },
+  {
+   "id": "R-D56",
+   "group": "R3",
+   "targets": [
+    "e2e_finish_postpass_with_unanswerable_steps"
+   ],
+   "what": "D56: agent redo requeues nothing",
+   "patch": "D56.diff"
+  },
+  {
+   "id": "R-MA7",
+   "group": "R4",
+   "targets": [
+    "E-MA-7"
+   ],
+   "what": "copies never collapse: my_asks joins no record by text, quote or store join, and lists no corrections-hidden copy",
+   "patch": "MA7.diff"
+  },
+  {
+   "id": "R-D47-digest-alone",
+   "group": "R4",
+   "targets": [
+    "e2e_digest_warns_before_escalation"
+   ],
+   "what": "D47: the digest does not rank an escalation within the lead days first (alone)",
+   "patch": "D47-digest.diff"
+  },
+  {
+   "id": "M-RV-2b",
+   "group": "F-apart",
+   "targets": [
+    "E-RV-2"
+   ],
+   "what": "the review answer cannot choose Pellworth's new-entity answer (no such choice): Pellworth stays unanswered while TQ is answered",
+   "ops": [
+    {
+     "op": "replace",
+     "file": "check_e2e.py",
+     "old": "\"Pellworth\": \"new:Team\"}",
+     "new": "\"Pellworth\": \"new:Nothing\"}"
+    }
+   ]
+  },
+  {
+   "id": "M-MD-3",
+   "group": "F-apart",
+   "targets": [
+    "E-MD-3"
+   ],
+   "what": "m-007 answered validly on its second attempt: 2 pass-2 calls, not 3 refused ones",
+   "ops": [
+    {
+     "op": "answer",
+     "item": "m-007@r1",
+     "pass2_set": [
+      {
+       "facts": [],
+       "records": "not a list"
+      },
+      {
+       "entities": [],
+       "facts": [],
+       "new_terms": [],
+       "records": [
+        {
+         "date_direction": null,
+         "due": null,
+         "due_raw": null,
+         "kind": "event",
+         "owner": null,
+         "quote": "the archive job runs at 02:00 and writes to the cold bucket.",
+         "status": "done",
+         "subject": "archive job",
+         "text": "The archive job runs at 02:00."
+        }
+       ],
+       "unresolved_mentions": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

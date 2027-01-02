@@ -1,0 +1,21 @@
+--- a/rust/crates/tks-backup/src/lib.rs
++++ b/rust/crates/tks-backup/src/lib.rs
+@@ -470,7 +470,7 @@
+                 parse_name(&n).and_then(|(h, s, q)| (h == wname && s == stamp).then_some(q))
+             })
+             .max()
+-            .map_or(1, |q| q.saturating_add(1))
++            .map_or(1, |_| 1) // vacuity revert (D41): always the plain `<name>-<stamp>`
+     });
+     let (fin, part) = loop {
+         let name = if seq == 1 {
+@@ -486,7 +486,8 @@
+                 Err(e) => return Err(io(&e)),
+             }
+         }
+-        if seq >= MAX_SAME_SECOND {
++        if seq >= 1 {
++            // vacuity revert (D41): a second backup in the same second is refused, as before the fix
+             return err(format!(
+                 "{} already exists ({MAX_SAME_SECOND} backups in the same second)",
+                 fin.display()

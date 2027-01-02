@@ -1,0 +1,13 @@
+--- a/rust/crates/tks-agent/src/add.rs
++++ b/rust/crates/tks-agent/src/add.rs
+@@ -313,7 +313,9 @@ pub fn add(client: &L1, a: &AddArgs) -> PResult<Value> {
+     // WSC-5/6/7: a BOM or CRLF does not hide the front matter; a line it does not read is reported (`warnings`), never dropped
+     // silently
+     let fm = read_front_matter(&raw);
+-    let front_warnings: Vec<String> = fm.warnings.iter().map(FrontWarning::message).collect();
++    // vacuity revert of D20 (WSC-6): an unknown front-matter key is dropped silently by add
++    let front_warnings: Vec<String> = Vec::new();
++    let _ = (&fm.warnings, FrontWarning::message);
+     let (front, text) = (fm.meta, fm.body);
+     // SEC-1 / SEC-2: meeting-bridge credentials and known secret shapes never reach the workspace: each value becomes `[REDACTED]`
+     // here (so the title, the key and the idempotency key never see it) and again in Level 1 `documents.put`

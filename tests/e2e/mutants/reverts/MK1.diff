@@ -1,0 +1,13 @@
+--- a/rust/crates/tks-agent/src/daily.rs
++++ b/rust/crates/tks-agent/src/daily.rs
+@@ -1759,6 +1759,10 @@
+             continue;
+         }
+         let mut when = str_or_empty(run.state.get("started"));
++        // vacuity revert (E-MK-1): a window source's mark is one second before the run start, not the run start
++        if let Some(t) = parse_iso_z(&when) {
++            when = iso_of(t - 1);
++        }
+         if sv.get("truncated").is_some_and(truthy) {
+             // PW-1: the newest listed `last` the cut allows (`listed_last`, decided-before items included); an older run state
+             // without it: the newest kept candidate

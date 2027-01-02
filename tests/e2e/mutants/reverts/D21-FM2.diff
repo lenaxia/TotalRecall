@@ -1,0 +1,12 @@
+--- a/rust/crates/tks-agent/src/pipeline.rs
++++ b/rust/crates/tks-agent/src/pipeline.rs
+@@ -735,7 +735,8 @@ impl Pipeline {
+             // this file's skip (`bad_front_matter`), not the end of the whole run
+             let mut fl = base.clone();
+             fl.extend(crate::doc_args::front_flags(&front));
+-            let checked = crate::doc_args::doc_date(&text, &front, date, Some(&f)).and_then(|d| {
++            // vacuity revert of D21: ingest no longer puts the --date argument first (add does)
++            let checked = crate::doc_args::doc_date(&text, &front, None, Some(&f)).and_then(|d| {
+                 let fl = crate::doc_args::check_flags(fl)?;
+                 let ff = crate::doc_args::front_fidelity(&front)?;
+                 let ek = match front.get("external_key").filter(|v| truthy(v)) {

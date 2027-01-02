@@ -1,0 +1,14 @@
+--- a/rust/crates/tks-agent/src/daily.rs
++++ b/rust/crates/tks-agent/src/daily.rs
+@@ -1049,7 +1049,10 @@ fn cmd_candidates(
+         since
+     };
+     // PW-2: the adapter is told which items earlier runs decided ({key: last}), so it can leave them out before its own caps
+-    let decided = decided_before(o, run, src_name);
++    // vacuity revert of E-TK-5: no earlier decision is known, so neither the adapter (empty --decided file) nor drop_decided leaves
++    // a decided item out
++    let _ = decided_before(o, run, src_name);
++    let decided: BTreeMap<String, String> = BTreeMap::new();
+     let decided_file = run.dir.join(format!("decided-{src_name}.json"));
+     write_private(&decided_file, &tks_core::pyjson::dumps(&json!(decided)))
+         .map_err(|e| DailyError::Refused(e.to_string()))?;

@@ -1,0 +1,12 @@
+--- a/rust/crates/tks-asks/src/evidence.rs
++++ b/rust/crates/tks-asks/src/evidence.rs
+@@ -1575,7 +1575,8 @@
+                 }
+             }
+         }
+-        if !docs.is_empty() {
++        // VACUITY REVERT D47-escalated: a later report (the manager's message) no longer marks the ask `escalated`
++        if false && !docs.is_empty() {
+             docs.sort_dyn();
+             out["escalated"] = json!({"at": docs[0].0, "doc_id": docs[0].1,
+                                       "docs": docs.iter().map(|(_, d)| d.clone()).collect::<Vec<_>>()});

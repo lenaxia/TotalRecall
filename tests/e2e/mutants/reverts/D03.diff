@@ -1,0 +1,11 @@
+--- a/rust/crates/tks-pull/src/redact.rs
++++ b/rust/crates/tks-pull/src/redact.rs
+@@ -270,7 +270,7 @@ pub fn redact_known_secrets(text: &str, rules: &SecretRules) -> (String, usize) {
+ /// [`redact_known_secrets`]; the total count of replaced values.
+ #[must_use]
+ pub fn redact_for_store(text: &str, rules: &SecretRules) -> (String, usize) {
+-    let (a, n) = redact_secrets(text);
++    let (a, n) = (text.to_string(), 0usize);
+     let (b, m) = redact_known_secrets(&a, rules);
+     (b, n + m)
+ }

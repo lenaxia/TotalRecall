@@ -1,0 +1,12 @@
+--- a/rust/crates/tks-agent/src/pipeline.rs
++++ b/rust/crates/tks-agent/src/pipeline.rs
+@@ -173,7 +173,8 @@ pub fn read_front_matter(text: &str) -> FrontMatter {
+         body: text.to_string(),
+         warnings: Vec::new(),
+     };
+-    let t = text.strip_prefix('\u{feff}').unwrap_or(text);
++    // vacuity revert of D20 (WSC-7): a leading BOM hides the front matter again
++    let t = text;
+     // WSC-5: a block opened by `---` and any line end (LF, CRLF or a lone CR) is read with every line end as LF; the body is
+     // returned that way too (`documents.put` stores it so anyway)
+     if !(t.starts_with("---\n") || t.starts_with("---\r")) {

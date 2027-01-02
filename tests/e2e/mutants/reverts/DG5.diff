@@ -1,0 +1,19 @@
+--- a/rust/crates/tks-agent/src/daily.rs
++++ b/rust/crates/tks-agent/src/daily.rs
+@@ -2107,7 +2107,7 @@
+         b.extend(sec.changed_lines.iter().cloned());
+         blocks.push(b);
+     }
+-    blocks.push(vec![sec.still_open.clone()]);
++    // VACUITY REVERT DG5: the Review line is no longer the digest's last line ("Still open" is pushed after it, below)
+     let open = pack
+         .get("open_total")
+         .filter(|v| truthy(v))
+@@ -2123,6 +2123,7 @@
+         ),
+         _ => format!("Review (optional): {qn} question(s){open}: tks agent --config {cfg} review 20"),
+     }]);
++    blocks.push(vec![sec.still_open.clone()]);
+     let lines: Vec<String> = blocks.iter().flatten().cloned().collect();
+     let text = blocks
+         .iter()

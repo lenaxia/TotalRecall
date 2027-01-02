@@ -1,0 +1,12 @@
+--- a/rust/crates/tks-tasks/src/tasks.rs
++++ b/rust/crates/tks-tasks/src/tasks.rs
+@@ -1815,7 +1815,8 @@
+              ORDER BY attempt, response_id",
+             &[json!(work_item_id), json!(new_rsp)],
+         )?;
+-        if earlier.is_empty() {
++        // VACUITY REVERT D34: a newly accepted answer no longer supersedes the earlier accepted one
++        if true || earlier.is_empty() {
+             return Ok(0);
+         }
+         let (redo_file, redo_at) = last_redo_of(sess, key);

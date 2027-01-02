@@ -1,0 +1,10 @@
+--- a/rust/crates/tks-agent/src/daily.rs
++++ b/rust/crates/tks-agent/src/daily.rs
+@@ -417,7 +417,6 @@
+         if resume.is_none() {
+             let dir = o.run_root.join(&run_id);
+             if let Err(e) = std::fs::DirBuilder::new().mode(0o700).create(&dir) {
+-                release_lock_held(&o.workspace, &run_id);
+                 return refused(if e.kind() == std::io::ErrorKind::AlreadyExists {
+                     format!("run {run_id} exists (two begins in one second); run begin again")
+                 } else {

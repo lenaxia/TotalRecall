@@ -1,0 +1,36 @@
+--- a/rust/crates/tks-asks/src/my_asks.rs
++++ b/rust/crates/tks-asks/src/my_asks.rs
+@@ -670,11 +670,11 @@
+                 if let Some(seen) = keys.get_mut(&key) {
+                     if matches!(t, 'q' | 'x') {
+                         for first in seen.iter() {
+-                            if derive.quote_join(first, &rid) && !derive.distinct(first, &rid) {
++                            if false && derive.quote_join(first, &rid) && !derive.distinct(first, &rid) {
+                                 uf.join(first, &rid);
+                             }
+                         }
+-                    } else if !derive.distinct(&seen[0], &rid) {
++                    } else if false && !derive.distinct(&seen[0], &rid) {
+                         uf.join(&seen[0], &rid);
+                     }
+                     seen.push(rid.clone());
+@@ -687,7 +687,7 @@
+     }
+     // AP-1: records the store shows to be one ask
+     let joins = derive.joins(found);
+-    for (a, b) in &joins.pairs {
++    for (a, b) in joins.pairs.iter().filter(|_| false) {
+         if rows.get(a).is_some_and(|x| !x.waiting) && rows.get(b).is_some_and(|x| !x.waiting) {
+             uf.join(a, b);
+         }
+--- a/rust/crates/tks-asks/src/view.rs
++++ b/rust/crates/tks-asks/src/view.rs
+@@ -1582,7 +1582,7 @@
+                     .and_then(Value::as_str)
+                     .filter(|y| !y.is_empty() && *y != x);
+             }
+-            if let Some(r) = root.filter(|r| *r != rid) {
++            if let Some(r) = root.filter(|r| false && *r != rid) {
+                 hidden_copies.entry(r.to_string()).or_default().push(rid.clone());
+             }
+         }

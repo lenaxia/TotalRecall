@@ -1,0 +1,12 @@
+--- a/rust/crates/tks-core/src/jsonl.rs
++++ b/rust/crates/tks-core/src/jsonl.rs
+@@ -62,7 +62,8 @@
+         }
+         let file = oo.open(path)?;
+         file.lock()?;
+-        let torn = repair(&file, path)?;
++        let _ = repair;
++        let torn: Option<TornTail> = None;
+         if let Some(t) = &torn {
+             eprintln!(
+                 "warning: {}: its last line had no newline (a write cut short); moved those {} bytes to {} and appended after the last complete line",

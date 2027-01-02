@@ -19,3 +19,31 @@ assertions (marks, decided items, digest shape, model calls, review answer and u
 
 `known_failures.json` lists the assertions that fail on today's code, each with its defect: they are reported as `known`, and the
 harness fails when one of them passes, so the entry is removed in the commit that fixes the defect.
+
+## Mutation proofs (`mutants/`)
+
+Every MUST check and every never-show invariant must be able to fail: a check that still passes when the behaviour it guards is
+removed is vacuous (E-INV-9 passed that way until D02, `e2e_reader_during_writes` is a guard only). `mutants/mutants.json` lists,
+per check, a mutant that must make it fail, and `mutants/run_mutants.py` runs them:
+
+| group kind | what changes | binary |
+|---|---|---|
+| `control` | nothing: every check passes | the real tree's |
+| `fixture` | a copy of `tests/e2e` with the mutant's `ops` applied: an assertion's expected value or arguments (`F-expect`), a fake-model answer (`F-model`), a config file, the seed or the scripted daily procedure (`F-config`) | the real tree's |
+| `revert` | nothing in the harness; the binary is built from a scratch copy of the tree with the group's `reverts/*.diff` applied (each removes one guard and names its defect) | built per group |
+
+```
+python3 tests/e2e/mutants/run_mutants.py --list
+python3 tests/e2e/mutants/run_mutants.py --tks rust/target/release/tks            # control and every fixture group
+CARGO_TARGET_DIR=... python3 tests/e2e/mutants/run_mutants.py --build R1 --scratch /tmp/tks-r1 --out /tmp/tks-r1.bin
+python3 tests/e2e/mutants/run_mutants.py --revert R1=/tmp/tks-r1.bin --group R1
+python3 tests/e2e/mutants/run_mutants.py --tks BIN --group F-expect --harness-from OLD/tests/e2e   # an older harness's checks
+```
+
+A mutant is `killed` when each of its targets fails in its group's run, `SURVIVED` otherwise (the check is vacuous for it: fix
+the check, or mark it guard-only in `fixtures/TEST-PLAN.md` naming the class test that carries the proof). Exit 1 when a mutant
+survived, a revert patch no longer applies, or the control run failed. A new MUST check gets a mutant in the same commit; a
+revert patch that no longer applies after a code change is rewritten against the new code (it removes the same guard). Each
+group is one full harness run (about 3 minutes with a release binary); the revert groups need one release build each, and their
+reverts are grouped so that no revert masks another group member's check.
+

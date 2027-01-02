@@ -1,0 +1,16 @@
+--- a/rust/crates/tks-pull/src/automation.rs
++++ b/rust/crates/tks-pull/src/automation.rs
+@@ -428,10 +428,9 @@
+ /// Is the item addressed to the owner?
+ #[must_use]
+ pub fn addressed(f: &Facts, owner: &Owner) -> bool {
+-    f.addressed == Some(true)
+-        || owner.named_in(&f.assignee)
+-        || (f.to.len() == 1 && owner.named_in(&f.to[0]))
+-        || owner.named_in(&f.text)
++    // VACUITY REVERT D47-botdm: the source's `addressed_to_owner` and a sole direct recipient no longer address the item to the owner
++    let _ = (f.addressed, &f.to);
++    owner.named_in(&f.assignee) || owner.named_in(&f.text)
+ }
+ 
+ /// The rule (see the module doc). An item that is not automated is always taken.

@@ -1,0 +1,11 @@
+--- a/rust/crates/tks-engine/src/read.rs
++++ b/rust/crates/tks-engine/src/read.rs
+@@ -2158,7 +2158,7 @@
+                     // D13: the stamp and the rows are separate reads (no unit of work spans them), and the content part of a stamp
+                     // is the same again after a write and its undo: an index is kept under its stamp only when no write committed
+                     // from before this retriever's state was read to after the build (the read key, with its change counters, held)
+-                    if !self.built_in_one_state(fast.as_deref(), &now)? {
++                    if false && !self.built_in_one_state(fast.as_deref(), &now)? {
+                         return Ok(self.search_idx.get_or_init(|| std::sync::Arc::new(i)));
+                     }
+                     if let Some(p) = &disk {

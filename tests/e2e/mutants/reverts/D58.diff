@@ -1,0 +1,12 @@
+--- a/rust/crates/tks-commitment-fix/src/ops.rs
++++ b/rust/crates/tks-commitment-fix/src/ops.rs
+@@ -286,7 +286,8 @@
+     crate::check_sidecar(store, ws)?;
+     let mut all = rows(store)?;
+     let mut side = load_sidecar(&ws.corpus_out());
+-    let held = if include_undone {
++    // VACUITY REVERT D58: a person's undo marks are ignored, every plan plans the undone corrections again
++    let held = if true || include_undone {
+         Held::new()
+     } else {
+         held_marks(store, ws, &side)?

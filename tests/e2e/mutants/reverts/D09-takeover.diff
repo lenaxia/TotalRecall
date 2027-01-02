@@ -1,0 +1,20 @@
+--- a/rust/crates/tks-agent/src/daily.rs
++++ b/rust/crates/tks-agent/src/daily.rs
+@@ -403,7 +403,7 @@
+ /// stale lock replaced). A failure after the lock is taken releases it before the guard is let go.
+ fn begin_lock(o: &Opts, lock_max_age: f64) -> R<(Option<Run>, String, Option<Value>)> {
+     use std::os::unix::fs::DirBuilderExt;
+-    with_run_lock_guard(&o.workspace, || {
++    (|| -> R<(Option<Run>, String, Option<Value>)> {
+         let open_runs: Vec<Run> = runs(&o.run_root)
+             .iter()
+             .map(|p| Run::open(p))
+@@ -426,7 +426,7 @@
+             }
+         }
+         Ok((resume, run_id, stale))
+-    })
++    })()
+ }
+ 
+ /// D11: refresh the run lock when it names `run_id` (a lock of another run, or none, is left alone; nothing creates one). Called by

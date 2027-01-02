@@ -1,0 +1,12 @@
+--- a/rust/crates/tks-asks/src/evidence.rs
++++ b/rust/crates/tks-asks/src/evidence.rs
+@@ -1695,7 +1695,8 @@
+     }
+ 
+     fn escalation(&self, _head: &Map<String, Value>, ids: &[String]) -> Option<Value> {
+-        self.escalation_of(ids)
++        // VACUITY REVERT D47-ask: a deadline with a consequence gives the ask no due day and no `escalates`
++        self.escalation_of(ids).filter(|_| false)
+     }
+ 
+     fn waiting(&self, head: &Map<String, Value>, ids: &[String]) -> Option<Value> {

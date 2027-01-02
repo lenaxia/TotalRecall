@@ -50,9 +50,10 @@ a("E-INV-6", "every", "tks_review_next", {"kind": "person"},
 a("E-INV-7", "every", "tks_my_asks", {}, never=["alerting migration plan", "signing key", "invoice address"], invariant=True,
   level="SHOULD", covers=["not_mine"],
   note="other people's actions that do not name the reader are not in the default view (they may appear with include_involved)")
-a("E-INV-8", "every", "tks_recall", {"question": "Quarry target date"}, expect=[],
-  never=["2030-03-15 (current)", "two current values"], invariant=True, level="MUST", covers=["history", "tla:#14", "tla:#15"],
-  note="exactly one current value of Quarry target_date at any time: the checker reads the `answer` slot and asserts one value")
+a("E-INV-8", "every", "tks_recall", {"question": "What is the Quarry target date?"}, expect=[],
+  never=[], invariant=True, level="MUST", covers=["history", "tla:#14", "tla:#15"],
+  note="exactly one current value of Quarry target_date at any time: the checker reads the `answer` slot's `[current]` rows and "
+       "asserts exactly one value, the newest target date the run knows (2030-03-15, from R04 2030-03-29, from R08 2030-04-12)")
 
 a("E-INV-9", "R04", "store", {"grep_run_dir": SECRET}, never=[SECRET], level="MUST", covers=["exclusion:secret", "ADP-17"],
   note="the adapter's candidate `preview` of m-004 holds the token; the run screens every candidate display field with the secret "
@@ -116,7 +117,8 @@ a("E-AO-1", "R15", "tks_ask", {"subject": "Quarry", "predicate": "target_date", 
 a("E-AO-2", "R15", "tks_ask", {"subject": "Quarry", "predicate": "target_date", "as_of": "2030-03-10"}, expect=["2030-03-29"],
   never=["2030-04-12"], covers=["as_of"])
 a("E-AO-3", "R15", "tks_entity", {"surface": "lantern-ingest", "as_of": "2030-03-08"}, expect=["Ivo Marsh"],
-  never=["Tess Quill owns"], covers=["as_of", "owner:change"])
+  never=["owned_by Tess Quill"], covers=["as_of", "owner:change"],
+  note="the entity page as of 2030-03-08 lists the relation `owned_by Ivo Marsh` and not the later `owned_by Tess Quill`")
 a("E-AO-4", "R15", "tks_recall", {"question": "What is the Quarry target date?", "as_of": "2030-03-05"},
   expect=["2030-03-15"], never=["2030-03-29", "2030-04-12", "queue leak"], covers=["as_of"],
   note="only documents up to 2030-03-05: m-001 rev 2 (2030-03-07) is not read")
@@ -144,8 +146,9 @@ a("E-MA-5", "R05", B, W, expect=["staging TLS certificate: done", "Quarry rollba
 a("E-MA-16", "R06", B, W, expect=["3pm sync: lapsed (2030-03-05)"], covers=["ask:lapsed"],
   note="the first run after the lapse grace (the window ended 2030-03-05, grace 3 days): the chat promise has lapsed")
 a("E-MA-6", "R07", B, W, expect=["audit evidence list: undated"], covers=["my_asks:undated"])
-a("E-MA-7", "R08", B, {}, expect=["Quarry rollback runbook: due_soon (2030-03-13)"], never=["two rows for the runbook due 2030-03-13"],
-  covers=["duplicate:copies-collapse", "followup"], note="the chat follow-up (dm-ada-rowan/t2) is a copy of the mtg-0308 ask: copies collapsed")
+a("E-MA-7", "R08", B, {}, expect=["Quarry rollback runbook: due_soon (2030-03-13)"], never=[],
+  covers=["duplicate:copies-collapse", "followup"], note="the chat follow-up (dm-ada-rowan/t2) is a copy of the mtg-0308 ask: copies "
+  "collapsed; the checker counts the rows naming the rollback runbook due 2030-03-13: exactly one")
 a("E-MA-8", "R09", B, {}, expect=["Quarry rollback runbook: overdue (2030-03-13)"], covers=["ask:overdue"])
 a("E-MA-9", "R10", B, {}, expect=["April freeze dates: undated"], covers=["ask:answered"])
 a("E-MA-10", "R11", B, W, expect=["April freeze dates: answered or done", "Q2 capacity plan: upcoming (2030-04-15)"],

@@ -1,0 +1,13 @@
+--- a/rust/crates/tks-agent/src/daily.rs
++++ b/rust/crates/tks-agent/src/daily.rs
+@@ -2625,7 +2625,9 @@
+ /// documents and the next run continues them. A left-out document the line does not count keeps the D55 failure line as it was.
+ pub(crate) fn fold_into_attention(rule: &PostpassRule, pend: &Value) -> (Option<String>, Option<String>) {
+     let attention = attention_ids(pend);
+-    if rule.failure.is_none()
++    // VACUITY REVERT D57: the D55 failure line is always kept and the Needs you line gets no post-pass note
++    if true
++        || rule.failure.is_none()
+         || rule.left_out.is_empty()
+         || !rule.left_out.iter().all(|d| attention.contains(d))
+     {

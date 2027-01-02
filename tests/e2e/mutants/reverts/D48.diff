@@ -1,0 +1,11 @@
+--- a/rust/crates/tks-agent/src/add.rs
++++ b/rust/crates/tks-agent/src/add.rs
+@@ -403,7 +403,7 @@
+         let Some(known) = known.filter(|_| e.code == "DOCUMENT_KEY_CONFLICT") else {
+             return Err(PipeError::L1(e));
+         };
+-        if known == cand {
++        if known == cand && cand.is_empty() {
+             from = n + 1;
+             continue;
+         }

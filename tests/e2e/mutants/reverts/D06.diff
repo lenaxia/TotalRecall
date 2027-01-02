@@ -1,0 +1,12 @@
+--- a/rust/crates/tks-commitment-fix/src/ops.rs
++++ b/rust/crates/tks-commitment-fix/src/ops.rs
+@@ -1022,7 +1022,8 @@
+                 .query("SELECT * FROM commitments WHERE rec_id=?", &[json!(rid)])?
+                 .into_iter()
+                 .next();
+-            let diff = changed_since(rid, now.as_ref(), set);
++            let _ = changed_since(rid, now.as_ref(), set);
++            let diff: Vec<Value> = Vec::new();
+             if diff.is_empty() {
+                 let back: Map<String, Value> = set
+                     .keys()

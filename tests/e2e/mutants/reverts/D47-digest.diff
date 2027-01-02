@@ -1,0 +1,12 @@
+--- a/rust/crates/tks-agent/src/digest.rs
++++ b/rust/crates/tks-agent/src/digest.rs
+@@ -496,7 +496,8 @@
+             return 0;
+         }
+         match (epoch_day(gs(e, "at")), epoch_day(today)) {
+-            (Some(a), Some(t)) if a - t <= inp.escalation_lead => 1,
++            // VACUITY REVERT D47-digest: an ask whose escalation day is within the lead no longer leads "Act on"
++            (Some(a), Some(t)) if a - t <= inp.escalation_lead => 2,
+             _ => 2,
+         }
+     };
